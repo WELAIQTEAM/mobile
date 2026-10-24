@@ -1,4 +1,4 @@
-import 'package:fitai/core/domain/model/displayable_error.dart';
+import 'package:fitai/core/presentation/displayable_error.dart';
 import 'package:fitai/core/navigation/app_navigator.dart';
 import 'package:fitai/core/navigation/app_routes.dart';
 import 'package:fitai/features/workouts/workout_overview/workout_overview_initial_params.dart';

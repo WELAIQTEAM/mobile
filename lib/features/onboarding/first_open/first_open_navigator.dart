@@ -1,4 +1,4 @@
-import 'package:fitai/core/domain/model/displayable_error.dart';
+import 'package:fitai/core/presentation/displayable_error.dart';
 import 'package:fitai/core/navigation/app_navigator.dart';
 import 'package:fitai/core/navigation/app_routes.dart';
 import 'package:fitai/features/auth/auth_entry/auth_entry_initial_params.dart';

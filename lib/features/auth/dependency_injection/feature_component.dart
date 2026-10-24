@@ -1,5 +1,3 @@
-import 'package:dio/dio.dart';
-
 import 'package:fitai/core/dependency_injection/get_it.dart';
 import 'package:fitai/features/auth/data/auth_interceptor.dart';
 import 'package:fitai/features/auth/data/logto_auth_service.dart';
@@ -16,7 +14,7 @@ void configureDependencies() {
   getIt
     ..registerLazySingleton<AuthRepository>(LogtoAuthService.new)
     ..registerLazySingleton<AuthInterceptor>(
-      () => AuthInterceptor(apiDio: getIt<Dio>(), authRepository: getIt()),
+      () => AuthInterceptor(authRepository: getIt()),
     )
     ..registerFactory<ResolveAuthDestinationUseCase>(
       () => ResolveAuthDestinationUseCase(getIt(), getIt()),

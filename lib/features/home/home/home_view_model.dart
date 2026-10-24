@@ -5,6 +5,7 @@ import 'package:fitai/features/home/domain/use_cases/create_workout_use_case.dar
 import 'package:fitai/features/home/domain/use_cases/load_home_use_case.dart';
 import 'package:fitai/features/home/home/home_navigator.dart';
 import 'package:fitai/features/home/home/home_presentation_view_state.dart';
+import 'package:fitai/features/home/presentation/home_failure_displayable_error.dart';
 
 class HomeViewModel extends AppCubit<HomeViewState> {
   HomeViewModel(

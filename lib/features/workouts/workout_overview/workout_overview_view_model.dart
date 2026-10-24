@@ -8,6 +8,7 @@ import 'package:fitai/features/workouts/domain/use_cases/start_workout_use_case.
 import 'package:fitai/features/workouts/workout_overview/workout_overview_initial_params.dart';
 import 'package:fitai/features/workouts/workout_overview/workout_overview_navigator.dart';
 import 'package:fitai/features/workouts/workout_overview/workout_overview_presentation_view_state.dart';
+import 'package:fitai/features/workouts/presentation/workout_failure_displayable_error.dart';
 
 class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
   WorkoutOverviewViewModel(

@@ -5,7 +5,7 @@ export 'package:fitai/core/dependency_injection/core_component.dart';
 export 'package:fitai/core/dependency_injection/get_it.dart';
 export 'package:fitai/core/config/app_environment.dart';
 export 'package:fitai/core/data/api_endpoints.dart';
-export 'package:fitai/core/domain/model/displayable_error.dart';
+export 'package:fitai/core/presentation/displayable_error.dart';
 export 'package:fitai/core/navigation/app_navigator.dart';
 export 'package:fitai/core/navigation/app_routes.dart';
 export 'package:fitai/core/navigation/navigation_component.dart';

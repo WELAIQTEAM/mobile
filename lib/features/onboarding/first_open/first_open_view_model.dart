@@ -4,6 +4,7 @@ import 'package:fitai/core/utils/either_extensions.dart';
 import 'package:fitai/features/onboarding/first_open/domain/use_cases/complete_first_open_use_case.dart';
 import 'package:fitai/features/onboarding/first_open/first_open_navigator.dart';
 import 'package:fitai/features/onboarding/first_open/first_open_presentation_view_state.dart';
+import 'package:fitai/features/onboarding/presentation/onboarding_failure_displayable_error.dart';
 
 class FirstOpenViewModel extends AppCubit<FirstOpenViewState> {
   FirstOpenViewModel(

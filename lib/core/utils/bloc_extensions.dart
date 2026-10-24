@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:fitai/core/domain/model/displayable_error.dart';
+import 'package:fitai/core/presentation/displayable_error.dart';
 import 'package:fitai/core/utils/either_extensions.dart';
 import 'package:fitai/core/utils/future_result.dart';
 import 'package:fitai/core/utils/stream_result.dart';

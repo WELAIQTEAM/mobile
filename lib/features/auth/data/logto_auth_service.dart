@@ -82,23 +82,6 @@ class LogtoAuthService implements AuthRepository {
     }, (error) => AuthFailure(AuthFailureType.accessToken, error));
   }
 
-  @override
-  Future<Either<AuthFailure, String?>> renewAccessToken() async {
-    final session = await currentSubject();
-    final sessionFailure = session.getFailure();
-    if (sessionFailure != null) return failure(sessionFailure);
-    if (session.getSuccess() == null) return success(null);
-    return captureRepository<AuthFailure, String?>(() async {
-      await _configuredClient.clearAccessToken(
-        resource: apiResource,
-      );
-      final token = await _configuredClient.getAccessToken(
-        resource: apiResource,
-      );
-      return _requireApiJwt(token?.token);
-    }, (error) => AuthFailure(AuthFailureType.refreshToken, error));
-  }
-
   String _requireApiJwt(String? token) {
     final segments = token?.split('.') ?? const <String>[];
     if (segments.length != 3 || segments.any((segment) => segment.isEmpty)) {

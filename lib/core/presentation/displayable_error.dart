@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-/// A safe message that can be rendered by a screen without exposing raw errors.
+/// A safe message that can be rendered without exposing raw errors.
 class DisplayableError extends Equatable implements Exception {
   const DisplayableError({required this.message, this.title = ''});
 
@@ -9,8 +9,4 @@ class DisplayableError extends Equatable implements Exception {
 
   @override
   List<Object?> get props => [title, message];
-}
-
-abstract interface class HasDisplayableError {
-  DisplayableError displayableError();
 }

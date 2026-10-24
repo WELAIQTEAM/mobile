@@ -7,6 +7,7 @@ import 'package:fitai/features/onboarding/domain/use_cases/update_onboarding_ans
 import 'package:fitai/features/onboarding/onboarding/onboarding_initial_params.dart';
 import 'package:fitai/features/onboarding/onboarding/onboarding_navigator.dart';
 import 'package:fitai/features/onboarding/onboarding/onboarding_presentation_view_state.dart';
+import 'package:fitai/features/onboarding/presentation/onboarding_failure_displayable_error.dart';
 
 class OnboardingViewModel extends AppCubit<OnboardingViewState> {
   OnboardingViewModel(

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:fitai/core/domain/model/displayable_error.dart';
+import 'package:fitai/core/presentation/displayable_error.dart';
 import 'package:fitai/core/navigation/error_bottom_sheet_route.dart';
 
 final rootNavigatorKey = GlobalKey<NavigatorState>();

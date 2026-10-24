@@ -1,0 +1,20 @@
+import 'package:fitai/core/presentation/displayable_error.dart';
+import 'package:fitai/features/workouts/domain/model/workout_failure.dart';
+
+extension WorkoutFailureDisplayableError on WorkoutFailure {
+  DisplayableError displayableError() => DisplayableError(
+    message: switch (type) {
+      WorkoutFailureType.missingWorkoutId => 'Тренировка не выбрана.',
+      WorkoutFailureType.listWorkouts => 'Не удалось загрузить тренировки.',
+      WorkoutFailureType.loadWorkout => 'Не удалось загрузить тренировку.',
+      WorkoutFailureType.createWorkout => 'Не удалось создать тренировку.',
+      WorkoutFailureType.loadExercise => 'Не удалось загрузить упражнение.',
+      WorkoutFailureType.loadExercises =>
+        'Не удалось загрузить упражнения тренировки.',
+      WorkoutFailureType.alreadyStarted => 'Эту тренировку уже нельзя начать.',
+      WorkoutFailureType.startWorkout => 'Не удалось начать тренировку.',
+      WorkoutFailureType.invalidVideoUrl => 'Ссылка на видео недоступна.',
+      WorkoutFailureType.openVideo => 'Не удалось открыть видео упражнения.',
+    },
+  );
+}

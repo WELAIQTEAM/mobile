@@ -11,6 +11,4 @@ abstract interface class AuthRepository {
   Future<Either<AuthFailure, Unit>> signIn({required bool register});
 
   Future<Either<AuthFailure, String?>> getAccessToken();
-
-  Future<Either<AuthFailure, String?>> renewAccessToken();
 }

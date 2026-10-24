@@ -29,7 +29,7 @@ void configureDependencies({
   getIt.registerSingleton<ApiEndpoints>(apiEndpoints);
   getIt.registerSingleton<SharedPreferences>(sharedPreferences);
   getIt.registerLazySingleton<Dio>(
-    () => Dio(BaseOptions(baseUrl: getIt<ApiEndpoints>().endpoint)),
+    () => Dio(BaseOptions(baseUrl: getIt<ApiEndpoints>().requireApiEndpoint())),
   );
   getIt.registerLazySingleton<GoRouter>(createAppRouter);
   configureCoreDependencies();

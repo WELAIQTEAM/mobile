@@ -15,14 +15,6 @@ class SharedPreferencesOnboardingRepository implements OnboardingRepository {
       : 'onboarding.${Uri.encodeComponent(subject)}.';
 
   @override
-  Either<OnboardingFailure, bool> isCompleteFor({String? subject}) =>
-      captureRepositorySync<OnboardingFailure, bool>(
-        () => _preferences.getBool('${_prefixFor(subject)}complete') ?? false,
-        (error) =>
-            OnboardingFailure(OnboardingFailureType.readCompletion, error),
-      );
-
-  @override
   Either<OnboardingFailure, OnboardingAnswers> read({
     String? subject,
   }) => captureRepositorySync<OnboardingFailure, OnboardingAnswers>(
@@ -51,7 +43,6 @@ class SharedPreferencesOnboardingRepository implements OnboardingRepository {
     await _setOptionalInt(prefix, 'push_ups', answers.pushUps);
     await _setOptionalInt(prefix, 'bench_press_kg', answers.benchPressKg);
     await _setOptionalInt(prefix, 'squat_kg', answers.squatKg);
-    _ensureSaved(await _preferences.setBool('${prefix}complete', true));
     return unit;
   }, (error) => OnboardingFailure(OnboardingFailureType.saveAnswers, error));
 

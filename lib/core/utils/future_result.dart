@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-import 'package:fitai/core/domain/model/displayable_error.dart';
+import 'package:fitai/core/presentation/displayable_error.dart';
 
 class FutureResult<T> extends Equatable {
   const FutureResult(this.result, this.status, this.error);

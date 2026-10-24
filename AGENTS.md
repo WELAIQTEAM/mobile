@@ -59,7 +59,7 @@ getIt
 
 Для backend-конфигурации используй `ApiEndpoints` из `lib/core/data/api_endpoints.dart`. Выбор стенда передаётся через `APP_ENV` (`development`, `staging`, `production`); API URL задаётся compile-time defines `API_ENDPOINT_DEVELOPMENT`, `API_ENDPOINT_STAGING` и `API_ENDPOINT_PRODUCTION`. Не хардкодь URL в репозиториях или экранах. Регистрируй один экземпляр `ApiEndpoints` в app DI и внедряй его в HTTP-клиент/репозиторий. Не создавай второй источник конфигурации.
 
-Для авторизации используй `AuthTokenStorage` и `AuthInterceptor` из `lib/features/auth`. После успешного login сохраняй пару токенов через `AuthTokenStorage.save`; не печатай токены в логах. Refresh использует отдельный Dio без auth-interceptor и текущий контракт Anora: `POST auth/refresh` с `refresh_token`, ответ с `access_token` и `refresh_token`. При изменении backend-контракта обновляй refresh repository и эту инструкцию согласованно.
+Для авторизации используй `AuthRepository` с реализацией `LogtoAuthService` и `AuthInterceptor` из `lib/features/auth`. Токены хранит и обновляет Logto SDK; не добавляй второй механизм хранения или refresh-запрос к backend. Для HTTP API запрашивай access token с `LOGTO_API_RESOURCE`, совпадающим с audience backend. Не печатай токены в логах.
 
 ## Завершение задачи
 

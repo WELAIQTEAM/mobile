@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:fitai/core/domain/model/displayable_error.dart';
+import 'package:fitai/core/presentation/displayable_error.dart';
 
 Future<void> showErrorBottomSheet(
   BuildContext context,
