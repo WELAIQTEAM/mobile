@@ -1,0 +1,92 @@
+import 'package:fitai/core/presentation/app_cubit.dart';
+import 'package:fitai/core/utils/bloc_extensions.dart';
+import 'package:fitai/core/utils/either_extensions.dart';
+import 'package:fitai/features/onboarding/domain/use_cases/load_onboarding_answers_use_case.dart';
+import 'package:fitai/features/onboarding/domain/use_cases/finish_onboarding_use_case.dart';
+import 'package:fitai/features/onboarding/domain/use_cases/update_onboarding_answers_use_case.dart';
+import 'package:fitai/features/onboarding/onboarding/onboarding_initial_params.dart';
+import 'package:fitai/features/onboarding/onboarding/onboarding_navigator.dart';
+import 'package:fitai/features/onboarding/onboarding/onboarding_presentation_view_state.dart';
+
+class OnboardingViewModel extends AppCubit<OnboardingViewState> {
+  OnboardingViewModel(
+    super.initialState,
+    this._navigator,
+    this._loadAnswers,
+    this._updateAnswers,
+    this._finish,
+    this._params,
+  );
+
+  final OnboardingNavigator _navigator;
+  final LoadOnboardingAnswersUseCase _loadAnswers;
+  final UpdateOnboardingAnswersUseCase _updateAnswers;
+  final FinishOnboardingUseCase _finish;
+  final OnboardingInitialParams _params;
+
+  OnboardingPresentationViewState get _current =>
+      state as OnboardingPresentationViewState;
+
+  @override
+  void onInit() {
+    _loadAnswers
+        .execute(subject: _params.subject)
+        .doOn(
+          success: (answers) => emit(_current.copyWith(answers: answers)),
+          fail: (failure) {
+            Future<void>.microtask(() {
+              if (!isClosed) _navigator.showError(failure.displayableError());
+            });
+          },
+        );
+  }
+
+  void selectGender(String gender) => emit(
+    _current.copyWith(
+      answers: _updateAnswers.selectGender(_current.answers, gender),
+    ),
+  );
+
+  void setWeight(String value) => emit(
+    _current.copyWith(
+      answers: _updateAnswers.setWeight(_current.answers, value),
+    ),
+  );
+
+  void setStrength(String field, String value) => emit(
+    _current.copyWith(
+      answers: _updateAnswers.setStrength(_current.answers, field, value),
+    ),
+  );
+
+  void setUnknown(String field) => emit(
+    _current.copyWith(
+      answers: _updateAnswers.setUnknown(_current.answers, field),
+    ),
+  );
+
+  void onNext() {
+    if (_current.step == 0) emit(_current.copyWith(step: 1));
+  }
+
+  void onBack() {
+    if (_current.step == 1) emit(_current.copyWith(step: 0));
+  }
+
+  Future<void> onFinish() async {
+    if (_current.isSaving) return;
+    await _finish
+        .execute(_current.answers, subject: _params.subject)
+        .doOn(
+          success: (_) {
+            if (!isClosed) _navigator.openHome();
+          },
+          fail: (failure) {
+            if (!isClosed) _navigator.showError(failure.displayableError());
+          },
+        )
+        .observeStatusChanges((result) {
+          if (!isClosed) emit(_current.copyWith(saveResult: result));
+        });
+  }
+}

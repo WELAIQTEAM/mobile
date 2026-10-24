@@ -1,0 +1,29 @@
+abstract final class SplashRoute {
+  static const path = '/';
+  static const name = 'splash';
+}
+
+abstract final class HomeRoute {
+  static const path = '/home';
+  static const name = 'home';
+}
+
+abstract final class OnboardingRoute {
+  static const path = '/onboarding';
+  static const name = 'onboarding';
+}
+
+abstract final class FirstOpenRoute {
+  static const path = '/first-open';
+  static const name = 'first-open';
+}
+
+abstract final class AuthEntryRoute {
+  static const path = '/auth';
+  static const name = 'auth-entry';
+}
+
+abstract final class WorkoutOverviewRoute {
+  static const path = '/workout';
+  static const name = 'workout-overview';
+}

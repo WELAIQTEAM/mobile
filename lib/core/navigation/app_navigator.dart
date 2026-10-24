@@ -1,0 +1,36 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:fitai/core/domain/model/displayable_error.dart';
+import 'package:fitai/core/navigation/error_bottom_sheet_route.dart';
+
+final rootNavigatorKey = GlobalKey<NavigatorState>();
+
+/// GoRouter-backed navigation API for feature navigators and ViewModels.
+class AppNavigator {
+  AppNavigator(this.router);
+
+  final GoRouter router;
+  bool _isErrorVisible = false;
+
+  Future<void> showError(DisplayableError error) async {
+    final context = rootNavigatorKey.currentContext;
+    if (context == null || _isErrorVisible) return;
+    _isErrorVisible = true;
+    try {
+      await showErrorBottomSheet(context, error);
+    } finally {
+      _isErrorVisible = false;
+    }
+  }
+
+  void go(String location, {Object? extra}) =>
+      router.go(location, extra: extra);
+
+  Future<T?> push<T extends Object?>(String location, {Object? extra}) =>
+      router.push<T>(location, extra: extra);
+
+  void pop<T extends Object?>([T? result]) {
+    if (router.canPop()) router.pop<T>(result);
+  }
+}

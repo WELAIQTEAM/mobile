@@ -1,0 +1,57 @@
+import 'package:fitai/core/presentation/app_cubit.dart';
+import 'package:fitai/core/utils/bloc_extensions.dart';
+import 'package:fitai/core/utils/either_extensions.dart';
+import 'package:fitai/features/home/domain/use_cases/create_workout_use_case.dart';
+import 'package:fitai/features/home/domain/use_cases/load_home_use_case.dart';
+import 'package:fitai/features/home/home/home_navigator.dart';
+import 'package:fitai/features/home/home/home_presentation_view_state.dart';
+
+class HomeViewModel extends AppCubit<HomeViewState> {
+  HomeViewModel(
+    super.initialState,
+    this._navigator,
+    this._loadHome,
+    this._create,
+  );
+
+  final HomeNavigator _navigator;
+  final LoadHomeUseCase _loadHome;
+  final CreateWorkoutUseCase _create;
+
+  HomePresentationViewState get _current => state as HomePresentationViewState;
+
+  @override
+  void onInit() => load();
+
+  Future<void> load() async {
+    await _loadHome
+        .execute()
+        .doOn(
+          fail: (failure) {
+            if (!isClosed) _navigator.showError(failure.displayableError());
+          },
+        )
+        .observeStatusChanges((result) {
+          if (!isClosed) emit(_current.copyWith(loadResult: result));
+        });
+  }
+
+  Future<void> createWorkout() async {
+    if (_current.isCreating) return;
+    await _create
+        .execute()
+        .doOn(
+          success: (workout) {
+            if (!isClosed) _navigator.openWorkout(workout.id);
+          },
+          fail: (failure) {
+            if (!isClosed) _navigator.showError(failure.displayableError());
+          },
+        )
+        .observeStatusChanges((result) {
+          if (!isClosed) emit(_current.copyWith(createResult: result));
+        });
+  }
+
+  void openWorkout(String id) => _navigator.openWorkout(id);
+}

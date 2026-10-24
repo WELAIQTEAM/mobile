@@ -1,0 +1,61 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug iOS Simulator (local services)",
+      "request": "launch",
+      "type": "dart",
+      "flutterMode": "debug",
+      "program": "lib/main.dart",
+      "args": [
+        "--dart-define=APP_ENV=development",
+        "--dart-define=API_ENDPOINT_DEVELOPMENT=http://localhost:8000/",
+        "--dart-define=LOGTO_ENDPOINT=http://localhost:3001/",
+        "--dart-define=LOGTO_APP_ID=stblbucq7qo4sbbjxtex7",
+        "--dart-define=LOGTO_API_RESOURCE=https://api.fitness.local",
+        "--dart-define=LOGTO_REDIRECT_URI=com.fitai.fitai://callback"
+      ]
+    },
+    {
+      "name": "Debug Android (local services)",
+      "request": "launch",
+      "type": "dart",
+      "flutterMode": "debug",
+      "program": "lib/main.dart",
+      "preLaunchTask": "Forward local services to Android emulator",
+      "args": [
+        "--dart-define=APP_ENV=development",
+        "--dart-define=API_ENDPOINT_DEVELOPMENT=http://localhost:8000/",
+        "--dart-define=LOGTO_ENDPOINT=http://localhost:3001/",
+        "--dart-define=LOGTO_APP_ID=stblbucq7qo4sbbjxtex7",
+        "--dart-define=LOGTO_API_RESOURCE=https://api.fitness.local",
+        "--dart-define=LOGTO_REDIRECT_URI=com.fitai.fitai://callback"
+      ]
+    },
+    {
+      "name": "Release",
+      "request": "launch",
+      "type": "dart",
+      "flutterMode": "release",
+      "program": "lib/main.dart",
+      "args": ["--dart-define=APP_ENV=${input:appEnvironment}"]
+    },
+    {
+      "name": "Profile",
+      "request": "launch",
+      "type": "dart",
+      "flutterMode": "profile",
+      "program": "lib/main.dart",
+      "args": ["--dart-define=APP_ENV=${input:appEnvironment}"]
+    }
+  ],
+  "inputs": [
+    {
+      "id": "appEnvironment",
+      "type": "pickString",
+      "description": "API environment",
+      "options": ["development", "staging", "production"],
+      "default": "development"
+    }
+  ]
+}

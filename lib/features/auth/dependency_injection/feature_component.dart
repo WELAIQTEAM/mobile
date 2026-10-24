@@ -1,0 +1,33 @@
+import 'package:dio/dio.dart';
+
+import 'package:fitai/core/dependency_injection/get_it.dart';
+import 'package:fitai/features/auth/data/auth_interceptor.dart';
+import 'package:fitai/features/auth/data/logto_auth_service.dart';
+import 'package:fitai/features/auth/domain/repositories/auth_repository.dart';
+import 'package:fitai/features/auth/domain/use_cases/resolve_auth_destination_use_case.dart';
+import 'package:fitai/features/auth/domain/use_cases/sign_in_use_case.dart';
+import 'package:fitai/features/auth/auth_entry/auth_entry_initial_params.dart';
+import 'package:fitai/features/auth/auth_entry/auth_entry_navigator.dart';
+import 'package:fitai/features/auth/auth_entry/auth_entry_presentation_view_state.dart';
+import 'package:fitai/features/auth/auth_entry/auth_entry_view_model.dart';
+
+/// Registers authentication infrastructure shared by API repositories.
+void configureDependencies() {
+  getIt
+    ..registerLazySingleton<AuthRepository>(LogtoAuthService.new)
+    ..registerLazySingleton<AuthInterceptor>(
+      () => AuthInterceptor(apiDio: getIt<Dio>(), authRepository: getIt()),
+    )
+    ..registerFactory<ResolveAuthDestinationUseCase>(
+      () => ResolveAuthDestinationUseCase(getIt(), getIt()),
+    )
+    ..registerFactory<SignInUseCase>(() => SignInUseCase(getIt(), getIt()))
+    ..registerFactory<AuthEntryNavigator>(() => AuthEntryNavigator(getIt()))
+    ..registerFactoryParam<AuthEntryViewState, AuthEntryInitialParams, dynamic>(
+      (params, _) => AuthEntryPresentationViewState.initial(params),
+    )
+    ..registerFactoryParam<AuthEntryViewModel, AuthEntryInitialParams, dynamic>(
+      (params, _) =>
+          AuthEntryViewModel(getIt(param1: params), getIt(), getIt()),
+    );
+}

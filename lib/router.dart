@@ -1,0 +1,65 @@
+import 'package:go_router/go_router.dart';
+
+import 'package:fitai/core/navigation/app_routes.dart';
+import 'package:fitai/core/navigation/app_navigator.dart';
+import 'package:fitai/features/splash/splash_initial_params.dart';
+import 'package:fitai/features/splash/splash_page.dart';
+import 'package:fitai/features/onboarding/onboarding/onboarding_initial_params.dart';
+import 'package:fitai/features/onboarding/onboarding/onboarding_page.dart';
+import 'package:fitai/features/home/home/home_initial_params.dart';
+import 'package:fitai/features/home/home/home_page.dart';
+import 'package:fitai/features/workouts/workout_overview/workout_overview_initial_params.dart';
+import 'package:fitai/features/workouts/workout_overview/workout_overview_page.dart';
+import 'package:fitai/features/onboarding/first_open/first_open_initial_params.dart';
+import 'package:fitai/features/onboarding/first_open/first_open_page.dart';
+import 'package:fitai/features/auth/auth_entry/auth_entry_initial_params.dart';
+import 'package:fitai/features/auth/auth_entry/auth_entry_page.dart';
+
+GoRouter createAppRouter() => GoRouter(
+  navigatorKey: rootNavigatorKey,
+  initialLocation: SplashRoute.path,
+  routes: [
+    GoRoute(
+      path: SplashRoute.path,
+      name: SplashRoute.name,
+      builder: (context, state) => SplashPage(
+        initialParams: SplashInitialParams.fromRouteExtra(state.extra),
+      ),
+    ),
+    GoRoute(
+      path: FirstOpenRoute.path,
+      name: FirstOpenRoute.name,
+      builder: (context, state) => FirstOpenPage(
+        initialParams: FirstOpenInitialParams.fromRouteExtra(state.extra),
+      ),
+    ),
+    GoRoute(
+      path: AuthEntryRoute.path,
+      name: AuthEntryRoute.name,
+      builder: (context, state) => AuthEntryPage(
+        initialParams: AuthEntryInitialParams.fromRouteExtra(state.extra),
+      ),
+    ),
+    GoRoute(
+      path: OnboardingRoute.path,
+      name: OnboardingRoute.name,
+      builder: (context, state) => OnboardingPage(
+        initialParams: OnboardingInitialParams.fromRouteExtra(state.extra),
+      ),
+    ),
+    GoRoute(
+      path: HomeRoute.path,
+      name: HomeRoute.name,
+      builder: (context, state) => HomePage(
+        initialParams: HomeInitialParams.fromRouteExtra(state.extra),
+      ),
+    ),
+    GoRoute(
+      path: WorkoutOverviewRoute.path,
+      name: WorkoutOverviewRoute.name,
+      builder: (context, state) => WorkoutOverviewPage(
+        initialParams: WorkoutOverviewInitialParams.fromRouteExtra(state.extra),
+      ),
+    ),
+  ],
+);

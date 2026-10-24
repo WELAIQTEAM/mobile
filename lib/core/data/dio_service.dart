@@ -1,0 +1,186 @@
+import 'package:dartz/dartz.dart';
+import 'package:dio/dio.dart';
+
+import 'package:fitai/core/data/api_services.dart';
+import 'package:fitai/core/data/rest_api_error_response.dart';
+import 'package:fitai/core/utils/either_extensions.dart';
+
+typedef MappingFunc<R> = R Function(dynamic);
+typedef ErrorMappingFunc<E> = E Function(dynamic);
+typedef HttpErrorMappingFunc<E> = E Function(RestApiErrorResponse);
+
+class DioService {
+  DioService({required Dio client, List<Interceptor> interceptors = const []})
+    : _dio = client {
+    _dio.interceptors.addAll(interceptors);
+  }
+
+  final Dio _dio;
+
+  Future<Either<E, R>> get<E, R>({
+    required ApiServices services,
+    required String method,
+    required MappingFunc<R> mappingFunc,
+    required ErrorMappingFunc<E> errorMappingFunc,
+    required HttpErrorMappingFunc<E> httpErrorMappingFunc,
+    Map<String, dynamic> query = const {},
+    Object? data,
+  }) => _request(
+    services: services,
+    method: method,
+    query: query,
+    data: data,
+    mappingFunc: mappingFunc,
+    errorMappingFunc: errorMappingFunc,
+    httpErrorMappingFunc: httpErrorMappingFunc,
+    options: Options(method: 'GET'),
+  );
+
+  Future<Either<E, R>> post<E, R>({
+    required ApiServices services,
+    required String method,
+    required MappingFunc<R> mappingFunc,
+    required ErrorMappingFunc<E> errorMappingFunc,
+    required HttpErrorMappingFunc<E> httpErrorMappingFunc,
+    Map<String, dynamic> query = const {},
+    Object? data,
+    Options? options,
+  }) => _request(
+    services: services,
+    method: method,
+    query: query,
+    data: data,
+    mappingFunc: mappingFunc,
+    errorMappingFunc: errorMappingFunc,
+    httpErrorMappingFunc: httpErrorMappingFunc,
+    options: _withMethod('POST', options),
+  );
+
+  Future<Either<E, R>> patch<E, R>({
+    required ApiServices services,
+    required String method,
+    required MappingFunc<R> mappingFunc,
+    required ErrorMappingFunc<E> errorMappingFunc,
+    required HttpErrorMappingFunc<E> httpErrorMappingFunc,
+    Object? data,
+  }) => _request(
+    services: services,
+    method: method,
+    data: data,
+    mappingFunc: mappingFunc,
+    errorMappingFunc: errorMappingFunc,
+    httpErrorMappingFunc: httpErrorMappingFunc,
+    options: Options(method: 'PATCH'),
+  );
+
+  Future<Either<E, R>> put<E, R>({
+    required ApiServices services,
+    required String method,
+    required MappingFunc<R> mappingFunc,
+    required ErrorMappingFunc<E> errorMappingFunc,
+    required HttpErrorMappingFunc<E> httpErrorMappingFunc,
+    Object? data,
+  }) => _request(
+    services: services,
+    method: method,
+    data: data,
+    mappingFunc: mappingFunc,
+    errorMappingFunc: errorMappingFunc,
+    httpErrorMappingFunc: httpErrorMappingFunc,
+    options: Options(method: 'PUT'),
+  );
+
+  Future<Either<E, R>> delete<E, R>({
+    required ApiServices services,
+    required String method,
+    required MappingFunc<R> mappingFunc,
+    required ErrorMappingFunc<E> errorMappingFunc,
+    required HttpErrorMappingFunc<E> httpErrorMappingFunc,
+    Object? data,
+  }) => _request(
+    services: services,
+    method: method,
+    data: data,
+    mappingFunc: mappingFunc,
+    errorMappingFunc: errorMappingFunc,
+    httpErrorMappingFunc: httpErrorMappingFunc,
+    options: Options(method: 'DELETE'),
+  );
+
+  Future<Either<E, Unit>> download<E>({
+    required ApiServices services,
+    required String method,
+    required String savePath,
+    required ErrorMappingFunc<E> errorMappingFunc,
+    required HttpErrorMappingFunc<E> httpErrorMappingFunc,
+    Map<String, dynamic> query = const {},
+    Object? data,
+  }) async {
+    try {
+      final response = await _dio.download(
+        '${services.endpoint}$method',
+        savePath,
+        data: data,
+        queryParameters: query,
+      );
+      if (_isSuccess(response.statusCode)) return success(unit);
+      return failure(
+        httpErrorMappingFunc(RestApiErrorResponse.fromData(response.data)),
+      );
+    } on DioException catch (error) {
+      return _dioFailure(error, errorMappingFunc, httpErrorMappingFunc);
+    } catch (error) {
+      return failure(errorMappingFunc(error));
+    }
+  }
+
+  Future<Either<E, R>> _request<E, R>({
+    required ApiServices services,
+    required String method,
+    required MappingFunc<R> mappingFunc,
+    required ErrorMappingFunc<E> errorMappingFunc,
+    required HttpErrorMappingFunc<E> httpErrorMappingFunc,
+    required Options options,
+    Map<String, dynamic> query = const {},
+    Object? data,
+  }) async {
+    try {
+      final response = await _dio.request<dynamic>(
+        '${services.endpoint}$method',
+        data: data,
+        queryParameters: query,
+        options: options,
+      );
+      if (_isSuccess(response.statusCode)) {
+        return success(mappingFunc(response.data));
+      }
+      return failure(
+        httpErrorMappingFunc(RestApiErrorResponse.fromData(response.data)),
+      );
+    } on DioException catch (error) {
+      return _dioFailure(error, errorMappingFunc, httpErrorMappingFunc);
+    } catch (error) {
+      return failure(errorMappingFunc(error));
+    }
+  }
+
+  Either<E, R> _dioFailure<E, R>(
+    DioException error,
+    ErrorMappingFunc<E> errorMappingFunc,
+    HttpErrorMappingFunc<E> httpErrorMappingFunc,
+  ) {
+    final response = error.response;
+    if (response != null) {
+      return failure(
+        httpErrorMappingFunc(RestApiErrorResponse.fromData(response.data)),
+      );
+    }
+    return failure(errorMappingFunc(error));
+  }
+
+  bool _isSuccess(int? statusCode) =>
+      statusCode != null && statusCode >= 200 && statusCode < 300;
+
+  Options _withMethod(String method, Options? options) =>
+      (options ?? Options())..method = method;
+}

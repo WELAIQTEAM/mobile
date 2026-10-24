@@ -1,0 +1,12 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Forward local services to Android emulator",
+      "type": "process",
+      "command": "bash",
+      "args": ["${workspaceFolder}/.vscode/forward_local_ports.sh"],
+      "problemMatcher": []
+    }
+  ]
+}
