@@ -9,11 +9,6 @@
       "program": "lib/main.dart",
       "args": [
         "--dart-define=APP_ENV=development",
-        "--dart-define=API_ENDPOINT_DEVELOPMENT=http://localhost:8000/",
-        "--dart-define=LOGTO_ENDPOINT=http://localhost:3001/",
-        "--dart-define=LOGTO_APP_ID=stblbucq7qo4sbbjxtex7",
-        "--dart-define=LOGTO_API_RESOURCE=https://api.fitness.local",
-        "--dart-define=LOGTO_REDIRECT_URI=com.fitai.fitai://callback"
       ]
     },
     {
@@ -25,11 +20,6 @@
       "preLaunchTask": "Forward local services to Android emulator",
       "args": [
         "--dart-define=APP_ENV=development",
-        "--dart-define=API_ENDPOINT_DEVELOPMENT=http://localhost:8000/",
-        "--dart-define=LOGTO_ENDPOINT=http://localhost:3001/",
-        "--dart-define=LOGTO_APP_ID=stblbucq7qo4sbbjxtex7",
-        "--dart-define=LOGTO_API_RESOURCE=https://api.fitness.local",
-        "--dart-define=LOGTO_REDIRECT_URI=com.fitai.fitai://callback"
       ]
     },
     {

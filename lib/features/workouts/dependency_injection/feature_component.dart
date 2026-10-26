@@ -12,8 +12,13 @@ import 'package:fitai/features/workouts/workout_overview/workout_overview_initia
 import 'package:fitai/features/workouts/workout_overview/workout_overview_navigator.dart';
 import 'package:fitai/features/workouts/workout_overview/workout_overview_presentation_view_state.dart';
 import 'package:fitai/features/workouts/workout_overview/workout_overview_view_model.dart';
+import 'package:fitai/features/workouts/workout/workout_initial_params.dart';
+import 'package:fitai/features/workouts/workout/workout_navigator.dart';
+import 'package:fitai/features/workouts/workout/workout_presentation_view_state.dart';
+import 'package:fitai/features/workouts/workout/workout_view_model.dart';
 
 void configureDependencies() {
+  if (getIt.isRegistered<WorkoutRepository>()) return;
   getIt
     ..registerLazySingleton<WorkoutRepository>(
       () => DioWorkoutRepository(getIt()),
@@ -21,29 +26,27 @@ void configureDependencies() {
     ..registerLazySingleton<ExerciseRepository>(
       () => DioExerciseRepository(getIt()),
     )
-    ..registerLazySingleton<ExerciseVideoRepository>(
-      UrlLauncherExerciseVideoRepository.new,
-    )
+    ..registerLazySingleton<ExerciseVideoRepository>(UrlLauncherExerciseVideoRepository.new)
     ..registerFactory<LoadWorkoutOverviewUseCase>(
       () => LoadWorkoutOverviewUseCase(getIt(), getIt()),
     )
-    ..registerFactory<StartWorkoutUseCase>(() => StartWorkoutUseCase(getIt()))
+    ..registerFactory<StartWorkoutUseCase>(
+      () => StartWorkoutUseCase(getIt()),
+    )
     ..registerFactory<OpenExerciseVideoUseCase>(
       () => OpenExerciseVideoUseCase(getIt()),
     )
     ..registerFactory<WorkoutOverviewNavigator>(
       () => WorkoutOverviewNavigator(getIt()),
     )
-    ..registerFactoryParam<
-      WorkoutOverviewViewState,
-      WorkoutOverviewInitialParams,
-      dynamic
-    >((params, _) => WorkoutOverviewPresentationViewState.initial(params))
-    ..registerFactoryParam<
-      WorkoutOverviewViewModel,
-      WorkoutOverviewInitialParams,
-      dynamic
-    >(
+    ..registerFactory<WorkoutNavigator>(() => WorkoutNavigator(getIt()))
+    ..registerFactoryParam<WorkoutOverviewViewState, WorkoutOverviewInitialParams, dynamic>(
+      (params, _) => WorkoutOverviewPresentationViewState.initial(params),
+    )
+    ..registerFactoryParam<WorkoutViewState, WorkoutInitialParams, dynamic>(
+      (params, _) => WorkoutPresentationViewState.initial(params),
+    )
+    ..registerFactoryParam<WorkoutOverviewViewModel, WorkoutOverviewInitialParams, dynamic>(
       (params, _) => WorkoutOverviewViewModel(
         getIt(param1: params),
         params,
@@ -52,5 +55,8 @@ void configureDependencies() {
         getIt(),
         getIt(),
       ),
+    )
+    ..registerFactoryParam<WorkoutViewModel, WorkoutInitialParams, dynamic>(
+      (params, _) => WorkoutViewModel(getIt(param1: params), getIt()),
     );
 }

@@ -1,37 +1,63 @@
 import 'package:equatable/equatable.dart';
-
 import 'package:fitai/core/config/app_environment.dart';
 
-/// API URLs selected at compile time with `--dart-define`.
+/// API and Logto settings selected by `APP_ENV`.
 ///
-/// Empty URLs are allowed until the backend host is configured. Call
-/// [requireApiEndpoint] when creating the HTTP client to report missing config.
+/// API URLs use compile-time defines. Logto defaults are defined per environment
+/// here and can be overridden with environment-specific compile-time defines.
+/// Call [requireApiEndpoint] when creating the HTTP client.
 class ApiEndpoints extends Equatable {
-  const ApiEndpoints({required this.environment, required this.endpoint});
+  const ApiEndpoints({
+    required this.environment,
+    required this.endpoint,
+    required this.logtoEndpoint,
+    required this.logtoAppId,
+    required this.logtoApiResource,
+    required this.logtoRedirectUri,
+  });
 
   factory ApiEndpoints.development({String? endpoint}) => ApiEndpoints(
     environment: AppEnvironment.development,
-    endpoint:
-        endpoint ?? const String.fromEnvironment('API_ENDPOINT_DEVELOPMENT'),
+    endpoint: 'http://10.0.2.2:8000',
+    logtoEndpoint: 'http://10.0.2.2:3001/',
+    logtoAppId: 'stblbucq7qo4sbbjxtex7',
+    logtoApiResource: 'https://api.fitness.local',
+    logtoRedirectUri: 'com.fitai.fitai://callback',
   );
 
   factory ApiEndpoints.staging({String? endpoint}) => ApiEndpoints(
     environment: AppEnvironment.staging,
     endpoint: endpoint ?? const String.fromEnvironment('API_ENDPOINT_STAGING'),
+    logtoEndpoint: const String.fromEnvironment('LOGTO_ENDPOINT_STAGING'),
+    logtoAppId: const String.fromEnvironment('LOGTO_APP_ID_STAGING'),
+    logtoApiResource: const String.fromEnvironment(
+      'LOGTO_API_RESOURCE_STAGING',
+    ),
+    logtoRedirectUri: const String.fromEnvironment(
+      'LOGTO_REDIRECT_URI_STAGING',
+      defaultValue: 'com.fitai.fitai://callback',
+    ),
   );
 
   factory ApiEndpoints.production({String? endpoint}) => ApiEndpoints(
     environment: AppEnvironment.production,
-    endpoint:
-        endpoint ?? const String.fromEnvironment('API_ENDPOINT_PRODUCTION'),
+    endpoint: endpoint ?? const String.fromEnvironment('API_ENDPOINT_PRODUCTION'),
+    logtoEndpoint: const String.fromEnvironment('LOGTO_ENDPOINT_PRODUCTION'),
+    logtoAppId: const String.fromEnvironment('LOGTO_APP_ID_PRODUCTION'),
+    logtoApiResource: const String.fromEnvironment(
+      'LOGTO_API_RESOURCE_PRODUCTION',
+    ),
+    logtoRedirectUri: const String.fromEnvironment(
+      'LOGTO_REDIRECT_URI_PRODUCTION',
+      defaultValue: 'com.fitai.fitai://callback',
+    ),
   );
 
-  factory ApiEndpoints.forEnvironment(AppEnvironment environment) =>
-      switch (environment) {
-        AppEnvironment.development => ApiEndpoints.development(),
-        AppEnvironment.staging => ApiEndpoints.staging(),
-        AppEnvironment.production => ApiEndpoints.production(),
-      };
+  factory ApiEndpoints.forEnvironment(AppEnvironment environment) => switch (environment) {
+    AppEnvironment.development => ApiEndpoints.development(),
+    AppEnvironment.staging => ApiEndpoints.staging(),
+    AppEnvironment.production => ApiEndpoints.production(),
+  };
 
   factory ApiEndpoints.fromBuildEnvironment() {
     const environmentName = String.fromEnvironment(
@@ -45,8 +71,14 @@ class ApiEndpoints extends Equatable {
 
   final AppEnvironment environment;
   final String endpoint;
+  final String logtoEndpoint;
+  final String logtoAppId;
+  final String logtoApiResource;
+  final String logtoRedirectUri;
 
   bool get isConfigured => endpoint.isNotEmpty;
+  bool get isLogtoConfigured =>
+      logtoEndpoint.isNotEmpty && logtoAppId.isNotEmpty && logtoApiResource.isNotEmpty && logtoRedirectUri.isNotEmpty;
 
   String requireApiEndpoint() {
     if (endpoint.isEmpty) {
@@ -63,5 +95,12 @@ class ApiEndpoints extends Equatable {
   }
 
   @override
-  List<Object?> get props => [environment, endpoint];
+  List<Object?> get props => [
+    environment,
+    endpoint,
+    logtoEndpoint,
+    logtoAppId,
+    logtoApiResource,
+    logtoRedirectUri,
+  ];
 }

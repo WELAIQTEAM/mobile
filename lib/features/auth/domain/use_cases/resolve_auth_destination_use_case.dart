@@ -4,6 +4,7 @@ import 'package:fitai/core/utils/either_extensions.dart';
 import 'package:fitai/features/auth/domain/model/auth_destination.dart';
 import 'package:fitai/features/auth/domain/model/auth_failure.dart';
 import 'package:fitai/features/auth/domain/repositories/auth_repository.dart';
+import 'package:fitai/features/profile/domain/model/profile_failure.dart';
 import 'package:fitai/features/profile/domain/repositories/profile_repository.dart';
 
 class ResolveAuthDestinationUseCase {
@@ -17,14 +18,19 @@ class ResolveAuthDestinationUseCase {
         if (subject == null) {
           return Future.value(success<AuthFailure, AuthDestination?>(null));
         }
-        return _profiles
-            .getProfile()
-            .mapFailure((error) => AuthFailure(AuthFailureType.profile, error))
-            .mapSuccess<AuthDestination?>(
-              (profile) => AuthDestination(
-                subject: subject,
-                hasProfile: profile != null,
-              ),
-            );
+        return _profiles.getProfile().then(
+          (result) => result.fold<Either<AuthFailure, AuthDestination?>>(
+            (error) => error.type == ProfileFailureType.notFound
+                ? success<AuthFailure, AuthDestination?>(
+                    AuthDestination(subject: subject, hasProfile: false),
+                  )
+                : failure<AuthFailure, AuthDestination?>(
+                    AuthFailure(AuthFailureType.profile, error),
+                  ),
+            (_) => success<AuthFailure, AuthDestination?>(
+              AuthDestination(subject: subject, hasProfile: true),
+            ),
+          ),
+        );
       });
 }

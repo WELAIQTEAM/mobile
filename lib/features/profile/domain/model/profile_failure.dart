@@ -1,4 +1,4 @@
-enum ProfileFailureType { load }
+enum ProfileFailureType { load, notFound, save }
 
 class ProfileFailure {
   const ProfileFailure(this.type, [this.cause]);

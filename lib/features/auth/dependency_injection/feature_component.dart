@@ -12,7 +12,7 @@ import 'package:fitai/features/auth/auth_entry/auth_entry_view_model.dart';
 /// Registers authentication infrastructure shared by API repositories.
 void configureDependencies() {
   getIt
-    ..registerLazySingleton<AuthRepository>(LogtoAuthService.new)
+    ..registerLazySingleton<AuthRepository>(() => LogtoAuthService(getIt()))
     ..registerLazySingleton<AuthInterceptor>(
       () => AuthInterceptor(authRepository: getIt()),
     )

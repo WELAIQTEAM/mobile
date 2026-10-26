@@ -10,6 +10,8 @@ import 'package:fitai/features/home/home/home_initial_params.dart';
 import 'package:fitai/features/home/home/home_page.dart';
 import 'package:fitai/features/workouts/workout_overview/workout_overview_initial_params.dart';
 import 'package:fitai/features/workouts/workout_overview/workout_overview_page.dart';
+import 'package:fitai/features/workouts/workout/workout_initial_params.dart';
+import 'package:fitai/features/workouts/workout/workout_page.dart';
 import 'package:fitai/features/onboarding/first_open/first_open_initial_params.dart';
 import 'package:fitai/features/onboarding/first_open/first_open_page.dart';
 import 'package:fitai/features/auth/auth_entry/auth_entry_initial_params.dart';
@@ -59,6 +61,13 @@ GoRouter createAppRouter() => GoRouter(
       name: WorkoutOverviewRoute.name,
       builder: (context, state) => WorkoutOverviewPage(
         initialParams: WorkoutOverviewInitialParams.fromRouteExtra(state.extra),
+      ),
+    ),
+    GoRoute(
+      path: WorkoutRoute.path,
+      name: WorkoutRoute.name,
+      builder: (context, state) => WorkoutPage(
+        initialParams: WorkoutInitialParams.fromRouteExtra(state.extra),
       ),
     ),
   ],

@@ -1,4 +1,4 @@
-enum OnboardingFailureType { readAnswers, saveAnswers }
+enum OnboardingFailureType { readAnswers, saveAnswers, saveProfile }
 
 class OnboardingFailure {
   const OnboardingFailure(this.type, [this.cause]);

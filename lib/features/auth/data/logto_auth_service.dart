@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:logto_dart_sdk/logto_dart_sdk.dart';
 
+import 'package:fitai/core/data/api_endpoints.dart';
 import 'package:fitai/core/data/repository_result.dart';
 import 'package:fitai/core/utils/either_extensions.dart';
 import 'package:fitai/features/auth/domain/model/auth_failure.dart';
@@ -8,32 +9,25 @@ import 'package:fitai/features/auth/domain/repositories/auth_repository.dart';
 
 /// Logto owns its refresh token in secure SDK storage.
 class LogtoAuthService implements AuthRepository {
-  LogtoAuthService();
+  LogtoAuthService(this._endpoints);
 
-  static const endpoint = String.fromEnvironment('LOGTO_ENDPOINT');
-  static const appId = String.fromEnvironment('LOGTO_APP_ID');
-  static const apiResource = String.fromEnvironment('LOGTO_API_RESOURCE');
-  static const redirectUri = String.fromEnvironment(
-    'LOGTO_REDIRECT_URI',
-    defaultValue: 'com.fitai.fitai://callback',
-  );
+  final ApiEndpoints _endpoints;
 
   LogtoClient? _client;
   @override
-  bool get isConfigured =>
-      endpoint.isNotEmpty && appId.isNotEmpty && apiResource.isNotEmpty;
+  bool get isConfigured => _endpoints.isLogtoConfigured;
 
   LogtoClient get _configuredClient {
     if (!isConfigured) {
       throw StateError(
-        'Set LOGTO_ENDPOINT, LOGTO_APP_ID and LOGTO_API_RESOURCE dart defines.',
+        'Configure Logto for ${_endpoints.environment.name} in ApiEndpoints.',
       );
     }
     return _client ??= LogtoClient(
       config: LogtoConfig(
-        endpoint: endpoint,
-        appId: appId,
-        resources: [apiResource],
+        endpoint: _endpoints.logtoEndpoint,
+        appId: _endpoints.logtoAppId,
+        resources: [_endpoints.logtoApiResource],
       ),
       storageProvider: SecureStorageStrategy(),
     );
@@ -61,7 +55,7 @@ class LogtoAuthService implements AuthRepository {
     }
     return captureRepository<AuthFailure, Unit>(() async {
       await _configuredClient.signIn(
-        redirectUri,
+        _endpoints.logtoRedirectUri,
         firstScreen: register ? FirstScreen.register : FirstScreen.signIn,
       );
       return unit;
@@ -76,7 +70,7 @@ class LogtoAuthService implements AuthRepository {
     if (session.getSuccess() == null) return success(null);
     return captureRepository<AuthFailure, String?>(() async {
       final token = await _configuredClient.getAccessToken(
-        resource: apiResource,
+        resource: _endpoints.logtoApiResource,
       );
       return _requireApiJwt(token?.token);
     }, (error) => AuthFailure(AuthFailureType.accessToken, error));

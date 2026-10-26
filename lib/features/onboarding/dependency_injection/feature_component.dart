@@ -34,7 +34,7 @@ void configureDependencies() {
       () => LoadOnboardingAnswersUseCase(getIt()),
     )
     ..registerFactory<FinishOnboardingUseCase>(
-      () => FinishOnboardingUseCase(getIt()),
+      () => FinishOnboardingUseCase(getIt(), getIt()),
     )
     ..registerFactory<FirstOpenNavigator>(() => FirstOpenNavigator(getIt()))
     ..registerFactory<OnboardingNavigator>(() => OnboardingNavigator(getIt()))

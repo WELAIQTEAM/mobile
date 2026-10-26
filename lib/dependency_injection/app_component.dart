@@ -1,8 +1,10 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:fitai/core/data/api_endpoints.dart';
+import 'package:fitai/core/data/debug_http_interceptor.dart';
 import 'package:fitai/core/data/dio_service.dart';
 import 'package:fitai/core/dependency_injection/core_component.dart';
 import 'package:fitai/core/dependency_injection/get_it.dart';
@@ -37,7 +39,10 @@ void configureDependencies({
   getIt.registerLazySingleton<DioService>(
     () => DioService(
       client: getIt<Dio>(),
-      interceptors: [getIt<AuthInterceptor>()],
+      interceptors: [
+        if (kDebugMode) const DebugHttpInterceptor(),
+        getIt<AuthInterceptor>(),
+      ],
     ),
   );
   profile.configureDependencies();

@@ -22,7 +22,6 @@ class LoadHomeUseCase {
     if (profileFailure != null) {
       return failure(HomeFailure(HomeFailureType.profile, profileFailure));
     }
-    final userName = profileResult.getSuccess()?.displayName ?? '';
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final upcomingResult = await _workouts.list(
@@ -63,7 +62,7 @@ class LoadHomeUseCase {
     }
     return success(
       HomeContent(
-        userName: userName,
+        userName: '',
         workouts: List.unmodifiable(workouts),
         upcomingWorkouts: List.unmodifiable(upcoming),
         lastWorkout: last,

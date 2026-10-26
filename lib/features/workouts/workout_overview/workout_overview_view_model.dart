@@ -73,6 +73,11 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
     await _startWorkout
         .execute(workout)
         .doOn(
+          success: (startedWorkout) {
+            if (!isClosed) {
+              _navigator.openWorkout(startedWorkout.title, _current.exercises);
+            }
+          },
           fail: (failure) {
             if (!isClosed) _navigator.showError(failure.displayableError());
           },
@@ -80,6 +85,13 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
         .observeStatusChanges((result) {
           if (!isClosed) emit(_current.copyWith(startResult: result));
         });
+  }
+
+  void openActiveWorkout() {
+    final workout = _current.workout;
+    if (workout != null) {
+      _navigator.openWorkout(workout.title, _current.exercises);
+    }
   }
 
   void navigateBack() => _navigator.close();

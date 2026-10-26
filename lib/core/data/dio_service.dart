@@ -125,7 +125,12 @@ class DioService {
       );
       if (_isSuccess(response.statusCode)) return success(unit);
       return failure(
-        httpErrorMappingFunc(RestApiErrorResponse.fromData(response.data)),
+        httpErrorMappingFunc(
+          RestApiErrorResponse.fromData(
+            response.data,
+            statusCode: response.statusCode,
+          ),
+        ),
       );
     } on DioException catch (error) {
       return _dioFailure(error, errorMappingFunc, httpErrorMappingFunc);
@@ -155,7 +160,12 @@ class DioService {
         return success(mappingFunc(response.data));
       }
       return failure(
-        httpErrorMappingFunc(RestApiErrorResponse.fromData(response.data)),
+        httpErrorMappingFunc(
+          RestApiErrorResponse.fromData(
+            response.data,
+            statusCode: response.statusCode,
+          ),
+        ),
       );
     } on DioException catch (error) {
       return _dioFailure(error, errorMappingFunc, httpErrorMappingFunc);
@@ -172,7 +182,12 @@ class DioService {
     final response = error.response;
     if (response != null) {
       return failure(
-        httpErrorMappingFunc(RestApiErrorResponse.fromData(response.data)),
+        httpErrorMappingFunc(
+          RestApiErrorResponse.fromData(
+            response.data,
+            statusCode: response.statusCode,
+          ),
+        ),
       );
     }
     return failure(errorMappingFunc(error));

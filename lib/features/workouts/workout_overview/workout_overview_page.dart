@@ -1,5 +1,3 @@
-import 'package:flutter/material.dart';
-
 import 'package:fitai/core/presentation/fit_theme.dart';
 import 'package:fitai/core/presentation/fit_widgets.dart';
 import 'package:fitai/core/utils/mvp_extensions.dart';
@@ -8,6 +6,7 @@ import 'package:fitai/features/workouts/domain/model/workout_overview_content.da
 import 'package:fitai/features/workouts/workout_overview/workout_overview_initial_params.dart';
 import 'package:fitai/features/workouts/workout_overview/workout_overview_presentation_view_state.dart';
 import 'package:fitai/features/workouts/workout_overview/workout_overview_view_model.dart';
+import 'package:flutter/material.dart';
 
 class WorkoutOverviewPage extends StatefulWidget with HasInitialParams {
   const WorkoutOverviewPage({super.key, required this.initialParams});
@@ -20,16 +19,10 @@ class WorkoutOverviewPage extends StatefulWidget with HasInitialParams {
 }
 
 class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
-    with
-        ViewModelStateMixinAuto<
-          WorkoutOverviewViewState,
-          WorkoutOverviewViewModel,
-          WorkoutOverviewPage
-        > {
+    with ViewModelStateMixinAuto<WorkoutOverviewViewState, WorkoutOverviewViewModel, WorkoutOverviewPage> {
   @override
   Widget build(BuildContext context) => stateListener(
-    listenWhen: (previous, current) =>
-        previous.selectedExercise == null && current.selectedExercise != null,
+    listenWhen: (previous, current) => previous.selectedExercise == null && current.selectedExercise != null,
     listener: (context, state) => _showExerciseSheet(),
     child: Scaffold(
       appBar: AppBar(
@@ -42,8 +35,9 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
       body: SafeArea(
         child: stateObserver(
           builder: (context, state) {
-            if (state.isLoading)
+            if (state.isLoading) {
               return const Center(child: CircularProgressIndicator());
+            }
             final workout = state.workout;
             if (workout == null)
               return Center(
@@ -152,15 +146,18 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
                   ),
                   const SizedBox(height: 22),
                   FilledButton(
-                    onPressed:
-                        workout.status == 'scheduled' && !state.isStarting
+                    onPressed: state.isStarting
+                        ? null
+                        : workout.status == 'scheduled'
                         ? viewModel.start
+                        : workout.status == 'in_progress'
+                        ? viewModel.openActiveWorkout
                         : null,
                     child: Text(
                       state.isStarting
                           ? 'Начинаем…'
                           : workout.status == 'in_progress'
-                          ? 'Тренировка начата'
+                          ? 'Продолжить тренировку'
                           : workout.status == 'finished'
                           ? 'Тренировка завершена'
                           : 'Начать тренировку',
@@ -265,9 +262,7 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
                           left: 12,
                           child: Chip(
                             label: Text(
-                              item.exercise.videoUrl == null
-                                  ? 'Техника упражнения'
-                                  : 'Видео техники',
+                              item.exercise.videoUrl == null ? 'Техника упражнения' : 'Видео техники',
                             ),
                             backgroundColor: FitColors.background,
                           ),
@@ -276,9 +271,7 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
                           Positioned.fill(
                             child: Center(
                               child: IconButton.filled(
-                                onPressed: state.isOpeningVideo
-                                    ? null
-                                    : viewModel.openExerciseVideo,
+                                onPressed: state.isOpeningVideo ? null : viewModel.openExerciseVideo,
                                 icon: state.isOpeningVideo
                                     ? const SizedBox(
                                         width: 24,
@@ -358,11 +351,7 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
                       ),
                     ],
                   ),
-                  for (
-                    var index = 0;
-                    index < item.planned.workingSets.length;
-                    index++
-                  )
+                  for (var index = 0; index < item.planned.workingSets.length; index++)
                     _setRow(index + 1, item.planned.workingSets[index]),
                 ],
               );
@@ -413,8 +402,7 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
           : '${set.minReps}–${set.maxReps}';
       parts.add('$range повт.');
     }
-    if (set.targetDurationSec != null)
-      parts.add('${set.targetDurationSec} сек');
+    if (set.targetDurationSec != null) parts.add('${set.targetDurationSec} сек');
     if (set.targetDistanceM != null) parts.add('${set.targetDistanceM} м');
     return parts.isEmpty ? 'По самочувствию' : parts.join(' · ');
   }

@@ -27,3 +27,8 @@ abstract final class WorkoutOverviewRoute {
   static const path = '/workout';
   static const name = 'workout-overview';
 }
+
+abstract final class WorkoutRoute {
+  static const path = '/workout/session';
+  static const name = 'workout-session';
+}

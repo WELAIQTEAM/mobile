@@ -7,8 +7,12 @@ application uses `http://localhost:3001/`, app ID
 `stblbucq7qo4sbbjxtex7`, and redirect URI `com.fitai.fitai://callback`.
 Its API resource is `https://api.fitness.local`, matching the backend's
 `LOGTO_AUDIENCE`. Register that exact API resource in the local Logto console.
-These values are set in the two local debug launch configurations in
-`.vscode/launch.json`.
+Logto settings for each environment are centralized in
+`lib/core/data/api_endpoints.dart`. The local debug launch configurations in
+`.vscode/launch.json` select `APP_ENV=development` and set the backend API URL.
+Staging and production Logto endpoint, app ID, and API resource are empty until
+configured for those environments. Optional `LOGTO_*_<ENVIRONMENT>` dart defines
+can override the values in `ApiEndpoints` at build time.
 
 - Choose **Debug iOS Simulator (local services)** for the iOS simulator.
 - Choose **Debug Android (local services)** for an Android emulator. Its launch
@@ -17,10 +21,11 @@ These values are set in the two local debug launch configurations in
   `bash .vscode/forward_local_ports.sh` before starting the app; VS Code's
   `preLaunchTask` does not run for those launch methods.
 
-For a physical device, supply a reachable HTTPS Logto URL through
-`LOGTO_ENDPOINT`. Keep `LOGTO_REDIRECT_URI` equal to the URI configured for the
-Logto application. For a physical device, also provide a reachable backend
-URL through `API_ENDPOINT_DEVELOPMENT`.
+For a physical device, provide a reachable HTTPS Logto URL through
+`LOGTO_ENDPOINT_DEVELOPMENT` or change its default in `ApiEndpoints`. Keep
+`LOGTO_REDIRECT_URI_DEVELOPMENT` equal to the URI configured for the Logto
+application. Also provide a reachable backend URL through
+`API_ENDPOINT_DEVELOPMENT`.
 
 A new Flutter project.
 

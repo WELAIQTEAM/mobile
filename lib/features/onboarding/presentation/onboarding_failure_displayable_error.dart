@@ -9,6 +9,8 @@ extension OnboardingFailureDisplayableError on OnboardingFailure {
         'Не удалось загрузить ответы анкеты.',
       OnboardingFailureType.saveAnswers =>
         'Не удалось сохранить ответы. Попробуйте снова.',
+      OnboardingFailureType.saveProfile =>
+        'Не удалось создать профиль. Попробуйте снова.',
     },
   );
 }
