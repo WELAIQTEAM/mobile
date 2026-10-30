@@ -2,6 +2,8 @@ import 'package:fitai/core/presentation/fit_theme.dart';
 import 'package:fitai/core/presentation/fit_widgets.dart';
 import 'package:fitai/core/utils/mvp_extensions.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
+import 'package:fitai/features/workouts/domain/model/planned_exercise.dart';
+import 'package:fitai/features/workouts/domain/model/planned_set.dart';
 import 'package:fitai/features/workouts/domain/model/workout_overview_content.dart';
 import 'package:fitai/features/workouts/workout_overview/workout_overview_initial_params.dart';
 import 'package:fitai/features/workouts/workout_overview/workout_overview_presentation_view_state.dart';

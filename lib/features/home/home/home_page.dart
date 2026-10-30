@@ -4,7 +4,7 @@ import 'package:fitai/core/utils/mvp_extensions.dart';
 import 'package:fitai/features/home/home/home_initial_params.dart';
 import 'package:fitai/features/home/home/home_presentation_view_state.dart';
 import 'package:fitai/features/home/home/home_view_model.dart';
-import 'package:fitai/features/workouts/domain/model/workout.dart';
+import 'package:fitai/features/workouts/domain/model/workout_summary.dart';
 import 'package:flutter/material.dart';
 
 class HomePage extends StatefulWidget with HasInitialParams {

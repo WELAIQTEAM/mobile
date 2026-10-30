@@ -1,3 +1,8 @@
+import 'package:fitai/features/catalog/domain/model/failures/get_catalog_exercise_alternatives_failure.dart';
+import 'package:fitai/features/catalog/domain/model/failures/get_catalog_exercises_failure.dart';
+import 'package:fitai/features/catalog/domain/model/failures/get_catalog_categories_failure.dart';
+import 'package:fitai/features/catalog/domain/model/failures/get_catalog_muscles_failure.dart';
+import 'package:fitai/features/catalog/domain/model/failures/get_catalog_exercise_failure.dart';
 import 'package:fitai/features/workouts/data/mappers/exercise_json_mapper.dart';
 import 'package:fitai/features/workouts/domain/model/exercise.dart';
 import 'package:dartz/dartz.dart';
@@ -16,34 +21,39 @@ class DioCatalogRepository implements CatalogRepository {
   final DioService _api;
 
   @override
-  Future<Either<dynamic, Exercise>> exercise(String exerciseId) => _api.get(
+  Future<Either<GetCatalogExerciseFailure, Exercise>> exercise(
+    String exerciseId,
+  ) => _api.get(
     services: ApiServices.exercises,
     method: '/${Uri.encodeComponent(exerciseId)}',
     mappingFunc: ExerciseJsonMapper.exercise,
-    errorMappingFunc: (error) => error,
-    httpErrorMappingFunc: (error) => error,
+    errorMappingFunc: GetCatalogExerciseFailure.unknown,
+    httpErrorMappingFunc: GetCatalogExerciseFailure.unknown,
   );
 
   @override
-  Future<Either<dynamic, List<CatalogMuscle>>> muscles() => _api.get(
-    services: ApiServices.catalog,
-    method: '/muscles',
-    mappingFunc: CatalogMuscleJsonMapper.mapList,
-    errorMappingFunc: (error) => error,
-    httpErrorMappingFunc: (error) => error,
-  );
+  Future<Either<GetCatalogMusclesFailure, List<CatalogMuscle>>> muscles() =>
+      _api.get(
+        services: ApiServices.catalog,
+        method: '/muscles',
+        mappingFunc: CatalogMuscleJsonMapper.mapList,
+        errorMappingFunc: GetCatalogMusclesFailure.unknown,
+        httpErrorMappingFunc: GetCatalogMusclesFailure.unknown,
+      );
 
   @override
-  Future<Either<dynamic, List<CatalogCategory>>> categories() => _api.get(
+  Future<Either<GetCatalogCategoriesFailure, List<CatalogCategory>>>
+  categories() => _api.get(
     services: ApiServices.catalog,
     method: '/exercise-categories',
     mappingFunc: CatalogCategoryJsonMapper.mapList,
-    errorMappingFunc: (error) => error,
-    httpErrorMappingFunc: (error) => error,
+    errorMappingFunc: GetCatalogCategoriesFailure.unknown,
+    httpErrorMappingFunc: GetCatalogCategoriesFailure.unknown,
   );
 
   @override
-  Future<Either<dynamic, List<CatalogExerciseSummary>>> exercises({
+  Future<Either<GetCatalogExercisesFailure, List<CatalogExerciseSummary>>>
+  exercises({
     String? query,
     int? categoryId,
     int? muscleId,
@@ -62,19 +72,24 @@ class DioCatalogRepository implements CatalogRepository {
       offset: offset,
     ),
     mappingFunc: CatalogExerciseSummaryJsonMapper.mapList,
-    errorMappingFunc: (error) => error,
-    httpErrorMappingFunc: (error) => error,
+    errorMappingFunc: GetCatalogExercisesFailure.unknown,
+    httpErrorMappingFunc: GetCatalogExercisesFailure.unknown,
   );
 
   @override
-  Future<Either<dynamic, List<CatalogExerciseAlternative>>> alternatives(
+  Future<
+    Either<
+      GetCatalogExerciseAlternativesFailure,
+      List<CatalogExerciseAlternative>
+    >
+  >
+  alternatives(
     String exerciseId,
   ) => _api.get(
     services: ApiServices.exercises,
     method: '/${Uri.encodeComponent(exerciseId)}/alternatives',
     mappingFunc: CatalogExerciseAlternativeJsonMapper.mapList,
-    errorMappingFunc: (error) => error,
-    httpErrorMappingFunc: (error) => error,
+    errorMappingFunc: GetCatalogExerciseAlternativesFailure.unknown,
+    httpErrorMappingFunc: GetCatalogExerciseAlternativesFailure.unknown,
   );
-
 }

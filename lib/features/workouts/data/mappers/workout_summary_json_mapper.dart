@@ -1,5 +1,5 @@
 import 'package:fitai/core/data/json_values.dart';
-import 'package:fitai/features/workouts/domain/model/workout.dart';
+import 'package:fitai/features/workouts/domain/model/workout_summary.dart';
 
 class WorkoutSummaryJsonMapper {
   const WorkoutSummaryJsonMapper._();

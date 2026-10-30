@@ -6,6 +6,7 @@ import 'package:fitai/features/home/domain/model/home_content.dart';
 import 'package:fitai/features/home/domain/model/home_failure.dart';
 import 'package:fitai/features/home/home/home_initial_params.dart';
 import 'package:fitai/features/workouts/domain/model/exercise.dart';
+import 'package:fitai/features/workouts/domain/model/workout_summary.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
 
 abstract class HomeViewState {

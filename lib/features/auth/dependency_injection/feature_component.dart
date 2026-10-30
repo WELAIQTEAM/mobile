@@ -1,3 +1,6 @@
+import 'package:fitai/features/auth/domain/use_cases/get_current_subject_use_case.dart';
+import 'package:fitai/features/auth/domain/use_cases/authenticate_use_case.dart';
+import 'package:fitai/features/auth/domain/use_cases/get_access_token_use_case.dart';
 import 'package:fitai/core/dependency_injection/get_it.dart';
 import 'package:fitai/features/auth/data/auth_interceptor.dart';
 import 'package:fitai/features/auth/data/logto_auth_service.dart';
@@ -11,6 +14,22 @@ import 'package:fitai/features/auth/auth_entry/auth_entry_view_model.dart';
 
 /// Registers authentication infrastructure shared by API repositories.
 void configureDependencies() {
+  if (!getIt.isRegistered<GetCurrentSubjectUseCase>()) {
+    getIt.registerFactory<GetCurrentSubjectUseCase>(
+      () => GetCurrentSubjectUseCase(getIt()),
+    );
+  }
+  if (!getIt.isRegistered<AuthenticateUseCase>()) {
+    getIt.registerFactory<AuthenticateUseCase>(
+      () => AuthenticateUseCase(getIt()),
+    );
+  }
+  if (!getIt.isRegistered<GetAccessTokenUseCase>()) {
+    getIt.registerFactory<GetAccessTokenUseCase>(
+      () => GetAccessTokenUseCase(getIt()),
+    );
+  }
+  if (getIt.isRegistered<AuthRepository>()) return;
   getIt
     ..registerLazySingleton<AuthRepository>(() => LogtoAuthService(getIt()))
     ..registerLazySingleton<AuthInterceptor>(

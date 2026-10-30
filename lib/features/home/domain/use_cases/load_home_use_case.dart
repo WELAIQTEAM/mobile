@@ -5,6 +5,7 @@ import 'package:fitai/features/home/domain/model/home_content.dart';
 import 'package:fitai/features/home/domain/model/home_failure.dart';
 import 'package:fitai/features/profile/domain/repositories/profile_repository.dart';
 import 'package:fitai/features/workouts/domain/model/exercise.dart';
+import 'package:fitai/features/workouts/domain/model/workout_summary.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:fitai/features/workouts/domain/repositories/exercise_repository.dart';
 import 'package:fitai/features/workouts/domain/repositories/workout_repository.dart';

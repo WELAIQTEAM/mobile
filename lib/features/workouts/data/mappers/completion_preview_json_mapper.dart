@@ -1,6 +1,6 @@
 import 'package:fitai/core/data/json_values.dart';
 import 'package:fitai/features/workouts/data/mappers/pending_set_json_mapper.dart';
-import 'package:fitai/features/workouts/domain/model/workout.dart';
+import 'package:fitai/features/workouts/domain/model/completion_preview.dart';
 
 class CompletionPreviewJsonMapper {
   const CompletionPreviewJsonMapper._();

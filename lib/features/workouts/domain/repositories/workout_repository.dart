@@ -1,7 +1,20 @@
+import 'package:fitai/features/workouts/domain/model/failures/get_workout_completion_preview_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/change_selected_workout_exercise_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/cancel_workout_exercise_selection_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/correct_skipped_workout_exercise_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/skip_workout_exercise_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/update_workout_execution_notes_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/correct_workout_finish_time_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/replace_workout_plan_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/delete_workout_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/update_workout_metadata_failure.dart';
 import 'package:fitai/features/workouts/domain/model/workout_inputs.dart';
 import 'package:dartz/dartz.dart';
 
+import 'package:fitai/features/workouts/domain/model/workout_summary.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
+import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
+import 'package:fitai/features/workouts/domain/model/completion_preview.dart';
 import 'package:fitai/features/workouts/domain/model/workout_failure.dart';
 
 abstract class WorkoutRepository {
@@ -61,48 +74,55 @@ abstract class WorkoutRepository {
     required List<String> skippedPlannedExerciseIds,
     required List<String> skippedPlannedSetIds,
   });
-  Future<Either<dynamic, Workout>> updateMetadata({
+  Future<Either<UpdateWorkoutMetadataFailure, Workout>> updateMetadata({
     required String workoutId,
     required String title,
     required DateTime scheduledDate,
     String? notes,
   });
-  Future<Either<dynamic, Unit>> delete({required String workoutId});
-  Future<Either<dynamic, Workout>> replacePlan({
+  Future<Either<DeleteWorkoutFailure, Unit>> delete({
+    required String workoutId,
+  });
+  Future<Either<ReplaceWorkoutPlanFailure, Workout>> replacePlan({
     required String workoutId,
     required List<PlannedExerciseInput> exercises,
   });
-  Future<Either<dynamic, Workout>> correctFinishTime({
+  Future<Either<CorrectWorkoutFinishTimeFailure, Workout>> correctFinishTime({
     required String workoutId,
     required int finishedAtMs,
   });
-  Future<Either<dynamic, String>> updateExecutionNotes({
+  Future<Either<UpdateWorkoutExecutionNotesFailure, String>>
+  updateExecutionNotes({
     required String workoutId,
     required String executionId,
     required String? notes,
   });
-  Future<Either<dynamic, String>> skipExercise({
+  Future<Either<SkipWorkoutExerciseFailure, String>> skipExercise({
     required String workoutId,
     required String plannedExerciseId,
   });
-  Future<Either<dynamic, Workout>> correctSkippedExercise({
+  Future<Either<CorrectSkippedWorkoutExerciseFailure, Workout>>
+  correctSkippedExercise({
     required String workoutId,
     required String executionId,
     required String actualExerciseId,
     required List<SetExecutionInput> sets,
     String? notes,
   });
-  Future<Either<dynamic, Unit>> cancelExerciseSelection({
+  Future<Either<CancelWorkoutExerciseSelectionFailure, Unit>>
+  cancelExerciseSelection({
     required String workoutId,
     required String executionId,
   });
-  Future<Either<dynamic, String>> changeSelectedExercise({
+  Future<Either<ChangeSelectedWorkoutExerciseFailure, String>>
+  changeSelectedExercise({
     required String workoutId,
     required String executionId,
     required String actualExerciseId,
     String? notes,
   });
-  Future<Either<dynamic, CompletionPreview>> completionPreview({
+  Future<Either<GetWorkoutCompletionPreviewFailure, CompletionPreview>>
+  completionPreview({
     required String workoutId,
   });
 }

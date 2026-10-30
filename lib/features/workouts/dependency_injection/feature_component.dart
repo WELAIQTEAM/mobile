@@ -1,3 +1,26 @@
+import 'package:fitai/features/workouts/domain/use_cases/log_workout_set_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/resolve_workout_progress_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/open_exercise_video_url_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/get_exercise_by_id_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/list_workouts_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/get_workout_by_id_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/create_workout_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/start_workout_by_id_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/select_workout_exercise_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/record_workout_set_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/update_workout_set_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/delete_workout_set_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/finish_workout_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/update_workout_metadata_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/delete_workout_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/replace_workout_plan_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/correct_workout_finish_time_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/update_workout_execution_notes_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/skip_workout_exercise_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/correct_skipped_workout_exercise_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/cancel_workout_exercise_selection_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/change_selected_workout_exercise_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/get_workout_completion_preview_use_case.dart';
 import 'package:fitai/core/dependency_injection/get_it.dart';
 import 'package:fitai/features/workouts/data/dio_exercise_repository.dart';
 import 'package:fitai/features/workouts/data/dio_workout_repository.dart';
@@ -18,6 +41,121 @@ import 'package:fitai/features/workouts/workout/workout_presentation_view_state.
 import 'package:fitai/features/workouts/workout/workout_view_model.dart';
 
 void configureDependencies() {
+  if (!getIt.isRegistered<LogWorkoutSetUseCase>()) {
+    getIt.registerFactory<LogWorkoutSetUseCase>(
+      () => LogWorkoutSetUseCase(getIt()),
+    );
+  }
+  if (!getIt.isRegistered<ResolveWorkoutProgressUseCase>()) {
+    getIt.registerFactory<ResolveWorkoutProgressUseCase>(
+      ResolveWorkoutProgressUseCase.new,
+    );
+  }
+  if (!getIt.isRegistered<OpenExerciseVideoUrlUseCase>()) {
+    getIt.registerFactory<OpenExerciseVideoUrlUseCase>(
+      () => OpenExerciseVideoUrlUseCase(getIt()),
+    );
+  }
+  if (!getIt.isRegistered<GetExerciseByIdUseCase>()) {
+    getIt.registerFactory<GetExerciseByIdUseCase>(
+      () => GetExerciseByIdUseCase(getIt()),
+    );
+  }
+  if (!getIt.isRegistered<ListWorkoutsUseCase>()) {
+    getIt.registerFactory<ListWorkoutsUseCase>(
+      () => ListWorkoutsUseCase(getIt()),
+    );
+  }
+  if (!getIt.isRegistered<GetWorkoutByIdUseCase>()) {
+    getIt.registerFactory<GetWorkoutByIdUseCase>(
+      () => GetWorkoutByIdUseCase(getIt()),
+    );
+  }
+  if (!getIt.isRegistered<CreateWorkoutUseCase>()) {
+    getIt.registerFactory<CreateWorkoutUseCase>(
+      () => CreateWorkoutUseCase(getIt()),
+    );
+  }
+  if (!getIt.isRegistered<StartWorkoutByIdUseCase>()) {
+    getIt.registerFactory<StartWorkoutByIdUseCase>(
+      () => StartWorkoutByIdUseCase(getIt()),
+    );
+  }
+  if (!getIt.isRegistered<SelectWorkoutExerciseUseCase>()) {
+    getIt.registerFactory<SelectWorkoutExerciseUseCase>(
+      () => SelectWorkoutExerciseUseCase(getIt()),
+    );
+  }
+  if (!getIt.isRegistered<RecordWorkoutSetUseCase>()) {
+    getIt.registerFactory<RecordWorkoutSetUseCase>(
+      () => RecordWorkoutSetUseCase(getIt()),
+    );
+  }
+  if (!getIt.isRegistered<UpdateWorkoutSetUseCase>()) {
+    getIt.registerFactory<UpdateWorkoutSetUseCase>(
+      () => UpdateWorkoutSetUseCase(getIt()),
+    );
+  }
+  if (!getIt.isRegistered<DeleteWorkoutSetUseCase>()) {
+    getIt.registerFactory<DeleteWorkoutSetUseCase>(
+      () => DeleteWorkoutSetUseCase(getIt()),
+    );
+  }
+  if (!getIt.isRegistered<FinishWorkoutUseCase>()) {
+    getIt.registerFactory<FinishWorkoutUseCase>(
+      () => FinishWorkoutUseCase(getIt()),
+    );
+  }
+  if (!getIt.isRegistered<UpdateWorkoutMetadataUseCase>()) {
+    getIt.registerFactory<UpdateWorkoutMetadataUseCase>(
+      () => UpdateWorkoutMetadataUseCase(getIt()),
+    );
+  }
+  if (!getIt.isRegistered<DeleteWorkoutUseCase>()) {
+    getIt.registerFactory<DeleteWorkoutUseCase>(
+      () => DeleteWorkoutUseCase(getIt()),
+    );
+  }
+  if (!getIt.isRegistered<ReplaceWorkoutPlanUseCase>()) {
+    getIt.registerFactory<ReplaceWorkoutPlanUseCase>(
+      () => ReplaceWorkoutPlanUseCase(getIt()),
+    );
+  }
+  if (!getIt.isRegistered<CorrectWorkoutFinishTimeUseCase>()) {
+    getIt.registerFactory<CorrectWorkoutFinishTimeUseCase>(
+      () => CorrectWorkoutFinishTimeUseCase(getIt()),
+    );
+  }
+  if (!getIt.isRegistered<UpdateWorkoutExecutionNotesUseCase>()) {
+    getIt.registerFactory<UpdateWorkoutExecutionNotesUseCase>(
+      () => UpdateWorkoutExecutionNotesUseCase(getIt()),
+    );
+  }
+  if (!getIt.isRegistered<SkipWorkoutExerciseUseCase>()) {
+    getIt.registerFactory<SkipWorkoutExerciseUseCase>(
+      () => SkipWorkoutExerciseUseCase(getIt()),
+    );
+  }
+  if (!getIt.isRegistered<CorrectSkippedWorkoutExerciseUseCase>()) {
+    getIt.registerFactory<CorrectSkippedWorkoutExerciseUseCase>(
+      () => CorrectSkippedWorkoutExerciseUseCase(getIt()),
+    );
+  }
+  if (!getIt.isRegistered<CancelWorkoutExerciseSelectionUseCase>()) {
+    getIt.registerFactory<CancelWorkoutExerciseSelectionUseCase>(
+      () => CancelWorkoutExerciseSelectionUseCase(getIt()),
+    );
+  }
+  if (!getIt.isRegistered<ChangeSelectedWorkoutExerciseUseCase>()) {
+    getIt.registerFactory<ChangeSelectedWorkoutExerciseUseCase>(
+      () => ChangeSelectedWorkoutExerciseUseCase(getIt()),
+    );
+  }
+  if (!getIt.isRegistered<GetWorkoutCompletionPreviewUseCase>()) {
+    getIt.registerFactory<GetWorkoutCompletionPreviewUseCase>(
+      () => GetWorkoutCompletionPreviewUseCase(getIt()),
+    );
+  }
   if (getIt.isRegistered<WorkoutRepository>()) return;
   getIt
     ..registerLazySingleton<WorkoutRepository>(
@@ -67,6 +205,14 @@ void configureDependencies() {
       ),
     )
     ..registerFactoryParam<WorkoutViewModel, WorkoutInitialParams, dynamic>(
-      (params, _) => WorkoutViewModel(getIt(param1: params), getIt(), getIt()),
+      (params, _) => WorkoutViewModel(
+        getIt(param1: params),
+        getIt(),
+        getIt(),
+        getIt(),
+        getIt(),
+        getIt(),
+        getIt(),
+      ),
     );
 }

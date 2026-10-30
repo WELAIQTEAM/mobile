@@ -1,5 +1,6 @@
 import 'package:fitai/features/workouts/domain/model/exercise.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
+import 'package:fitai/features/workouts/domain/model/planned_exercise.dart';
 
 class WorkoutExercise {
   const WorkoutExercise(this.planned, this.exercise);

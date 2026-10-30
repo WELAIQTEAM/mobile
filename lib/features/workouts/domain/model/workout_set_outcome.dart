@@ -1,0 +1,1 @@
+enum WorkoutSetOutcome { performed, skipped }

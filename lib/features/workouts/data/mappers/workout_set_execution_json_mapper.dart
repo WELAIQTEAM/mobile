@@ -1,5 +1,6 @@
 import 'package:fitai/core/data/json_values.dart';
-import 'package:fitai/features/workouts/domain/model/workout.dart';
+import 'package:fitai/features/workouts/domain/model/workout_set_execution.dart';
+import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
 
 class WorkoutSetExecutionJsonMapper {
   const WorkoutSetExecutionJsonMapper._();

@@ -1,4 +1,4 @@
-import 'package:fitai/features/workouts/domain/model/workout.dart';
+import 'package:fitai/features/workouts/domain/model/planned_set.dart';
 import 'package:fitai/features/workouts/workout/workout_initial_params.dart';
 
 enum WorkoutPhase { set, rest }
