@@ -99,8 +99,8 @@ class WorkoutExerciseExecution {
   });
 
   final String id;
-  final String plannedExerciseId;
-  final String actualExerciseId;
+  final String? plannedExerciseId;
+  final String? actualExerciseId;
   final String outcome;
   final int? position;
   final String? notes;
@@ -121,9 +121,9 @@ class WorkoutSetExecution {
   });
 
   final String id;
-  final String plannedSetId;
+  final String? plannedSetId;
   final WorkoutSetOutcome outcome;
-  final String kind;
+  final String? kind;
   final int? position;
   final int? repetitions;
   final num? weightKg;
@@ -132,3 +132,16 @@ class WorkoutSetExecution {
 }
 
 enum WorkoutSetOutcome { performed, skipped }
+
+class CompletionPreview {
+  const CompletionPreview({required this.exercises, required this.sets, required this.emptyAdded});
+  final List<String> exercises;
+  final List<PendingSet> sets;
+  final List<String> emptyAdded;
+}
+
+class PendingSet {
+  const PendingSet({required this.exerciseExecutionId, required this.plannedSetId});
+  final String exerciseExecutionId;
+  final String plannedSetId;
+}

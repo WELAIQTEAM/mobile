@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 
 import 'package:fitai/core/data/api_services.dart';
+import 'package:fitai/core/data/jsonable.dart';
 import 'package:fitai/core/data/rest_api_error_response.dart';
 import 'package:fitai/core/utils/either_extensions.dart';
 
@@ -23,8 +24,8 @@ class DioService {
     required MappingFunc<R> mappingFunc,
     required ErrorMappingFunc<E> errorMappingFunc,
     required HttpErrorMappingFunc<E> httpErrorMappingFunc,
-    Map<String, dynamic> query = const {},
-    Object? data,
+    Jsonable? query,
+    Jsonable? data,
   }) => _request(
     services: services,
     method: method,
@@ -42,8 +43,8 @@ class DioService {
     required MappingFunc<R> mappingFunc,
     required ErrorMappingFunc<E> errorMappingFunc,
     required HttpErrorMappingFunc<E> httpErrorMappingFunc,
-    Map<String, dynamic> query = const {},
-    Object? data,
+    Jsonable? query,
+    Jsonable? data,
     Options? options,
   }) => _request(
     services: services,
@@ -62,7 +63,7 @@ class DioService {
     required MappingFunc<R> mappingFunc,
     required ErrorMappingFunc<E> errorMappingFunc,
     required HttpErrorMappingFunc<E> httpErrorMappingFunc,
-    Object? data,
+    Jsonable? data,
   }) => _request(
     services: services,
     method: method,
@@ -79,7 +80,7 @@ class DioService {
     required MappingFunc<R> mappingFunc,
     required ErrorMappingFunc<E> errorMappingFunc,
     required HttpErrorMappingFunc<E> httpErrorMappingFunc,
-    Object? data,
+    Jsonable? data,
   }) => _request(
     services: services,
     method: method,
@@ -96,7 +97,7 @@ class DioService {
     required MappingFunc<R> mappingFunc,
     required ErrorMappingFunc<E> errorMappingFunc,
     required HttpErrorMappingFunc<E> httpErrorMappingFunc,
-    Object? data,
+    Jsonable? data,
   }) => _request(
     services: services,
     method: method,
@@ -113,15 +114,15 @@ class DioService {
     required String savePath,
     required ErrorMappingFunc<E> errorMappingFunc,
     required HttpErrorMappingFunc<E> httpErrorMappingFunc,
-    Map<String, dynamic> query = const {},
-    Object? data,
+    Jsonable? query,
+    Jsonable? data,
   }) async {
     try {
       final response = await _dio.download(
         '${services.endpoint}$method',
         savePath,
-        data: data,
-        queryParameters: query,
+        data: data?.toJson(),
+        queryParameters: query?.toJson(),
       );
       if (_isSuccess(response.statusCode)) return success(unit);
       return failure(
@@ -146,14 +147,14 @@ class DioService {
     required ErrorMappingFunc<E> errorMappingFunc,
     required HttpErrorMappingFunc<E> httpErrorMappingFunc,
     required Options options,
-    Map<String, dynamic> query = const {},
-    Object? data,
+    Jsonable? query,
+    Jsonable? data,
   }) async {
     try {
       final response = await _dio.request<dynamic>(
         '${services.endpoint}$method',
-        data: data,
-        queryParameters: query,
+        data: data?.toJson(),
+        queryParameters: query?.toJson(),
         options: options,
       );
       if (_isSuccess(response.statusCode)) {

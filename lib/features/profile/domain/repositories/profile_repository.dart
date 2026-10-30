@@ -6,11 +6,11 @@ import 'package:fitai/features/profile/domain/model/user_profile.dart';
 abstract class ProfileRepository {
   Future<Either<ProfileFailure, UserProfile>> getProfile();
 
-  Future<Either<ProfileFailure, Unit>> saveProfile({
+  Future<Either<ProfileFailure, String>> saveProfile({
     required String gender,
     required int weightKg,
-    required int maxPushUps,
-    required int benchPressKg,
-    required int squatKg,
+    int? maxPushUps,
+    int? benchPressKg,
+    int? squatKg,
   });
 }

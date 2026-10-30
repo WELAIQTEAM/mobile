@@ -1,3 +1,4 @@
+import 'package:fitai/features/catalog/dependency_injection/feature_component.dart' as catalog;
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
@@ -62,6 +63,7 @@ void configureDependencies({
   profile.configureDependencies();
   onboarding.configureDependencies();
   workouts.configureDependencies();
+  catalog.configureDependencies();
   home.configureDependencies();
   splash.configureDependencies();
 }

@@ -11,7 +11,7 @@ class UserProfile {
   final String id;
   final String gender;
   final int weightKg;
-  final int maxPushUps;
-  final int benchPressKg;
-  final int squatKg;
+  final int? maxPushUps;
+  final int? benchPressKg;
+  final int? squatKg;
 }

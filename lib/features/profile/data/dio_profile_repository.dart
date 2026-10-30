@@ -1,7 +1,9 @@
+import 'package:fitai/features/profile/data/models/profile_requests.dart';
+import 'package:fitai/features/profile/data/mappers/profile_json_mapper.dart';
+import 'package:fitai/features/profile/data/mappers/saved_profile_id_json_mapper.dart';
 import 'package:dartz/dartz.dart';
 import 'package:fitai/core/data/api_services.dart';
 import 'package:fitai/core/data/dio_service.dart';
-import 'package:fitai/core/data/json_values.dart';
 import 'package:fitai/features/profile/domain/model/profile_failure.dart';
 import 'package:fitai/features/profile/domain/model/user_profile.dart';
 import 'package:fitai/features/profile/domain/repositories/profile_repository.dart';
@@ -15,17 +17,7 @@ class DioProfileRepository implements ProfileRepository {
   Future<Either<ProfileFailure, UserProfile>> getProfile() => _api.get(
     services: ApiServices.profiles,
     method: '/me',
-    mappingFunc: (data) {
-      final profile = jsonObject(data);
-      return UserProfile(
-        id: requiredString(profile, 'id'),
-        gender: requiredString(profile, 'gender'),
-        weightKg: requiredInt(profile, 'weight_kg'),
-        maxPushUps: requiredInt(profile, 'max_push_ups'),
-        benchPressKg: requiredInt(profile, 'bench_press_kg'),
-        squatKg: requiredInt(profile, 'squat_kg'),
-      );
-    },
+    mappingFunc: ProfileJsonMapper.profile,
     errorMappingFunc: (error) => ProfileFailure(ProfileFailureType.load, error),
     httpErrorMappingFunc: (error) => ProfileFailure(
       error.statusCode == 404 ? ProfileFailureType.notFound : ProfileFailureType.load,
@@ -34,23 +26,23 @@ class DioProfileRepository implements ProfileRepository {
   );
 
   @override
-  Future<Either<ProfileFailure, Unit>> saveProfile({
+  Future<Either<ProfileFailure, String>> saveProfile({
     required String gender,
     required int weightKg,
-    required int maxPushUps,
-    required int benchPressKg,
-    required int squatKg,
+    int? maxPushUps,
+    int? benchPressKg,
+    int? squatKg,
   }) => _api.put(
     services: ApiServices.profiles,
     method: '/me',
-    data: {
-      'gender': gender,
-      'weight_kg': weightKg,
-      'max_push_ups': maxPushUps,
-      'bench_press_kg': benchPressKg,
-      'squat_kg': squatKg,
-    },
-    mappingFunc: (_) => unit,
+    data: SaveProfileRequest(
+      gender: gender,
+      weightKg: weightKg,
+      maxPushUps: maxPushUps,
+      benchPressKg: benchPressKg,
+      squatKg: squatKg,
+    ),
+    mappingFunc: SavedProfileIdJsonMapper.map,
     errorMappingFunc: (error) => ProfileFailure(ProfileFailureType.save, error),
     httpErrorMappingFunc: (error) => ProfileFailure(ProfileFailureType.save, error),
   );

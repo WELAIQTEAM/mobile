@@ -27,3 +27,11 @@ num? optionalNumber(Map<String, dynamic> json, String key) {
   if (value is num) return value;
   throw FormatException('Expected numeric field: $key.');
 }
+
+void requireJsonFields(Map<String, dynamic> json, Iterable<String> keys) {
+  for (final key in keys) {
+    if (!json.containsKey(key)) {
+      throw FormatException('Missing required field: $key.');
+    }
+  }
+}
