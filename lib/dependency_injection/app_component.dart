@@ -2,9 +2,10 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:talker/talker.dart';
+import 'package:talker_dio_logger/talker_dio_logger.dart';
 
 import 'package:fitai/core/data/api_endpoints.dart';
-import 'package:fitai/core/data/debug_http_interceptor.dart';
 import 'package:fitai/core/data/dio_service.dart';
 import 'package:fitai/core/dependency_injection/core_component.dart';
 import 'package:fitai/core/dependency_injection/get_it.dart';
@@ -30,6 +31,7 @@ void configureDependencies({
 }) {
   getIt.registerSingleton<ApiEndpoints>(apiEndpoints);
   getIt.registerSingleton<SharedPreferences>(sharedPreferences);
+  getIt.registerLazySingleton<Talker>(Talker.new);
   getIt.registerLazySingleton<Dio>(
     () => Dio(BaseOptions(baseUrl: getIt<ApiEndpoints>().requireApiEndpoint())),
   );
@@ -40,7 +42,19 @@ void configureDependencies({
     () => DioService(
       client: getIt<Dio>(),
       interceptors: [
-        if (kDebugMode) const DebugHttpInterceptor(),
+        if (kDebugMode)
+          TalkerDioLogger(
+            talker: getIt<Talker>(),
+            settings: const TalkerDioLoggerSettings(
+              printRequestData: false,
+              printRequestHeaders: false,
+              printResponseData: false,
+              printErrorData: false,
+              printErrorHeaders: false,
+              printErrorMessage: false,
+              printResponseTime: true,
+            ),
+          ),
         getIt<AuthInterceptor>(),
       ],
     ),

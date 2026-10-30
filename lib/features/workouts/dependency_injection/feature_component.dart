@@ -26,7 +26,9 @@ void configureDependencies() {
     ..registerLazySingleton<ExerciseRepository>(
       () => DioExerciseRepository(getIt()),
     )
-    ..registerLazySingleton<ExerciseVideoRepository>(UrlLauncherExerciseVideoRepository.new)
+    ..registerLazySingleton<ExerciseVideoRepository>(
+      UrlLauncherExerciseVideoRepository.new,
+    )
     ..registerFactory<LoadWorkoutOverviewUseCase>(
       () => LoadWorkoutOverviewUseCase(getIt(), getIt()),
     )
@@ -40,13 +42,21 @@ void configureDependencies() {
       () => WorkoutOverviewNavigator(getIt()),
     )
     ..registerFactory<WorkoutNavigator>(() => WorkoutNavigator(getIt()))
-    ..registerFactoryParam<WorkoutOverviewViewState, WorkoutOverviewInitialParams, dynamic>(
+    ..registerFactoryParam<
+      WorkoutOverviewViewState,
+      WorkoutOverviewInitialParams,
+      dynamic
+    >(
       (params, _) => WorkoutOverviewPresentationViewState.initial(params),
     )
     ..registerFactoryParam<WorkoutViewState, WorkoutInitialParams, dynamic>(
       (params, _) => WorkoutPresentationViewState.initial(params),
     )
-    ..registerFactoryParam<WorkoutOverviewViewModel, WorkoutOverviewInitialParams, dynamic>(
+    ..registerFactoryParam<
+      WorkoutOverviewViewModel,
+      WorkoutOverviewInitialParams,
+      dynamic
+    >(
       (params, _) => WorkoutOverviewViewModel(
         getIt(param1: params),
         params,
@@ -57,6 +67,6 @@ void configureDependencies() {
       ),
     )
     ..registerFactoryParam<WorkoutViewModel, WorkoutInitialParams, dynamic>(
-      (params, _) => WorkoutViewModel(getIt(param1: params), getIt()),
+      (params, _) => WorkoutViewModel(getIt(param1: params), getIt(), getIt()),
     );
 }

@@ -32,9 +32,11 @@ class Workout extends WorkoutSummary {
     super.finishedAtMs,
     super.notes,
     required this.plan,
+    this.executions = const [],
   });
 
   final List<PlannedExercise> plan;
+  final List<WorkoutExerciseExecution> executions;
 
   int get workingSetCount => plan.fold(
     0,
@@ -84,3 +86,49 @@ class PlannedSet {
 
   bool get isWorking => kind == 'working';
 }
+
+class WorkoutExerciseExecution {
+  const WorkoutExerciseExecution({
+    required this.id,
+    required this.plannedExerciseId,
+    required this.actualExerciseId,
+    required this.outcome,
+    required this.sets,
+    this.position,
+    this.notes,
+  });
+
+  final String id;
+  final String plannedExerciseId;
+  final String actualExerciseId;
+  final String outcome;
+  final int? position;
+  final String? notes;
+  final List<WorkoutSetExecution> sets;
+}
+
+class WorkoutSetExecution {
+  const WorkoutSetExecution({
+    required this.id,
+    required this.plannedSetId,
+    required this.outcome,
+    required this.kind,
+    this.position,
+    this.repetitions,
+    this.weightKg,
+    this.durationSec,
+    this.distanceM,
+  });
+
+  final String id;
+  final String plannedSetId;
+  final WorkoutSetOutcome outcome;
+  final String kind;
+  final int? position;
+  final int? repetitions;
+  final num? weightKg;
+  final int? durationSec;
+  final num? distanceM;
+}
+
+enum WorkoutSetOutcome { performed, skipped }

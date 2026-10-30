@@ -15,9 +15,16 @@ class WorkoutOverviewNavigator {
 
   void close() => _navigator.pop();
 
-  void openWorkout(String title, List<WorkoutExercise> exercises) =>
-      _navigator.push(
-        WorkoutRoute.path,
-        extra: WorkoutInitialParams(workoutTitle: title, exercises: exercises),
-      );
+  void openWorkout(
+    String id,
+    String title,
+    List<WorkoutExercise> exercises,
+  ) => _navigator.push(
+    WorkoutRoute.path,
+    extra: WorkoutInitialParams(
+      workoutId: id,
+      workoutTitle: title,
+      exercises: exercises,
+    ),
+  );
 }

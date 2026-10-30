@@ -29,8 +29,11 @@ class WorkoutJsonMapper {
       finishedAtMs: base.finishedAtMs,
       notes: base.notes,
       plan: jsonArray(
-        json['plan'],
+        json['plan'] ?? const [],
       ).map(plannedExercise).toList(growable: false),
+      executions: jsonArray(
+        json['executions'] ?? const [],
+      ).map(exerciseExecution).toList(growable: false),
     );
   }
 
@@ -56,6 +59,36 @@ class WorkoutJsonMapper {
       targetWeightKg: optionalNumber(json, 'target_weight_kg'),
       targetDurationSec: json['target_duration_sec'] as int?,
       targetDistanceM: optionalNumber(json, 'target_distance_m'),
+    );
+  }
+
+  static WorkoutExerciseExecution exerciseExecution(Object? data) {
+    final json = jsonObject(data);
+    return WorkoutExerciseExecution(
+      id: requiredString(json, 'id'),
+      plannedExerciseId: requiredString(json, 'planned_exercise_id'),
+      actualExerciseId: requiredString(json, 'actual_exercise_id'),
+      outcome: requiredString(json, 'outcome'),
+      position: json['position'] as int?,
+      notes: json['notes'] as String?,
+      sets: jsonArray(json['sets']).map(setExecution).toList(growable: false),
+    );
+  }
+
+  static WorkoutSetExecution setExecution(Object? data) {
+    final json = jsonObject(data);
+    return WorkoutSetExecution(
+      id: requiredString(json, 'id'),
+      plannedSetId: requiredString(json, 'planned_set_id'),
+      outcome: WorkoutSetOutcome.values.byName(
+        requiredString(json, 'outcome'),
+      ),
+      kind: requiredString(json, 'set_kind'),
+      weightKg: optionalNumber(json, 'weight_kg'),
+      durationSec: json['duration_sec'] as int?,
+      distanceM: optionalNumber(json, 'distance_m'),
+      position: json['position'] as int?,
+      repetitions: json['reps'] as int?,
     );
   }
 

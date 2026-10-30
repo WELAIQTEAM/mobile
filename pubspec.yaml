@@ -47,6 +47,11 @@ dependencies:
   # Network
   dio: 5.6.0
 
+  # Logging
+  talker: 5.0.0
+  talker_flutter: 5.0.0
+  talker_dio_logger: 5.0.0
+
   # Hosted authentication
   logto_dart_sdk: ^4.0.0
 

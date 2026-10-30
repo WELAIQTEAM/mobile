@@ -75,7 +75,11 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
         .doOn(
           success: (startedWorkout) {
             if (!isClosed) {
-              _navigator.openWorkout(startedWorkout.title, _current.exercises);
+              _navigator.openWorkout(
+                startedWorkout.id,
+                startedWorkout.title,
+                _current.exercises,
+              );
             }
           },
           fail: (failure) {
@@ -90,7 +94,7 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
   void openActiveWorkout() {
     final workout = _current.workout;
     if (workout != null) {
-      _navigator.openWorkout(workout.title, _current.exercises);
+      _navigator.openWorkout(workout.id, workout.title, _current.exercises);
     }
   }
 

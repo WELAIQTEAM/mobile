@@ -125,9 +125,9 @@ class _HomePageState extends State<HomePage>
   Widget _plannedWorkout(WorkoutSummary workout, HomeViewState state) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const Text(
-        'БЛИЖАЙШАЯ',
-        style: TextStyle(
+      Text(
+        workout.status == 'in_progress' ? 'ТЕКУЩАЯ' : 'БЛИЖАЙШАЯ',
+        style: const TextStyle(
           color: FitColors.accent,
           fontWeight: FontWeight.w700,
           fontSize: 12,
@@ -176,7 +176,9 @@ class _HomePageState extends State<HomePage>
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Начнём с ${first.name}',
+                      workout.status == 'in_progress'
+                          ? 'Первое упражнение: ${first.name}'
+                          : 'Начнём с ${first.name}',
                       style: const TextStyle(
                         color: FitColors.muted,
                         fontSize: 12,
@@ -439,6 +441,7 @@ class _HomePageState extends State<HomePage>
           .toUpperCase();
 
   String _scheduledLabel(WorkoutSummary workout) {
+    if (workout.status == 'in_progress') return 'В процессе';
     final date = workout.scheduledDate;
     if (date == null) return 'Запланирована';
     return _sameDay(date, DateTime.now())

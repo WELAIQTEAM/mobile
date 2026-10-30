@@ -18,4 +18,45 @@ abstract class WorkoutRepository {
     DateTime? scheduledDate,
   });
   Future<Either<WorkoutFailure, Workout>> start(String id);
+
+  Future<Either<WorkoutFailure, String>> selectExercise({
+    required String workoutId,
+    required String plannedExerciseId,
+    required String actualExerciseId,
+  });
+
+  Future<Either<WorkoutFailure, String>> recordSet({
+    required String workoutId,
+    required String executionId,
+    required WorkoutSetOutcome outcome,
+    String? plannedSetId,
+    required String kind,
+    int? repetitions,
+    num? weightKg,
+    int? durationSec,
+    num? distanceM,
+  });
+
+  Future<Either<WorkoutFailure, String>> updateSet({
+    required String workoutId,
+    required String setId,
+    required WorkoutSetOutcome outcome,
+    String? plannedSetId,
+    required String kind,
+    int? repetitions,
+    num? weightKg,
+    int? durationSec,
+    num? distanceM,
+  });
+
+  Future<Either<WorkoutFailure, Unit>> deleteSet({
+    required String workoutId,
+    required String setId,
+  });
+
+  Future<Either<WorkoutFailure, Workout>> finish({
+    required String workoutId,
+    required List<String> skippedPlannedExerciseIds,
+    required List<String> skippedPlannedSetIds,
+  });
 }

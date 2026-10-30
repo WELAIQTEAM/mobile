@@ -24,28 +24,39 @@ class LoadHomeUseCase {
     }
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final upcomingResult = await _workouts.list(
-      status: 'scheduled',
-      scheduledFrom: today,
-      limit: 100,
-    );
-    final upcomingFailure = upcomingResult.getFailure();
-    if (upcomingFailure != null) {
-      return failure(HomeFailure(HomeFailureType.workouts, upcomingFailure));
-    }
-    final upcoming = [...upcomingResult.getSuccess()!]
-      ..sort(
-        (a, b) => (a.scheduledDate ?? DateTime(9999)).compareTo(
-          b.scheduledDate ?? DateTime(9999),
-        ),
+    const pageSize = 100;
+    final workouts = <WorkoutSummary>[];
+    while (true) {
+      final result = await _workouts.list(
+        limit: pageSize,
+        offset: workouts.length,
       );
-
-    final finishedResult = await _workouts.list(status: 'finished', limit: 100);
-    // Recent history enriches the home screen; future plans remain usable if it fails.
-    final workouts = <WorkoutSummary>[
-      ...upcoming,
-      ...?finishedResult.getSuccess(),
-    ];
+      final workoutFailure = result.getFailure();
+      if (workoutFailure != null) {
+        return failure(HomeFailure(HomeFailureType.workouts, workoutFailure));
+      }
+      final page = result.getSuccess()!;
+      workouts.addAll(page);
+      if (page.length < pageSize) break;
+    }
+    final upcoming = workouts
+        .where(
+          (item) =>
+              item.status == 'in_progress' ||
+              (item.status == 'scheduled' &&
+                  item.scheduledDate != null &&
+                  !item.scheduledDate!.isBefore(today)),
+        )
+        .toList()
+      ..sort(
+        (a, b) {
+          if (a.status == 'in_progress' && b.status != 'in_progress') return -1;
+          if (a.status != 'in_progress' && b.status == 'in_progress') return 1;
+          return (a.scheduledDate ?? DateTime(9999)).compareTo(
+            b.scheduledDate ?? DateTime(9999),
+          );
+        },
+      );
     final next = upcoming.isEmpty ? null : upcoming.first;
     final last = _lastWorkout(workouts);
     Workout? plan;

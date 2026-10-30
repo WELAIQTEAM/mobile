@@ -7,6 +7,11 @@ enum WorkoutFailureType {
   loadExercises,
   alreadyStarted,
   startWorkout,
+  selectExercise,
+  recordSet,
+  updateSet,
+  deleteSet,
+  finishWorkout,
   invalidVideoUrl,
   openVideo,
 }

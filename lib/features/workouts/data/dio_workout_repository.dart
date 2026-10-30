@@ -79,5 +79,141 @@ class DioWorkoutRepository implements WorkoutRepository {
         WorkoutFailure(WorkoutFailureType.startWorkout, error),
   );
 
+  @override
+  Future<Either<WorkoutFailure, String>> selectExercise({
+    required String workoutId,
+    required String plannedExerciseId,
+    required String actualExerciseId,
+  }) => _api.post(
+    services: ApiServices.workouts,
+    method: '/${Uri.encodeComponent(workoutId)}/exercise-executions',
+    data: {
+      'planned_exercise_id': plannedExerciseId,
+      'actual_exercise_id': actualExerciseId,
+    },
+    mappingFunc: _workoutId,
+    errorMappingFunc: (error) =>
+        WorkoutFailure(WorkoutFailureType.selectExercise, error),
+    httpErrorMappingFunc: (error) =>
+        WorkoutFailure(WorkoutFailureType.selectExercise, error),
+  );
+
+  @override
+  Future<Either<WorkoutFailure, String>> recordSet({
+    required String workoutId,
+    required String executionId,
+    required WorkoutSetOutcome outcome,
+    String? plannedSetId,
+    required String kind,
+    int? repetitions,
+    num? weightKg,
+    int? durationSec,
+    num? distanceM,
+  }) => _api.post(
+    services: ApiServices.workouts,
+    method:
+        '/${Uri.encodeComponent(workoutId)}/exercise-executions/${Uri.encodeComponent(executionId)}/sets',
+    data: _setRequest(
+      outcome: outcome,
+      plannedSetId: plannedSetId,
+      kind: kind,
+      repetitions: repetitions,
+      weightKg: weightKg,
+      durationSec: durationSec,
+      distanceM: distanceM,
+    ),
+    mappingFunc: _workoutId,
+    errorMappingFunc: (error) =>
+        WorkoutFailure(WorkoutFailureType.recordSet, error),
+    httpErrorMappingFunc: (error) =>
+        WorkoutFailure(WorkoutFailureType.recordSet, error),
+  );
+
+  @override
+  Future<Either<WorkoutFailure, String>> updateSet({
+    required String workoutId,
+    required String setId,
+    required WorkoutSetOutcome outcome,
+    String? plannedSetId,
+    required String kind,
+    int? repetitions,
+    num? weightKg,
+    int? durationSec,
+    num? distanceM,
+  }) => _api.put(
+    services: ApiServices.workouts,
+    method:
+        '/${Uri.encodeComponent(workoutId)}/set-executions/${Uri.encodeComponent(setId)}',
+    data: _setRequest(
+      outcome: outcome,
+      plannedSetId: plannedSetId,
+      kind: kind,
+      repetitions: repetitions,
+      weightKg: weightKg,
+      durationSec: durationSec,
+      distanceM: distanceM,
+    ),
+    mappingFunc: _workoutId,
+    errorMappingFunc: (error) =>
+        WorkoutFailure(WorkoutFailureType.updateSet, error),
+    httpErrorMappingFunc: (error) =>
+        WorkoutFailure(WorkoutFailureType.updateSet, error),
+  );
+
+  @override
+  Future<Either<WorkoutFailure, Unit>> deleteSet({
+    required String workoutId,
+    required String setId,
+  }) => _api.delete(
+    services: ApiServices.workouts,
+    method:
+        '/${Uri.encodeComponent(workoutId)}/set-executions/${Uri.encodeComponent(setId)}',
+    mappingFunc: (_) => unit,
+    errorMappingFunc: (error) =>
+        WorkoutFailure(WorkoutFailureType.deleteSet, error),
+    httpErrorMappingFunc: (error) =>
+        WorkoutFailure(WorkoutFailureType.deleteSet, error),
+  );
+
+  @override
+  Future<Either<WorkoutFailure, Workout>> finish({
+    required String workoutId,
+    required List<String> skippedPlannedExerciseIds,
+    required List<String> skippedPlannedSetIds,
+  }) => _api.post(
+    services: ApiServices.workouts,
+    method: '/${Uri.encodeComponent(workoutId)}/finish',
+    data: {
+      'confirm_skips': true,
+      'skip_planned_exercise_ids': skippedPlannedExerciseIds,
+      'skip_planned_set_ids': skippedPlannedSetIds,
+    },
+    mappingFunc: WorkoutJsonMapper.workout,
+    errorMappingFunc: (error) =>
+        WorkoutFailure(WorkoutFailureType.finishWorkout, error),
+    httpErrorMappingFunc: (error) =>
+        WorkoutFailure(WorkoutFailureType.finishWorkout, error),
+  );
+
+  String _workoutId(Object? data) => requiredString(jsonObject(data), 'id');
+
+  Map<String, Object> _setRequest({
+    required WorkoutSetOutcome outcome,
+    String? plannedSetId,
+    required String kind,
+    int? repetitions,
+    num? weightKg,
+    int? durationSec,
+    num? distanceM,
+  }) => {
+    'outcome': outcome.name,
+    if (plannedSetId != null) 'planned_set_id': plannedSetId,
+    'set_kind': kind,
+    if (repetitions != null) 'reps': repetitions,
+    if (weightKg != null) 'weight_kg': weightKg,
+    if (durationSec != null) 'duration_sec': durationSec,
+    if (distanceM != null) 'distance_m': distanceM,
+  };
+
   String _date(DateTime date) => date.toIso8601String().split('T').first;
 }
