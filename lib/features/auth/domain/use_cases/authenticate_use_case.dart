@@ -10,7 +10,5 @@ class AuthenticateUseCase {
   final AuthRepository _repository;
 
   Future<Either<AuthenticateFailure, Unit>> execute({required bool register}) =>
-      _repository
-          .signIn(register: register)
-          .mapFailure(AuthenticateFailure.unknown);
+      _repository.signIn(register: register).mapFailure(AuthenticateFailure.unknown);
 }

@@ -74,20 +74,13 @@ void configureDependencies() {
     ..registerFactoryParam<FirstOpenViewState, FirstOpenInitialParams, dynamic>(
       (params, _) => FirstOpenPresentationViewState.initial(params),
     )
-    ..registerFactoryParam<
-      OnboardingViewState,
-      OnboardingInitialParams,
-      dynamic
-    >((params, _) => OnboardingPresentationViewState.initial(params))
-    ..registerFactoryParam<FirstOpenViewModel, FirstOpenInitialParams, dynamic>(
-      (params, _) =>
-          FirstOpenViewModel(getIt(param1: params), getIt(), getIt()),
+    ..registerFactoryParam<OnboardingViewState, OnboardingInitialParams, dynamic>(
+      (params, _) => OnboardingPresentationViewState.initial(params),
     )
-    ..registerFactoryParam<
-      OnboardingViewModel,
-      OnboardingInitialParams,
-      dynamic
-    >(
+    ..registerFactoryParam<FirstOpenViewModel, FirstOpenInitialParams, dynamic>(
+      (params, _) => FirstOpenViewModel(getIt(param1: params), getIt(), getIt()),
+    )
+    ..registerFactoryParam<OnboardingViewModel, OnboardingInitialParams, dynamic>(
       (params, _) => OnboardingViewModel(
         getIt(param1: params),
         getIt(),

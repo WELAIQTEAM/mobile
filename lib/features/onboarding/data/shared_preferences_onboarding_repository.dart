@@ -10,9 +10,8 @@ class SharedPreferencesOnboardingRepository implements OnboardingRepository {
   const SharedPreferencesOnboardingRepository(this._preferences);
 
   final SharedPreferences _preferences;
-  String _prefixFor(String? subject) => subject == null || subject.isEmpty
-      ? 'onboarding.'
-      : 'onboarding.${Uri.encodeComponent(subject)}.';
+  String _prefixFor(String? subject) =>
+      subject == null || subject.isEmpty ? 'onboarding.' : 'onboarding.${Uri.encodeComponent(subject)}.';
 
   @override
   Either<OnboardingFailure, OnboardingAnswers> read({

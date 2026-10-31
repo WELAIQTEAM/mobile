@@ -8,8 +8,7 @@ class GetWorkoutCompletionPreviewUseCase {
 
   final WorkoutRepository _repository;
 
-  Future<Either<GetWorkoutCompletionPreviewFailure, CompletionPreview>>
-  execute({
+  Future<Either<GetWorkoutCompletionPreviewFailure, CompletionPreview>> execute({
     required String workoutId,
   }) => _repository.completionPreview(workoutId: workoutId);
 }

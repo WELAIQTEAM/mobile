@@ -25,6 +25,5 @@ class AuthEntryPresentationViewState implements AuthEntryViewState {
 
   AuthEntryPresentationViewState copyWith({
     FutureResult<Either<AuthFailure, AuthDestination>>? authResult,
-  }) =>
-      AuthEntryPresentationViewState(authResult: authResult ?? this.authResult);
+  }) => AuthEntryPresentationViewState(authResult: authResult ?? this.authResult);
 }

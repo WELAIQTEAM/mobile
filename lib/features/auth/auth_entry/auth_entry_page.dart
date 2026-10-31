@@ -17,12 +17,7 @@ class AuthEntryPage extends StatefulWidget with HasInitialParams {
 }
 
 class _AuthEntryPageState extends State<AuthEntryPage>
-    with
-        ViewModelStateMixinAuto<
-          AuthEntryViewState,
-          AuthEntryViewModel,
-          AuthEntryPage
-        > {
+    with ViewModelStateMixinAuto<AuthEntryViewState, AuthEntryViewModel, AuthEntryPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(

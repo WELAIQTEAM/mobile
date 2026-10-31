@@ -24,9 +24,8 @@ class SignInUseCase {
         .signIn(register: register)
         .flatMap(
           (_) => _resolveDestination.execute().map<AuthDestination>(
-            (destination) => destination == null
-                ? failure(const AuthFailure(AuthFailureType.session))
-                : success(destination),
+            (destination) =>
+                destination == null ? failure(const AuthFailure(AuthFailureType.session)) : success(destination),
           ),
         );
   }

@@ -40,24 +40,23 @@ class LoadHomeUseCase {
       workouts.addAll(page);
       if (page.length < pageSize) break;
     }
-    final upcoming = workouts
-        .where(
-          (item) =>
-              item.status == 'in_progress' ||
-              (item.status == 'scheduled' &&
-                  item.scheduledDate != null &&
-                  !item.scheduledDate!.isBefore(today)),
-        )
-        .toList()
-      ..sort(
-        (a, b) {
-          if (a.status == 'in_progress' && b.status != 'in_progress') return -1;
-          if (a.status != 'in_progress' && b.status == 'in_progress') return 1;
-          return (a.scheduledDate ?? DateTime(9999)).compareTo(
-            b.scheduledDate ?? DateTime(9999),
+    final upcoming =
+        workouts
+            .where(
+              (item) =>
+                  item.status == 'in_progress' ||
+                  (item.status == 'scheduled' && item.scheduledDate != null && !item.scheduledDate!.isBefore(today)),
+            )
+            .toList()
+          ..sort(
+            (a, b) {
+              if (a.status == 'in_progress' && b.status != 'in_progress') return -1;
+              if (a.status != 'in_progress' && b.status == 'in_progress') return 1;
+              return (a.scheduledDate ?? DateTime(9999)).compareTo(
+                b.scheduledDate ?? DateTime(9999),
+              );
+            },
           );
-        },
-      );
     final next = upcoming.isEmpty ? null : upcoming.first;
     final last = _lastWorkout(workouts);
     Workout? plan;
@@ -65,8 +64,7 @@ class LoadHomeUseCase {
     if (next != null) {
       plan = (await _workouts.getById(next.id)).getSuccess();
       if (plan != null && plan.plan.isNotEmpty) {
-        final ordered = [...plan.plan]
-          ..sort((a, b) => a.position.compareTo(b.position));
+        final ordered = [...plan.plan]..sort((a, b) => a.position.compareTo(b.position));
         firstExercise = (await _exercises.getById(
           ordered.first.exerciseId,
         )).getSuccess();
@@ -85,10 +83,10 @@ class LoadHomeUseCase {
   }
 
   WorkoutSummary? _lastWorkout(List<WorkoutSummary> workouts) {
-    final finished =
-        workouts.where((item) => item.status == 'finished').toList()..sort(
-          (a, b) => (b.finishedAtMs ?? 0).compareTo(a.finishedAtMs ?? 0),
-        );
+    final finished = workouts.where((item) => item.status == 'finished').toList()
+      ..sort(
+        (a, b) => (b.finishedAtMs ?? 0).compareTo(a.finishedAtMs ?? 0),
+      );
     return finished.isEmpty ? null : finished.first;
   }
 }

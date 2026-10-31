@@ -5,23 +5,13 @@ import 'package:fitai/core/presentation/displayable_error.dart';
 class FutureResult<T> extends Equatable {
   const FutureResult(this.result, this.status, this.error);
 
-  const FutureResult.empty()
-    : result = null,
-      status = FutureStatus.notStarted,
-      error = null;
+  const FutureResult.empty() : result = null, status = FutureStatus.notStarted, error = null;
 
-  const FutureResult.pending()
-    : result = null,
-      status = FutureStatus.pending,
-      error = null;
+  const FutureResult.pending() : result = null, status = FutureStatus.pending, error = null;
 
-  const FutureResult.success(this.result)
-    : status = FutureStatus.fulfilled,
-      error = null;
+  const FutureResult.success(this.result) : status = FutureStatus.fulfilled, error = null;
 
-  const FutureResult.rejected(this.error)
-    : result = null,
-      status = FutureStatus.rejected;
+  const FutureResult.rejected(this.error) : result = null, status = FutureStatus.rejected;
 
   final T? result;
   final FutureStatus status;
@@ -32,8 +22,7 @@ class FutureResult<T> extends Equatable {
   bool get isFulfilled => status == FutureStatus.fulfilled;
   bool get isRejected => status == FutureStatus.rejected;
 
-  FutureResult<R> mapResult<R>(R? Function(T?) mapper) =>
-      FutureResult<R>(mapper(result), status, error);
+  FutureResult<R> mapResult<R>(R? Function(T?) mapper) => FutureResult<R>(mapper(result), status, error);
 
   FutureResult<T> copyWith({
     T? result,

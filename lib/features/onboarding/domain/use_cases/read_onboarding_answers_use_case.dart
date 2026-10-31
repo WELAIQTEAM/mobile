@@ -11,7 +11,5 @@ class ReadOnboardingAnswersUseCase {
 
   Either<ReadOnboardingAnswersFailure, OnboardingAnswers> execute({
     String? subject,
-  }) => _repository
-      .read(subject: subject)
-      .mapFailure(ReadOnboardingAnswersFailure.unknown);
+  }) => _repository.read(subject: subject).mapFailure(ReadOnboardingAnswersFailure.unknown);
 }

@@ -3,8 +3,7 @@ import 'package:fitai/core/presentation/displayable_error.dart';
 enum RecordWorkoutSetFailureType { unknown }
 
 class RecordWorkoutSetFailure {
-  const RecordWorkoutSetFailure.unknown([this.cause])
-    : type = RecordWorkoutSetFailureType.unknown;
+  const RecordWorkoutSetFailure.unknown([this.cause]) : type = RecordWorkoutSetFailureType.unknown;
 
   final RecordWorkoutSetFailureType type;
   final Object? cause;

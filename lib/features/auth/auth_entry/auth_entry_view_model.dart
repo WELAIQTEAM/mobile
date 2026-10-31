@@ -12,8 +12,7 @@ class AuthEntryViewModel extends AppCubit<AuthEntryViewState> {
   final AuthEntryNavigator _navigator;
   final SignInUseCase _signIn;
 
-  AuthEntryPresentationViewState get _current =>
-      state as AuthEntryPresentationViewState;
+  AuthEntryPresentationViewState get _current => state as AuthEntryPresentationViewState;
 
   Future<void> signIn() => _authenticate(register: false);
 

@@ -27,8 +27,7 @@ class WebViewExternalUrl {
     return url.contains(_intentMarker) || url.startsWith('intent:');
   }
 
-  static String withoutIntentFragment(String url) =>
-      _withoutIntentFragment(url);
+  static String withoutIntentFragment(String url) => _withoutIntentFragment(url);
 
   static String _withoutIntentFragment(String url) {
     final index = url.indexOf(_intentMarker);

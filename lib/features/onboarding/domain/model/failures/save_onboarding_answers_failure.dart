@@ -3,8 +3,7 @@ import 'package:fitai/core/presentation/displayable_error.dart';
 enum SaveOnboardingAnswersFailureType { unknown }
 
 class SaveOnboardingAnswersFailure {
-  const SaveOnboardingAnswersFailure.unknown([this.cause])
-    : type = SaveOnboardingAnswersFailureType.unknown;
+  const SaveOnboardingAnswersFailure.unknown([this.cause]) : type = SaveOnboardingAnswersFailureType.unknown;
 
   final SaveOnboardingAnswersFailureType type;
   final Object? cause;
@@ -14,6 +13,5 @@ class SaveOnboardingAnswersFailure {
   );
 
   @override
-  String toString() =>
-      'SaveOnboardingAnswersFailure{type: $type, cause: $cause}';
+  String toString() => 'SaveOnboardingAnswersFailure{type: $type, cause: $cause}';
 }

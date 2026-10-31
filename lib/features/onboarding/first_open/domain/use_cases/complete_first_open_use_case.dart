@@ -8,6 +8,5 @@ class CompleteFirstOpenUseCase {
 
   final FirstOpenRepository _repository;
 
-  Future<Either<FirstOpenFailure, Unit>> execute() =>
-      _repository.markLastStepReached();
+  Future<Either<FirstOpenFailure, Unit>> execute() => _repository.markLastStepReached();
 }

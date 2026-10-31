@@ -14,6 +14,5 @@ class GetWorkoutCompletionPreviewFailure {
   );
 
   @override
-  String toString() =>
-      'GetWorkoutCompletionPreviewFailure{type: $type, cause: $cause}';
+  String toString() => 'GetWorkoutCompletionPreviewFailure{type: $type, cause: $cause}';
 }

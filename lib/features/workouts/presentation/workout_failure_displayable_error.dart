@@ -9,8 +9,7 @@ extension WorkoutFailureDisplayableError on WorkoutFailure {
       WorkoutFailureType.loadWorkout => 'Не удалось загрузить тренировку.',
       WorkoutFailureType.createWorkout => 'Не удалось создать тренировку.',
       WorkoutFailureType.loadExercise => 'Не удалось загрузить упражнение.',
-      WorkoutFailureType.loadExercises =>
-        'Не удалось загрузить упражнения тренировки.',
+      WorkoutFailureType.loadExercises => 'Не удалось загрузить упражнения тренировки.',
       WorkoutFailureType.alreadyStarted => 'Эту тренировку уже нельзя начать.',
       WorkoutFailureType.startWorkout => 'Не удалось начать тренировку.',
       WorkoutFailureType.selectExercise => 'Не удалось выбрать упражнение.',

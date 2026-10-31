@@ -17,12 +17,7 @@ class FirstOpenPage extends StatefulWidget with HasInitialParams {
 }
 
 class _FirstOpenPageState extends State<FirstOpenPage>
-    with
-        ViewModelStateMixinAuto<
-          FirstOpenViewState,
-          FirstOpenViewModel,
-          FirstOpenPage
-        > {
+    with ViewModelStateMixinAuto<FirstOpenViewState, FirstOpenViewModel, FirstOpenPage> {
   final _pageController = PageController();
 
   static const _slides = [
@@ -30,22 +25,19 @@ class _FirstOpenPageState extends State<FirstOpenPage>
       icon: Icons.auto_awesome_outlined,
       eyebrow: 'FITAI · ПЛАН',
       title: 'Тренировка под ваши цели',
-      description:
-          'Соберите удобный план и возвращайтесь к нему перед каждым занятием.',
+      description: 'Соберите удобный план и возвращайтесь к нему перед каждым занятием.',
     ),
     _FeatureSlide(
       icon: Icons.fitness_center_outlined,
       eyebrow: 'FITAI · ПРОЦЕСС',
       title: 'Каждый подход на виду',
-      description:
-          'Следите за упражнениями, весом и повторениями прямо во время тренировки.',
+      description: 'Следите за упражнениями, весом и повторениями прямо во время тренировки.',
     ),
     _FeatureSlide(
       icon: Icons.insights_outlined,
       eyebrow: 'FITAI · ПРОГРЕСС',
       title: 'Начните двигаться вперёд',
-      description:
-          'Сохраняйте результаты и замечайте, как меняется ваша сила со временем.',
+      description: 'Сохраняйте результаты и замечайте, как меняется ваша сила со временем.',
     ),
   ];
 
@@ -80,8 +72,7 @@ class _FirstOpenPageState extends State<FirstOpenPage>
                   const Spacer(),
                   if (state.step < FirstOpenViewModel.stepCount - 1)
                     TextButton(
-                      onPressed: () =>
-                          _showStep(FirstOpenViewModel.stepCount - 1),
+                      onPressed: () => _showStep(FirstOpenViewModel.stepCount - 1),
                       child: const Text('Пропустить'),
                     ),
                 ],
@@ -102,20 +93,14 @@ class _FirstOpenPageState extends State<FirstOpenPage>
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      for (
-                        var index = 0;
-                        index < FirstOpenViewModel.stepCount;
-                        index++
-                      )
+                      for (var index = 0; index < FirstOpenViewModel.stepCount; index++)
                         AnimatedContainer(
                           duration: const Duration(milliseconds: 250),
                           width: state.step == index ? 28 : 7,
                           height: 7,
                           margin: const EdgeInsets.symmetric(horizontal: 4),
                           decoration: BoxDecoration(
-                            color: state.step == index
-                                ? FitColors.accent
-                                : FitColors.border,
+                            color: state.step == index ? FitColors.accent : FitColors.border,
                             borderRadius: BorderRadius.circular(6),
                           ),
                         ),

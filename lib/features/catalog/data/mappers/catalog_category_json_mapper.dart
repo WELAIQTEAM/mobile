@@ -4,8 +4,7 @@ import 'package:fitai/features/catalog/domain/model/catalog.dart';
 class CatalogCategoryJsonMapper {
   const CatalogCategoryJsonMapper._();
 
-  static List<CatalogCategory> mapList(Object? data) =>
-      jsonArray(data).map(map).toList(growable: false);
+  static List<CatalogCategory> mapList(Object? data) => jsonArray(data).map(map).toList(growable: false);
 
   static CatalogCategory map(Object? data) {
     final json = jsonObject(data);

@@ -9,6 +9,5 @@ class LoadOnboardingAnswersUseCase {
 
   final OnboardingRepository _repository;
 
-  Either<OnboardingFailure, OnboardingAnswers> execute({String? subject}) =>
-      _repository.read(subject: subject);
+  Either<OnboardingFailure, OnboardingAnswers> execute({String? subject}) => _repository.read(subject: subject);
 }

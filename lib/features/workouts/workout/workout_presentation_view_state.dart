@@ -32,13 +32,9 @@ class WorkoutPresentationViewState implements WorkoutViewState {
   });
 
   factory WorkoutPresentationViewState.initial(WorkoutInitialParams params) {
-    final List<PlannedSet> sets = params.exercises.isEmpty
-        ? const []
-        : params.exercises.first.planned.workingSets;
+    final List<PlannedSet> sets = params.exercises.isEmpty ? const [] : params.exercises.first.planned.workingSets;
     final setIndex = params.exercises.isEmpty ? 1 : 0;
-    final set = sets.isEmpty
-        ? null
-        : sets[setIndex.clamp(0, sets.length - 1).toInt()];
+    final set = sets.isEmpty ? null : sets[setIndex.clamp(0, sets.length - 1).toInt()];
     return WorkoutPresentationViewState(
       params: params,
       exerciseIndex: 0,
@@ -68,12 +64,9 @@ class WorkoutPresentationViewState implements WorkoutViewState {
   @override
   String get workoutTitle => params.workoutTitle;
   @override
-  String get exerciseName => params.exercises.isEmpty
-      ? 'Жим штанги лёжа'
-      : params.exercises[exerciseIndex].exercise.name;
-  int get _setCount => params.exercises.isEmpty
-      ? 4
-      : params.exercises[exerciseIndex].planned.workingSets.length;
+  String get exerciseName =>
+      params.exercises.isEmpty ? 'Жим штанги лёжа' : params.exercises[exerciseIndex].exercise.name;
+  int get _setCount => params.exercises.isEmpty ? 4 : params.exercises[exerciseIndex].planned.workingSets.length;
   @override
   int get setNumber => setIndex + 1;
   @override
@@ -90,9 +83,7 @@ class WorkoutPresentationViewState implements WorkoutViewState {
   PlannedSet? get _plannedSet {
     if (params.exercises.isEmpty) return null;
     final sets = params.exercises[exerciseIndex].planned.workingSets;
-    return sets.isEmpty
-        ? null
-        : sets[setIndex.clamp(0, sets.length - 1).toInt()];
+    return sets.isEmpty ? null : sets[setIndex.clamp(0, sets.length - 1).toInt()];
   }
 
   WorkoutPresentationViewState copyWith({

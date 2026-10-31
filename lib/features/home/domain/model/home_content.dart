@@ -15,8 +15,7 @@ class HomeContent {
   final String userName;
   final List<WorkoutSummary> workouts;
   final List<WorkoutSummary> upcomingWorkouts;
-  WorkoutSummary? get nextWorkout =>
-      upcomingWorkouts.isEmpty ? null : upcomingWorkouts.first;
+  WorkoutSummary? get nextWorkout => upcomingWorkouts.isEmpty ? null : upcomingWorkouts.first;
   final WorkoutSummary? lastWorkout;
   final Workout? upcomingPlan;
   final Exercise? firstExercise;

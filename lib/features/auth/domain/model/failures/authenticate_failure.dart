@@ -3,8 +3,7 @@ import 'package:fitai/core/presentation/displayable_error.dart';
 enum AuthenticateFailureType { unknown }
 
 class AuthenticateFailure {
-  const AuthenticateFailure.unknown([this.cause])
-    : type = AuthenticateFailureType.unknown;
+  const AuthenticateFailure.unknown([this.cause]) : type = AuthenticateFailureType.unknown;
 
   final AuthenticateFailureType type;
   final Object? cause;

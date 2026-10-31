@@ -18,6 +18,5 @@ class AuthEntryNavigator {
     extra: OnboardingInitialParams(subject: subject),
   );
 
-  void openHome() =>
-      _navigator.go(HomeRoute.path, extra: const HomeInitialParams());
+  void openHome() => _navigator.go(HomeRoute.path, extra: const HomeInitialParams());
 }

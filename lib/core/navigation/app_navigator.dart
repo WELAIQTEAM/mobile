@@ -24,11 +24,9 @@ class AppNavigator {
     }
   }
 
-  void go(String location, {Object? extra}) =>
-      router.go(location, extra: extra);
+  void go(String location, {Object? extra}) => router.go(location, extra: extra);
 
-  Future<T?> push<T extends Object?>(String location, {Object? extra}) =>
-      router.push<T>(location, extra: extra);
+  Future<T?> push<T extends Object?>(String location, {Object? extra}) => router.push<T>(location, extra: extra);
 
   void pop<T extends Object?>([T? result]) {
     if (router.canPop()) router.pop<T>(result);

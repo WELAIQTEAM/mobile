@@ -3,8 +3,7 @@ import 'package:fitai/core/presentation/displayable_error.dart';
 enum GetCatalogCategoriesFailureType { unknown }
 
 class GetCatalogCategoriesFailure {
-  const GetCatalogCategoriesFailure.unknown([this.cause])
-    : type = GetCatalogCategoriesFailureType.unknown;
+  const GetCatalogCategoriesFailure.unknown([this.cause]) : type = GetCatalogCategoriesFailureType.unknown;
 
   final GetCatalogCategoriesFailureType type;
   final Object? cause;
@@ -14,6 +13,5 @@ class GetCatalogCategoriesFailure {
   );
 
   @override
-  String toString() =>
-      'GetCatalogCategoriesFailure{type: $type, cause: $cause}';
+  String toString() => 'GetCatalogCategoriesFailure{type: $type, cause: $cause}';
 }

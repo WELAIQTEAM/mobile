@@ -14,6 +14,5 @@ class GetFirstOpenLastStepReachedFailure {
   );
 
   @override
-  String toString() =>
-      'GetFirstOpenLastStepReachedFailure{type: $type, cause: $cause}';
+  String toString() => 'GetFirstOpenLastStepReachedFailure{type: $type, cause: $cause}';
 }

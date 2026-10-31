@@ -3,8 +3,7 @@ import 'package:fitai/core/presentation/displayable_error.dart';
 enum UpdateWorkoutMetadataFailureType { unknown }
 
 class UpdateWorkoutMetadataFailure {
-  const UpdateWorkoutMetadataFailure.unknown([this.cause])
-    : type = UpdateWorkoutMetadataFailureType.unknown;
+  const UpdateWorkoutMetadataFailure.unknown([this.cause]) : type = UpdateWorkoutMetadataFailureType.unknown;
 
   final UpdateWorkoutMetadataFailureType type;
   final Object? cause;
@@ -14,6 +13,5 @@ class UpdateWorkoutMetadataFailure {
   );
 
   @override
-  String toString() =>
-      'UpdateWorkoutMetadataFailure{type: $type, cause: $cause}';
+  String toString() => 'UpdateWorkoutMetadataFailure{type: $type, cause: $cause}';
 }

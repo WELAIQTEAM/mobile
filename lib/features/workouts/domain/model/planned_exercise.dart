@@ -15,6 +15,5 @@ class PlannedExercise {
   final String? notes;
   final List<PlannedSet> sets;
 
-  List<PlannedSet> get workingSets =>
-      sets.where((set) => set.isWorking).toList(growable: false);
+  List<PlannedSet> get workingSets => sets.where((set) => set.isWorking).toList(growable: false);
 }

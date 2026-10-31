@@ -3,8 +3,7 @@ import 'package:fitai/core/presentation/displayable_error.dart';
 enum OpenExerciseVideoUrlFailureType { unknown }
 
 class OpenExerciseVideoUrlFailure {
-  const OpenExerciseVideoUrlFailure.unknown([this.cause])
-    : type = OpenExerciseVideoUrlFailureType.unknown;
+  const OpenExerciseVideoUrlFailure.unknown([this.cause]) : type = OpenExerciseVideoUrlFailureType.unknown;
 
   final OpenExerciseVideoUrlFailureType type;
   final Object? cause;
@@ -14,6 +13,5 @@ class OpenExerciseVideoUrlFailure {
   );
 
   @override
-  String toString() =>
-      'OpenExerciseVideoUrlFailure{type: $type, cause: $cause}';
+  String toString() => 'OpenExerciseVideoUrlFailure{type: $type, cause: $cause}';
 }

@@ -4,8 +4,7 @@ import 'package:fitai/features/catalog/domain/model/catalog.dart';
 class CatalogMuscleJsonMapper {
   const CatalogMuscleJsonMapper._();
 
-  static List<CatalogMuscle> mapList(Object? data) =>
-      jsonArray(data).map(map).toList(growable: false);
+  static List<CatalogMuscle> mapList(Object? data) => jsonArray(data).map(map).toList(growable: false);
 
   static CatalogMuscle map(Object? data) {
     final json = jsonObject(data);

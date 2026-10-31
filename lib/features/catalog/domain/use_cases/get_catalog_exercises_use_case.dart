@@ -8,8 +8,7 @@ class GetCatalogExercisesUseCase {
 
   final CatalogRepository _repository;
 
-  Future<Either<GetCatalogExercisesFailure, List<CatalogExerciseSummary>>>
-  execute({
+  Future<Either<GetCatalogExercisesFailure, List<CatalogExerciseSummary>>> execute({
     String? query,
     int? categoryId,
     int? muscleId,

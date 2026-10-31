@@ -8,6 +8,5 @@ class GetCatalogMusclesUseCase {
 
   final CatalogRepository _repository;
 
-  Future<Either<GetCatalogMusclesFailure, List<CatalogMuscle>>> execute() =>
-      _repository.muscles();
+  Future<Either<GetCatalogMusclesFailure, List<CatalogMuscle>>> execute() => _repository.muscles();
 }

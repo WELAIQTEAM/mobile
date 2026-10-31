@@ -12,7 +12,5 @@ class SaveOnboardingAnswersUseCase {
   Future<Either<SaveOnboardingAnswersFailure, Unit>> execute(
     OnboardingAnswers answers, {
     String? subject,
-  }) => _repository
-      .save(answers, subject: subject)
-      .mapFailure(SaveOnboardingAnswersFailure.unknown);
+  }) => _repository.save(answers, subject: subject).mapFailure(SaveOnboardingAnswersFailure.unknown);
 }

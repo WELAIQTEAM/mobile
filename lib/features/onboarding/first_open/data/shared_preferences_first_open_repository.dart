@@ -13,18 +13,16 @@ class SharedPreferencesFirstOpenRepository implements FirstOpenRepository {
   final SharedPreferences _preferences;
 
   @override
-  Either<FirstOpenFailure, bool> get hasReachedLastStep =>
-      captureRepositorySync<FirstOpenFailure, bool>(
-        () => _preferences.getBool(_lastStepReachedKey) ?? false,
-        (error) => FirstOpenFailure(FirstOpenFailureType.readProgress, error),
-      );
+  Either<FirstOpenFailure, bool> get hasReachedLastStep => captureRepositorySync<FirstOpenFailure, bool>(
+    () => _preferences.getBool(_lastStepReachedKey) ?? false,
+    (error) => FirstOpenFailure(FirstOpenFailureType.readProgress, error),
+  );
 
   @override
-  Future<Either<FirstOpenFailure, Unit>> markLastStepReached() =>
-      captureRepository<FirstOpenFailure, Unit>(() async {
-        if (!await _preferences.setBool(_lastStepReachedKey, true)) {
-          throw StateError('Could not save first-open progress.');
-        }
-        return unit;
-      }, (error) => FirstOpenFailure(FirstOpenFailureType.saveProgress, error));
+  Future<Either<FirstOpenFailure, Unit>> markLastStepReached() => captureRepository<FirstOpenFailure, Unit>(() async {
+    if (!await _preferences.setBool(_lastStepReachedKey, true)) {
+      throw StateError('Could not save first-open progress.');
+    }
+    return unit;
+  }, (error) => FirstOpenFailure(FirstOpenFailureType.saveProgress, error));
 }

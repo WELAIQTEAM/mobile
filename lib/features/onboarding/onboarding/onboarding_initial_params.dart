@@ -4,7 +4,5 @@ class OnboardingInitialParams {
   final String? subject;
 
   static OnboardingInitialParams fromRouteExtra(Object? extra) =>
-      extra is OnboardingInitialParams
-      ? extra
-      : const OnboardingInitialParams();
+      extra is OnboardingInitialParams ? extra : const OnboardingInitialParams();
 }

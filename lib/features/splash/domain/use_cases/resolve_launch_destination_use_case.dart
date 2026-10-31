@@ -32,18 +32,14 @@ class ResolveLaunchDestinationUseCase {
             ),
             (reached) => success<ResolveLaunchFailure, LaunchDestination>(
               LaunchDestination(
-                reached
-                    ? LaunchDestinationType.auth
-                    : LaunchDestinationType.firstOpen,
+                reached ? LaunchDestinationType.auth : LaunchDestinationType.firstOpen,
               ),
             ),
           );
         }
         return success<ResolveLaunchFailure, LaunchDestination>(
           LaunchDestination(
-            destination.hasProfile
-                ? LaunchDestinationType.home
-                : LaunchDestinationType.onboarding,
+            destination.hasProfile ? LaunchDestinationType.home : LaunchDestinationType.onboarding,
             subject: destination.subject,
           ),
         );

@@ -14,6 +14,5 @@ class UpdateWorkoutExecutionNotesFailure {
   );
 
   @override
-  String toString() =>
-      'UpdateWorkoutExecutionNotesFailure{type: $type, cause: $cause}';
+  String toString() => 'UpdateWorkoutExecutionNotesFailure{type: $type, cause: $cause}';
 }

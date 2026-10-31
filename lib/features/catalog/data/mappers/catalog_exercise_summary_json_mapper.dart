@@ -4,8 +4,7 @@ import 'package:fitai/features/catalog/domain/model/catalog.dart';
 class CatalogExerciseSummaryJsonMapper {
   const CatalogExerciseSummaryJsonMapper._();
 
-  static List<CatalogExerciseSummary> mapList(Object? data) =>
-      jsonArray(data).map(map).toList(growable: false);
+  static List<CatalogExerciseSummary> mapList(Object? data) => jsonArray(data).map(map).toList(growable: false);
 
   static CatalogExerciseSummary map(Object? data) {
     final json = jsonObject(data);

@@ -18,8 +18,7 @@ class FirstOpenViewModel extends AppCubit<FirstOpenViewState> {
   final FirstOpenNavigator _navigator;
   final CompleteFirstOpenUseCase _completeFirstOpen;
 
-  FirstOpenPresentationViewState get _current =>
-      state as FirstOpenPresentationViewState;
+  FirstOpenPresentationViewState get _current => state as FirstOpenPresentationViewState;
 
   Future<void> onStepChanged(int step) async {
     if (step < 0 || step >= stepCount) return;

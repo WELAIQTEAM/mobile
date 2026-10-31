@@ -4,8 +4,7 @@ import 'package:fitai/features/workouts/domain/model/pending_set.dart';
 class PendingSetJsonMapper {
   const PendingSetJsonMapper._();
 
-  static List<PendingSet> mapList(Object? data) =>
-      jsonArray(data).map(map).toList(growable: false);
+  static List<PendingSet> mapList(Object? data) => jsonArray(data).map(map).toList(growable: false);
 
   static PendingSet map(Object? data) {
     final json = jsonObject(data);

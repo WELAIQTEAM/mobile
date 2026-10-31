@@ -3,8 +3,7 @@ import 'package:fitai/core/presentation/displayable_error.dart';
 enum GetAccessTokenFailureType { unknown }
 
 class GetAccessTokenFailure {
-  const GetAccessTokenFailure.unknown([this.cause])
-    : type = GetAccessTokenFailureType.unknown;
+  const GetAccessTokenFailure.unknown([this.cause]) : type = GetAccessTokenFailureType.unknown;
 
   final GetAccessTokenFailureType type;
   final Object? cause;

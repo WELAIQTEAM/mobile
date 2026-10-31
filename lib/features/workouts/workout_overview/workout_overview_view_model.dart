@@ -26,8 +26,7 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
   final StartWorkoutUseCase _startWorkout;
   final OpenExerciseVideoUseCase _openVideo;
 
-  WorkoutOverviewPresentationViewState get _current =>
-      state as WorkoutOverviewPresentationViewState;
+  WorkoutOverviewPresentationViewState get _current => state as WorkoutOverviewPresentationViewState;
 
   @override
   void onInit() => load();
@@ -45,8 +44,7 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
         });
   }
 
-  void showExercise(WorkoutExercise exercise) =>
-      emit(_current.copyWith(selectedExercise: exercise));
+  void showExercise(WorkoutExercise exercise) => emit(_current.copyWith(selectedExercise: exercise));
 
   void closeExercise() => emit(_current.copyWith(clearSelection: true));
 

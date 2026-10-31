@@ -10,19 +10,13 @@ import 'package:fitai/core/data/api_endpoints.dart';
 import 'package:fitai/core/data/dio_service.dart';
 import 'package:fitai/core/dependency_injection/core_component.dart';
 import 'package:fitai/core/dependency_injection/get_it.dart';
-import 'package:fitai/features/splash/dependency_injection/feature_component.dart'
-    as splash;
+import 'package:fitai/features/splash/dependency_injection/feature_component.dart' as splash;
 import 'package:fitai/features/auth/data/auth_interceptor.dart';
-import 'package:fitai/features/auth/dependency_injection/feature_component.dart'
-    as auth;
-import 'package:fitai/features/profile/dependency_injection/feature_component.dart'
-    as profile;
-import 'package:fitai/features/onboarding/dependency_injection/feature_component.dart'
-    as onboarding;
-import 'package:fitai/features/home/dependency_injection/feature_component.dart'
-    as home;
-import 'package:fitai/features/workouts/dependency_injection/feature_component.dart'
-    as workouts;
+import 'package:fitai/features/auth/dependency_injection/feature_component.dart' as auth;
+import 'package:fitai/features/profile/dependency_injection/feature_component.dart' as profile;
+import 'package:fitai/features/onboarding/dependency_injection/feature_component.dart' as onboarding;
+import 'package:fitai/features/home/dependency_injection/feature_component.dart' as home;
+import 'package:fitai/features/workouts/dependency_injection/feature_component.dart' as workouts;
 import 'package:fitai/router.dart';
 
 /// Installs the app-wide graph followed by each feature graph.

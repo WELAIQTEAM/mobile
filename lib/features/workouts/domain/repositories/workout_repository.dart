@@ -91,8 +91,7 @@ abstract class WorkoutRepository {
     required String workoutId,
     required int finishedAtMs,
   });
-  Future<Either<UpdateWorkoutExecutionNotesFailure, String>>
-  updateExecutionNotes({
+  Future<Either<UpdateWorkoutExecutionNotesFailure, String>> updateExecutionNotes({
     required String workoutId,
     required String executionId,
     required String? notes,
@@ -101,28 +100,24 @@ abstract class WorkoutRepository {
     required String workoutId,
     required String plannedExerciseId,
   });
-  Future<Either<CorrectSkippedWorkoutExerciseFailure, Workout>>
-  correctSkippedExercise({
+  Future<Either<CorrectSkippedWorkoutExerciseFailure, Workout>> correctSkippedExercise({
     required String workoutId,
     required String executionId,
     required String actualExerciseId,
     required List<SetExecutionInput> sets,
     String? notes,
   });
-  Future<Either<CancelWorkoutExerciseSelectionFailure, Unit>>
-  cancelExerciseSelection({
+  Future<Either<CancelWorkoutExerciseSelectionFailure, Unit>> cancelExerciseSelection({
     required String workoutId,
     required String executionId,
   });
-  Future<Either<ChangeSelectedWorkoutExerciseFailure, String>>
-  changeSelectedExercise({
+  Future<Either<ChangeSelectedWorkoutExerciseFailure, String>> changeSelectedExercise({
     required String workoutId,
     required String executionId,
     required String actualExerciseId,
     String? notes,
   });
-  Future<Either<GetWorkoutCompletionPreviewFailure, CompletionPreview>>
-  completionPreview({
+  Future<Either<GetWorkoutCompletionPreviewFailure, CompletionPreview>> completionPreview({
     required String workoutId,
   });
 }

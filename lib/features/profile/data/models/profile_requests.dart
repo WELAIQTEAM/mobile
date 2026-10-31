@@ -1,7 +1,13 @@
 import 'package:fitai/core/data/jsonable.dart';
 
 class SaveProfileRequest implements Jsonable {
-  const SaveProfileRequest({required this.gender, required this.weightKg, this.maxPushUps, this.benchPressKg, this.squatKg});
+  const SaveProfileRequest({
+    required this.gender,
+    required this.weightKg,
+    this.maxPushUps,
+    this.benchPressKg,
+    this.squatKg,
+  });
   final String gender;
   final int weightKg;
   final int? maxPushUps;
@@ -17,4 +23,3 @@ class SaveProfileRequest implements Jsonable {
     if (squatKg != null) 'squat_kg': squatKg,
   };
 }
-

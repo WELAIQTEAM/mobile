@@ -28,11 +28,10 @@ class HomePresentationViewState implements HomeViewState {
     required this.createResult,
   });
 
-  factory HomePresentationViewState.initial(HomeInitialParams params) =>
-      const HomePresentationViewState(
-        loadResult: FutureResult<Either<HomeFailure, HomeContent>>.empty(),
-        createResult: FutureResult<Either<HomeFailure, Workout>>.empty(),
-      );
+  factory HomePresentationViewState.initial(HomeInitialParams params) => const HomePresentationViewState(
+    loadResult: FutureResult<Either<HomeFailure, HomeContent>>.empty(),
+    createResult: FutureResult<Either<HomeFailure, Workout>>.empty(),
+  );
 
   final FutureResult<Either<HomeFailure, HomeContent>> loadResult;
   final FutureResult<Either<HomeFailure, Workout>> createResult;
@@ -40,17 +39,13 @@ class HomePresentationViewState implements HomeViewState {
   @override
   String get userName => loadResult.result?.getSuccess()?.userName ?? '';
   @override
-  List<WorkoutSummary> get workouts =>
-      loadResult.result?.getSuccess()?.workouts ?? const [];
+  List<WorkoutSummary> get workouts => loadResult.result?.getSuccess()?.workouts ?? const [];
   @override
-  List<WorkoutSummary> get upcomingWorkouts =>
-      loadResult.result?.getSuccess()?.upcomingWorkouts ?? const [];
+  List<WorkoutSummary> get upcomingWorkouts => loadResult.result?.getSuccess()?.upcomingWorkouts ?? const [];
   @override
-  WorkoutSummary? get nextWorkout =>
-      loadResult.result?.getSuccess()?.nextWorkout;
+  WorkoutSummary? get nextWorkout => loadResult.result?.getSuccess()?.nextWorkout;
   @override
-  WorkoutSummary? get lastWorkout =>
-      loadResult.result?.getSuccess()?.lastWorkout;
+  WorkoutSummary? get lastWorkout => loadResult.result?.getSuccess()?.lastWorkout;
   @override
   Workout? get upcomingPlan => loadResult.result?.getSuccess()?.upcomingPlan;
   @override
@@ -60,8 +55,7 @@ class HomePresentationViewState implements HomeViewState {
   @override
   bool get isCreating => createResult.isPending;
   @override
-  bool get canRetryLoad =>
-      loadResult.isRejected || loadResult.result?.isFailure == true;
+  bool get canRetryLoad => loadResult.isRejected || loadResult.result?.isFailure == true;
 
   HomePresentationViewState copyWith({
     FutureResult<Either<HomeFailure, HomeContent>>? loadResult,

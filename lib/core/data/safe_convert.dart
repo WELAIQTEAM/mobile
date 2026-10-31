@@ -6,10 +6,10 @@ List<T> asList<T>(
   T Function(Map<String, dynamic> json) itemMapper,
 ) {
   //ignore: strict_raw_type
-  return asT<List>(json, key)
-      .map((e) => Map<String, dynamic>.from(e as Map<Object?, Object?>))
-      .map(itemMapper)
-      .toList();
+  return asT<List>(
+    json,
+    key,
+  ).map((e) => Map<String, dynamic>.from(e as Map<Object?, Object?>)).map(itemMapper).toList();
 }
 
 List<T> asListOfObj<T>(
@@ -102,10 +102,7 @@ T _handleInt<T>(dynamic value, T? defaultValue) {
   } else if (value is bool) {
     return (value ? 1 : 0) as T;
   } else if (value is String) {
-    return (int.tryParse(value) ??
-            double.tryParse(value)?.toInt() ??
-            defaultVal)
-        as T;
+    return (int.tryParse(value) ?? double.tryParse(value)?.toInt() ?? defaultVal) as T;
   } else {
     return defaultVal;
   }

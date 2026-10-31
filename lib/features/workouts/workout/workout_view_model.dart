@@ -46,8 +46,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
   String? _editingSetId;
   var _isMutating = false;
 
-  WorkoutPresentationViewState get _current =>
-      state as WorkoutPresentationViewState;
+  WorkoutPresentationViewState get _current => state as WorkoutPresentationViewState;
 
   @override
   void onInit() {
@@ -65,8 +64,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     if (isClosed) return;
     result.fold(
       (failure) {
-        if (showFailure)
-          _showFailure(failure.cause, failure.displayableError());
+        if (showFailure) _showFailure(failure.cause, failure.displayableError());
       },
       (workout) {
         _workout = workout;
@@ -296,8 +294,8 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     setIndex: _current.setIndex,
   );
 
-  void _showFailure(Object? cause, DisplayableError fallback) => _navigator
-      .showError(cause is WorkoutFailure ? cause.displayableError() : fallback);
+  void _showFailure(Object? cause, DisplayableError fallback) =>
+      _navigator.showError(cause is WorkoutFailure ? cause.displayableError() : fallback);
 
   void navigateBack() => _navigator.closeWorkout();
 

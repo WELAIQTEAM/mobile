@@ -8,7 +8,6 @@ class GetFirstOpenLastStepReachedUseCase {
 
   final FirstOpenRepository _repository;
 
-  Either<GetFirstOpenLastStepReachedFailure, bool> execute() => _repository
-      .hasReachedLastStep
-      .mapFailure(GetFirstOpenLastStepReachedFailure.unknown);
+  Either<GetFirstOpenLastStepReachedFailure, bool> execute() =>
+      _repository.hasReachedLastStep.mapFailure(GetFirstOpenLastStepReachedFailure.unknown);
 }

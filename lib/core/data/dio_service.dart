@@ -11,8 +11,7 @@ typedef ErrorMappingFunc<E> = E Function(dynamic);
 typedef HttpErrorMappingFunc<E> = E Function(RestApiErrorResponse);
 
 class DioService {
-  DioService({required Dio client, List<Interceptor> interceptors = const []})
-    : _dio = client {
+  DioService({required Dio client, List<Interceptor> interceptors = const []}) : _dio = client {
     _dio.interceptors.addAll(interceptors);
   }
 
@@ -194,9 +193,7 @@ class DioService {
     return failure(errorMappingFunc(error));
   }
 
-  bool _isSuccess(int? statusCode) =>
-      statusCode != null && statusCode >= 200 && statusCode < 300;
+  bool _isSuccess(int? statusCode) => statusCode != null && statusCode >= 200 && statusCode < 300;
 
-  Options _withMethod(String method, Options? options) =>
-      (options ?? Options())..method = method;
+  Options _withMethod(String method, Options? options) => (options ?? Options())..method = method;
 }

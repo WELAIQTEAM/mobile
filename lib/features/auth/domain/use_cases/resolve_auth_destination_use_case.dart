@@ -13,24 +13,23 @@ class ResolveAuthDestinationUseCase {
   final AuthRepository _auth;
   final ProfileRepository _profiles;
 
-  Future<Either<AuthFailure, AuthDestination?>> execute() =>
-      _auth.currentSubject().flatMap((subject) {
-        if (subject == null) {
-          return Future.value(success<AuthFailure, AuthDestination?>(null));
-        }
-        return _profiles.getProfile().then(
-          (result) => result.fold<Either<AuthFailure, AuthDestination?>>(
-            (error) => error.type == ProfileFailureType.notFound
-                ? success<AuthFailure, AuthDestination?>(
-                    AuthDestination(subject: subject, hasProfile: false),
-                  )
-                : failure<AuthFailure, AuthDestination?>(
-                    AuthFailure(AuthFailureType.profile, error),
-                  ),
-            (_) => success<AuthFailure, AuthDestination?>(
-              AuthDestination(subject: subject, hasProfile: true),
-            ),
-          ),
-        );
-      });
+  Future<Either<AuthFailure, AuthDestination?>> execute() => _auth.currentSubject().flatMap((subject) {
+    if (subject == null) {
+      return Future.value(success<AuthFailure, AuthDestination?>(null));
+    }
+    return _profiles.getProfile().then(
+      (result) => result.fold<Either<AuthFailure, AuthDestination?>>(
+        (error) => error.type == ProfileFailureType.notFound
+            ? success<AuthFailure, AuthDestination?>(
+                AuthDestination(subject: subject, hasProfile: false),
+              )
+            : failure<AuthFailure, AuthDestination?>(
+                AuthFailure(AuthFailureType.profile, error),
+              ),
+        (_) => success<AuthFailure, AuthDestination?>(
+          AuthDestination(subject: subject, hasProfile: true),
+        ),
+      ),
+    );
+  });
 }

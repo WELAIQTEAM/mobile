@@ -5,12 +5,9 @@ import 'package:fitai/features/onboarding/first_open/domain/model/first_open_fai
 extension OnboardingFailureDisplayableError on OnboardingFailure {
   DisplayableError displayableError() => DisplayableError(
     message: switch (type) {
-      OnboardingFailureType.readAnswers =>
-        'Не удалось загрузить ответы анкеты.',
-      OnboardingFailureType.saveAnswers =>
-        'Не удалось сохранить ответы. Попробуйте снова.',
-      OnboardingFailureType.saveProfile =>
-        'Не удалось создать профиль. Попробуйте снова.',
+      OnboardingFailureType.readAnswers => 'Не удалось загрузить ответы анкеты.',
+      OnboardingFailureType.saveAnswers => 'Не удалось сохранить ответы. Попробуйте снова.',
+      OnboardingFailureType.saveProfile => 'Не удалось создать профиль. Попробуйте снова.',
     },
   );
 }
@@ -18,10 +15,8 @@ extension OnboardingFailureDisplayableError on OnboardingFailure {
 extension FirstOpenFailureDisplayableError on FirstOpenFailure {
   DisplayableError displayableError() => DisplayableError(
     message: switch (type) {
-      FirstOpenFailureType.readProgress =>
-        'Не удалось прочитать прогресс знакомства с приложением.',
-      FirstOpenFailureType.saveProgress =>
-        'Не удалось сохранить прогресс знакомства с приложением.',
+      FirstOpenFailureType.readProgress => 'Не удалось прочитать прогресс знакомства с приложением.',
+      FirstOpenFailureType.saveProgress => 'Не удалось сохранить прогресс знакомства с приложением.',
     },
   );
 }

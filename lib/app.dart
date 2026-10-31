@@ -15,9 +15,8 @@ class FitAiApp extends StatelessWidget {
     title: 'FitAI',
     theme: fitTheme(),
     routerConfig: getIt<GoRouter>(),
-    builder: (context, child) => kDebugMode
-        ? _TalkerOverlay(child: child ?? const SizedBox.shrink())
-        : child ?? const SizedBox.shrink(),
+    builder: (context, child) =>
+        kDebugMode ? _TalkerOverlay(child: child ?? const SizedBox.shrink()) : child ?? const SizedBox.shrink(),
   );
 }
 

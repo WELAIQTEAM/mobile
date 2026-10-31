@@ -3,8 +3,7 @@ import 'package:fitai/core/presentation/displayable_error.dart';
 enum GetCurrentSubjectFailureType { unknown }
 
 class GetCurrentSubjectFailure {
-  const GetCurrentSubjectFailure.unknown([this.cause])
-    : type = GetCurrentSubjectFailureType.unknown;
+  const GetCurrentSubjectFailure.unknown([this.cause]) : type = GetCurrentSubjectFailureType.unknown;
 
   final GetCurrentSubjectFailureType type;
   final Object? cause;

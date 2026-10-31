@@ -6,7 +6,13 @@ class CatalogMuscle {
 }
 
 class CatalogExerciseSummary {
-  const CatalogExerciseSummary({required this.id, required this.name, required this.categoryId, required this.measurementType, this.imgUrl});
+  const CatalogExerciseSummary({
+    required this.id,
+    required this.name,
+    required this.categoryId,
+    required this.measurementType,
+    this.imgUrl,
+  });
   final String id;
   final String name;
   final int categoryId;
@@ -15,7 +21,12 @@ class CatalogExerciseSummary {
 }
 
 class CatalogExerciseAlternative {
-  const CatalogExerciseAlternative({required this.id, required this.name, required this.measurementType, required this.position});
+  const CatalogExerciseAlternative({
+    required this.id,
+    required this.name,
+    required this.measurementType,
+    required this.position,
+  });
   final String id;
   final String name;
   final String measurementType;

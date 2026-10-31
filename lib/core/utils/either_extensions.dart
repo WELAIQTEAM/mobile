@@ -35,8 +35,7 @@ extension EitherExtensions<L, R> on Either<L, R> {
     return map(mapper);
   }
 
-  Future<Either<L, R2>> asyncMap<R2>(Future<R2> Function(R r) f) async =>
-      fold(left, (r) async => right(await f(r)));
+  Future<Either<L, R2>> asyncMap<R2>(Future<R2> Function(R r) f) async => fold(left, (r) async => right(await f(r)));
 
   Either<L, R> doOn({
     void Function(L fail)? fail,
@@ -151,8 +150,7 @@ extension FutureEither<L, R> on Future<Either<L, R>> {
 }
 
 extension FutureEitherList<L, R> on Iterable<Future<Either<L, R>>> {
-  Future<Either<List<L>, List<R>>> zip() async =>
-      _collectResults(await Future.wait(this));
+  Future<Either<List<L>, List<R>>> zip() async => _collectResults(await Future.wait(this));
 
   Future<Either<List<L>, List<R>>> concat() async {
     final eitherList = <Either<L, R>>[];

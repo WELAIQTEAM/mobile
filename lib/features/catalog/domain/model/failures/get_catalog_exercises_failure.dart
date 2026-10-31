@@ -3,8 +3,7 @@ import 'package:fitai/core/presentation/displayable_error.dart';
 enum GetCatalogExercisesFailureType { unknown }
 
 class GetCatalogExercisesFailure {
-  const GetCatalogExercisesFailure.unknown([this.cause])
-    : type = GetCatalogExercisesFailureType.unknown;
+  const GetCatalogExercisesFailure.unknown([this.cause]) : type = GetCatalogExercisesFailureType.unknown;
 
   final GetCatalogExercisesFailureType type;
   final Object? cause;

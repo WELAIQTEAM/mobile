@@ -5,8 +5,7 @@ import 'package:fitai/features/workouts/domain/model/workout_exercise_execution.
 class WorkoutExerciseExecutionJsonMapper {
   const WorkoutExerciseExecutionJsonMapper._();
 
-  static List<WorkoutExerciseExecution> mapList(Object? data) =>
-      jsonArray(data).map(map).toList(growable: false);
+  static List<WorkoutExerciseExecution> mapList(Object? data) => jsonArray(data).map(map).toList(growable: false);
 
   static WorkoutExerciseExecution map(Object? data) {
     final json = jsonObject(data);

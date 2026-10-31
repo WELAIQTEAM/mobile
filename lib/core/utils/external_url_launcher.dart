@@ -8,8 +8,7 @@ class ExternalUrlLauncher {
   ExternalUrlLauncher._();
 
   static Future<bool> launch(String url) async {
-    if (Platform.isAndroid &&
-        WebViewExternalUrl.hasAndroidIntentMetadata(url)) {
+    if (Platform.isAndroid && WebViewExternalUrl.hasAndroidIntentMetadata(url)) {
       await AndroidIntent.parseAndLaunch(url);
       return true;
     }

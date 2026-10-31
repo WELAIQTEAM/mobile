@@ -32,18 +32,16 @@ class DioCatalogRepository implements CatalogRepository {
   );
 
   @override
-  Future<Either<GetCatalogMusclesFailure, List<CatalogMuscle>>> muscles() =>
-      _api.get(
-        services: ApiServices.catalog,
-        method: '/muscles',
-        mappingFunc: CatalogMuscleJsonMapper.mapList,
-        errorMappingFunc: GetCatalogMusclesFailure.unknown,
-        httpErrorMappingFunc: GetCatalogMusclesFailure.unknown,
-      );
+  Future<Either<GetCatalogMusclesFailure, List<CatalogMuscle>>> muscles() => _api.get(
+    services: ApiServices.catalog,
+    method: '/muscles',
+    mappingFunc: CatalogMuscleJsonMapper.mapList,
+    errorMappingFunc: GetCatalogMusclesFailure.unknown,
+    httpErrorMappingFunc: GetCatalogMusclesFailure.unknown,
+  );
 
   @override
-  Future<Either<GetCatalogCategoriesFailure, List<CatalogCategory>>>
-  categories() => _api.get(
+  Future<Either<GetCatalogCategoriesFailure, List<CatalogCategory>>> categories() => _api.get(
     services: ApiServices.catalog,
     method: '/exercise-categories',
     mappingFunc: CatalogCategoryJsonMapper.mapList,
@@ -52,8 +50,7 @@ class DioCatalogRepository implements CatalogRepository {
   );
 
   @override
-  Future<Either<GetCatalogExercisesFailure, List<CatalogExerciseSummary>>>
-  exercises({
+  Future<Either<GetCatalogExercisesFailure, List<CatalogExerciseSummary>>> exercises({
     String? query,
     int? categoryId,
     int? muscleId,
@@ -77,13 +74,7 @@ class DioCatalogRepository implements CatalogRepository {
   );
 
   @override
-  Future<
-    Either<
-      GetCatalogExerciseAlternativesFailure,
-      List<CatalogExerciseAlternative>
-    >
-  >
-  alternatives(
+  Future<Either<GetCatalogExerciseAlternativesFailure, List<CatalogExerciseAlternative>>> alternatives(
     String exerciseId,
   ) => _api.get(
     services: ApiServices.exercises,

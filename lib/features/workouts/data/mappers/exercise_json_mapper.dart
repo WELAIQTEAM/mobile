@@ -7,13 +7,16 @@ class ExerciseJsonMapper {
   static Exercise exercise(Object? data) {
     final json = jsonObject(data);
     return Exercise(
-      id: requiredString(json, 'id'), name: requiredString(json, 'name'),
+      id: requiredString(json, 'id'),
+      name: requiredString(json, 'name'),
       measurementType: requiredString(json, 'measurement_type'),
       categoryId: requiredInt(json, 'category_id'),
       sourceId: json['source_id'] as int?,
       muscles: ExerciseMuscleJsonMapper.mapList(json['muscles']),
-      imageUrl: json['img_url'] as String?, description: json['description'] as String?,
-      warning: json['warning'] as String?, instructionText: json['instruction_text'] as String?,
+      imageUrl: json['img_url'] as String?,
+      description: json['description'] as String?,
+      warning: json['warning'] as String?,
+      instructionText: json['instruction_text'] as String?,
       videoUrl: json['video_url'] as String?,
     );
   }

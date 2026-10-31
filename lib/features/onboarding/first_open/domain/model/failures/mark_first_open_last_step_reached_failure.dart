@@ -14,6 +14,5 @@ class MarkFirstOpenLastStepReachedFailure {
   );
 
   @override
-  String toString() =>
-      'MarkFirstOpenLastStepReachedFailure{type: $type, cause: $cause}';
+  String toString() => 'MarkFirstOpenLastStepReachedFailure{type: $type, cause: $cause}';
 }

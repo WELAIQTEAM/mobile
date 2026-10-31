@@ -4,7 +4,5 @@ class WorkoutOverviewInitialParams {
   final String workoutId;
 
   static WorkoutOverviewInitialParams fromRouteExtra(Object? extra) =>
-      extra is WorkoutOverviewInitialParams
-      ? extra
-      : const WorkoutOverviewInitialParams();
+      extra is WorkoutOverviewInitialParams ? extra : const WorkoutOverviewInitialParams();
 }

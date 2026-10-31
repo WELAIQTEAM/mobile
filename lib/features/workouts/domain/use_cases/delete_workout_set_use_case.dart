@@ -11,7 +11,5 @@ class DeleteWorkoutSetUseCase {
   Future<Either<DeleteWorkoutSetFailure, Unit>> execute({
     required String workoutId,
     required String setId,
-  }) => _repository
-      .deleteSet(workoutId: workoutId, setId: setId)
-      .mapFailure(DeleteWorkoutSetFailure.unknown);
+  }) => _repository.deleteSet(workoutId: workoutId, setId: setId).mapFailure(DeleteWorkoutSetFailure.unknown);
 }

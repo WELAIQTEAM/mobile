@@ -17,8 +17,7 @@ class HomePage extends StatefulWidget with HasInitialParams {
   State<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage>
-    with ViewModelStateMixinAuto<HomeViewState, HomeViewModel, HomePage> {
+class _HomePageState extends State<HomePage> with ViewModelStateMixinAuto<HomeViewState, HomeViewModel, HomePage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     bottomNavigationBar: NavigationBar(
@@ -176,9 +175,7 @@ class _HomePageState extends State<HomePage>
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      workout.status == 'in_progress'
-                          ? 'Первое упражнение: ${first.name}'
-                          : 'Начнём с ${first.name}',
+                      workout.status == 'in_progress' ? 'Первое упражнение: ${first.name}' : 'Начнём с ${first.name}',
                       style: const TextStyle(
                         color: FitColors.muted,
                         fontSize: 12,
@@ -371,9 +368,7 @@ class _HomePageState extends State<HomePage>
                     const SizedBox(height: 9),
                     CircleAvatar(
                       radius: 17,
-                      backgroundColor: isToday
-                          ? FitColors.primary
-                          : Colors.transparent,
+                      backgroundColor: isToday ? FitColors.primary : Colors.transparent,
                       child: Text(
                         '${date.day}',
                         style: const TextStyle(
@@ -385,9 +380,7 @@ class _HomePageState extends State<HomePage>
                     const SizedBox(height: 5),
                     CircleAvatar(
                       radius: 2,
-                      backgroundColor: hasWorkout
-                          ? FitColors.accent
-                          : Colors.transparent,
+                      backgroundColor: hasWorkout ? FitColors.accent : Colors.transparent,
                     ),
                   ],
                 ),
@@ -422,31 +415,21 @@ class _HomePageState extends State<HomePage>
     ),
   );
 
-  bool _sameDay(DateTime a, DateTime b) =>
-      a.year == b.year && a.month == b.month && a.day == b.day;
+  bool _sameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
 
   String _initials(String name) {
-    final words = name
-        .trim()
-        .split(RegExp(r'\s+'))
-        .where((part) => part.isNotEmpty)
-        .toList();
-    return words.isEmpty
-        ? 'Я'
-        : words.take(2).map((word) => word[0].toUpperCase()).join();
+    final words = name.trim().split(RegExp(r'\s+')).where((part) => part.isNotEmpty).toList();
+    return words.isEmpty ? 'Я' : words.take(2).map((word) => word[0].toUpperCase()).join();
   }
 
   String _todayLabel() =>
-      '${_weekday(DateTime.now())}, ${DateTime.now().day} ${_month(DateTime.now().month)}'
-          .toUpperCase();
+      '${_weekday(DateTime.now())}, ${DateTime.now().day} ${_month(DateTime.now().month)}'.toUpperCase();
 
   String _scheduledLabel(WorkoutSummary workout) {
     if (workout.status == 'in_progress') return 'В процессе';
     final date = workout.scheduledDate;
     if (date == null) return 'Запланирована';
-    return _sameDay(date, DateTime.now())
-        ? 'Сегодня'
-        : '${date.day} ${_month(date.month)}';
+    return _sameDay(date, DateTime.now()) ? 'Сегодня' : '${date.day} ${_month(date.month)}';
   }
 
   String _finishedLabel(WorkoutSummary workout) {

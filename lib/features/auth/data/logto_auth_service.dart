@@ -34,17 +34,16 @@ class LogtoAuthService implements AuthRepository {
   }
 
   @override
-  Future<Either<AuthFailure, String?>> currentSubject() =>
-      captureRepository<AuthFailure, String?>(() async {
-        if (!isConfigured || !await _configuredClient.isAuthenticated) {
-          return null;
-        }
-        final subject = (await _configuredClient.idTokenClaims)?.subject;
-        if (subject == null || subject.isEmpty) {
-          throw StateError('Authenticated Logto session has no subject.');
-        }
-        return subject;
-      }, (error) => AuthFailure(AuthFailureType.session, error));
+  Future<Either<AuthFailure, String?>> currentSubject() => captureRepository<AuthFailure, String?>(() async {
+    if (!isConfigured || !await _configuredClient.isAuthenticated) {
+      return null;
+    }
+    final subject = (await _configuredClient.idTokenClaims)?.subject;
+    if (subject == null || subject.isEmpty) {
+      throw StateError('Authenticated Logto session has no subject.');
+    }
+    return subject;
+  }, (error) => AuthFailure(AuthFailureType.session, error));
 
   @override
   Future<Either<AuthFailure, Unit>> signIn({required bool register}) {

@@ -5,8 +5,7 @@ import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
 class WorkoutSetExecutionJsonMapper {
   const WorkoutSetExecutionJsonMapper._();
 
-  static List<WorkoutSetExecution> mapList(Object? data) =>
-      jsonArray(data).map(map).toList(growable: false);
+  static List<WorkoutSetExecution> mapList(Object? data) => jsonArray(data).map(map).toList(growable: false);
 
   static WorkoutSetExecution map(Object? data) {
     final json = jsonObject(data);

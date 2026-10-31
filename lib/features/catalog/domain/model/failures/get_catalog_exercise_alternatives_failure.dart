@@ -14,6 +14,5 @@ class GetCatalogExerciseAlternativesFailure {
   );
 
   @override
-  String toString() =>
-      'GetCatalogExerciseAlternativesFailure{type: $type, cause: $cause}';
+  String toString() => 'GetCatalogExerciseAlternativesFailure{type: $type, cause: $cause}';
 }

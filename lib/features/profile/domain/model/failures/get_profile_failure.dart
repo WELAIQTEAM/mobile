@@ -3,8 +3,7 @@ import 'package:fitai/core/presentation/displayable_error.dart';
 enum GetProfileFailureType { unknown }
 
 class GetProfileFailure {
-  const GetProfileFailure.unknown([this.cause])
-    : type = GetProfileFailureType.unknown;
+  const GetProfileFailure.unknown([this.cause]) : type = GetProfileFailureType.unknown;
 
   final GetProfileFailureType type;
   final Object? cause;

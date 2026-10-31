@@ -27,8 +27,7 @@ class WorkoutOverviewPresentationViewState implements WorkoutOverviewViewState {
   factory WorkoutOverviewPresentationViewState.initial(
     WorkoutOverviewInitialParams params,
   ) => const WorkoutOverviewPresentationViewState(
-    loadResult:
-        FutureResult<Either<WorkoutFailure, WorkoutOverviewContent>>.empty(),
+    loadResult: FutureResult<Either<WorkoutFailure, WorkoutOverviewContent>>.empty(),
     startResult: FutureResult<Either<WorkoutFailure, Workout>>.empty(),
     videoResult: FutureResult<Either<WorkoutFailure, Unit>>.empty(),
   );
@@ -40,12 +39,9 @@ class WorkoutOverviewPresentationViewState implements WorkoutOverviewViewState {
   final WorkoutExercise? selectedExercise;
 
   @override
-  Workout? get workout =>
-      startResult.result?.getSuccess() ??
-      loadResult.result?.getSuccess()?.workout;
+  Workout? get workout => startResult.result?.getSuccess() ?? loadResult.result?.getSuccess()?.workout;
   @override
-  List<WorkoutExercise> get exercises =>
-      loadResult.result?.getSuccess()?.exercises ?? const [];
+  List<WorkoutExercise> get exercises => loadResult.result?.getSuccess()?.exercises ?? const [];
   @override
   bool get isLoading => loadResult.isNotStarted || loadResult.isPending;
   @override
@@ -62,8 +58,6 @@ class WorkoutOverviewPresentationViewState implements WorkoutOverviewViewState {
     loadResult: loadResult ?? this.loadResult,
     startResult: startResult ?? this.startResult,
     videoResult: videoResult ?? this.videoResult,
-    selectedExercise: clearSelection
-        ? null
-        : selectedExercise ?? this.selectedExercise,
+    selectedExercise: clearSelection ? null : selectedExercise ?? this.selectedExercise,
   );
 }

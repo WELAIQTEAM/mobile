@@ -31,8 +31,7 @@ class OnboardingViewModel extends AppCubit<OnboardingViewState> {
   final FinishOnboardingUseCase _finish;
   final OnboardingInitialParams _params;
 
-  OnboardingPresentationViewState get _current =>
-      state as OnboardingPresentationViewState;
+  OnboardingPresentationViewState get _current => state as OnboardingPresentationViewState;
 
   @override
   void onInit() {

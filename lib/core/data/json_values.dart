@@ -27,4 +27,3 @@ num? optionalNumber(Map<String, dynamic> json, String key) {
   if (value is num) return value;
   throw FormatException('Expected numeric field: $key.');
 }
-

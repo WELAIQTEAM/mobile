@@ -14,6 +14,5 @@ class ChangeSelectedWorkoutExerciseFailure {
   );
 
   @override
-  String toString() =>
-      'ChangeSelectedWorkoutExerciseFailure{type: $type, cause: $cause}';
+  String toString() => 'ChangeSelectedWorkoutExerciseFailure{type: $type, cause: $cause}';
 }

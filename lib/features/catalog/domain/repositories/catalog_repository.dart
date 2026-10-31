@@ -12,10 +12,8 @@ abstract class CatalogRepository {
     String exerciseId,
   );
   Future<Either<GetCatalogMusclesFailure, List<CatalogMuscle>>> muscles();
-  Future<Either<GetCatalogCategoriesFailure, List<CatalogCategory>>>
-  categories();
-  Future<Either<GetCatalogExercisesFailure, List<CatalogExerciseSummary>>>
-  exercises({
+  Future<Either<GetCatalogCategoriesFailure, List<CatalogCategory>>> categories();
+  Future<Either<GetCatalogExercisesFailure, List<CatalogExerciseSummary>>> exercises({
     String? query,
     int? categoryId,
     int? muscleId,
@@ -23,13 +21,7 @@ abstract class CatalogRepository {
     int limit = 50,
     int offset = 0,
   });
-  Future<
-    Either<
-      GetCatalogExerciseAlternativesFailure,
-      List<CatalogExerciseAlternative>
-    >
-  >
-  alternatives(
+  Future<Either<GetCatalogExerciseAlternativesFailure, List<CatalogExerciseAlternative>>> alternatives(
     String exerciseId,
   );
 }

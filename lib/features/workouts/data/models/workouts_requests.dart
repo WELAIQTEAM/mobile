@@ -15,7 +15,15 @@ class UpdateWorkoutRequest implements Jsonable {
 }
 
 class SetExecutionRequest implements Jsonable {
-  const SetExecutionRequest({required this.outcome, this.plannedSetId, this.setKind, this.reps, this.weightKg, this.durationSec, this.distanceM});
+  const SetExecutionRequest({
+    required this.outcome,
+    this.plannedSetId,
+    this.setKind,
+    this.reps,
+    this.weightKg,
+    this.durationSec,
+    this.distanceM,
+  });
   final String outcome;
   final String? plannedSetId;
   final String? setKind;
@@ -51,7 +59,14 @@ class PlannedExerciseRequest implements Jsonable {
 }
 
 class PlannedSetRequest implements Jsonable {
-  const PlannedSetRequest({this.setKind, this.minReps, this.maxReps, this.targetWeightKg, this.targetDurationSec, this.targetDistanceM});
+  const PlannedSetRequest({
+    this.setKind,
+    this.minReps,
+    this.maxReps,
+    this.targetWeightKg,
+    this.targetDurationSec,
+    this.targetDistanceM,
+  });
   final String? setKind;
   final int? minReps;
   final int? maxReps;
@@ -180,6 +195,7 @@ class ListWorkoutsQuery implements Jsonable {
     'status': ?status,
     if (scheduledFrom != null) 'scheduled_from': scheduledFrom!.toIso8601String().split('T').first,
     if (scheduledTo != null) 'scheduled_to': scheduledTo!.toIso8601String().split('T').first,
-    'limit': limit, 'offset': offset,
+    'limit': limit,
+    'offset': offset,
   };
 }

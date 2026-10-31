@@ -13,8 +13,7 @@ class SplashViewModel extends AppCubit<SplashViewState> {
   final SplashNavigator _navigator;
   final ResolveLaunchDestinationUseCase _resolveLaunch;
 
-  SplashPresentationViewState get _current =>
-      state as SplashPresentationViewState;
+  SplashPresentationViewState get _current => state as SplashPresentationViewState;
 
   @override
   void onInit() => resolveDestination();

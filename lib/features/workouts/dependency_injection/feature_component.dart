@@ -198,21 +198,13 @@ void configureDependencies() {
       () => WorkoutOverviewNavigator(getIt()),
     )
     ..registerFactory<WorkoutNavigator>(() => WorkoutNavigator(getIt()))
-    ..registerFactoryParam<
-      WorkoutOverviewViewState,
-      WorkoutOverviewInitialParams,
-      dynamic
-    >(
+    ..registerFactoryParam<WorkoutOverviewViewState, WorkoutOverviewInitialParams, dynamic>(
       (params, _) => WorkoutOverviewPresentationViewState.initial(params),
     )
     ..registerFactoryParam<WorkoutViewState, WorkoutInitialParams, dynamic>(
       (params, _) => WorkoutPresentationViewState.initial(params),
     )
-    ..registerFactoryParam<
-      WorkoutOverviewViewModel,
-      WorkoutOverviewInitialParams,
-      dynamic
-    >(
+    ..registerFactoryParam<WorkoutOverviewViewModel, WorkoutOverviewInitialParams, dynamic>(
       (params, _) => WorkoutOverviewViewModel(
         getIt(param1: params),
         params,

@@ -9,13 +9,12 @@ class UrlLauncherExerciseVideoRepository implements ExerciseVideoRepository {
   const UrlLauncherExerciseVideoRepository();
 
   @override
-  Future<Either<WorkoutFailure, Unit>> open(String url) =>
-      captureRepository<WorkoutFailure, Unit>(() async {
-        final opened = await launchUrl(
-          Uri.parse(url),
-          mode: LaunchMode.externalApplication,
-        );
-        if (!opened) throw StateError('No application can open the video URL.');
-        return unit;
-      }, (error) => WorkoutFailure(WorkoutFailureType.openVideo, error));
+  Future<Either<WorkoutFailure, Unit>> open(String url) => captureRepository<WorkoutFailure, Unit>(() async {
+    final opened = await launchUrl(
+      Uri.parse(url),
+      mode: LaunchMode.externalApplication,
+    );
+    if (!opened) throw StateError('No application can open the video URL.');
+    return unit;
+  }, (error) => WorkoutFailure(WorkoutFailureType.openVideo, error));
 }

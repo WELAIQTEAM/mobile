@@ -12,6 +12,5 @@ class OnboardingNavigator {
     _navigator.showError(error);
   }
 
-  void openHome() =>
-      _navigator.go(HomeRoute.path, extra: const HomeInitialParams());
+  void openHome() => _navigator.go(HomeRoute.path, extra: const HomeInitialParams());
 }

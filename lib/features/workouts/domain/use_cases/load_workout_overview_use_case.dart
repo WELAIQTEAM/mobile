@@ -22,8 +22,7 @@ class LoadWorkoutOverviewUseCase {
     final workoutFailure = workoutResult.getFailure();
     if (workoutFailure != null) return failure(workoutFailure);
     final workout = workoutResult.getSuccess()!;
-    final planned = [...workout.plan]
-      ..sort((a, b) => a.position.compareTo(b.position));
+    final planned = [...workout.plan]..sort((a, b) => a.position.compareTo(b.position));
     final exercises = <WorkoutExercise>[];
     for (final item in planned) {
       final exerciseResult = await _exercises.getById(item.exerciseId);

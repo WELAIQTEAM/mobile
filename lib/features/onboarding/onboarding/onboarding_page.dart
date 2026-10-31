@@ -17,12 +17,7 @@ class OnboardingPage extends StatefulWidget with HasInitialParams {
 }
 
 class _OnboardingPageState extends State<OnboardingPage>
-    with
-        ViewModelStateMixinAuto<
-          OnboardingViewState,
-          OnboardingViewModel,
-          OnboardingPage
-        > {
+    with ViewModelStateMixinAuto<OnboardingViewState, OnboardingViewModel, OnboardingPage> {
   final _pager = PageController();
   final _weight = TextEditingController();
   final _pushUps = TextEditingController();
@@ -86,9 +81,7 @@ class _OnboardingPageState extends State<OnboardingPage>
                               height: 4,
                               margin: const EdgeInsets.only(right: 6),
                               decoration: BoxDecoration(
-                                color: index <= state.step
-                                    ? FitColors.primary
-                                    : FitColors.border,
+                                color: index <= state.step ? FitColors.primary : FitColors.border,
                                 borderRadius: BorderRadius.circular(2),
                               ),
                             ),
@@ -106,8 +99,7 @@ class _OnboardingPageState extends State<OnboardingPage>
               Expanded(
                 child: PageView(
                   controller: _pager,
-                  onPageChanged: (index) =>
-                      index == 0 ? viewModel.onBack() : viewModel.onNext(),
+                  onPageChanged: (index) => index == 0 ? viewModel.onBack() : viewModel.onNext(),
                   children: [_about(state), _strength(state)],
                 ),
               ),

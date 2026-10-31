@@ -50,10 +50,8 @@ class DioWorkoutRepository implements WorkoutRepository {
       offset: offset,
     ),
     mappingFunc: WorkoutSummaryJsonMapper.mapList,
-    errorMappingFunc: (error) =>
-        WorkoutFailure(WorkoutFailureType.listWorkouts, error),
-    httpErrorMappingFunc: (error) =>
-        WorkoutFailure(WorkoutFailureType.listWorkouts, error),
+    errorMappingFunc: (error) => WorkoutFailure(WorkoutFailureType.listWorkouts, error),
+    httpErrorMappingFunc: (error) => WorkoutFailure(WorkoutFailureType.listWorkouts, error),
   );
 
   @override
@@ -63,10 +61,8 @@ class DioWorkoutRepository implements WorkoutRepository {
     services: ApiServices.workouts,
     method: '/${Uri.encodeComponent(id)}',
     mappingFunc: WorkoutJsonMapper.map,
-    errorMappingFunc: (error) =>
-        WorkoutFailure(WorkoutFailureType.loadWorkout, error),
-    httpErrorMappingFunc: (error) =>
-        WorkoutFailure(WorkoutFailureType.loadWorkout, error),
+    errorMappingFunc: (error) => WorkoutFailure(WorkoutFailureType.loadWorkout, error),
+    httpErrorMappingFunc: (error) => WorkoutFailure(WorkoutFailureType.loadWorkout, error),
   );
 
   @override
@@ -79,16 +75,12 @@ class DioWorkoutRepository implements WorkoutRepository {
     method: '',
     data: CreateWorkoutRequest(
       title: title,
-      scheduledDate: scheduledDate == null
-          ? null
-          : WorkoutJsonMapper.dateToJson(scheduledDate),
+      scheduledDate: scheduledDate == null ? null : WorkoutJsonMapper.dateToJson(scheduledDate),
       startNow: startNow,
     ),
     mappingFunc: WorkoutJsonMapper.map,
-    errorMappingFunc: (error) =>
-        WorkoutFailure(WorkoutFailureType.createWorkout, error),
-    httpErrorMappingFunc: (error) =>
-        WorkoutFailure(WorkoutFailureType.createWorkout, error),
+    errorMappingFunc: (error) => WorkoutFailure(WorkoutFailureType.createWorkout, error),
+    httpErrorMappingFunc: (error) => WorkoutFailure(WorkoutFailureType.createWorkout, error),
   );
 
   @override
@@ -96,10 +88,8 @@ class DioWorkoutRepository implements WorkoutRepository {
     services: ApiServices.workouts,
     method: '/${Uri.encodeComponent(id)}/start',
     mappingFunc: WorkoutJsonMapper.map,
-    errorMappingFunc: (error) =>
-        WorkoutFailure(WorkoutFailureType.startWorkout, error),
-    httpErrorMappingFunc: (error) =>
-        WorkoutFailure(WorkoutFailureType.startWorkout, error),
+    errorMappingFunc: (error) => WorkoutFailure(WorkoutFailureType.startWorkout, error),
+    httpErrorMappingFunc: (error) => WorkoutFailure(WorkoutFailureType.startWorkout, error),
   );
 
   @override
@@ -115,10 +105,8 @@ class DioWorkoutRepository implements WorkoutRepository {
       actualExerciseId: actualExerciseId,
     ),
     mappingFunc: WorkoutIdJsonMapper.map,
-    errorMappingFunc: (error) =>
-        WorkoutFailure(WorkoutFailureType.selectExercise, error),
-    httpErrorMappingFunc: (error) =>
-        WorkoutFailure(WorkoutFailureType.selectExercise, error),
+    errorMappingFunc: (error) => WorkoutFailure(WorkoutFailureType.selectExercise, error),
+    httpErrorMappingFunc: (error) => WorkoutFailure(WorkoutFailureType.selectExercise, error),
   );
 
   @override
@@ -134,8 +122,7 @@ class DioWorkoutRepository implements WorkoutRepository {
     num? distanceM,
   }) => _api.post(
     services: ApiServices.workouts,
-    method:
-        '/${Uri.encodeComponent(workoutId)}/exercise-executions/${Uri.encodeComponent(executionId)}/sets',
+    method: '/${Uri.encodeComponent(workoutId)}/exercise-executions/${Uri.encodeComponent(executionId)}/sets',
     data: SetExecutionRequest(
       outcome: outcome.name,
       plannedSetId: plannedSetId,
@@ -146,10 +133,8 @@ class DioWorkoutRepository implements WorkoutRepository {
       distanceM: distanceM,
     ),
     mappingFunc: WorkoutIdJsonMapper.map,
-    errorMappingFunc: (error) =>
-        WorkoutFailure(WorkoutFailureType.recordSet, error),
-    httpErrorMappingFunc: (error) =>
-        WorkoutFailure(WorkoutFailureType.recordSet, error),
+    errorMappingFunc: (error) => WorkoutFailure(WorkoutFailureType.recordSet, error),
+    httpErrorMappingFunc: (error) => WorkoutFailure(WorkoutFailureType.recordSet, error),
   );
 
   @override
@@ -165,8 +150,7 @@ class DioWorkoutRepository implements WorkoutRepository {
     num? distanceM,
   }) => _api.put(
     services: ApiServices.workouts,
-    method:
-        '/${Uri.encodeComponent(workoutId)}/set-executions/${Uri.encodeComponent(setId)}',
+    method: '/${Uri.encodeComponent(workoutId)}/set-executions/${Uri.encodeComponent(setId)}',
     data: SetExecutionRequest(
       outcome: outcome.name,
       plannedSetId: plannedSetId,
@@ -177,10 +161,8 @@ class DioWorkoutRepository implements WorkoutRepository {
       distanceM: distanceM,
     ),
     mappingFunc: WorkoutIdJsonMapper.map,
-    errorMappingFunc: (error) =>
-        WorkoutFailure(WorkoutFailureType.updateSet, error),
-    httpErrorMappingFunc: (error) =>
-        WorkoutFailure(WorkoutFailureType.updateSet, error),
+    errorMappingFunc: (error) => WorkoutFailure(WorkoutFailureType.updateSet, error),
+    httpErrorMappingFunc: (error) => WorkoutFailure(WorkoutFailureType.updateSet, error),
   );
 
   @override
@@ -189,13 +171,10 @@ class DioWorkoutRepository implements WorkoutRepository {
     required String setId,
   }) => _api.delete(
     services: ApiServices.workouts,
-    method:
-        '/${Uri.encodeComponent(workoutId)}/set-executions/${Uri.encodeComponent(setId)}',
+    method: '/${Uri.encodeComponent(workoutId)}/set-executions/${Uri.encodeComponent(setId)}',
     mappingFunc: (_) => unit,
-    errorMappingFunc: (error) =>
-        WorkoutFailure(WorkoutFailureType.deleteSet, error),
-    httpErrorMappingFunc: (error) =>
-        WorkoutFailure(WorkoutFailureType.deleteSet, error),
+    errorMappingFunc: (error) => WorkoutFailure(WorkoutFailureType.deleteSet, error),
+    httpErrorMappingFunc: (error) => WorkoutFailure(WorkoutFailureType.deleteSet, error),
   );
 
   @override
@@ -212,10 +191,8 @@ class DioWorkoutRepository implements WorkoutRepository {
       skipPlannedSetIds: skippedPlannedSetIds,
     ),
     mappingFunc: WorkoutJsonMapper.map,
-    errorMappingFunc: (error) =>
-        WorkoutFailure(WorkoutFailureType.finishWorkout, error),
-    httpErrorMappingFunc: (error) =>
-        WorkoutFailure(WorkoutFailureType.finishWorkout, error),
+    errorMappingFunc: (error) => WorkoutFailure(WorkoutFailureType.finishWorkout, error),
+    httpErrorMappingFunc: (error) => WorkoutFailure(WorkoutFailureType.finishWorkout, error),
   );
 
   @override
@@ -256,9 +233,7 @@ class DioWorkoutRepository implements WorkoutRepository {
     services: ApiServices.workouts,
     method: '/${Uri.encodeComponent(workoutId)}/plan',
     data: ReplaceWorkoutPlanRequest(
-      exercises: exercises
-          .map(PlannedExerciseRequestMapper.map)
-          .toList(growable: false),
+      exercises: exercises.map(PlannedExerciseRequestMapper.map).toList(growable: false),
     ),
     mappingFunc: WorkoutJsonMapper.map,
     errorMappingFunc: ReplaceWorkoutPlanFailure.unknown,
@@ -279,15 +254,13 @@ class DioWorkoutRepository implements WorkoutRepository {
   );
 
   @override
-  Future<Either<UpdateWorkoutExecutionNotesFailure, String>>
-  updateExecutionNotes({
+  Future<Either<UpdateWorkoutExecutionNotesFailure, String>> updateExecutionNotes({
     required String workoutId,
     required String executionId,
     required String? notes,
   }) => _api.put(
     services: ApiServices.workouts,
-    method:
-        '/${Uri.encodeComponent(workoutId)}/exercise-executions/${Uri.encodeComponent(executionId)}/notes',
+    method: '/${Uri.encodeComponent(workoutId)}/exercise-executions/${Uri.encodeComponent(executionId)}/notes',
     data: UpdateExecutionNotesRequest(notes: notes),
     mappingFunc: WorkoutIdJsonMapper.map,
     errorMappingFunc: UpdateWorkoutExecutionNotesFailure.unknown,
@@ -300,16 +273,14 @@ class DioWorkoutRepository implements WorkoutRepository {
     required String plannedExerciseId,
   }) => _api.post(
     services: ApiServices.workouts,
-    method:
-        '/${Uri.encodeComponent(workoutId)}/planned-exercises/${Uri.encodeComponent(plannedExerciseId)}/skip',
+    method: '/${Uri.encodeComponent(workoutId)}/planned-exercises/${Uri.encodeComponent(plannedExerciseId)}/skip',
     mappingFunc: WorkoutIdJsonMapper.map,
     errorMappingFunc: SkipWorkoutExerciseFailure.unknown,
     httpErrorMappingFunc: SkipWorkoutExerciseFailure.unknown,
   );
 
   @override
-  Future<Either<CorrectSkippedWorkoutExerciseFailure, Workout>>
-  correctSkippedExercise({
+  Future<Either<CorrectSkippedWorkoutExerciseFailure, Workout>> correctSkippedExercise({
     required String workoutId,
     required String executionId,
     required String actualExerciseId,
@@ -317,8 +288,7 @@ class DioWorkoutRepository implements WorkoutRepository {
     String? notes,
   }) => _api.post(
     services: ApiServices.workouts,
-    method:
-        '/${Uri.encodeComponent(workoutId)}/exercise-executions/${Uri.encodeComponent(executionId)}/correct-skip',
+    method: '/${Uri.encodeComponent(workoutId)}/exercise-executions/${Uri.encodeComponent(executionId)}/correct-skip',
     data: CorrectSkippedExerciseRequest(
       actualExerciseId: actualExerciseId,
       sets: sets.map(SetExecutionRequestMapper.map).toList(growable: false),
@@ -330,30 +300,26 @@ class DioWorkoutRepository implements WorkoutRepository {
   );
 
   @override
-  Future<Either<CancelWorkoutExerciseSelectionFailure, Unit>>
-  cancelExerciseSelection({
+  Future<Either<CancelWorkoutExerciseSelectionFailure, Unit>> cancelExerciseSelection({
     required String workoutId,
     required String executionId,
   }) => _api.delete(
     services: ApiServices.workouts,
-    method:
-        '/${Uri.encodeComponent(workoutId)}/exercise-executions/${Uri.encodeComponent(executionId)}',
+    method: '/${Uri.encodeComponent(workoutId)}/exercise-executions/${Uri.encodeComponent(executionId)}',
     mappingFunc: (_) => unit,
     errorMappingFunc: CancelWorkoutExerciseSelectionFailure.unknown,
     httpErrorMappingFunc: CancelWorkoutExerciseSelectionFailure.unknown,
   );
 
   @override
-  Future<Either<ChangeSelectedWorkoutExerciseFailure, String>>
-  changeSelectedExercise({
+  Future<Either<ChangeSelectedWorkoutExerciseFailure, String>> changeSelectedExercise({
     required String workoutId,
     required String executionId,
     required String actualExerciseId,
     String? notes,
   }) => _api.patch(
     services: ApiServices.workouts,
-    method:
-        '/${Uri.encodeComponent(workoutId)}/exercise-executions/${Uri.encodeComponent(executionId)}',
+    method: '/${Uri.encodeComponent(workoutId)}/exercise-executions/${Uri.encodeComponent(executionId)}',
     data: ChangeSelectedExerciseRequest(
       actualExerciseId: actualExerciseId,
       notes: notes,
@@ -364,8 +330,7 @@ class DioWorkoutRepository implements WorkoutRepository {
   );
 
   @override
-  Future<Either<GetWorkoutCompletionPreviewFailure, CompletionPreview>>
-  completionPreview({
+  Future<Either<GetWorkoutCompletionPreviewFailure, CompletionPreview>> completionPreview({
     required String workoutId,
   }) => _api.get(
     services: ApiServices.workouts,

@@ -17,12 +17,7 @@ class WorkoutPage extends StatefulWidget with HasInitialParams {
 }
 
 class _WorkoutPageState extends State<WorkoutPage>
-    with
-        ViewModelStateMixinAuto<
-          WorkoutViewState,
-          WorkoutViewModel,
-          WorkoutPage
-        > {
+    with ViewModelStateMixinAuto<WorkoutViewState, WorkoutViewModel, WorkoutPage> {
   static const _panel = Color(0xFF101014);
   static const _card = Color(0xFF1B1B20);
   static const _control = Color(0xFF26262D);
@@ -184,9 +179,7 @@ class _WorkoutPageState extends State<WorkoutPage>
                   child: Column(
                     children: [
                       GestureDetector(
-                        onTap: state.isCollapsed
-                            ? viewModel.expandSheet
-                            : viewModel.collapseSheet,
+                        onTap: state.isCollapsed ? viewModel.expandSheet : viewModel.collapseSheet,
                         behavior: HitTestBehavior.opaque,
                         child: SizedBox(
                           height: 27,
@@ -384,9 +377,7 @@ class _WorkoutPageState extends State<WorkoutPage>
       ),
       const SizedBox(height: 16),
       Text(
-        state.isLastSet
-            ? 'Упражнение завершено'
-            : 'Следующий · Подход ${state.setNumber + 1} из ${state.totalSets}',
+        state.isLastSet ? 'Упражнение завершено' : 'Следующий · Подход ${state.setNumber + 1} из ${state.totalSets}',
         style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
       ),
       const SizedBox(height: 5),
@@ -426,37 +417,36 @@ class _WorkoutPageState extends State<WorkoutPage>
     ],
   );
 
-  Widget _numberControl(String label, int value, void Function(int) onChange) =>
-      Container(
-        height: 110,
-        padding: const EdgeInsets.fromLTRB(10, 9, 10, 10),
-        decoration: BoxDecoration(
-          color: _card,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFF29292F)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _numberControl(String label, int value, void Function(int) onChange) => Container(
+    height: 110,
+    padding: const EdgeInsets.fromLTRB(10, 9, 10, 10),
+    decoration: BoxDecoration(
+      color: _card,
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: const Color(0xFF29292F)),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: const TextStyle(fontSize: 12, color: _muted)),
+        const SizedBox(height: 13),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(label, style: const TextStyle(fontSize: 12, color: _muted)),
-            const SizedBox(height: 13),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                _stepButton('−', () => onChange(-1)),
-                Text(
-                  '$value',
-                  style: const TextStyle(
-                    fontSize: 30,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                _stepButton('+', () => onChange(1)),
-              ],
+            _stepButton('−', () => onChange(-1)),
+            Text(
+              '$value',
+              style: const TextStyle(
+                fontSize: 30,
+                fontWeight: FontWeight.w700,
+              ),
             ),
+            _stepButton('+', () => onChange(1)),
           ],
         ),
-      );
+      ],
+    ),
+  );
 
   Widget _stepButton(String label, VoidCallback onTap) => InkWell(
     onTap: onTap,
@@ -476,20 +466,19 @@ class _WorkoutPageState extends State<WorkoutPage>
     ),
   );
 
-  Widget _textAction(String label, VoidCallback onTap, {bool muted = false}) =>
-      GestureDetector(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 2),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: muted ? 11 : 12,
-              color: muted ? _muted : Colors.white,
-            ),
-          ),
+  Widget _textAction(String label, VoidCallback onTap, {bool muted = false}) => GestureDetector(
+    onTap: onTap,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: muted ? 11 : 12,
+          color: muted ? _muted : Colors.white,
         ),
-      );
+      ),
+    ),
+  );
 
   Widget _primaryButton(String label, VoidCallback onTap) => SizedBox(
     width: double.infinity,

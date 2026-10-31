@@ -29,17 +29,15 @@ class FinishWorkoutUseCase {
       }
       final recordedIds = recordedSets.map((set) => set.plannedSetId).toSet();
       skippedPlannedSetIds.addAll(
-        exercise.sets
-            .where((set) => !recordedIds.contains(set.id))
-            .map((set) => set.id),
+        exercise.sets.where((set) => !recordedIds.contains(set.id)).map((set) => set.id),
       );
     }
     return _repository
-      .finish(
-        workoutId: workout.id,
-        skippedPlannedExerciseIds: skippedPlannedExerciseIds,
-        skippedPlannedSetIds: skippedPlannedSetIds,
-      )
-      .mapFailure(FinishWorkoutFailure.unknown);
+        .finish(
+          workoutId: workout.id,
+          skippedPlannedExerciseIds: skippedPlannedExerciseIds,
+          skippedPlannedSetIds: skippedPlannedSetIds,
+        )
+        .mapFailure(FinishWorkoutFailure.unknown);
   }
 }

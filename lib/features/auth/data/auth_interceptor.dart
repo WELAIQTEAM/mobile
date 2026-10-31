@@ -4,8 +4,7 @@ import 'package:fitai/core/utils/either_extensions.dart';
 import 'package:fitai/features/auth/domain/repositories/auth_repository.dart';
 
 class AuthInterceptor extends Interceptor {
-  AuthInterceptor({required AuthRepository authRepository})
-    : _auth = authRepository;
+  AuthInterceptor({required AuthRepository authRepository}) : _auth = authRepository;
 
   static const skipAuthExtraKey = 'skipAuth';
   static const _authorizationHeader = 'Authorization';

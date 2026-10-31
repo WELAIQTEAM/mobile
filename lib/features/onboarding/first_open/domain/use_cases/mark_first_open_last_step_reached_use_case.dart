@@ -9,8 +9,7 @@ class MarkFirstOpenLastStepReachedUseCase {
 
   final FirstOpenRepository _repository;
 
-  Future<Either<MarkFirstOpenLastStepReachedFailure, Unit>> execute() =>
-      _repository.markLastStepReached().mapFailure(
-        MarkFirstOpenLastStepReachedFailure.unknown,
-      );
+  Future<Either<MarkFirstOpenLastStepReachedFailure, Unit>> execute() => _repository.markLastStepReached().mapFailure(
+    MarkFirstOpenLastStepReachedFailure.unknown,
+  );
 }

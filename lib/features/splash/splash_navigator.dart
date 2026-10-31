@@ -15,8 +15,7 @@ class SplashNavigator {
     _appNavigator.showError(error);
   }
 
-  void openHome() =>
-      _appNavigator.go(HomeRoute.path, extra: const HomeInitialParams());
+  void openHome() => _appNavigator.go(HomeRoute.path, extra: const HomeInitialParams());
 
   void openOnboarding({String? subject}) => _appNavigator.go(
     OnboardingRoute.path,

@@ -16,12 +16,7 @@ mixin HasInitialParams on StatefulWidget {
 
 typedef SubscriptionListerWhen<C> = bool Function(C previous, C current);
 
-mixin ViewModelStateMixinAuto<
-  S,
-  VM extends AppCubit<S>,
-  W extends HasInitialParams
->
-    on State<W> {
+mixin ViewModelStateMixinAuto<S, VM extends AppCubit<S>, W extends HasInitialParams> on State<W> {
   late final VM viewModel = getIt<VM>(param1: widget.initialParams);
 
   S get state => viewModel.state;
@@ -77,8 +72,7 @@ mixin ViewModelStateMixinAuto<
 mixin SubscriptionsMixin<S> on AppCubit<S> {
   final _subscriptions = <StreamSubscription<dynamic>>[];
 
-  void operator <<(StreamSubscription<dynamic> subscription) =>
-      _subscriptions.add(subscription);
+  void operator <<(StreamSubscription<dynamic> subscription) => _subscriptions.add(subscription);
 
   @override
   Future<void> close() async {

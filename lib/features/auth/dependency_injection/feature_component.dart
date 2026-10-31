@@ -44,7 +44,6 @@ void configureDependencies() {
       (params, _) => AuthEntryPresentationViewState.initial(params),
     )
     ..registerFactoryParam<AuthEntryViewModel, AuthEntryInitialParams, dynamic>(
-      (params, _) =>
-          AuthEntryViewModel(getIt(param1: params), getIt(), getIt()),
+      (params, _) => AuthEntryViewModel(getIt(param1: params), getIt(), getIt()),
     );
 }

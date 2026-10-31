@@ -3,8 +3,7 @@ import 'package:fitai/core/presentation/displayable_error.dart';
 enum CorrectWorkoutFinishTimeFailureType { unknown }
 
 class CorrectWorkoutFinishTimeFailure {
-  const CorrectWorkoutFinishTimeFailure.unknown([this.cause])
-    : type = CorrectWorkoutFinishTimeFailureType.unknown;
+  const CorrectWorkoutFinishTimeFailure.unknown([this.cause]) : type = CorrectWorkoutFinishTimeFailureType.unknown;
 
   final CorrectWorkoutFinishTimeFailureType type;
   final Object? cause;
@@ -14,6 +13,5 @@ class CorrectWorkoutFinishTimeFailure {
   );
 
   @override
-  String toString() =>
-      'CorrectWorkoutFinishTimeFailure{type: $type, cause: $cause}';
+  String toString() => 'CorrectWorkoutFinishTimeFailure{type: $type, cause: $cause}';
 }

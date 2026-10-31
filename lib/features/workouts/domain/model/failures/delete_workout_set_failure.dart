@@ -3,8 +3,7 @@ import 'package:fitai/core/presentation/displayable_error.dart';
 enum DeleteWorkoutSetFailureType { unknown }
 
 class DeleteWorkoutSetFailure {
-  const DeleteWorkoutSetFailure.unknown([this.cause])
-    : type = DeleteWorkoutSetFailureType.unknown;
+  const DeleteWorkoutSetFailure.unknown([this.cause]) : type = DeleteWorkoutSetFailureType.unknown;
 
   final DeleteWorkoutSetFailureType type;
   final Object? cause;

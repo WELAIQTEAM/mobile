@@ -17,7 +17,6 @@ class WorkoutSummary {
   final int? finishedAtMs;
   final String? notes;
 
-  Duration? get duration => startedAtMs == null || finishedAtMs == null
-      ? null
-      : Duration(milliseconds: finishedAtMs! - startedAtMs!);
+  Duration? get duration =>
+      startedAtMs == null || finishedAtMs == null ? null : Duration(milliseconds: finishedAtMs! - startedAtMs!);
 }

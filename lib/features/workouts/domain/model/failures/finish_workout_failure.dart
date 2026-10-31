@@ -3,8 +3,7 @@ import 'package:fitai/core/presentation/displayable_error.dart';
 enum FinishWorkoutFailureType { unknown }
 
 class FinishWorkoutFailure {
-  const FinishWorkoutFailure.unknown([this.cause])
-    : type = FinishWorkoutFailureType.unknown;
+  const FinishWorkoutFailure.unknown([this.cause]) : type = FinishWorkoutFailureType.unknown;
 
   final FinishWorkoutFailureType type;
   final Object? cause;

@@ -3,13 +3,10 @@ extension DateTimeExtensions on DateTime {
 
   DateTime monthEnd() => nextMonth().subtract(const Duration(seconds: 1));
 
-  DateTime prevousMonth() =>
-      monthBegining().subtract(const Duration(days: 1)).monthBegining();
+  DateTime prevousMonth() => monthBegining().subtract(const Duration(days: 1)).monthBegining();
 
   DateTime nextMonth() {
-    return (month < 12)
-        ? DateTime(year, month + 1, 1)
-        : DateTime(year + 1, 1, 1);
+    return (month < 12) ? DateTime(year, month + 1, 1) : DateTime(year + 1, 1, 1);
   }
 
   DateTime dayBegining() {
