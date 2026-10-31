@@ -34,7 +34,7 @@ dependencies:
   # Navigation
   go_router: ^17.3.0
 
-  # Dependency injection
+  # Dependency injectionн п
   get_it: 7.6.4
 
   # Presentation and state management

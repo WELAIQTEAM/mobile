@@ -9,7 +9,6 @@ class CatalogExerciseSummaryJsonMapper {
 
   static CatalogExerciseSummary map(Object? data) {
     final json = jsonObject(data);
-    requireJsonFields(json, const ['img_url']);
     return CatalogExerciseSummary(
       id: requiredString(json, 'id'),
       name: requiredString(json, 'name'),

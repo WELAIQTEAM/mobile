@@ -9,7 +9,6 @@ class WorkoutProgress {
     required this.set,
     required this.execution,
     required this.recordedSet,
-    required this.unrecordedSetIds,
     required this.resume,
   });
 
@@ -17,7 +16,6 @@ class WorkoutProgress {
   final PlannedSet? set;
   final WorkoutExerciseExecution? execution;
   final WorkoutSetExecution? recordedSet;
-  final List<String> unrecordedSetIds;
   final WorkoutResumeProgress? resume;
 }
 

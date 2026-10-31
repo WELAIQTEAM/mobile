@@ -9,7 +9,6 @@ class PlannedSetJsonMapper {
 
   static PlannedSet map(Object? data) {
     final json = jsonObject(data);
-    requireJsonFields(json, const ['max_reps', 'min_reps', 'target_distance_m', 'target_duration_sec', 'target_weight_kg']);
     return PlannedSet(
       id: requiredString(json, 'id'),
       position: requiredInt(json, 'position'),

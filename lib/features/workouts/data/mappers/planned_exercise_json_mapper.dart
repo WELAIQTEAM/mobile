@@ -10,7 +10,6 @@ class PlannedExerciseJsonMapper {
 
   static PlannedExercise map(Object? data) {
     final json = jsonObject(data);
-    requireJsonFields(json, const ['notes']);
     return PlannedExercise(
       id: requiredString(json, 'id'),
       exerciseId: requiredString(json, 'exercise_id'),

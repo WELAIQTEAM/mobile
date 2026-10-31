@@ -9,7 +9,6 @@ class WorkoutSummaryJsonMapper {
 
   static WorkoutSummary map(Object? data) {
     final json = jsonObject(data);
-    requireJsonFields(json, const ['finished_at_ms', 'notes', 'scheduled_date', 'started_at_ms']);
     final date = json['scheduled_date'] as String?;
     return WorkoutSummary(
       id: requiredString(json, 'id'),

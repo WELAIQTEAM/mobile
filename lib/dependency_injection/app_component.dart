@@ -49,10 +49,10 @@ void configureDependencies({
             settings: const TalkerDioLoggerSettings(
               printRequestData: false,
               printRequestHeaders: false,
-              printResponseData: false,
-              printErrorData: false,
+              printResponseData: true,
+              printErrorData: true,
               printErrorHeaders: false,
-              printErrorMessage: false,
+              printErrorMessage: true,
               printResponseTime: true,
             ),
           ),

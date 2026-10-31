@@ -9,7 +9,6 @@ class CatalogCategoryJsonMapper {
 
   static CatalogCategory map(Object? data) {
     final json = jsonObject(data);
-    requireJsonFields(json, const ['parent_category_id']);
     return CatalogCategory(
       id: requiredInt(json, 'id'),
       parentCategoryId: json['parent_category_id'] as int?,

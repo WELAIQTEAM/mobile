@@ -1,3 +1,6 @@
+import 'package:fitai/features/workouts/domain/use_cases/change_workout_set_weight_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/change_workout_set_repetitions_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/resolve_next_workout_exercise_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/log_workout_set_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/resolve_workout_progress_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/open_exercise_video_url_use_case.dart';
@@ -41,6 +44,21 @@ import 'package:fitai/features/workouts/workout/workout_presentation_view_state.
 import 'package:fitai/features/workouts/workout/workout_view_model.dart';
 
 void configureDependencies() {
+  if (!getIt.isRegistered<ChangeWorkoutSetWeightUseCase>()) {
+    getIt.registerFactory<ChangeWorkoutSetWeightUseCase>(
+      ChangeWorkoutSetWeightUseCase.new,
+    );
+  }
+  if (!getIt.isRegistered<ChangeWorkoutSetRepetitionsUseCase>()) {
+    getIt.registerFactory<ChangeWorkoutSetRepetitionsUseCase>(
+      ChangeWorkoutSetRepetitionsUseCase.new,
+    );
+  }
+  if (!getIt.isRegistered<ResolveNextWorkoutExerciseUseCase>()) {
+    getIt.registerFactory<ResolveNextWorkoutExerciseUseCase>(
+      ResolveNextWorkoutExerciseUseCase.new,
+    );
+  }
   if (!getIt.isRegistered<LogWorkoutSetUseCase>()) {
     getIt.registerFactory<LogWorkoutSetUseCase>(
       () => LogWorkoutSetUseCase(getIt()),
@@ -207,6 +225,9 @@ void configureDependencies() {
     ..registerFactoryParam<WorkoutViewModel, WorkoutInitialParams, dynamic>(
       (params, _) => WorkoutViewModel(
         getIt(param1: params),
+        getIt(),
+        getIt(),
+        getIt(),
         getIt(),
         getIt(),
         getIt(),

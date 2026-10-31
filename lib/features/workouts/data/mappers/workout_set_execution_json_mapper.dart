@@ -10,7 +10,6 @@ class WorkoutSetExecutionJsonMapper {
 
   static WorkoutSetExecution map(Object? data) {
     final json = jsonObject(data);
-    requireJsonFields(json, const ['distance_m', 'duration_sec', 'planned_set_id', 'position', 'reps', 'set_kind', 'weight_kg']);
     return WorkoutSetExecution(
       id: requiredString(json, 'id'),
       plannedSetId: json['planned_set_id'] as String?,

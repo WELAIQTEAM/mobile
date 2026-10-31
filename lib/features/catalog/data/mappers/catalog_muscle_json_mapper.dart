@@ -9,7 +9,6 @@ class CatalogMuscleJsonMapper {
 
   static CatalogMuscle map(Object? data) {
     final json = jsonObject(data);
-    requireJsonFields(json, const ['parent_muscle_id']);
     return CatalogMuscle(
       id: requiredInt(json, 'id'),
       parentMuscleId: json['parent_muscle_id'] as int?,

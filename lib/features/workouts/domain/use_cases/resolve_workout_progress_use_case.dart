@@ -16,8 +16,7 @@ class ResolveWorkoutProgressUseCase {
     required int setIndex,
   }) {
     WorkoutExerciseExecution? executionFor(String id) {
-      for (final execution
-          in workout?.executions ?? <WorkoutExerciseExecution>[]) {
+      for (final execution in workout?.executions ?? <WorkoutExerciseExecution>[]) {
         if (execution.plannedExerciseId == id) return execution;
       }
       return null;
@@ -53,35 +52,22 @@ class ResolveWorkoutProgressUseCase {
         resume = WorkoutResumeProgress(
           exerciseIndex: i,
           setIndex: j,
-          weightKg:
-              previous?.weightKg?.round() ?? set.targetWeightKg?.round() ?? 80,
+          weightKg: previous?.weightKg?.round() ?? set.targetWeightKg?.round() ?? 80,
           repetitions: previous?.repetitions ?? set.minReps ?? 7,
         );
         break;
       }
     }
 
-    final exercise = exercises.isEmpty
-        ? null
-        : exercises[exerciseIndex].planned;
+    final exercise = exercises.isEmpty ? null : exercises[exerciseIndex].planned;
     final sets = exercise?.workingSets ?? <PlannedSet>[];
     final set = sets.isEmpty ? null : sets[setIndex.clamp(0, sets.length - 1)];
     final execution = exercise == null ? null : executionFor(exercise.id);
-    final recordedIds = {
-      for (final execution
-          in workout?.executions ?? <WorkoutExerciseExecution>[])
-        for (final set in execution.sets) set.plannedSetId,
-    };
     return WorkoutProgress(
       exercise: exercise,
       set: set,
       execution: execution,
       recordedSet: set == null ? null : recordedSet(execution, set.id),
-      unrecordedSetIds: [
-        for (final exercise in workout?.plan ?? [])
-          for (final set in exercise.workingSets)
-            if (!recordedIds.contains(set.id)) set.id,
-      ],
       resume: resume,
     );
   }

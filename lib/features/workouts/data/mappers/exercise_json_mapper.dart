@@ -6,7 +6,6 @@ class ExerciseJsonMapper {
   const ExerciseJsonMapper._();
   static Exercise exercise(Object? data) {
     final json = jsonObject(data);
-    requireJsonFields(json, const ['description', 'img_url', 'instruction_text', 'source_id', 'video_url', 'warning']);
     return Exercise(
       id: requiredString(json, 'id'), name: requiredString(json, 'name'),
       measurementType: requiredString(json, 'measurement_type'),

@@ -6,7 +6,6 @@ class ProfileJsonMapper {
 
   static UserProfile profile(Object? data) {
     final json = jsonObject(data);
-    requireJsonFields(json, const ['bench_press_kg', 'max_push_ups', 'squat_kg']);
     return UserProfile(
       id: requiredString(json, 'id'),
       gender: requiredString(json, 'gender'),

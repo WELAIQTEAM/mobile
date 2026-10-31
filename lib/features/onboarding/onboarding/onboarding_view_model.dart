@@ -3,7 +3,9 @@ import 'package:fitai/core/utils/bloc_extensions.dart';
 import 'package:fitai/core/utils/either_extensions.dart';
 import 'package:fitai/features/onboarding/domain/use_cases/load_onboarding_answers_use_case.dart';
 import 'package:fitai/features/onboarding/domain/use_cases/finish_onboarding_use_case.dart';
-import 'package:fitai/features/onboarding/domain/use_cases/update_onboarding_answers_use_case.dart';
+import 'package:fitai/features/onboarding/domain/use_cases/select_onboarding_gender_use_case.dart';
+import 'package:fitai/features/onboarding/domain/use_cases/update_onboarding_weight_use_case.dart';
+import 'package:fitai/features/onboarding/domain/use_cases/update_onboarding_strength_use_case.dart';
 import 'package:fitai/features/onboarding/onboarding/onboarding_initial_params.dart';
 import 'package:fitai/features/onboarding/onboarding/onboarding_navigator.dart';
 import 'package:fitai/features/onboarding/onboarding/onboarding_presentation_view_state.dart';
@@ -14,14 +16,18 @@ class OnboardingViewModel extends AppCubit<OnboardingViewState> {
     super.initialState,
     this._navigator,
     this._loadAnswers,
-    this._updateAnswers,
+    this._selectGender,
+    this._updateWeight,
+    this._updateStrength,
     this._finish,
     this._params,
   );
 
   final OnboardingNavigator _navigator;
   final LoadOnboardingAnswersUseCase _loadAnswers;
-  final UpdateOnboardingAnswersUseCase _updateAnswers;
+  final SelectOnboardingGenderUseCase _selectGender;
+  final UpdateOnboardingWeightUseCase _updateWeight;
+  final UpdateOnboardingStrengthUseCase _updateStrength;
   final FinishOnboardingUseCase _finish;
   final OnboardingInitialParams _params;
 
@@ -44,25 +50,25 @@ class OnboardingViewModel extends AppCubit<OnboardingViewState> {
 
   void selectGender(String gender) => emit(
     _current.copyWith(
-      answers: _updateAnswers.selectGender(_current.answers, gender),
+      answers: _selectGender.execute(_current.answers, gender),
     ),
   );
 
   void setWeight(String value) => emit(
     _current.copyWith(
-      answers: _updateAnswers.setWeight(_current.answers, value),
+      answers: _updateWeight.execute(_current.answers, value),
     ),
   );
 
   void setStrength(String field, String value) => emit(
     _current.copyWith(
-      answers: _updateAnswers.setStrength(_current.answers, field, value),
+      answers: _updateStrength.execute(_current.answers, field, value),
     ),
   );
 
   void setUnknown(String field) => emit(
     _current.copyWith(
-      answers: _updateAnswers.setUnknown(_current.answers, field),
+      answers: _updateStrength.execute(_current.answers, field, null),
     ),
   );
 

@@ -1,3 +1,5 @@
+import 'package:fitai/features/workouts/domain/use_cases/change_workout_set_weight_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/change_workout_set_repetitions_use_case.dart';
 import 'dart:async';
 
 import 'package:fitai/core/presentation/app_cubit.dart';
@@ -10,6 +12,7 @@ import 'package:fitai/features/workouts/domain/use_cases/finish_workout_use_case
 import 'package:fitai/features/workouts/domain/use_cases/get_workout_by_id_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/log_workout_set_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/resolve_workout_progress_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/resolve_next_workout_exercise_use_case.dart';
 import 'package:fitai/features/workouts/presentation/workout_failure_displayable_error.dart';
 import 'package:fitai/features/workouts/workout/workout_navigator.dart';
 import 'package:fitai/features/workouts/workout/workout_presentation_view_state.dart';
@@ -23,6 +26,9 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     this._deleteSet,
     this._finishWorkoutUseCase,
     this._resolveProgress,
+    this._resolveNextExercise,
+    this._changeWeight,
+    this._changeRepetitions,
   );
 
   final WorkoutNavigator _navigator;
@@ -31,6 +37,9 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
   final DeleteWorkoutSetUseCase _deleteSet;
   final FinishWorkoutUseCase _finishWorkoutUseCase;
   final ResolveWorkoutProgressUseCase _resolveProgress;
+  final ResolveNextWorkoutExerciseUseCase _resolveNextExercise;
+  final ChangeWorkoutSetWeightUseCase _changeWeight;
+  final ChangeWorkoutSetRepetitionsUseCase _changeRepetitions;
   Timer? _ticker;
   Workout? _workout;
   String? _lastRecordedSetId;
@@ -102,13 +111,19 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
 
   void changeWeight(int delta) => emit(
     _current.copyWith(
-      weightKg: (_current.weightKg + delta).clamp(0, 500).toInt(),
+      weightKg: _changeWeight.execute(
+        currentWeightKg: _current.weightKg,
+        delta: delta,
+      ),
     ),
   );
 
   void changeRepetitions(int delta) => emit(
     _current.copyWith(
-      repetitions: (_current.repetitions + delta).clamp(0, 100).toInt(),
+      repetitions: _changeRepetitions.execute(
+        currentRepetitions: _current.repetitions,
+        delta: delta,
+      ),
     ),
   );
 
@@ -211,22 +226,23 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
   }
 
   Future<void> finishExercise() async {
-    final nextIndex = _current.exerciseIndex + 1;
-    if (nextIndex >= _current.params.exercises.length) {
+    final next = _resolveNextExercise.execute(
+      exercises: _current.params.exercises,
+      currentExerciseIndex: _current.exerciseIndex,
+    );
+    if (next == null) {
       await _finishWorkout();
       return;
     }
-    final sets = _current.params.exercises[nextIndex].planned.workingSets;
-    final nextSet = sets.isEmpty ? null : sets.first;
     _lastRecordedSetId = null;
     _editingSetId = null;
     emit(
       _current.copyWith(
-        exerciseIndex: nextIndex,
+        exerciseIndex: next.exerciseIndex,
         setIndex: 0,
         seconds: 0,
-        weightKg: nextSet?.targetWeightKg?.round() ?? 80,
-        repetitions: nextSet?.minReps ?? 7,
+        weightKg: next.weightKg,
+        repetitions: next.repetitions,
         phase: WorkoutPhase.set,
         isCollapsed: false,
       ),
@@ -240,10 +256,22 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     }
     if (_isMutating) return;
     _isMutating = true;
+    final workoutResult = await _getWorkout.execute(_current.params.workoutId);
+    if (isClosed) {
+      _isMutating = false;
+      return;
+    }
+    final workout = workoutResult.fold((failure) {
+      _showFailure(failure.cause, failure.displayableError());
+      return null;
+    }, (workout) => workout);
+    if (workout == null) {
+      _isMutating = false;
+      return;
+    }
+    _workout = workout;
     final result = await _finishWorkoutUseCase.execute(
-      workoutId: _current.params.workoutId,
-      skippedPlannedExerciseIds: const [],
-      skippedPlannedSetIds: _progress.unrecordedSetIds,
+      workout: workout,
     );
     _isMutating = false;
     if (isClosed) return;

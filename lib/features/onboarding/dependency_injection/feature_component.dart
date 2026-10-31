@@ -7,7 +7,9 @@ import 'package:fitai/features/onboarding/data/shared_preferences_onboarding_rep
 import 'package:fitai/features/onboarding/domain/repositories/onboarding_repository.dart';
 import 'package:fitai/features/onboarding/domain/use_cases/finish_onboarding_use_case.dart';
 import 'package:fitai/features/onboarding/domain/use_cases/load_onboarding_answers_use_case.dart';
-import 'package:fitai/features/onboarding/domain/use_cases/update_onboarding_answers_use_case.dart';
+import 'package:fitai/features/onboarding/domain/use_cases/select_onboarding_gender_use_case.dart';
+import 'package:fitai/features/onboarding/domain/use_cases/update_onboarding_weight_use_case.dart';
+import 'package:fitai/features/onboarding/domain/use_cases/update_onboarding_strength_use_case.dart';
 import 'package:fitai/features/onboarding/onboarding/onboarding_initial_params.dart';
 import 'package:fitai/features/onboarding/onboarding/onboarding_navigator.dart';
 import 'package:fitai/features/onboarding/onboarding/onboarding_presentation_view_state.dart';
@@ -52,8 +54,14 @@ void configureDependencies() {
     ..registerFactory<CompleteFirstOpenUseCase>(
       () => CompleteFirstOpenUseCase(getIt()),
     )
-    ..registerFactory<UpdateOnboardingAnswersUseCase>(
-      UpdateOnboardingAnswersUseCase.new,
+    ..registerFactory<SelectOnboardingGenderUseCase>(
+      SelectOnboardingGenderUseCase.new,
+    )
+    ..registerFactory<UpdateOnboardingWeightUseCase>(
+      UpdateOnboardingWeightUseCase.new,
+    )
+    ..registerFactory<UpdateOnboardingStrengthUseCase>(
+      UpdateOnboardingStrengthUseCase.new,
     )
     ..registerFactory<LoadOnboardingAnswersUseCase>(
       () => LoadOnboardingAnswersUseCase(getIt()),
@@ -82,6 +90,8 @@ void configureDependencies() {
     >(
       (params, _) => OnboardingViewModel(
         getIt(param1: params),
+        getIt(),
+        getIt(),
         getIt(),
         getIt(),
         getIt(),
