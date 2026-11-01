@@ -9,25 +9,24 @@ Its API resource is `https://api.fitness.local`, matching the backend's
 `LOGTO_AUDIENCE`. Register that exact API resource in the local Logto console.
 Logto settings for each environment are centralized in
 `lib/core/data/api_endpoints.dart`. The local debug launch configurations in
-`.vscode/launch.json` select `APP_ENV=development` and set the backend API URL.
+`.vscode/launch.json` select `APP_ENV=development`. The configured
+development URLs use the Android emulator host address `10.0.2.2`.
 Production uses `https://api.mindoo.ru` and Logto at `https://auth.mindoo.ru`
-with API resource `https://api.fitness.local`. Select it with
-`--dart-define=APP_ENV=production`. Production defaults can be overridden using
-`API_ENDPOINT_PRODUCTION` and `LOGTO_*_PRODUCTION` dart defines. Staging
-requires its API and Logto settings to be supplied through dart defines.
+with API resource `https://api.mindoo.ru`. Select it with
+`--dart-define=APP_ENV=production`. API and Logto settings are defined per
+environment in `ApiEndpoints`. Staging has no API or Logto values configured yet.
 
-- Choose **Debug iOS Simulator (local services)** for the iOS simulator.
+- For the iOS simulator, change the development URLs in `ApiEndpoints` to
+  `localhost` and choose **Debug iOS Simulator (local services)**.
 - Choose **Debug Android (local services)** for an Android emulator. Its launch
   task forwards emulator ports 8000 and 3001 to the host with `adb reverse`.
   When launching from Android Studio or the terminal, run
   `bash .vscode/forward_local_ports.sh` before starting the app; VS Code's
   `preLaunchTask` does not run for those launch methods.
 
-For a physical device, provide a reachable HTTPS Logto URL through
-`LOGTO_ENDPOINT_DEVELOPMENT` or change its default in `ApiEndpoints`. Keep
-`LOGTO_REDIRECT_URI_DEVELOPMENT` equal to the URI configured for the Logto
-application. Also provide a reachable backend URL through
-`API_ENDPOINT_DEVELOPMENT`.
+For a physical device, configure reachable API and HTTPS Logto URLs in
+`ApiEndpoints.development`. Keep the redirect URI equal to the URI configured
+for the Logto application.
 
 A new Flutter project.
 

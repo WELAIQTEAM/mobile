@@ -8,6 +8,7 @@ class SaveProfileRequest implements Jsonable {
     this.benchPressKg,
     this.squatKg,
   });
+
   final String gender;
   final int weightKg;
   final int? maxPushUps;

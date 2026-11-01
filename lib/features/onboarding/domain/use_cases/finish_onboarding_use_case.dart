@@ -19,9 +19,9 @@ class FinishOnboardingUseCase {
     final result = await _profiles.saveProfile(
       gender: answers.gender,
       weightKg: answers.weightKg,
-      maxPushUps: answers.pushUps ?? 0,
-      benchPressKg: answers.benchPressKg ?? 0,
-      squatKg: answers.squatKg ?? 0,
+      maxPushUps: answers.pushUps,
+      benchPressKg: answers.benchPressKg,
+      squatKg: answers.squatKg,
     );
     final profileFailure = result.getFailure();
     if (profileFailure != null) {

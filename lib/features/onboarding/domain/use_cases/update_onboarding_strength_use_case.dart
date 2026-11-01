@@ -8,8 +8,9 @@ class UpdateOnboardingStrengthUseCase {
     String field,
     String? value,
   ) {
-    final amount = value == null ? null : int.tryParse(value);
-    if (value != null && (amount == null || amount < 0 || amount > 1000)) {
+    final input = value?.trim();
+    final amount = input == null || input.isEmpty ? null : int.tryParse(input);
+    if (input != null && input.isNotEmpty && (amount == null || amount < 0 || amount > 1000)) {
       return answers;
     }
     return switch (field) {
