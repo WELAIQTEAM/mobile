@@ -275,7 +275,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     if (isClosed) return;
     result.fold(
       (failure) => _showFailure(failure.cause, failure.displayableError()),
-      (_) => _navigator.closeWorkout(),
+      (workout) => _navigator.openCompletedWorkout(workout.id),
     );
   }
 
