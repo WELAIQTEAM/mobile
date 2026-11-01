@@ -12,7 +12,6 @@ import 'package:fitai/features/workouts/domain/model/workout.dart';
 abstract class HomeViewState {
   String get userName;
   List<WorkoutSummary> get workouts;
-  List<WorkoutSummary> get upcomingWorkouts;
   bool get isLoading;
   bool get isCreating;
   bool get canRetryLoad;
@@ -40,8 +39,6 @@ class HomePresentationViewState implements HomeViewState {
   String get userName => loadResult.result?.getSuccess()?.userName ?? '';
   @override
   List<WorkoutSummary> get workouts => loadResult.result?.getSuccess()?.workouts ?? const [];
-  @override
-  List<WorkoutSummary> get upcomingWorkouts => loadResult.result?.getSuccess()?.upcomingWorkouts ?? const [];
   @override
   WorkoutSummary? get nextWorkout => loadResult.result?.getSuccess()?.nextWorkout;
   @override

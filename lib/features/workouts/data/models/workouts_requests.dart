@@ -185,7 +185,7 @@ class ChangeSelectedExerciseRequest implements Jsonable {
 
 class ListWorkoutsQuery implements Jsonable {
   const ListWorkoutsQuery({this.status, this.scheduledFrom, this.scheduledTo, this.limit = 50, this.offset = 0});
-  final String? status;
+  final List<String>? status;
   final DateTime? scheduledFrom;
   final DateTime? scheduledTo;
   final int limit;

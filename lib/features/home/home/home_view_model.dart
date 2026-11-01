@@ -54,5 +54,7 @@ class HomeViewModel extends AppCubit<HomeViewState> {
         });
   }
 
+  void openCompletedWorkout(String id) => _navigator.openCompletedWorkout(id);
+
   void openWorkout(String id) => _navigator.openWorkout(id);
 }

@@ -20,24 +20,6 @@ class HomePage extends StatefulWidget with HasInitialParams {
 class _HomePageState extends State<HomePage> with ViewModelStateMixinAuto<HomeViewState, HomeViewModel, HomePage> {
   @override
   Widget build(BuildContext context) => Scaffold(
-    bottomNavigationBar: NavigationBar(
-      selectedIndex: 0,
-      destinations: [
-        NavigationDestination(
-          icon: Icon(Icons.home_outlined),
-          selectedIcon: Icon(Icons.home),
-          label: 'Главная',
-        ),
-        NavigationDestination(
-          icon: Icon(Icons.menu_book_outlined),
-          label: 'Журнал',
-        ),
-        NavigationDestination(
-          icon: Icon(Icons.person_outline),
-          label: 'Профиль',
-        ),
-      ],
-    ),
     body: SafeArea(
       child: stateObserver(
         builder: (context, state) {
@@ -73,15 +55,9 @@ class _HomePageState extends State<HomePage> with ViewModelStateMixinAuto<HomeVi
                 if (nextWorkout != null)
                   _plannedWorkout(nextWorkout, state)
                 else if (state.canRetryLoad)
-                  _loadFailedCard()
-                else
-                  _emptyWorkout(state),
+                  _loadFailedCard(),
                 const SizedBox(height: 28),
                 if (nextWorkout != null) _week(state),
-                if (state.upcomingWorkouts.length > 1) ...[
-                  const SizedBox(height: 24),
-                  _laterWorkouts(state.upcomingWorkouts.skip(1)),
-                ],
                 if (nextWorkout == null && lastWorkout != null) _rhythm(state),
                 if (lastWorkout != null) ...[
                   const SizedBox(height: 24),
@@ -207,79 +183,6 @@ class _HomePageState extends State<HomePage> with ViewModelStateMixinAuto<HomeVi
     ],
   );
 
-  Widget _laterWorkouts(Iterable<WorkoutSummary> workouts) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        'Следующие тренировки',
-        style: Theme.of(context).textTheme.titleLarge,
-      ),
-      const SizedBox(height: 12),
-      for (final workout in workouts) ...[
-        FitCard(
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _scheduledLabel(workout),
-                      style: const TextStyle(color: FitColors.accent),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      workout.title,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                  ],
-                ),
-              ),
-              IconButton(
-                onPressed: () => viewModel.openWorkout(workout.id),
-                icon: const Icon(Icons.arrow_forward),
-                tooltip: 'Открыть тренировку',
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 10),
-      ],
-    ],
-  );
-
-  Widget _emptyWorkout(HomeViewState state) => FitCard(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Icon(
-          Icons.calendar_month_outlined,
-          color: FitColors.accent,
-          size: 34,
-        ),
-        const SizedBox(height: 18),
-        Text('Пока без плана', style: Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height: 8),
-        const Text(
-          'Ближайшей тренировки нет. Создайте её заранее, чтобы в зале сразу перейти к делу.',
-          style: TextStyle(color: FitColors.muted, height: 1.4),
-        ),
-        const SizedBox(height: 22),
-        FilledButton(
-          onPressed: state.isCreating ? null : viewModel.createWorkout,
-          child: Text(state.isCreating ? 'Создаём…' : 'Создать тренировку'),
-        ),
-        const SizedBox(height: 10),
-        const Center(
-          child: Text(
-            'Или повторите тренировку из журнала',
-            style: TextStyle(color: FitColors.muted, fontSize: 12),
-          ),
-        ),
-      ],
-    ),
-  );
-
   Widget _loadFailedCard() => FitCard(
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -305,10 +208,8 @@ class _HomePageState extends State<HomePage> with ViewModelStateMixinAuto<HomeVi
       today.day,
     ).subtract(Duration(days: today.weekday - 1));
     final completed = state.workouts.where((workout) {
-      final finished = workout.finishedAtMs;
-      return workout.status == 'finished' &&
-          finished != null &&
-          !DateTime.fromMillisecondsSinceEpoch(finished).isBefore(monday);
+      final finished = workout.finishedAt;
+      return workout.status == 'finished' && finished != null && !finished.isBefore(monday);
     }).toList();
     final minutes = completed.fold<int>(
       0,
@@ -407,7 +308,7 @@ class _HomePageState extends State<HomePage> with ViewModelStateMixinAuto<HomeVi
         ),
         const SizedBox(height: 10),
         TextButton.icon(
-          onPressed: () => viewModel.openWorkout(workout.id),
+          onPressed: () => viewModel.openCompletedWorkout(workout.id),
           icon: const Icon(Icons.arrow_forward),
           label: const Text('Открыть тренировку'),
         ),
@@ -433,9 +334,9 @@ class _HomePageState extends State<HomePage> with ViewModelStateMixinAuto<HomeVi
   }
 
   String _finishedLabel(WorkoutSummary workout) {
-    final finished = workout.finishedAtMs;
+    final finished = workout.finishedAt;
     if (finished == null) return 'Завершена';
-    final date = DateTime.fromMillisecondsSinceEpoch(finished);
+    final date = finished.toLocal();
     final minutes = workout.duration?.inMinutes;
     return '${date.day} ${_month(date.month)}${minutes == null ? '' : ' · $minutes мин'}';
   }

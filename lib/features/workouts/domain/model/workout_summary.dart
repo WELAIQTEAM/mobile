@@ -4,8 +4,8 @@ class WorkoutSummary {
     required this.title,
     required this.status,
     this.scheduledDate,
-    this.startedAtMs,
-    this.finishedAtMs,
+    this.startedAt,
+    this.finishedAt,
     this.notes,
   });
 
@@ -13,10 +13,9 @@ class WorkoutSummary {
   final String title;
   final String status;
   final DateTime? scheduledDate;
-  final int? startedAtMs;
-  final int? finishedAtMs;
+  final DateTime? startedAt;
+  final DateTime? finishedAt;
   final String? notes;
 
-  Duration? get duration =>
-      startedAtMs == null || finishedAtMs == null ? null : Duration(milliseconds: finishedAtMs! - startedAtMs!);
+  Duration? get duration => startedAt == null || finishedAt == null ? null : finishedAt!.difference(startedAt!);
 }

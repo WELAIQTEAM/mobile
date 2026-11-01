@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import 'package:fitai/core/presentation/fit_theme.dart';
@@ -43,12 +44,13 @@ class FitImage extends StatelessWidget {
   Widget build(BuildContext context) {
     final source = url;
     if (source == null || source.isEmpty) return _fallback();
-    return Image.network(
-      source,
+    return CachedNetworkImage(
+      imageUrl: source,
       width: width,
       height: height,
       fit: fit,
-      errorBuilder: (_, __, ___) => _fallback(),
+      placeholder: (_, __) => _fallback(),
+      errorWidget: (_, __, ___) => _fallback(),
     );
   }
 

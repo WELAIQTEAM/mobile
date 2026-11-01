@@ -8,6 +8,11 @@ abstract final class HomeRoute {
   static const name = 'home';
 }
 
+abstract final class ProfileRoute {
+  static const path = '/profile';
+  static const name = 'profile';
+}
+
 abstract final class OnboardingRoute {
   static const path = '/onboarding';
   static const name = 'onboarding';
@@ -31,4 +36,14 @@ abstract final class WorkoutOverviewRoute {
 abstract final class WorkoutRoute {
   static const path = '/workout/session';
   static const name = 'workout-session';
+}
+
+abstract final class WorkoutJournalRoute {
+  static const path = '/journal';
+  static const name = 'workout-journal';
+}
+
+abstract final class WorkoutJournalDetailsRoute {
+  static const path = '/journal/details';
+  static const name = 'workout-journal-details';
 }

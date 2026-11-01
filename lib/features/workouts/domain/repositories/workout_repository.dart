@@ -19,7 +19,7 @@ import 'package:fitai/features/workouts/domain/model/workout_failure.dart';
 
 abstract class WorkoutRepository {
   Future<Either<WorkoutFailure, List<WorkoutSummary>>> list({
-    String? status,
+    List<String>? status,
     DateTime? scheduledFrom,
     DateTime? scheduledTo,
     int limit = 50,
@@ -89,7 +89,7 @@ abstract class WorkoutRepository {
   });
   Future<Either<CorrectWorkoutFinishTimeFailure, Workout>> correctFinishTime({
     required String workoutId,
-    required int finishedAtMs,
+    required DateTime finishedAt,
   });
   Future<Either<UpdateWorkoutExecutionNotesFailure, String>> updateExecutionNotes({
     required String workoutId,

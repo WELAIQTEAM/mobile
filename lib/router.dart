@@ -1,3 +1,10 @@
+import 'package:fitai/core/navigation/main_navigation_shell.dart';
+import 'package:fitai/features/profile/profile/profile_initial_params.dart';
+import 'package:fitai/features/profile/profile/profile_page.dart';
+import 'package:fitai/features/workouts/workout_journal/workout_journal_initial_params.dart';
+import 'package:fitai/features/workouts/workout_journal/workout_journal_page.dart';
+import 'package:fitai/features/workouts/workout_journal_details/workout_journal_details_initial_params.dart';
+import 'package:fitai/features/workouts/workout_journal_details/workout_journal_details_page.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:fitai/core/navigation/app_routes.dart';
@@ -49,11 +56,49 @@ GoRouter createAppRouter() => GoRouter(
         initialParams: OnboardingInitialParams.fromRouteExtra(state.extra),
       ),
     ),
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, navigationShell) => MainNavigationShell(navigationShell: navigationShell),
+      branches: [
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: HomeRoute.path,
+              name: HomeRoute.name,
+              builder: (context, state) => HomePage(
+                initialParams: HomeInitialParams.fromRouteExtra(state.extra),
+              ),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: WorkoutJournalRoute.path,
+              name: WorkoutJournalRoute.name,
+              builder: (context, state) => WorkoutJournalPage(
+                initialParams: WorkoutJournalInitialParams.fromRouteExtra(state.extra),
+              ),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: ProfileRoute.path,
+              name: ProfileRoute.name,
+              builder: (context, state) => ProfilePage(
+                initialParams: ProfileInitialParams.fromRouteExtra(state.extra),
+              ),
+            ),
+          ],
+        ),
+      ],
+    ),
     GoRoute(
-      path: HomeRoute.path,
-      name: HomeRoute.name,
-      builder: (context, state) => HomePage(
-        initialParams: HomeInitialParams.fromRouteExtra(state.extra),
+      path: WorkoutJournalDetailsRoute.path,
+      name: WorkoutJournalDetailsRoute.name,
+      builder: (context, state) => WorkoutJournalDetailsPage(
+        initialParams: WorkoutJournalDetailsInitialParams.fromRouteExtra(state.extra),
       ),
     ),
     GoRoute(

@@ -28,7 +28,9 @@ class AppNavigator {
 
   Future<T?> push<T extends Object?>(String location, {Object? extra}) => router.push<T>(location, extra: extra);
 
+  bool get canPop => router.canPop();
+
   void pop<T extends Object?>([T? result]) {
-    if (router.canPop()) router.pop<T>(result);
+    if (canPop) router.pop<T>(result);
   }
 }

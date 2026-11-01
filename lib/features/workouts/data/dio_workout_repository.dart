@@ -34,7 +34,7 @@ class DioWorkoutRepository implements WorkoutRepository {
 
   @override
   Future<Either<WorkoutFailure, List<WorkoutSummary>>> list({
-    String? status,
+    List<String>? status,
     DateTime? scheduledFrom,
     DateTime? scheduledTo,
     int limit = 50,
@@ -243,11 +243,11 @@ class DioWorkoutRepository implements WorkoutRepository {
   @override
   Future<Either<CorrectWorkoutFinishTimeFailure, Workout>> correctFinishTime({
     required String workoutId,
-    required int finishedAtMs,
+    required DateTime finishedAt,
   }) => _api.put(
     services: ApiServices.workouts,
     method: '/${Uri.encodeComponent(workoutId)}/finish-time',
-    data: CorrectWorkoutFinishTimeRequest(finishedAtMs: finishedAtMs),
+    data: CorrectWorkoutFinishTimeRequest(finishedAtMs: finishedAt.millisecondsSinceEpoch),
     mappingFunc: WorkoutJsonMapper.map,
     errorMappingFunc: CorrectWorkoutFinishTimeFailure.unknown,
     httpErrorMappingFunc: CorrectWorkoutFinishTimeFailure.unknown,

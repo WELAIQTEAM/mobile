@@ -1,4 +1,5 @@
 import 'package:fitai/core/data/json_values.dart';
+import 'package:fitai/core/utils/date_time.dart';
 import 'package:fitai/features/workouts/domain/model/workout_summary.dart';
 
 class WorkoutSummaryJsonMapper {
@@ -14,8 +15,8 @@ class WorkoutSummaryJsonMapper {
       title: requiredString(json, 'title'),
       status: requiredString(json, 'status'),
       scheduledDate: date == null ? null : DateTime.parse(date),
-      startedAtMs: json['started_at_ms'] as int?,
-      finishedAtMs: json['finished_at_ms'] as int?,
+      startedAt: dateTimeFromMilliseconds(json['started_at_ms'] as int?),
+      finishedAt: dateTimeFromMilliseconds(json['finished_at_ms'] as int?),
       notes: json['notes'] as String?,
     );
   }

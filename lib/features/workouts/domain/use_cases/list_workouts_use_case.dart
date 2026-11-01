@@ -10,7 +10,7 @@ class ListWorkoutsUseCase {
   final WorkoutRepository _repository;
 
   Future<Either<ListWorkoutsFailure, List<WorkoutSummary>>> execute({
-    String? status,
+    List<String>? status,
     DateTime? scheduledFrom,
     DateTime? scheduledTo,
     int limit = 50,

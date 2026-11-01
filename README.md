@@ -10,9 +10,11 @@ Its API resource is `https://api.fitness.local`, matching the backend's
 Logto settings for each environment are centralized in
 `lib/core/data/api_endpoints.dart`. The local debug launch configurations in
 `.vscode/launch.json` select `APP_ENV=development` and set the backend API URL.
-Staging and production Logto endpoint, app ID, and API resource are empty until
-configured for those environments. Optional `LOGTO_*_<ENVIRONMENT>` dart defines
-can override the values in `ApiEndpoints` at build time.
+Production uses `https://api.mindoo.ru` and Logto at `https://auth.mindoo.ru`
+with API resource `https://api.fitness.local`. Select it with
+`--dart-define=APP_ENV=production`. Production defaults can be overridden using
+`API_ENDPOINT_PRODUCTION` and `LOGTO_*_PRODUCTION` dart defines. Staging
+requires its API and Logto settings to be supplied through dart defines.
 
 - Choose **Debug iOS Simulator (local services)** for the iOS simulator.
 - Choose **Debug Android (local services)** for an Android emulator. Its launch

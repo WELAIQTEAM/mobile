@@ -10,9 +10,9 @@ class CorrectWorkoutFinishTimeUseCase {
 
   Future<Either<CorrectWorkoutFinishTimeFailure, Workout>> execute({
     required String workoutId,
-    required int finishedAtMs,
+    required DateTime finishedAt,
   }) => _repository.correctFinishTime(
     workoutId: workoutId,
-    finishedAtMs: finishedAtMs,
+    finishedAt: finishedAt,
   );
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:fitai/core/presentation/fit_theme.dart';
+import 'package:fitai/features/workouts/presentation/exercise_video.dart';
 import 'package:fitai/core/utils/mvp_extensions.dart';
 import 'package:fitai/features/workouts/workout/workout_initial_params.dart';
 import 'package:fitai/features/workouts/workout/workout_presentation_view_state.dart';
@@ -34,10 +35,12 @@ class _WorkoutPageState extends State<WorkoutPage>
           children: [
             Positioned.fill(
               bottom: 90,
-              child: Image.asset(
-                'assets/workout/bench_press.jpg',
-                fit: BoxFit.cover,
-                alignment: Alignment.topCenter,
+              child: ExerciseVideo(
+                videoUrl: state.exerciseVideoUrl,
+                imageUrl: state.exerciseImageUrl,
+                autoplay: true,
+                isPlaying: !resting,
+                background: true,
               ),
             ),
             const Positioned.fill(
@@ -113,10 +116,7 @@ class _WorkoutPageState extends State<WorkoutPage>
                   ),
                   const SizedBox(height: 38),
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 7,
-                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                     decoration: BoxDecoration(
                       color: const Color(0x660C0C10),
                       borderRadius: BorderRadius.circular(100),
@@ -126,10 +126,7 @@ class _WorkoutPageState extends State<WorkoutPage>
                       children: [
                         Icon(Icons.videocam_outlined, size: 14),
                         SizedBox(width: 6),
-                        Text(
-                          'Техника упражнения',
-                          style: TextStyle(fontSize: 11),
-                        ),
+                        Text('Техника упражнения', style: TextStyle(fontSize: 11)),
                       ],
                     ),
                   ),

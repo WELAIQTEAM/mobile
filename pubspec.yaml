@@ -63,6 +63,10 @@ dependencies:
   # Local persistence
   shared_preferences: 2.5.3
 
+  # Media
+  cached_network_image: ^3.4.1
+  video_player: ^2.9.5
+
   # UI
   cupertino_icons: ^1.0.8
 

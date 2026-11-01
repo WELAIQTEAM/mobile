@@ -41,11 +41,13 @@ class ApiEndpoints extends Equatable {
 
   factory ApiEndpoints.production({String? endpoint}) => ApiEndpoints(
     environment: AppEnvironment.production,
-    endpoint: endpoint ?? const String.fromEnvironment('API_ENDPOINT_PRODUCTION'),
-    logtoEndpoint: const String.fromEnvironment('LOGTO_ENDPOINT_PRODUCTION'),
-    logtoAppId: const String.fromEnvironment('LOGTO_APP_ID_PRODUCTION'),
+    endpoint:
+        endpoint ?? const String.fromEnvironment('API_ENDPOINT_PRODUCTION', defaultValue: 'https://api.mindoo.ru'),
+    logtoEndpoint: const String.fromEnvironment('LOGTO_ENDPOINT_PRODUCTION', defaultValue: 'https://auth.mindoo.ru'),
+    logtoAppId: const String.fromEnvironment('LOGTO_APP_ID_PRODUCTION', defaultValue: 'b4y59n05sognsan7xwjas'),
     logtoApiResource: const String.fromEnvironment(
       'LOGTO_API_RESOURCE_PRODUCTION',
+      defaultValue: 'https://api.fitness.local',
     ),
     logtoRedirectUri: const String.fromEnvironment(
       'LOGTO_REDIRECT_URI_PRODUCTION',

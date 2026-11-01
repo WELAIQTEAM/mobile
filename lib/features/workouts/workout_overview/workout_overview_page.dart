@@ -1,4 +1,5 @@
 import 'package:fitai/core/presentation/fit_theme.dart';
+import 'package:fitai/features/workouts/presentation/exercise_video.dart';
 import 'package:fitai/core/presentation/fit_widgets.dart';
 import 'package:fitai/core/utils/mvp_extensions.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
@@ -252,41 +253,9 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(18),
-                    child: Stack(
-                      children: [
-                        FitImage(
-                          url: item.exercise.imageUrl,
-                          width: double.infinity,
-                          height: 220,
-                        ),
-                        Positioned(
-                          top: 12,
-                          left: 12,
-                          child: Chip(
-                            label: Text(
-                              item.exercise.videoUrl == null ? 'Техника упражнения' : 'Видео техники',
-                            ),
-                            backgroundColor: FitColors.background,
-                          ),
-                        ),
-                        if (item.exercise.videoUrl != null)
-                          Positioned.fill(
-                            child: Center(
-                              child: IconButton.filled(
-                                onPressed: state.isOpeningVideo ? null : viewModel.openExerciseVideo,
-                                icon: state.isOpeningVideo
-                                    ? const SizedBox(
-                                        width: 24,
-                                        height: 24,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                        ),
-                                      )
-                                    : const Icon(Icons.play_arrow, size: 32),
-                              ),
-                            ),
-                          ),
-                      ],
+                    child: ExerciseVideo(
+                      videoUrl: item.exercise.videoUrl,
+                      imageUrl: item.exercise.imageUrl,
                     ),
                   ),
                   const SizedBox(height: 16),

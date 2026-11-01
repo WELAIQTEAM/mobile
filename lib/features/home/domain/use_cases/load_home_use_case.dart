@@ -23,40 +23,38 @@ class LoadHomeUseCase {
     if (profileFailure != null) {
       return failure(HomeFailure(HomeFailureType.profile, profileFailure));
     }
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
     const pageSize = 100;
     final workouts = <WorkoutSummary>[];
-    while (true) {
-      final result = await _workouts.list(
-        limit: pageSize,
-        offset: workouts.length,
-      );
-      final workoutFailure = result.getFailure();
-      if (workoutFailure != null) {
-        return failure(HomeFailure(HomeFailureType.workouts, workoutFailure));
+    final upcoming = <WorkoutSummary>[];
+    for (final statuses in [
+      const ['scheduled', 'in_progress'],
+      const ['finished'],
+    ]) {
+      final filtered = <WorkoutSummary>[];
+      while (true) {
+        final result = await _workouts.list(
+          status: statuses,
+          limit: pageSize,
+          offset: filtered.length,
+        );
+        final workoutFailure = result.getFailure();
+        if (workoutFailure != null) {
+          return failure(HomeFailure(HomeFailureType.workouts, workoutFailure));
+        }
+        final page = result.getSuccess()!;
+        filtered.addAll(page);
+        if (page.length < pageSize) break;
       }
-      final page = result.getSuccess()!;
-      workouts.addAll(page);
-      if (page.length < pageSize) break;
+      workouts.addAll(filtered);
+      upcoming.addAll(filtered.where((item) => item.status == 'scheduled' || item.status == 'in_progress'));
     }
-    final upcoming =
-        workouts
-            .where(
-              (item) =>
-                  item.status == 'in_progress' ||
-                  (item.status == 'scheduled' && item.scheduledDate != null && !item.scheduledDate!.isBefore(today)),
-            )
-            .toList()
-          ..sort(
-            (a, b) {
-              if (a.status == 'in_progress' && b.status != 'in_progress') return -1;
-              if (a.status != 'in_progress' && b.status == 'in_progress') return 1;
-              return (a.scheduledDate ?? DateTime(9999)).compareTo(
-                b.scheduledDate ?? DateTime(9999),
-              );
-            },
-          );
+    upcoming.sort((a, b) {
+      if (a.status == 'in_progress' && b.status != 'in_progress') return -1;
+      if (a.status != 'in_progress' && b.status == 'in_progress') return 1;
+      return (a.scheduledDate ?? DateTime(9999)).compareTo(
+        b.scheduledDate ?? DateTime(9999),
+      );
+    });
     final next = upcoming.isEmpty ? null : upcoming.first;
     final last = _lastWorkout(workouts);
     Workout? plan;
@@ -85,7 +83,7 @@ class LoadHomeUseCase {
   WorkoutSummary? _lastWorkout(List<WorkoutSummary> workouts) {
     final finished = workouts.where((item) => item.status == 'finished').toList()
       ..sort(
-        (a, b) => (b.finishedAtMs ?? 0).compareTo(a.finishedAtMs ?? 0),
+        (a, b) => (b.finishedAt ?? DateTime.utc(1970)).compareTo(a.finishedAt ?? DateTime.utc(1970)),
       );
     return finished.isEmpty ? null : finished.first;
   }
