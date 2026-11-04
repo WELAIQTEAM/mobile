@@ -7,23 +7,32 @@ import 'package:fitai/features/auth/domain/model/auth_failure.dart';
 
 abstract class AuthEntryViewState {
   bool get isLoading;
+  String get logtoClientId;
 }
 
 class AuthEntryPresentationViewState implements AuthEntryViewState {
-  const AuthEntryPresentationViewState({required this.authResult});
+  const AuthEntryPresentationViewState({required this.authResult, required this.logtoClientId});
 
   factory AuthEntryPresentationViewState.initial(
     AuthEntryInitialParams initialParams,
-  ) => const AuthEntryPresentationViewState(
-    authResult: FutureResult<Either<AuthFailure, AuthDestination>>.empty(),
+    String logtoClientId,
+  ) => AuthEntryPresentationViewState(
+    authResult: const FutureResult<Either<AuthFailure, AuthDestination>>.empty(),
+    logtoClientId: logtoClientId,
   );
 
   final FutureResult<Either<AuthFailure, AuthDestination>> authResult;
+
+  @override
+  final String logtoClientId;
 
   @override
   bool get isLoading => authResult.isPending;
 
   AuthEntryPresentationViewState copyWith({
     FutureResult<Either<AuthFailure, AuthDestination>>? authResult,
-  }) => AuthEntryPresentationViewState(authResult: authResult ?? this.authResult);
+  }) => AuthEntryPresentationViewState(
+    authResult: authResult ?? this.authResult,
+    logtoClientId: logtoClientId,
+  );
 }

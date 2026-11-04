@@ -66,6 +66,11 @@ class _AuthEntryPageState extends State<AuthEntryPage>
                 ),
               ),
               const Spacer(),
+              Text(
+                'Logto client_id: ${state.logtoClientId}',
+                style: const TextStyle(color: FitColors.muted, fontSize: 12),
+              ),
+              const SizedBox(height: 12),
               FilledButton(
                 onPressed: state.isLoading ? null : viewModel.signIn,
                 child: Text(state.isLoading ? 'Открываем Logto…' : 'Войти'),

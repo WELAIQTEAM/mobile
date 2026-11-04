@@ -2,6 +2,7 @@ import 'package:fitai/features/auth/domain/use_cases/get_current_subject_use_cas
 import 'package:fitai/features/auth/domain/use_cases/authenticate_use_case.dart';
 import 'package:fitai/features/auth/domain/use_cases/get_access_token_use_case.dart';
 import 'package:fitai/core/dependency_injection/get_it.dart';
+import 'package:fitai/core/data/api_endpoints.dart';
 import 'package:fitai/features/auth/data/auth_interceptor.dart';
 import 'package:fitai/features/auth/data/logto_auth_service.dart';
 import 'package:fitai/features/auth/domain/repositories/auth_repository.dart';
@@ -41,7 +42,7 @@ void configureDependencies() {
     ..registerFactory<SignInUseCase>(() => SignInUseCase(getIt(), getIt()))
     ..registerFactory<AuthEntryNavigator>(() => AuthEntryNavigator(getIt()))
     ..registerFactoryParam<AuthEntryViewState, AuthEntryInitialParams, dynamic>(
-      (params, _) => AuthEntryPresentationViewState.initial(params),
+      (params, _) => AuthEntryPresentationViewState.initial(params, getIt<ApiEndpoints>().logtoAppId),
     )
     ..registerFactoryParam<AuthEntryViewModel, AuthEntryInitialParams, dynamic>(
       (params, _) => AuthEntryViewModel(getIt(param1: params), getIt(), getIt()),
