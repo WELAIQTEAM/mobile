@@ -17,7 +17,6 @@
       "type": "dart",
       "flutterMode": "debug",
       "program": "lib/main.dart",
-      "preLaunchTask": "Forward local services to Android emulator",
       "args": [
         "--dart-define=APP_ENV=development",
       ]

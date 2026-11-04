@@ -17,8 +17,8 @@ class ApiEndpoints extends Equatable {
 
   factory ApiEndpoints.development() => ApiEndpoints(
     environment: AppEnvironment.development,
-    endpoint: 'http://10.0.2.2:8000',
-    logtoEndpoint: 'http://10.0.2.2:3001/',
+    endpoint: 'http://192.168.1.113:8000',
+    logtoEndpoint: 'http://192.168.1.113:3001/',
     logtoAppId: 'stblbucq7qo4sbbjxtex7',
     logtoApiResource: 'https://api.fitness.local',
     logtoRedirectUri: 'com.fitai.fitai://callback',
@@ -37,7 +37,7 @@ class ApiEndpoints extends Equatable {
     environment: AppEnvironment.production,
     endpoint: 'https://api.mindoo.ru',
     logtoEndpoint: 'https://auth.mindoo.ru',
-    logtoAppId: 'b4y59n05sognsan7xwjas',
+    logtoAppId: '0cngito0fnm7m8fugxn23',
     logtoApiResource: 'https://api.mindoo.ru',
     logtoRedirectUri: 'com.fitai.fitai://callback',
   );

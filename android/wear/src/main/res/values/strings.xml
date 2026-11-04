@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">FitAI</string>
+    <string name="waiting_for_message">Waiting for message</string>
+</resources>

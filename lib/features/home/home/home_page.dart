@@ -34,6 +34,18 @@ class _HomePageState extends State<HomePage> with ViewModelStateMixinAuto<HomeVi
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
               children: [
                 _header(state),
+                const SizedBox(height: 16),
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    final sent = await viewModel.sendToWear();
+                    if (!context.mounted || !sent) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Сообщение отправлено на часы.')),
+                    );
+                  },
+                  icon: const Icon(Icons.watch),
+                  label: const Text('Send to wear'),
+                ),
                 const SizedBox(height: 30),
                 Text(
                   _todayLabel(),
