@@ -4,28 +4,31 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+val fitaiJvmTarget = providers.gradleProperty("fitai.jvmTarget").get()
+
 android {
+    sourceSets.getByName("main").java.srcDir("../shared/src/main/kotlin")
     namespace = "com.fitai.fitai.wear"
-    compileSdk = 36
+    compileSdk = providers.gradleProperty("fitai.compileSdk").get().toInt()
 
     defaultConfig {
         applicationId = "com.fitai.fitai"
-        minSdk = 30
-        targetSdk = 36
+        minSdk = providers.gradleProperty("fitai.wearMinSdk").get().toInt()
+        targetSdk = providers.gradleProperty("fitai.targetSdk").get().toInt()
         versionCode = 1
         versionName = "1.0"
     }
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
+        sourceCompatibility = JavaVersion.toVersion(fitaiJvmTarget)
+        targetCompatibility = JavaVersion.toVersion(fitaiJvmTarget)
     }
     buildFeatures { compose = true }
 }
 
 kotlin {
     compilerOptions {
-        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.fromTarget(fitaiJvmTarget)
     }
 }
 
@@ -34,6 +37,8 @@ dependencies {
     implementation(platform("androidx.compose:compose-bom:2025.12.01"))
     implementation("androidx.activity:activity-compose:1.12.2")
     implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+    debugImplementation("androidx.compose.ui:ui-tooling")
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.wear.compose:compose-material:1.5.6")
     implementation("androidx.wear.compose:compose-navigation:1.5.6")

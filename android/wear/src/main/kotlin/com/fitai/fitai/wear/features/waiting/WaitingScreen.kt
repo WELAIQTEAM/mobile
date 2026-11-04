@@ -10,6 +10,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.wear.compose.material.MaterialTheme
 import com.fitai.fitai.wear.ui.*
 
 @Composable
@@ -26,4 +28,10 @@ fun WaitingScreen() {
         Spacer(Modifier.height(10.dp))
         Label("Начните тренировку\nв приложении на телефоне", 13, color = Muted)
     }
+}
+
+@Preview(name = "Ожидание тренировки", device = "id:wearos_small_round")
+@Composable
+private fun WaitingScreenPreview() {
+    MaterialTheme { WaitingScreen() }
 }

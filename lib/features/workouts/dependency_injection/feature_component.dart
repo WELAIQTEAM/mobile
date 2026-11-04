@@ -33,6 +33,7 @@ import 'package:fitai/features/workouts/domain/use_cases/cancel_workout_exercise
 import 'package:fitai/features/workouts/domain/use_cases/change_selected_workout_exercise_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/get_workout_completion_preview_use_case.dart';
 import 'package:fitai/core/dependency_injection/get_it.dart';
+import 'package:fitai/core/watch_sync/watch_sync.dart';
 import 'package:fitai/features/workouts/data/dio_exercise_repository.dart';
 import 'package:fitai/features/workouts/data/dio_workout_repository.dart';
 import 'package:fitai/features/workouts/data/url_launcher_exercise_video_repository.dart';
@@ -52,6 +53,9 @@ import 'package:fitai/features/workouts/workout/workout_presentation_view_state.
 import 'package:fitai/features/workouts/workout/workout_view_model.dart';
 
 void configureDependencies() {
+  if (!getIt.isRegistered<WatchSync>()) {
+    getIt.registerFactory<WatchSync>(WatchSync.new);
+  }
   if (!getIt.isRegistered<ChangeWorkoutSetWeightUseCase>()) {
     getIt.registerFactory<ChangeWorkoutSetWeightUseCase>(
       ChangeWorkoutSetWeightUseCase.new,
@@ -104,7 +108,7 @@ void configureDependencies() {
   }
   if (!getIt.isRegistered<StartWorkoutByIdUseCase>()) {
     getIt.registerFactory<StartWorkoutByIdUseCase>(
-      () => StartWorkoutByIdUseCase(getIt()),
+      () => StartWorkoutByIdUseCase(getIt(), getIt()),
     );
   }
   if (!getIt.isRegistered<SelectWorkoutExerciseUseCase>()) {
@@ -197,7 +201,7 @@ void configureDependencies() {
       () => LoadWorkoutOverviewUseCase(getIt(), getIt()),
     )
     ..registerFactory<StartWorkoutUseCase>(
-      () => StartWorkoutUseCase(getIt()),
+      () => StartWorkoutUseCase(getIt(), getIt()),
     )
     ..registerFactory<OpenExerciseVideoUseCase>(
       () => OpenExerciseVideoUseCase(getIt()),

@@ -9,7 +9,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.wear.compose.material.MaterialTheme
 import android.graphics.drawable.PictureDrawable
 import android.widget.ImageView
 import com.caverock.androidsvg.SVG
@@ -95,4 +97,31 @@ private fun SummaryRow(title: String, detail: String) {
         Spacer(Modifier.height(4.dp))
         Box(Modifier.fillMaxWidth().height(1.dp).background(ButtonColor))
     }
+}
+
+@Preview(name = "Текущий подход", device = "id:wearos_small_round")
+@Composable
+private fun WorkoutScreenPreview() {
+    MaterialTheme {
+        WorkoutScreen(
+            state = WorkoutViewState(set = 2),
+            onWeight = {},
+            onRepetitions = {},
+            onLog = {},
+        )
+    }
+}
+
+@Preview(name = "Отдых", device = "id:wearos_small_round")
+@Composable
+private fun RestScreenPreview() {
+    MaterialTheme {
+        RestScreen(state = WorkoutViewState(), onAdd = {}, onNext = {})
+    }
+}
+
+@Preview(name = "Тренировка завершена", device = "id:wearos_small_round")
+@Composable
+private fun FinishedScreenPreview() {
+    MaterialTheme { FinishedScreen(onDone = {}) }
 }

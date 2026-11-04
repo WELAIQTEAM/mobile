@@ -4,14 +4,17 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val fitaiJvmTarget = providers.gradleProperty("fitai.jvmTarget").get()
+
 android {
+    sourceSets.getByName("main").java.srcDir("../shared/src/main/kotlin")
     namespace = "com.fitai.fitai"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = providers.gradleProperty("fitai.compileSdk").get().toInt()
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
+        sourceCompatibility = JavaVersion.toVersion(fitaiJvmTarget)
+        targetCompatibility = JavaVersion.toVersion(fitaiJvmTarget)
     }
 
     defaultConfig {
@@ -19,8 +22,8 @@ android {
         applicationId = "com.fitai.fitai"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
-        targetSdk = flutter.targetSdkVersion
+        minSdk = providers.gradleProperty("fitai.mobileMinSdk").get().toInt()
+        targetSdk = providers.gradleProperty("fitai.targetSdk").get().toInt()
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
@@ -36,7 +39,7 @@ android {
 
 kotlin {
     compilerOptions {
-        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.fromTarget(fitaiJvmTarget)
     }
 }
 

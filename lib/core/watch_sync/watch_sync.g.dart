@@ -14,6 +14,395 @@ PlatformException _createConnectionError(String channelName) {
     message: 'Unable to establish connection on channel: "$channelName".',
   );
 }
+bool _deepEquals(Object? a, Object? b) {
+  if (a is List && b is List) {
+    return a.length == b.length &&
+        a.indexed
+        .every(((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]));
+  }
+  if (a is Map && b is Map) {
+    return a.length == b.length && a.entries.every((MapEntry<Object?, Object?> entry) =>
+        (b as Map<Object?, Object?>).containsKey(entry.key) &&
+        _deepEquals(entry.value, b[entry.key]));
+  }
+  return a == b;
+}
+
+
+enum WatchWorkoutSetOutcome {
+  performed,
+  skipped,
+}
+
+class WatchWorkout {
+  WatchWorkout({
+    required this.id,
+    required this.title,
+    required this.status,
+    this.scheduledDate,
+    this.startedAt,
+    this.finishedAt,
+    this.notes,
+    required this.plan,
+    required this.executions,
+  });
+
+  String id;
+
+  String title;
+
+  String status;
+
+  String? scheduledDate;
+
+  String? startedAt;
+
+  String? finishedAt;
+
+  String? notes;
+
+  List<WatchPlannedExercise> plan;
+
+  List<WatchWorkoutExerciseExecution> executions;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      id,
+      title,
+      status,
+      scheduledDate,
+      startedAt,
+      finishedAt,
+      notes,
+      plan,
+      executions,
+    ];
+  }
+
+  Object encode() {
+    return _toList();  }
+
+  static WatchWorkout decode(Object result) {
+    result as List<Object?>;
+    return WatchWorkout(
+      id: result[0]! as String,
+      title: result[1]! as String,
+      status: result[2]! as String,
+      scheduledDate: result[3] as String?,
+      startedAt: result[4] as String?,
+      finishedAt: result[5] as String?,
+      notes: result[6] as String?,
+      plan: (result[7] as List<Object?>?)!.cast<WatchPlannedExercise>(),
+      executions: (result[8] as List<Object?>?)!.cast<WatchWorkoutExerciseExecution>(),
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! WatchWorkout || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(encode(), other.encode());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hashAll(_toList())
+;
+}
+
+class WatchPlannedExercise {
+  WatchPlannedExercise({
+    required this.id,
+    required this.exerciseId,
+    required this.position,
+    this.notes,
+    required this.sets,
+  });
+
+  String id;
+
+  String exerciseId;
+
+  int position;
+
+  String? notes;
+
+  List<WatchPlannedSet> sets;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      id,
+      exerciseId,
+      position,
+      notes,
+      sets,
+    ];
+  }
+
+  Object encode() {
+    return _toList();  }
+
+  static WatchPlannedExercise decode(Object result) {
+    result as List<Object?>;
+    return WatchPlannedExercise(
+      id: result[0]! as String,
+      exerciseId: result[1]! as String,
+      position: result[2]! as int,
+      notes: result[3] as String?,
+      sets: (result[4] as List<Object?>?)!.cast<WatchPlannedSet>(),
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! WatchPlannedExercise || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(encode(), other.encode());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hashAll(_toList())
+;
+}
+
+class WatchPlannedSet {
+  WatchPlannedSet({
+    required this.id,
+    required this.position,
+    required this.kind,
+    this.minReps,
+    this.maxReps,
+    this.targetWeightKg,
+    this.targetDurationSec,
+    this.targetDistanceM,
+  });
+
+  String id;
+
+  int position;
+
+  String kind;
+
+  int? minReps;
+
+  int? maxReps;
+
+  double? targetWeightKg;
+
+  int? targetDurationSec;
+
+  double? targetDistanceM;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      id,
+      position,
+      kind,
+      minReps,
+      maxReps,
+      targetWeightKg,
+      targetDurationSec,
+      targetDistanceM,
+    ];
+  }
+
+  Object encode() {
+    return _toList();  }
+
+  static WatchPlannedSet decode(Object result) {
+    result as List<Object?>;
+    return WatchPlannedSet(
+      id: result[0]! as String,
+      position: result[1]! as int,
+      kind: result[2]! as String,
+      minReps: result[3] as int?,
+      maxReps: result[4] as int?,
+      targetWeightKg: result[5] as double?,
+      targetDurationSec: result[6] as int?,
+      targetDistanceM: result[7] as double?,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! WatchPlannedSet || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(encode(), other.encode());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hashAll(_toList())
+;
+}
+
+class WatchWorkoutExerciseExecution {
+  WatchWorkoutExerciseExecution({
+    required this.id,
+    this.plannedExerciseId,
+    this.actualExerciseId,
+    required this.outcome,
+    this.position,
+    this.notes,
+    required this.sets,
+  });
+
+  String id;
+
+  String? plannedExerciseId;
+
+  String? actualExerciseId;
+
+  String outcome;
+
+  int? position;
+
+  String? notes;
+
+  List<WatchWorkoutSetExecution> sets;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      id,
+      plannedExerciseId,
+      actualExerciseId,
+      outcome,
+      position,
+      notes,
+      sets,
+    ];
+  }
+
+  Object encode() {
+    return _toList();  }
+
+  static WatchWorkoutExerciseExecution decode(Object result) {
+    result as List<Object?>;
+    return WatchWorkoutExerciseExecution(
+      id: result[0]! as String,
+      plannedExerciseId: result[1] as String?,
+      actualExerciseId: result[2] as String?,
+      outcome: result[3]! as String,
+      position: result[4] as int?,
+      notes: result[5] as String?,
+      sets: (result[6] as List<Object?>?)!.cast<WatchWorkoutSetExecution>(),
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! WatchWorkoutExerciseExecution || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(encode(), other.encode());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hashAll(_toList())
+;
+}
+
+class WatchWorkoutSetExecution {
+  WatchWorkoutSetExecution({
+    required this.id,
+    this.plannedSetId,
+    required this.outcome,
+    this.kind,
+    this.position,
+    this.repetitions,
+    this.weightKg,
+    this.durationSec,
+    this.distanceM,
+  });
+
+  String id;
+
+  String? plannedSetId;
+
+  WatchWorkoutSetOutcome outcome;
+
+  String? kind;
+
+  int? position;
+
+  int? repetitions;
+
+  double? weightKg;
+
+  int? durationSec;
+
+  double? distanceM;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      id,
+      plannedSetId,
+      outcome,
+      kind,
+      position,
+      repetitions,
+      weightKg,
+      durationSec,
+      distanceM,
+    ];
+  }
+
+  Object encode() {
+    return _toList();  }
+
+  static WatchWorkoutSetExecution decode(Object result) {
+    result as List<Object?>;
+    return WatchWorkoutSetExecution(
+      id: result[0]! as String,
+      plannedSetId: result[1] as String?,
+      outcome: result[2]! as WatchWorkoutSetOutcome,
+      kind: result[3] as String?,
+      position: result[4] as int?,
+      repetitions: result[5] as int?,
+      weightKg: result[6] as double?,
+      durationSec: result[7] as int?,
+      distanceM: result[8] as double?,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! WatchWorkoutSetExecution || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(encode(), other.encode());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hashAll(_toList())
+;
+}
 
 
 class _PigeonCodec extends StandardMessageCodec {
@@ -23,6 +412,24 @@ class _PigeonCodec extends StandardMessageCodec {
     if (value is int) {
       buffer.putUint8(4);
       buffer.putInt64(value);
+    }    else if (value is WatchWorkoutSetOutcome) {
+      buffer.putUint8(129);
+      writeValue(buffer, value.index);
+    }    else if (value is WatchWorkout) {
+      buffer.putUint8(130);
+      writeValue(buffer, value.encode());
+    }    else if (value is WatchPlannedExercise) {
+      buffer.putUint8(131);
+      writeValue(buffer, value.encode());
+    }    else if (value is WatchPlannedSet) {
+      buffer.putUint8(132);
+      writeValue(buffer, value.encode());
+    }    else if (value is WatchWorkoutExerciseExecution) {
+      buffer.putUint8(133);
+      writeValue(buffer, value.encode());
+    }    else if (value is WatchWorkoutSetExecution) {
+      buffer.putUint8(134);
+      writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
     }
@@ -31,6 +438,19 @@ class _PigeonCodec extends StandardMessageCodec {
   @override
   Object? readValueOfType(int type, ReadBuffer buffer) {
     switch (type) {
+      case 129:
+        final value = readValue(buffer) as int?;
+        return value == null ? null : WatchWorkoutSetOutcome.values[value];
+      case 130:
+        return WatchWorkout.decode(readValue(buffer)!);
+      case 131:
+        return WatchPlannedExercise.decode(readValue(buffer)!);
+      case 132:
+        return WatchPlannedSet.decode(readValue(buffer)!);
+      case 133:
+        return WatchWorkoutExerciseExecution.decode(readValue(buffer)!);
+      case 134:
+        return WatchWorkoutSetExecution.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -58,6 +478,28 @@ class WatchSyncHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[message]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    if (pigeonVar_replyList == null) {
+      throw _createConnectionError(pigeonVar_channelName);
+    } else if (pigeonVar_replyList.length > 1) {
+      throw PlatformException(
+        code: pigeonVar_replyList[0]! as String,
+        message: pigeonVar_replyList[1] as String?,
+        details: pigeonVar_replyList[2],
+      );
+    } else {
+      return;
+    }
+  }
+
+  Future<void> startWorkout(WatchWorkout workout) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.fitai.WatchSyncHostApi.startWorkout$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[workout]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     if (pigeonVar_replyList == null) {
       throw _createConnectionError(pigeonVar_channelName);

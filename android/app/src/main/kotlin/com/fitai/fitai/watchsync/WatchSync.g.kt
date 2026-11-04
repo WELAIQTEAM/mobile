@@ -34,6 +34,36 @@ private object WatchSyncPigeonUtils {
       )
     }
   }
+  fun deepEquals(a: Any?, b: Any?): Boolean {
+    if (a is ByteArray && b is ByteArray) {
+        return a.contentEquals(b)
+    }
+    if (a is IntArray && b is IntArray) {
+        return a.contentEquals(b)
+    }
+    if (a is LongArray && b is LongArray) {
+        return a.contentEquals(b)
+    }
+    if (a is DoubleArray && b is DoubleArray) {
+        return a.contentEquals(b)
+    }
+    if (a is Array<*> && b is Array<*>) {
+      return a.size == b.size &&
+          a.indices.all{ deepEquals(a[it], b[it]) }
+    }
+    if (a is List<*> && b is List<*>) {
+      return a.size == b.size &&
+          a.indices.all{ deepEquals(a[it], b[it]) }
+    }
+    if (a is Map<*, *> && b is Map<*, *>) {
+      return a.size == b.size && a.all {
+          (b as Map<Any?, Any?>).contains(it.key) &&
+          deepEquals(it.value, b[it.key])
+      }
+    }
+    return a == b
+  }
+
 }
 
 /**
@@ -47,12 +77,320 @@ class FlutterError (
   override val message: String? = null,
   val details: Any? = null
 ) : Throwable()
+
+enum class WatchWorkoutSetOutcome(val raw: Int) {
+  PERFORMED(0),
+  SKIPPED(1);
+
+  companion object {
+    fun ofRaw(raw: Int): WatchWorkoutSetOutcome? {
+      return values().firstOrNull { it.raw == raw }
+    }
+  }
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class WatchWorkout (
+  val id: String,
+  val title: String,
+  val status: String,
+  val scheduledDate: String? = null,
+  val startedAt: String? = null,
+  val finishedAt: String? = null,
+  val notes: String? = null,
+  val plan: List<WatchPlannedExercise>,
+  val executions: List<WatchWorkoutExerciseExecution>
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): WatchWorkout {
+      val id = pigeonVar_list[0] as String
+      val title = pigeonVar_list[1] as String
+      val status = pigeonVar_list[2] as String
+      val scheduledDate = pigeonVar_list[3] as String?
+      val startedAt = pigeonVar_list[4] as String?
+      val finishedAt = pigeonVar_list[5] as String?
+      val notes = pigeonVar_list[6] as String?
+      val plan = pigeonVar_list[7] as List<WatchPlannedExercise>
+      val executions = pigeonVar_list[8] as List<WatchWorkoutExerciseExecution>
+      return WatchWorkout(id, title, status, scheduledDate, startedAt, finishedAt, notes, plan, executions)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      id,
+      title,
+      status,
+      scheduledDate,
+      startedAt,
+      finishedAt,
+      notes,
+      plan,
+      executions,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other !is WatchWorkout) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    return WatchSyncPigeonUtils.deepEquals(toList(), other.toList())  }
+
+  override fun hashCode(): Int = toList().hashCode()
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class WatchPlannedExercise (
+  val id: String,
+  val exerciseId: String,
+  val position: Long,
+  val notes: String? = null,
+  val sets: List<WatchPlannedSet>
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): WatchPlannedExercise {
+      val id = pigeonVar_list[0] as String
+      val exerciseId = pigeonVar_list[1] as String
+      val position = pigeonVar_list[2] as Long
+      val notes = pigeonVar_list[3] as String?
+      val sets = pigeonVar_list[4] as List<WatchPlannedSet>
+      return WatchPlannedExercise(id, exerciseId, position, notes, sets)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      id,
+      exerciseId,
+      position,
+      notes,
+      sets,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other !is WatchPlannedExercise) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    return WatchSyncPigeonUtils.deepEquals(toList(), other.toList())  }
+
+  override fun hashCode(): Int = toList().hashCode()
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class WatchPlannedSet (
+  val id: String,
+  val position: Long,
+  val kind: String,
+  val minReps: Long? = null,
+  val maxReps: Long? = null,
+  val targetWeightKg: Double? = null,
+  val targetDurationSec: Long? = null,
+  val targetDistanceM: Double? = null
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): WatchPlannedSet {
+      val id = pigeonVar_list[0] as String
+      val position = pigeonVar_list[1] as Long
+      val kind = pigeonVar_list[2] as String
+      val minReps = pigeonVar_list[3] as Long?
+      val maxReps = pigeonVar_list[4] as Long?
+      val targetWeightKg = pigeonVar_list[5] as Double?
+      val targetDurationSec = pigeonVar_list[6] as Long?
+      val targetDistanceM = pigeonVar_list[7] as Double?
+      return WatchPlannedSet(id, position, kind, minReps, maxReps, targetWeightKg, targetDurationSec, targetDistanceM)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      id,
+      position,
+      kind,
+      minReps,
+      maxReps,
+      targetWeightKg,
+      targetDurationSec,
+      targetDistanceM,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other !is WatchPlannedSet) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    return WatchSyncPigeonUtils.deepEquals(toList(), other.toList())  }
+
+  override fun hashCode(): Int = toList().hashCode()
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class WatchWorkoutExerciseExecution (
+  val id: String,
+  val plannedExerciseId: String? = null,
+  val actualExerciseId: String? = null,
+  val outcome: String,
+  val position: Long? = null,
+  val notes: String? = null,
+  val sets: List<WatchWorkoutSetExecution>
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): WatchWorkoutExerciseExecution {
+      val id = pigeonVar_list[0] as String
+      val plannedExerciseId = pigeonVar_list[1] as String?
+      val actualExerciseId = pigeonVar_list[2] as String?
+      val outcome = pigeonVar_list[3] as String
+      val position = pigeonVar_list[4] as Long?
+      val notes = pigeonVar_list[5] as String?
+      val sets = pigeonVar_list[6] as List<WatchWorkoutSetExecution>
+      return WatchWorkoutExerciseExecution(id, plannedExerciseId, actualExerciseId, outcome, position, notes, sets)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      id,
+      plannedExerciseId,
+      actualExerciseId,
+      outcome,
+      position,
+      notes,
+      sets,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other !is WatchWorkoutExerciseExecution) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    return WatchSyncPigeonUtils.deepEquals(toList(), other.toList())  }
+
+  override fun hashCode(): Int = toList().hashCode()
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class WatchWorkoutSetExecution (
+  val id: String,
+  val plannedSetId: String? = null,
+  val outcome: WatchWorkoutSetOutcome,
+  val kind: String? = null,
+  val position: Long? = null,
+  val repetitions: Long? = null,
+  val weightKg: Double? = null,
+  val durationSec: Long? = null,
+  val distanceM: Double? = null
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): WatchWorkoutSetExecution {
+      val id = pigeonVar_list[0] as String
+      val plannedSetId = pigeonVar_list[1] as String?
+      val outcome = pigeonVar_list[2] as WatchWorkoutSetOutcome
+      val kind = pigeonVar_list[3] as String?
+      val position = pigeonVar_list[4] as Long?
+      val repetitions = pigeonVar_list[5] as Long?
+      val weightKg = pigeonVar_list[6] as Double?
+      val durationSec = pigeonVar_list[7] as Long?
+      val distanceM = pigeonVar_list[8] as Double?
+      return WatchWorkoutSetExecution(id, plannedSetId, outcome, kind, position, repetitions, weightKg, durationSec, distanceM)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      id,
+      plannedSetId,
+      outcome,
+      kind,
+      position,
+      repetitions,
+      weightKg,
+      durationSec,
+      distanceM,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other !is WatchWorkoutSetExecution) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    return WatchSyncPigeonUtils.deepEquals(toList(), other.toList())  }
+
+  override fun hashCode(): Int = toList().hashCode()
+}
 private open class WatchSyncPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
-    return     super.readValueOfType(type, buffer)
+    return when (type) {
+      129.toByte() -> {
+        return (readValue(buffer) as Long?)?.let {
+          WatchWorkoutSetOutcome.ofRaw(it.toInt())
+        }
+      }
+      130.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          WatchWorkout.fromList(it)
+        }
+      }
+      131.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          WatchPlannedExercise.fromList(it)
+        }
+      }
+      132.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          WatchPlannedSet.fromList(it)
+        }
+      }
+      133.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          WatchWorkoutExerciseExecution.fromList(it)
+        }
+      }
+      134.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          WatchWorkoutSetExecution.fromList(it)
+        }
+      }
+      else -> super.readValueOfType(type, buffer)
+    }
   }
   override fun writeValue(stream: ByteArrayOutputStream, value: Any?)   {
-    super.writeValue(stream, value)
+    when (value) {
+      is WatchWorkoutSetOutcome -> {
+        stream.write(129)
+        writeValue(stream, value.raw.toLong())
+      }
+      is WatchWorkout -> {
+        stream.write(130)
+        writeValue(stream, value.toList())
+      }
+      is WatchPlannedExercise -> {
+        stream.write(131)
+        writeValue(stream, value.toList())
+      }
+      is WatchPlannedSet -> {
+        stream.write(132)
+        writeValue(stream, value.toList())
+      }
+      is WatchWorkoutExerciseExecution -> {
+        stream.write(133)
+        writeValue(stream, value.toList())
+      }
+      is WatchWorkoutSetExecution -> {
+        stream.write(134)
+        writeValue(stream, value.toList())
+      }
+      else -> super.writeValue(stream, value)
+    }
   }
 }
 
@@ -60,6 +398,7 @@ private open class WatchSyncPigeonCodec : StandardMessageCodec() {
 /** Generated interface from Pigeon that represents a handler of messages from Flutter. */
 interface WatchSyncHostApi {
   fun sendMessage(message: String, callback: (Result<Unit>) -> Unit)
+  fun startWorkout(workout: WatchWorkout, callback: (Result<Unit>) -> Unit)
 
   companion object {
     /** The codec used by WatchSyncHostApi. */
@@ -77,6 +416,25 @@ interface WatchSyncHostApi {
             val args = message as List<Any?>
             val messageArg = args[0] as String
             api.sendMessage(messageArg) { result: Result<Unit> ->
+              val error = result.exceptionOrNull()
+              if (error != null) {
+                reply.reply(WatchSyncPigeonUtils.wrapError(error))
+              } else {
+                reply.reply(WatchSyncPigeonUtils.wrapResult(null))
+              }
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fitai.WatchSyncHostApi.startWorkout$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val workoutArg = args[0] as WatchWorkout
+            api.startWorkout(workoutArg) { result: Result<Unit> ->
               val error = result.exceptionOrNull()
               if (error != null) {
                 reply.reply(WatchSyncPigeonUtils.wrapError(error))
