@@ -2,15 +2,14 @@ import 'package:dartz/dartz.dart';
 
 import 'package:fitai/core/utils/either_extensions.dart';
 import 'package:fitai/features/workouts/domain/model/workout_failure.dart';
+import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:fitai/features/workouts/domain/model/workout_overview_content.dart';
-import 'package:fitai/features/workouts/domain/repositories/exercise_repository.dart';
 import 'package:fitai/features/workouts/domain/repositories/workout_repository.dart';
 
 class LoadWorkoutOverviewUseCase {
-  const LoadWorkoutOverviewUseCase(this._workouts, this._exercises);
+  const LoadWorkoutOverviewUseCase(this._workouts);
 
   final WorkoutRepository _workouts;
-  final ExerciseRepository _exercises;
 
   Future<Either<WorkoutFailure, WorkoutOverviewContent>> execute(
     String workoutId,
@@ -22,17 +21,21 @@ class LoadWorkoutOverviewUseCase {
     final workoutFailure = workoutResult.getFailure();
     if (workoutFailure != null) return failure(workoutFailure);
     final workout = workoutResult.getSuccess()!;
+    return contentFor(workout);
+  }
+
+  Either<WorkoutFailure, WorkoutOverviewContent> contentFor(Workout workout) {
     final planned = [...workout.plan]..sort((a, b) => a.position.compareTo(b.position));
+    final byId = {for (final exercise in workout.exercises) exercise.id: exercise};
     final exercises = <WorkoutExercise>[];
     for (final item in planned) {
-      final exerciseResult = await _exercises.getById(item.exerciseId);
-      final exerciseFailure = exerciseResult.getFailure();
-      if (exerciseFailure != null) {
+      final exercise = byId[item.exerciseId];
+      if (exercise == null) {
         return failure(
-          WorkoutFailure(WorkoutFailureType.loadExercises, exerciseFailure),
+          WorkoutFailure(WorkoutFailureType.loadExercises, 'Missing exercise: ${item.exerciseId}'),
         );
       }
-      exercises.add(WorkoutExercise(item, exerciseResult.getSuccess()!));
+      exercises.add(WorkoutExercise(item, exercise));
     }
     return success(
       WorkoutOverviewContent(

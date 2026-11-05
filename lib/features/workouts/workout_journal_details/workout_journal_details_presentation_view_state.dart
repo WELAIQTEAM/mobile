@@ -11,7 +11,6 @@ abstract class WorkoutJournalDetailsViewState {
 class WorkoutJournalDetailsPresentationViewState implements WorkoutJournalDetailsViewState {
   const WorkoutJournalDetailsPresentationViewState({
     this.workout,
-    this.exerciseNames = const {},
     this.isLoading = true,
     this.hasError = false,
   });
@@ -24,7 +23,9 @@ class WorkoutJournalDetailsPresentationViewState implements WorkoutJournalDetail
   final Workout? workout;
 
   @override
-  final Map<String, String> exerciseNames;
+  Map<String, String> get exerciseNames => {
+    for (final exercise in workout?.exercises ?? []) exercise.id: exercise.name,
+  };
 
   @override
   final bool isLoading;
@@ -34,12 +35,10 @@ class WorkoutJournalDetailsPresentationViewState implements WorkoutJournalDetail
 
   WorkoutJournalDetailsPresentationViewState copyWith({
     Workout? workout,
-    Map<String, String>? exerciseNames,
     bool? isLoading,
     bool? hasError,
   }) => WorkoutJournalDetailsPresentationViewState(
     workout: workout ?? this.workout,
-    exerciseNames: exerciseNames ?? this.exerciseNames,
     isLoading: isLoading ?? this.isLoading,
     hasError: hasError ?? this.hasError,
   );

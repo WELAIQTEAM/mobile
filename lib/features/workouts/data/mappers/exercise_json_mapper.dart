@@ -4,6 +4,8 @@ import 'package:fitai/features/workouts/domain/model/exercise.dart';
 
 class ExerciseJsonMapper {
   const ExerciseJsonMapper._();
+  static List<Exercise> mapList(Object? data) => jsonArray(data).map(exercise).toList(growable: false);
+
   static Exercise exercise(Object? data) {
     final json = jsonObject(data);
     return Exercise(

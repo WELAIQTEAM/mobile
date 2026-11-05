@@ -198,7 +198,7 @@ void configureDependencies() {
       UrlLauncherExerciseVideoRepository.new,
     )
     ..registerFactory<LoadWorkoutOverviewUseCase>(
-      () => LoadWorkoutOverviewUseCase(getIt(), getIt()),
+      () => LoadWorkoutOverviewUseCase(getIt()),
     )
     ..registerFactory<StartWorkoutUseCase>(
       () => StartWorkoutUseCase(getIt(), getIt()),
@@ -228,7 +228,7 @@ void configureDependencies() {
       (params, _) => WorkoutJournalViewModel(getIt(param1: params), getIt(), getIt(), getIt()),
     )
     ..registerFactoryParam<WorkoutJournalDetailsViewModel, WorkoutJournalDetailsInitialParams, dynamic>(
-      (params, _) => WorkoutJournalDetailsViewModel(getIt(param1: params), params, getIt(), getIt(), getIt()),
+      (params, _) => WorkoutJournalDetailsViewModel(getIt(param1: params), params, getIt(), getIt()),
     )
     ..registerFactoryParam<WorkoutOverviewViewModel, WorkoutOverviewInitialParams, dynamic>(
       (params, _) => WorkoutOverviewViewModel(
