@@ -22,8 +22,9 @@ class WorkoutDataService : WearableListenerService() {
                     .putString(WORKOUT, Base64.encodeToString(workoutMap.toByteArray(), Base64.NO_WRAP))
                     .putString(REQUEST_ID, requestId)
                     .apply()
+                Log.i("WorkoutSync", "Workout received and stored on watch; requestId=$requestId")
             } catch (error: RuntimeException) {
-                Log.w("WorkoutDataService", "Invalid workout data item", error)
+                Log.w("WorkoutSync", "Failed to process received workout data item", error)
             }
         }
     }

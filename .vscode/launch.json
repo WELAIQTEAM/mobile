@@ -7,9 +7,6 @@
       "type": "dart",
       "flutterMode": "debug",
       "program": "lib/main.dart",
-      "args": [
-        "--dart-define=APP_ENV=development",
-      ]
     },
     {
       "name": "Debug Android (local services)",
@@ -17,9 +14,6 @@
       "type": "dart",
       "flutterMode": "debug",
       "program": "lib/main.dart",
-      "args": [
-        "--dart-define=APP_ENV=development",
-      ]
     },
     {
       "name": "Release",
@@ -27,7 +21,6 @@
       "type": "dart",
       "flutterMode": "release",
       "program": "lib/main.dart",
-      "args": ["--dart-define=APP_ENV=${input:appEnvironment}"]
     },
     {
       "name": "Profile",
@@ -35,16 +28,6 @@
       "type": "dart",
       "flutterMode": "profile",
       "program": "lib/main.dart",
-      "args": ["--dart-define=APP_ENV=${input:appEnvironment}"]
-    }
-  ],
-  "inputs": [
-    {
-      "id": "appEnvironment",
-      "type": "pickString",
-      "description": "API environment",
-      "options": ["development", "staging", "production"],
-      "default": "development"
     }
   ]
 }

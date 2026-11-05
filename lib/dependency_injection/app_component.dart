@@ -10,6 +10,10 @@ import 'package:fitai/core/data/api_endpoints.dart';
 import 'package:fitai/core/data/dio_service.dart';
 import 'package:fitai/core/dependency_injection/core_component.dart';
 import 'package:fitai/core/dependency_injection/get_it.dart';
+import 'package:fitai/core/logging/app_log_level.dart';
+import 'package:fitai/core/logging/app_logger.dart';
+import 'package:fitai/core/logging/filtering_app_logger.dart';
+import 'package:fitai/core/logging/sinks/talker_log_sink.dart';
 import 'package:fitai/features/splash/dependency_injection/feature_component.dart' as splash;
 import 'package:fitai/features/auth/data/auth_interceptor.dart';
 import 'package:fitai/features/auth/dependency_injection/feature_component.dart' as auth;
@@ -27,6 +31,12 @@ void configureDependencies({
   getIt.registerSingleton<ApiEndpoints>(apiEndpoints);
   getIt.registerSingleton<SharedPreferences>(sharedPreferences);
   getIt.registerLazySingleton<Talker>(Talker.new);
+  getIt.registerLazySingleton<AppLogger>(
+    () => FilteringAppLogger(
+      minimumLevel: kReleaseMode ? AppLogLevel.warning : AppLogLevel.debug,
+      sinks: [TalkerLogSink(getIt<Talker>())],
+    ),
+  );
   getIt.registerLazySingleton<Dio>(
     () => Dio(BaseOptions(baseUrl: getIt<ApiEndpoints>().requireApiEndpoint())),
   );

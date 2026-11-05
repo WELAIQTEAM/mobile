@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:fitai/core/presentation/app_cubit.dart';
 import 'package:fitai/core/utils/bloc_extensions.dart';
 import 'package:fitai/core/utils/either_extensions.dart';
+import 'package:fitai/core/watch_sync/watch_sync.dart';
 import 'package:fitai/features/workouts/domain/model/workout_overview_content.dart';
 import 'package:fitai/features/workouts/domain/use_cases/load_workout_overview_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/start_workout_use_case.dart';
@@ -16,12 +19,14 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
     this._navigator,
     this._loadOverview,
     this._startWorkout,
+    this._watchSync,
   );
 
   final WorkoutOverviewInitialParams _params;
   final WorkoutOverviewNavigator _navigator;
   final LoadWorkoutOverviewUseCase _loadOverview;
   final StartWorkoutUseCase _startWorkout;
+  final WatchSync _watchSync;
 
   WorkoutOverviewPresentationViewState get _current => state as WorkoutOverviewPresentationViewState;
 
@@ -74,6 +79,7 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
   void openActiveWorkout() {
     final workout = _current.workout;
     if (workout != null) {
+      unawaited(_watchSync.startWorkout(workout));
       _navigator.openWorkout(workout.id, workout.title, _current.exercises);
     }
   }

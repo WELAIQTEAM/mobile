@@ -10,45 +10,39 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 
+data class PendingWorkoutStart(val requestId: String, val workout: WorkoutTransfer)
+
 interface WorkoutStartRepository {
-    val latestWorkout: Flow<WorkoutTransfer?>
-    val hasPendingStart: Flow<Boolean>
-    fun consumeStart()
+    val pendingStart: Flow<PendingWorkoutStart?>
+    fun consumeStart(requestId: String)
 }
 
 class WatchWorkoutStartRepository(context: Context) : WorkoutStartRepository {
-    private val preferences = context.getSharedPreferences("watch_messages", Context.MODE_PRIVATE)
-    private val workoutPreferences = context.getSharedPreferences(WorkoutDataService.PREFERENCES, Context.MODE_PRIVATE)
+    private val preferences = context.getSharedPreferences(WorkoutDataService.PREFERENCES, Context.MODE_PRIVATE)
 
-    override val latestWorkout: Flow<WorkoutTransfer?> = callbackFlow {
+    override val pendingStart: Flow<PendingWorkoutStart?> = callbackFlow {
         fun publish() {
-            val encoded = workoutPreferences.getString(WorkoutDataService.WORKOUT, null)
+            val requestId = preferences.getString(WorkoutDataService.REQUEST_ID, null)
+            val encoded = preferences.getString(WorkoutDataService.WORKOUT, null)
             val workout = encoded?.let {
                 runCatching { WorkoutTransferDataMap.decode(DataMap.fromByteArray(Base64.decode(it, Base64.NO_WRAP))) }.getOrNull()
             }
-            trySend(workout)
+            val consumedId = preferences.getString(CONSUMED_REQUEST_ID, null)
+            trySend(if (requestId != null && requestId != consumedId && workout != null) PendingWorkoutStart(requestId, workout) else null)
         }
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == WorkoutDataService.WORKOUT) publish()
-        }
-        workoutPreferences.registerOnSharedPreferenceChangeListener(listener)
-        publish()
-        awaitClose { workoutPreferences.unregisterOnSharedPreferenceChangeListener(listener) }
-    }
-
-    override val hasPendingStart: Flow<Boolean> = callbackFlow {
-        fun publish() {
-            trySend(preferences.getLong("message_id", 0L) != preferences.getLong("consumed_id", 0L))
-        }
-        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == "message_id" || key == "consumed_id") publish()
+            if (key == WorkoutDataService.REQUEST_ID || key == WorkoutDataService.WORKOUT || key == CONSUMED_REQUEST_ID) publish()
         }
         preferences.registerOnSharedPreferenceChangeListener(listener)
         publish()
         awaitClose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
     }
 
-    override fun consumeStart() {
-        preferences.edit().putLong("consumed_id", preferences.getLong("message_id", 0L)).apply()
+    override fun consumeStart(requestId: String) {
+        preferences.edit().putString(CONSUMED_REQUEST_ID, requestId).apply()
+    }
+
+    private companion object {
+        const val CONSUMED_REQUEST_ID = "consumed_request_id"
     }
 }

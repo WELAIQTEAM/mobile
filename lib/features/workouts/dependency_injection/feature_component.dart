@@ -54,7 +54,7 @@ import 'package:fitai/features/workouts/workout/workout_view_model.dart';
 
 void configureDependencies() {
   if (!getIt.isRegistered<WatchSync>()) {
-    getIt.registerFactory<WatchSync>(WatchSync.new);
+    getIt.registerFactory<WatchSync>(() => WatchSync(getIt()));
   }
   if (!getIt.isRegistered<ChangeWorkoutSetWeightUseCase>()) {
     getIt.registerFactory<ChangeWorkoutSetWeightUseCase>(
@@ -234,6 +234,7 @@ void configureDependencies() {
       (params, _) => WorkoutOverviewViewModel(
         getIt(param1: params),
         params,
+        getIt(),
         getIt(),
         getIt(),
         getIt(),

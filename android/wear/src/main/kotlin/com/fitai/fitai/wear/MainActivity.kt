@@ -32,27 +32,26 @@ class MainActivity : ComponentActivity() {
                 val nav = rememberSwipeDismissableNavController()
                 val waiting: WaitingViewModel = koinViewModel()
                 val workout: WorkoutViewModel = koinViewModel()
-                val waitingState by waiting.state.collectAsStateWithLifecycle()
+                val pendingStart by waiting.pendingStart.collectAsStateWithLifecycle()
                 val workoutState by workout.state.collectAsStateWithLifecycle()
 
                 SwipeDismissableNavHost(navController = nav, startDestination = WAITING) {
                     composable(WAITING) {
-                        LaunchedEffect(waitingState.workoutReady) {
-                            if (waitingState.workoutReady) {
-                                workout.reset()
-                                nav.navigate(WORKOUT) { popUpTo(WAITING) { inclusive = true } }
-                                waiting.consumeStart()
+                        LaunchedEffect(pendingStart) {
+                            pendingStart?.let { start ->
+                                val hasSets = workout.start(start.workout)
+                                nav.navigate(if (hasSets) WORKOUT else FINISHED) { popUpTo(WAITING) { inclusive = true } }
+                                waiting.consumeStart(start)
                             }
                         }
                         WaitingScreen()
                     }
                     composable(WORKOUT) {
-                        WorkoutScreen(workoutState, workout::changeWeight, workout::changeRepetitions) {
-                            workout.logSet()
-                            if (workoutState.set >= 4) {
-                                nav.navigate(FINISHED) { popUpTo(WORKOUT) { inclusive = true } }
-                            } else {
+                        WorkoutScreen(workoutState, workout::changeWeight, workout::changeRepetitions, workout::changeDuration, workout::changeDistance) {
+                            if (workout.logSet()) {
                                 nav.navigate(REST)
+                            } else {
+                                nav.navigate(FINISHED) { popUpTo(WORKOUT) { inclusive = true } }
                             }
                         }
                     }
@@ -63,13 +62,13 @@ class MainActivity : ComponentActivity() {
                             Unit
                         }
                         DisposableEffect(Unit) {
-                            workout.startTimer(next)
+                            workout.startTimer()
                             onDispose { workout.stopTimer() }
                         }
-                        RestScreen(workoutState, workout::addRest, next)
+                        RestScreen(workoutState, next)
                     }
                     composable(FINISHED) {
-                        FinishedScreen {
+                        FinishedScreen(workoutState) {
                             workout.reset()
                             nav.navigate(WAITING) { popUpTo(FINISHED) { inclusive = true } }
                         }

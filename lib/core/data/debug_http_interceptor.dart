@@ -1,11 +1,11 @@
 import 'package:dio/dio.dart';
-import 'package:talker/talker.dart';
+import 'package:fitai/core/logging/app_logger.dart';
 
 /// Logs one line per completed request without headers, bodies, or query values.
 class DebugHttpInterceptor extends Interceptor {
-  const DebugHttpInterceptor(this._talker);
+  const DebugHttpInterceptor(this._logger);
 
-  final Talker _talker;
+  final AppLogger _logger;
 
   @override
   void onResponse(Response response, ResponseInterceptorHandler handler) {
@@ -29,6 +29,6 @@ class DebugHttpInterceptor extends Interceptor {
       port: uri.hasPort ? uri.port : null,
       path: uri.path,
     );
-    _talker.debug('${options.method} - $url - $outcome');
+    _logger.debug('${options.method} - $url - $outcome');
   }
 }

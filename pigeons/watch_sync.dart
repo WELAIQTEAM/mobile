@@ -114,7 +114,5 @@ class WatchWorkoutSetExecution {
 @HostApi()
 abstract class WatchSyncHostApi {
   @async
-  void sendMessage(String message);
-  @async
   void startWorkout(WatchWorkout workout);
 }
