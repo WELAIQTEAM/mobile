@@ -68,6 +68,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
       },
       (workout) {
         _workout = workout;
+        emit(_current.copyWith(workout: workout));
         if (restoreProgress) {
           final resume = _progress.resume;
           if (resume != null) {
@@ -128,6 +129,44 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
   void collapseSheet() => emit(_current.copyWith(isCollapsed: true));
 
   void expandSheet() => emit(_current.copyWith(isCollapsed: false));
+
+  void openExerciseList() => emit(_current.copyWith(isExerciseListOpen: true));
+
+  void closeExerciseList() => emit(_current.copyWith(isExerciseListOpen: false));
+
+  void selectExercise(int index) {
+    if (_isMutating || (_workout == null && _current.params.workoutId.isNotEmpty) ||
+        index < 0 || index >= _current.params.exercises.length) return;
+    if (index == _current.exerciseIndex) {
+      closeExerciseList();
+      return;
+    }
+    final resume = _resumeExercise(index);
+    if (resume == null) return;
+    _openExercise(index, resume);
+  }
+
+  WorkoutResumeProgress? _resumeExercise(int index) => _resolveProgress.execute(
+    exercises: [_current.params.exercises[index]],
+    workout: _workout,
+    exerciseIndex: 0,
+    setIndex: 0,
+  ).resume;
+
+  void _openExercise(int index, WorkoutResumeProgress resume) {
+    _lastRecordedSetId = null;
+    _editingSetId = null;
+    emit(_current.copyWith(
+      exerciseIndex: index,
+      setIndex: resume.setIndex,
+      seconds: 0,
+      weightKg: resume.weightKg,
+      repetitions: resume.repetitions,
+      phase: WorkoutPhase.set,
+      isCollapsed: false,
+      isExerciseListOpen: false,
+    ));
+  }
 
   Future<void> logSet() async {
     if (_current.phase != WorkoutPhase.set || _isMutating) return;
@@ -224,6 +263,20 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
   }
 
   Future<void> finishExercise() async {
+    if (_isMutating) return;
+    if (_workout != null) {
+      final count = _current.params.exercises.length;
+      for (var offset = 1; offset < count; offset++) {
+        final index = (_current.exerciseIndex + offset) % count;
+        final resume = _resumeExercise(index);
+        if (resume != null) {
+          _openExercise(index, resume);
+          return;
+        }
+      }
+      await _finishWorkout();
+      return;
+    }
     final next = _resolveNextExercise.execute(
       exercises: _current.params.exercises,
       currentExerciseIndex: _current.exerciseIndex,

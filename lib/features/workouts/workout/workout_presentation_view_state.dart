@@ -1,4 +1,6 @@
 import 'package:fitai/features/workouts/domain/model/planned_set.dart';
+import 'package:fitai/features/workouts/domain/model/workout.dart';
+import 'package:fitai/features/workouts/domain/model/workout_overview_content.dart';
 import 'package:fitai/features/workouts/workout/workout_initial_params.dart';
 
 enum WorkoutPhase { set, rest }
@@ -19,6 +21,10 @@ abstract class WorkoutViewState {
   WorkoutPhase get phase;
   bool get isCollapsed;
   bool get isLastSet;
+  Workout? get workout;
+  List<WorkoutExercise> get exercises;
+  int get exerciseIndex;
+  bool get isExerciseListOpen;
 }
 
 class WorkoutPresentationViewState implements WorkoutViewState {
@@ -31,6 +37,8 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     required this.repetitions,
     required this.phase,
     required this.isCollapsed,
+    this.workout,
+    this.isExerciseListOpen = false,
   });
 
   factory WorkoutPresentationViewState.initial(WorkoutInitialParams params) {
@@ -50,6 +58,13 @@ class WorkoutPresentationViewState implements WorkoutViewState {
   }
 
   final WorkoutInitialParams params;
+  @override
+  final Workout? workout;
+  @override
+  List<WorkoutExercise> get exercises => params.exercises;
+  @override
+  final bool isExerciseListOpen;
+  @override
   final int exerciseIndex;
   final int setIndex;
   @override
@@ -100,6 +115,8 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     int? repetitions,
     WorkoutPhase? phase,
     bool? isCollapsed,
+    Workout? workout,
+    bool? isExerciseListOpen,
   }) => WorkoutPresentationViewState(
     params: params,
     exerciseIndex: exerciseIndex ?? this.exerciseIndex,
@@ -109,5 +126,7 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     repetitions: repetitions ?? this.repetitions,
     phase: phase ?? this.phase,
     isCollapsed: isCollapsed ?? this.isCollapsed,
+    workout: workout ?? this.workout,
+    isExerciseListOpen: isExerciseListOpen ?? this.isExerciseListOpen,
   );
 }

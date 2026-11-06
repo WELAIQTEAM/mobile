@@ -438,18 +438,18 @@ class _PigeonCodec extends StandardMessageCodec {
   @override
   Object? readValueOfType(int type, ReadBuffer buffer) {
     switch (type) {
-      case 129:
+      case 129: 
         final value = readValue(buffer) as int?;
         return value == null ? null : WatchWorkoutSetOutcome.values[value];
-      case 130:
+      case 130: 
         return WatchWorkout.decode(readValue(buffer)!);
-      case 131:
+      case 131: 
         return WatchPlannedExercise.decode(readValue(buffer)!);
-      case 132:
+      case 132: 
         return WatchPlannedSet.decode(readValue(buffer)!);
-      case 133:
+      case 133: 
         return WatchWorkoutExerciseExecution.decode(readValue(buffer)!);
-      case 134:
+      case 134: 
         return WatchWorkoutSetExecution.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
