@@ -19,6 +19,8 @@ class UpdateWorkoutSetUseCase {
     num? weightKg,
     int? durationSec,
     num? distanceM,
+    int? startedAtMs,
+    int? finishedAtMs,
   }) => _repository
       .updateSet(
         workoutId: workoutId,
@@ -30,6 +32,8 @@ class UpdateWorkoutSetUseCase {
         weightKg: weightKg,
         durationSec: durationSec,
         distanceM: distanceM,
+        startedAtMs: startedAtMs,
+        finishedAtMs: finishedAtMs,
       )
       .mapFailure(UpdateWorkoutSetFailure.unknown);
 }

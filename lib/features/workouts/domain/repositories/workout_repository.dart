@@ -50,6 +50,8 @@ abstract class WorkoutRepository {
     num? weightKg,
     int? durationSec,
     num? distanceM,
+    int? startedAtMs,
+    int? finishedAtMs,
   });
 
   Future<Either<WorkoutFailure, String>> updateSet({
@@ -62,6 +64,8 @@ abstract class WorkoutRepository {
     num? weightKg,
     int? durationSec,
     num? distanceM,
+    int? startedAtMs,
+    int? finishedAtMs,
   });
 
   Future<Either<WorkoutFailure, Unit>> deleteSet({

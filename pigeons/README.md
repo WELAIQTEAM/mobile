@@ -13,5 +13,6 @@ Data Layer item at `/workout/start`. Wear OS validates and stores the latest
 received workout and opens the workout screen from the waiting screen. The
 workout screen still displays prototype data. A successful write
 means the item was accepted locally, not that a watch received it. Data Layer
-can synchronize it later when devices reconnect. Dates use ISO 8601 strings,
-and numeric measurements use doubles in the Pigeon contract.
+can synchronize it later when devices reconnect. Workout dates use ISO 8601 strings. Set execution timestamps use Unix epoch
+milliseconds (`startedAtMs` and `finishedAtMs`), and numeric measurements use
+doubles in the Pigeon contract.

@@ -63,5 +63,7 @@ class WorkoutWatchMapper {
     weightKg: set.weightKg?.toDouble(),
     durationSec: set.durationSec,
     distanceM: set.distanceM?.toDouble(),
+    startedAtMs: set.startedAtMs,
+    finishedAtMs: set.finishedAtMs,
   );
 }

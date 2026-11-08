@@ -286,7 +286,9 @@ data class WatchWorkoutSetExecution (
   val repetitions: Long? = null,
   val weightKg: Double? = null,
   val durationSec: Long? = null,
-  val distanceM: Double? = null
+  val distanceM: Double? = null,
+  val startedAtMs: Long? = null,
+  val finishedAtMs: Long? = null
 )
  {
   companion object {
@@ -300,7 +302,9 @@ data class WatchWorkoutSetExecution (
       val weightKg = pigeonVar_list[6] as Double?
       val durationSec = pigeonVar_list[7] as Long?
       val distanceM = pigeonVar_list[8] as Double?
-      return WatchWorkoutSetExecution(id, plannedSetId, outcome, kind, position, repetitions, weightKg, durationSec, distanceM)
+      val startedAtMs = pigeonVar_list[9] as Long?
+      val finishedAtMs = pigeonVar_list[10] as Long?
+      return WatchWorkoutSetExecution(id, plannedSetId, outcome, kind, position, repetitions, weightKg, durationSec, distanceM, startedAtMs, finishedAtMs)
     }
   }
   fun toList(): List<Any?> {
@@ -314,6 +318,8 @@ data class WatchWorkoutSetExecution (
       weightKg,
       durationSec,
       distanceM,
+      startedAtMs,
+      finishedAtMs,
     )
   }
   override fun equals(other: Any?): Boolean {

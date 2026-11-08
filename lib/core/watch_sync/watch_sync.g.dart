@@ -334,6 +334,8 @@ class WatchWorkoutSetExecution {
     this.weightKg,
     this.durationSec,
     this.distanceM,
+    this.startedAtMs,
+    this.finishedAtMs,
   });
 
   String id;
@@ -354,6 +356,10 @@ class WatchWorkoutSetExecution {
 
   double? distanceM;
 
+  int? startedAtMs;
+
+  int? finishedAtMs;
+
   List<Object?> _toList() {
     return <Object?>[
       id,
@@ -365,6 +371,8 @@ class WatchWorkoutSetExecution {
       weightKg,
       durationSec,
       distanceM,
+      startedAtMs,
+      finishedAtMs,
     ];
   }
 
@@ -383,6 +391,8 @@ class WatchWorkoutSetExecution {
       weightKg: result[6] as double?,
       durationSec: result[7] as int?,
       distanceM: result[8] as double?,
+      startedAtMs: result[9] as int?,
+      finishedAtMs: result[10] as int?,
     );
   }
 

@@ -1,7 +1,11 @@
+import 'package:fitai/core/utils/future_result.dart';
 import 'package:fitai/features/workouts/domain/model/planned_set.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:fitai/features/workouts/domain/model/workout_overview_content.dart';
+import 'package:fitai/features/workouts/domain/model/workout_set_draft.dart';
 import 'package:fitai/features/workouts/workout/workout_initial_params.dart';
+
+const _unchanged = Object();
 
 enum WorkoutPhase { set, rest }
 
@@ -25,6 +29,8 @@ abstract class WorkoutViewState {
   List<WorkoutExercise> get exercises;
   int get exerciseIndex;
   bool get isExerciseListOpen;
+  bool get showsRecordedSet;
+  bool get isBusy;
 }
 
 class WorkoutPresentationViewState implements WorkoutViewState {
@@ -38,7 +44,14 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     required this.phase,
     required this.isCollapsed,
     this.workout,
+    this.activeDraft,
+    this.lastRecordedSetId,
+    this.editingSetId,
+    this.lastStartedAtMs,
+    this.lastFinishedAtMs,
     this.isExerciseListOpen = false,
+    this.showsRecordedSet = false,
+    this.operationResult = const FutureResult<void>.empty(),
   });
 
   factory WorkoutPresentationViewState.initial(WorkoutInitialParams params) {
@@ -57,6 +70,15 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     );
   }
 
+  final FutureResult<void> operationResult;
+  @override
+  bool get isBusy => operationResult.isPending;
+
+  final WorkoutSetDraft? activeDraft;
+  final String? lastRecordedSetId;
+  final String? editingSetId;
+  final int? lastStartedAtMs;
+  final int? lastFinishedAtMs;
   final WorkoutInitialParams params;
   @override
   final Workout? workout;
@@ -64,6 +86,8 @@ class WorkoutPresentationViewState implements WorkoutViewState {
   List<WorkoutExercise> get exercises => params.exercises;
   @override
   final bool isExerciseListOpen;
+  @override
+  final bool showsRecordedSet;
   @override
   final int exerciseIndex;
   final int setIndex;
@@ -116,7 +140,14 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     WorkoutPhase? phase,
     bool? isCollapsed,
     Workout? workout,
+    Object? activeDraft = _unchanged,
+    Object? lastRecordedSetId = _unchanged,
+    Object? editingSetId = _unchanged,
+    Object? lastStartedAtMs = _unchanged,
+    Object? lastFinishedAtMs = _unchanged,
     bool? isExerciseListOpen,
+    bool? showsRecordedSet,
+    FutureResult<void>? operationResult,
   }) => WorkoutPresentationViewState(
     params: params,
     exerciseIndex: exerciseIndex ?? this.exerciseIndex,
@@ -127,6 +158,13 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     phase: phase ?? this.phase,
     isCollapsed: isCollapsed ?? this.isCollapsed,
     workout: workout ?? this.workout,
+    activeDraft: identical(activeDraft, _unchanged) ? this.activeDraft : activeDraft as WorkoutSetDraft?,
+    lastRecordedSetId: identical(lastRecordedSetId, _unchanged) ? this.lastRecordedSetId : lastRecordedSetId as String?,
+    editingSetId: identical(editingSetId, _unchanged) ? this.editingSetId : editingSetId as String?,
+    lastStartedAtMs: identical(lastStartedAtMs, _unchanged) ? this.lastStartedAtMs : lastStartedAtMs as int?,
+    lastFinishedAtMs: identical(lastFinishedAtMs, _unchanged) ? this.lastFinishedAtMs : lastFinishedAtMs as int?,
     isExerciseListOpen: isExerciseListOpen ?? this.isExerciseListOpen,
+    showsRecordedSet: showsRecordedSet ?? this.showsRecordedSet,
+    operationResult: operationResult ?? this.operationResult,
   );
 }

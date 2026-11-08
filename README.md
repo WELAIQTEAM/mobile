@@ -1,5 +1,13 @@
 # fitai
 
+## Android release APK
+
+Run `make release` to build a release APK using the Flutter version from FVM.
+The APK is written to `build/app/outputs/flutter-apk/app-release.apk`. Release
+builds use the production environment.
+
+The current Android release configuration signs the APK with the debug key.
+
 ## Local development services
 
 The backend API uses `http://localhost:8000/`. The development Logto
@@ -8,12 +16,11 @@ application uses `http://localhost:3001/`, app ID
 Its API resource is `https://api.fitness.local`, matching the backend's
 `LOGTO_AUDIENCE`. Register that exact API resource in the local Logto console.
 Logto settings for each environment are centralized in
-`lib/core/data/api_endpoints.dart`. The local debug launch configurations in
-`.vscode/launch.json` select `APP_ENV=development`. The configured
+`lib/core/data/api_endpoints.dart`. Debug and profile builds use the development
+environment, while release builds use production. The configured
 development URLs use the Android emulator host address `10.0.2.2`.
 Production uses `https://api.mindoo.ru` and Logto at `https://auth.mindoo.ru`
-with API resource `https://api.mindoo.ru`. Select it with
-`--dart-define=APP_ENV=production`. API and Logto settings are defined per
+with API resource `https://api.mindoo.ru`. API and Logto settings are defined per
 environment in `ApiEndpoints`. Staging has no API or Logto values configured yet.
 
 - For the iOS simulator, change the development URLs in `ApiEndpoints` to

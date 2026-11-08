@@ -23,6 +23,8 @@ class SetExecutionRequest implements Jsonable {
     this.weightKg,
     this.durationSec,
     this.distanceM,
+    this.startedAtMs,
+    this.finishedAtMs,
   });
   final String outcome;
   final String? plannedSetId;
@@ -31,6 +33,8 @@ class SetExecutionRequest implements Jsonable {
   final num? weightKg;
   final int? durationSec;
   final num? distanceM;
+  final int? startedAtMs;
+  final int? finishedAtMs;
 
   @override
   Map<String, dynamic> toJson() => {
@@ -41,6 +45,8 @@ class SetExecutionRequest implements Jsonable {
     if (weightKg != null) 'weight_kg': weightKg,
     if (durationSec != null) 'duration_sec': durationSec,
     if (distanceM != null) 'distance_m': distanceM,
+    if (startedAtMs != null) 'started_at_ms': startedAtMs,
+    if (finishedAtMs != null) 'finished_at_ms': finishedAtMs,
   };
 }
 

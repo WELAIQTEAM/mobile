@@ -11,6 +11,8 @@ class WorkoutSetExecution {
     this.weightKg,
     this.durationSec,
     this.distanceM,
+    this.startedAtMs,
+    this.finishedAtMs,
   });
 
   final String id;
@@ -22,4 +24,6 @@ class WorkoutSetExecution {
   final num? weightKg;
   final int? durationSec;
   final num? distanceM;
+  final int? startedAtMs;
+  final int? finishedAtMs;
 }

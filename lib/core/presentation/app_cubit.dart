@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart' show nonVirtual;
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Cubit base class used by feature ViewModels.
@@ -8,7 +11,7 @@ abstract class AppCubit<S> extends Cubit<S> {
 
   void onInit() {}
 
-  void onClose() {}
+  FutureOr<void> onClose() {}
 
   void initialize() {
     if (_isInitialized) return;
@@ -17,8 +20,12 @@ abstract class AppCubit<S> extends Cubit<S> {
   }
 
   @override
-  Future<void> close() {
-    onClose();
-    return super.close();
+  @nonVirtual
+  Future<void> close() async {
+    try {
+      await onClose();
+    } finally {
+      await super.close();
+    }
   }
 }

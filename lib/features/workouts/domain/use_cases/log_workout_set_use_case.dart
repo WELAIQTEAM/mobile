@@ -18,6 +18,8 @@ class LogWorkoutSetUseCase {
     required String? editingSetId,
     required int repetitions,
     required int weightKg,
+    int? startedAtMs,
+    int? finishedAtMs,
   }) async {
     var selectedExecutionId = executionId;
     if (selectedExecutionId == null) {
@@ -39,6 +41,8 @@ class LogWorkoutSetUseCase {
             kind: set.kind,
             repetitions: repetitions,
             weightKg: weightKg,
+            startedAtMs: startedAtMs,
+            finishedAtMs: finishedAtMs,
           )
         : await _repository.updateSet(
             workoutId: workoutId,
@@ -48,6 +52,8 @@ class LogWorkoutSetUseCase {
             kind: set.kind,
             repetitions: repetitions,
             weightKg: weightKg,
+            startedAtMs: startedAtMs,
+            finishedAtMs: finishedAtMs,
           );
     return result.leftMap(LogWorkoutSetFailure.new);
   }

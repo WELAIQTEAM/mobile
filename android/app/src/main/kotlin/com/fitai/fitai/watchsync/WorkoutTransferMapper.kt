@@ -31,6 +31,7 @@ object WorkoutTransferMapper {
                         },
                         kind = set.kind, position = set.position, repetitions = set.repetitions,
                         weightKg = set.weightKg, durationSec = set.durationSec, distanceM = set.distanceM,
+                        startedAtMs = set.startedAtMs, finishedAtMs = set.finishedAtMs,
                     )
                 },
             )

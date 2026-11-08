@@ -44,6 +44,8 @@ data class SetExecutionTransfer(
     val weightKg: Double?,
     val durationSec: Long?,
     val distanceM: Double?,
+    val startedAtMs: Long? = null,
+    val finishedAtMs: Long? = null,
 )
 
 object WorkoutTransferDataMap {
@@ -149,6 +151,8 @@ object WorkoutTransferDataMap {
         "durationSec",
         value.durationSec
     ); putNullableDouble("distanceM", value.distanceM)
+        putNullableLong("startedAtMs", value.startedAtMs)
+        putNullableLong("finishedAtMs", value.finishedAtMs)
     }
 
     private fun decodeSetExecution(map: DataMap) = SetExecutionTransfer(
@@ -161,6 +165,8 @@ object WorkoutTransferDataMap {
         map.nullableDouble("weightKg"),
         map.nullableLong("durationSec"),
         map.nullableDouble("distanceM"),
+        map.nullableLong("startedAtMs"),
+        map.nullableLong("finishedAtMs"),
     )
 
     private fun DataMap.requiredString(key: String): String =

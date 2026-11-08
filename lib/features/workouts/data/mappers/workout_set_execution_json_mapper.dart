@@ -17,6 +17,8 @@ class WorkoutSetExecutionJsonMapper {
       weightKg: optionalNumber(json, 'weight_kg'),
       durationSec: json['duration_sec'] as int?,
       distanceM: optionalNumber(json, 'distance_m'),
+      startedAtMs: json['started_at_ms'] as int?,
+      finishedAtMs: json['finished_at_ms'] as int?,
       position: json['position'] as int?,
       repetitions: json['reps'] as int?,
     );

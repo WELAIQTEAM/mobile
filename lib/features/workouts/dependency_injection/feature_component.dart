@@ -1,3 +1,9 @@
+import 'package:fitai/features/workouts/domain/use_cases/activate_workout_set_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/restore_workout_progress_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/complete_workout_set_use_case.dart';
+import 'package:fitai/features/workouts/data/local/drift_workout_set_draft_repository.dart';
+import 'package:fitai/features/workouts/domain/repositories/workout_set_draft_repository.dart';
+import 'package:fitai/features/workouts/domain/use_cases/save_workout_set_draft_use_case.dart';
 import 'package:fitai/features/workouts/workout_journal/workout_journal_initial_params.dart';
 import 'package:fitai/features/workouts/workout_journal/workout_journal_navigator.dart';
 import 'package:fitai/features/workouts/workout_journal/workout_journal_presentation_view_state.dart';
@@ -53,6 +59,21 @@ import 'package:fitai/features/workouts/workout/workout_presentation_view_state.
 import 'package:fitai/features/workouts/workout/workout_view_model.dart';
 
 void configureDependencies() {
+  if (!getIt.isRegistered<ActivateWorkoutSetUseCase>()) {
+    getIt.registerFactory<ActivateWorkoutSetUseCase>(() => ActivateWorkoutSetUseCase(getIt()));
+  }
+  if (!getIt.isRegistered<RestoreWorkoutProgressUseCase>()) {
+    getIt.registerFactory<RestoreWorkoutProgressUseCase>(() => RestoreWorkoutProgressUseCase(getIt()));
+  }
+  if (!getIt.isRegistered<CompleteWorkoutSetUseCase>()) {
+    getIt.registerFactory<CompleteWorkoutSetUseCase>(() => CompleteWorkoutSetUseCase(getIt(), getIt(), getIt(), getIt()));
+  }
+  if (!getIt.isRegistered<WorkoutSetDraftRepository>()) {
+    getIt.registerLazySingleton<WorkoutSetDraftRepository>(() => DriftWorkoutSetDraftRepository(getIt(), getIt()));
+  }
+  if (!getIt.isRegistered<SaveWorkoutSetDraftUseCase>()) {
+    getIt.registerFactory<SaveWorkoutSetDraftUseCase>(() => SaveWorkoutSetDraftUseCase(getIt()));
+  }
   if (!getIt.isRegistered<WatchSync>()) {
     getIt.registerFactory<WatchSync>(() => WatchSync(getIt()));
   }
@@ -243,6 +264,8 @@ void configureDependencies() {
     ..registerFactoryParam<WorkoutViewModel, WorkoutInitialParams, dynamic>(
       (params, _) => WorkoutViewModel(
         getIt(param1: params),
+        getIt(),
+        getIt(),
         getIt(),
         getIt(),
         getIt(),

@@ -12,5 +12,7 @@ class SetExecutionRequestMapper {
     weightKg: input.weightKg,
     durationSec: input.durationSec,
     distanceM: input.distanceM,
+    startedAtMs: input.startedAtMs,
+    finishedAtMs: input.finishedAtMs,
   );
 }

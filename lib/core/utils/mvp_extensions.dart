@@ -75,7 +75,7 @@ mixin SubscriptionsMixin<S> on AppCubit<S> {
   void operator <<(StreamSubscription<dynamic> subscription) => _subscriptions.add(subscription);
 
   @override
-  Future<void> close() async {
+  Future<void> onClose() async {
     final subscriptions = List<StreamSubscription<dynamic>>.of(_subscriptions);
     _subscriptions.clear();
     try {
@@ -83,7 +83,7 @@ mixin SubscriptionsMixin<S> on AppCubit<S> {
         subscriptions.map((subscription) => subscription.cancel()),
       );
     } finally {
-      await super.close();
+      await super.onClose();
     }
   }
 }

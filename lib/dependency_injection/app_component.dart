@@ -1,3 +1,4 @@
+import 'package:fitai/core/database/app_database.dart';
 import 'package:fitai/features/catalog/dependency_injection/feature_component.dart' as catalog;
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -30,6 +31,7 @@ void configureDependencies({
 }) {
   getIt.registerSingleton<ApiEndpoints>(apiEndpoints);
   getIt.registerSingleton<SharedPreferences>(sharedPreferences);
+  getIt.registerLazySingleton<AppDatabase>(AppDatabase.new);
   getIt.registerLazySingleton<Talker>(Talker.new);
   getIt.registerLazySingleton<AppLogger>(
     () => FilteringAppLogger(

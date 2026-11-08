@@ -99,6 +99,8 @@ class WatchWorkoutSetExecution {
     required this.weightKg,
     required this.durationSec,
     required this.distanceM,
+    required this.startedAtMs,
+    required this.finishedAtMs,
   });
   String id;
   String? plannedSetId;
@@ -109,6 +111,8 @@ class WatchWorkoutSetExecution {
   double? weightKg;
   int? durationSec;
   double? distanceM;
+  int? startedAtMs;
+  int? finishedAtMs;
 }
 
 @HostApi()

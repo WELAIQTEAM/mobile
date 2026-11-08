@@ -231,11 +231,14 @@ class _WorkoutPageState extends State<WorkoutPage>
                                   Expanded(
                                     child: Padding(
                                       padding: const EdgeInsets.fromLTRB(21, 0, 21, 0),
-                                      child: state.isCollapsed && _sheetHeight == null
-                                          ? _collapsedPanel(state)
-                                          : resting
-                                          ? _restPanel(state)
-                                          : _setPanel(state),
+                                      child: IgnorePointer(
+                                        ignoring: state.isBusy,
+                                        child: state.isCollapsed && _sheetHeight == null
+                                            ? _collapsedPanel(state)
+                                            : resting
+                                            ? _restPanel(state)
+                                            : _setPanel(state),
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -292,6 +295,11 @@ class _WorkoutPageState extends State<WorkoutPage>
               ),
             ),
           ),
+          if (state.isBusy)
+            const Padding(
+              padding: EdgeInsets.only(right: 12),
+              child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+            ),
           Column(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -378,7 +386,9 @@ class _WorkoutPageState extends State<WorkoutPage>
                         ? const Color(0xFFFF91A9)
                         : _muted;
                     return GestureDetector(
-                      onTap: current || (!skipped && hasPending) ? () => viewModel.selectExercise(index) : null,
+                      onTap: !state.isBusy && (current || (!skipped && hasPending))
+                          ? () => viewModel.selectExercise(index)
+                          : null,
                       child: Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
@@ -554,7 +564,7 @@ class _WorkoutPageState extends State<WorkoutPage>
   Widget _restPanel(WorkoutViewState state) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      _panelHeading('Отдых после подхода ${state.setNumber}'),
+      _panelHeading(state.showsRecordedSet ? 'Отдых после подхода ${state.setNumber}' : 'Отдых'),
       const SizedBox(height: 2),
       Row(
         children: [
@@ -582,7 +592,7 @@ class _WorkoutPageState extends State<WorkoutPage>
         ],
       ),
       const SizedBox(height: 5),
-      Container(
+      if (state.showsRecordedSet) Container(
         height: 70,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
         decoration: BoxDecoration(
@@ -626,18 +636,20 @@ class _WorkoutPageState extends State<WorkoutPage>
       ),
       const SizedBox(height: 16),
       Text(
-        state.isLastSet ? 'Упражнение завершено' : 'Следующий · Подход ${state.setNumber + 1} из ${state.totalSets}',
+        !state.showsRecordedSet
+            ? 'Далее · Подход ${state.setNumber} из ${state.totalSets}'
+            : state.isLastSet ? 'Упражнение завершено' : 'Следующий · Подход ${state.setNumber + 1} из ${state.totalSets}',
         style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
       ),
       const SizedBox(height: 5),
-      if (!state.isLastSet)
+      if (!state.showsRecordedSet || !state.isLastSet)
         Text(
           '${state.weightKg} кг × ${state.repetitions} · Автостарт после отдыха',
           style: const TextStyle(color: _muted, fontSize: 12),
         ),
       const Spacer(),
       _primaryButton(
-        state.isLastSet ? 'Продолжить' : 'Начать раньше',
+        state.showsRecordedSet && state.isLastSet ? 'Продолжить' : 'Начать раньше',
         viewModel.startNextSet,
       ),
       const SizedBox(height: 10),

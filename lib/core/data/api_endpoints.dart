@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:fitai/core/config/app_environment.dart';
 
-/// API and Logto settings selected by `APP_ENV`.
+/// API and Logto settings for the selected environment.
 ///
 /// Endpoint and Logto values are defined here for each environment.
 /// Call [requireApiEndpoint] when creating the HTTP client.
