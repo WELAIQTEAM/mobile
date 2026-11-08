@@ -14,6 +14,7 @@ class PlannedExerciseJsonMapper {
       exerciseId: requiredString(json, 'exercise_id'),
       position: requiredInt(json, 'position'),
       notes: json['notes'] as String?,
+      supersetId: json['superset_id'] as String?,
       sets: PlannedSetJsonMapper.mapList(json['sets']),
     );
   }
