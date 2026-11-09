@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:fitai/core/presentation/fit_theme.dart';
+import 'package:fitai/core/presentation/fit_widgets.dart';
 import 'package:fitai/features/workouts/presentation/exercise_video.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
 import 'package:fitai/core/utils/mvp_extensions.dart';
@@ -342,6 +343,22 @@ class _WorkoutPageState extends State<WorkoutPage>
       items.length,
       (i) => items[i].planned.workingSets.isNotEmpty && completed[i] >= items[i].planned.workingSets.length,
     ).where((value) => value).length;
+    final rows = <Widget>[];
+    var index = 0;
+    while (index < items.length) {
+      final id = items[index].planned.supersetId;
+      if (id == null || id.isEmpty) {
+        rows.add(_exerciseListRow(state, index, completed[index]));
+        index++;
+      } else {
+        final start = index;
+        while (index < items.length && items[index].planned.supersetId == id) {
+          index++;
+        }
+        rows.add(_exerciseListSuperset(state, completed, start, index));
+      }
+      rows.add(const SizedBox(height: 12));
+    }
     return Align(
       alignment: Alignment.centerLeft,
       child: GestureDetector(
@@ -367,121 +384,108 @@ class _WorkoutPageState extends State<WorkoutPage>
                 ),
               ),
               Expanded(
-                child: ListView.separated(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  itemCount: items.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 12),
-                  itemBuilder: (context, index) {
-                    final total = items[index].planned.workingSets.length;
-                    final done = completed[index];
-                    final exerciseExecutions = executions.where((e) => e.plannedExerciseId == items[index].planned.id);
-                    final skipped = exerciseExecutions.any((e) => e.outcome == 'skipped');
-                    final recordedIds = exerciseExecutions.expand((e) => e.sets).map((set) => set.plannedSetId).toSet();
-                    final hasPending = items[index].planned.workingSets.any((set) => !recordedIds.contains(set.id));
-                    final isDone = total > 0 && done >= total;
-                    final current = index == state.exerciseIndex && !isDone && !skipped;
-                    final statusColor = isDone
-                        ? const Color(0xFF83D8B1)
-                        : current
-                        ? const Color(0xFFFF91A9)
-                        : _muted;
-                    return GestureDetector(
-                      onTap: !state.isBusy && (current || (!skipped && hasPending))
-                          ? () => viewModel.selectExercise(index)
-                          : null,
-                      child: Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: current ? const Color(0xFF2B1720) : _card,
-                        borderRadius: BorderRadius.circular(16),
-                        border: current ? Border.all(color: FitColors.primary) : null,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Container(
-                                width: 28,
-                                height: 28,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  color: isDone
-                                      ? const Color(0xFF213A30)
-                                      : current
-                                      ? FitColors.primary
-                                      : const Color(0xFF2B2B32),
-                                  borderRadius: BorderRadius.circular(9),
-                                ),
-                                child: Text(
-                                  isDone ? '✓' : '${index + 1}',
-                                  style: TextStyle(
-                                    color: isDone ? statusColor : Colors.white,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      items[index].exercise.name,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-                                    ),
-                                    const SizedBox(height: 3),
-                                    Text(
-                                      skipped
-                                          ? 'Пропущено'
-                                          : isDone
-                                          ? 'Выполнено'
-                                          : current
-                                          ? 'Сейчас · подход ${state.setNumber} из $total'
-                                          : 'Далее',
-                                      style: TextStyle(fontSize: 11, color: statusColor),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 13),
-                          Text('$done / $total подхода', style: const TextStyle(fontSize: 11, color: _muted)),
-                          const SizedBox(height: 9),
-                          Row(
-                            children: List.generate(
-                              total,
-                              (setIndex) => Expanded(
-                                child: Container(
-                                  height: 4,
-                                  margin: EdgeInsets.only(right: setIndex == total - 1 ? 0 : 6),
-                                  decoration: BoxDecoration(
-                                    color: setIndex < done
-                                        ? const Color(0xFF83D8B1)
-                                        : current && setIndex == state.setNumber - 1
-                                        ? FitColors.primary
-                                        : const Color(0xFF36363E),
-                                    borderRadius: BorderRadius.circular(2),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      ),
-                    );
-                  },
+                child: ListView(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  children: rows,
                 ),
               ),
               const Padding(
                 padding: EdgeInsets.fromLTRB(12, 12, 12, 32),
                 child: Center(
                   child: Text('Свайп влево — к упражнению', style: TextStyle(fontSize: 11, color: _muted)),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _exerciseListSuperset(
+    WorkoutViewState state,
+    List<int> completed,
+    int start,
+    int end,
+  ) {
+    final items = state.exercises;
+    final counts = items.sublist(start, end).map((item) => item.planned.workingSets.length).toSet();
+    final rounds = counts.length == 1 && counts.first > 0 ? counts.first : null;
+    return Container(
+      padding: const EdgeInsets.only(left: 8),
+      decoration: const BoxDecoration(border: Border(left: BorderSide(color: _muted, width: 2))),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            rounds == null ? 'СУПЕРСЕТ' : 'СУПЕРСЕТ · $rounds ${_roundLabel(rounds)}',
+            style: const TextStyle(color: _muted, fontSize: 12),
+          ),
+          const SizedBox(height: 8),
+          for (var index = start; index < end; index++) ...[
+            _exerciseListRow(state, index, completed[index]),
+            if (index < end - 1) const SizedBox(height: 8),
+          ],
+        ],
+      ),
+    );
+  }
+
+  String _roundLabel(int count) {
+    final lastTwo = count % 100;
+    if (lastTwo >= 11 && lastTwo <= 14) return 'кругов';
+    switch (count % 10) {
+      case 1:
+        return 'круг';
+      case 2:
+      case 3:
+      case 4:
+        return 'круга';
+      default:
+        return 'кругов';
+    }
+  }
+
+  Widget _exerciseListRow(WorkoutViewState state, int index, int done) {
+    final item = state.exercises[index];
+    final total = item.planned.workingSets.length;
+    final executions = (state.workout?.executions ?? []).where((e) => e.plannedExerciseId == item.planned.id);
+    final skipped = executions.any((e) => e.outcome == 'skipped');
+    final recordedIds = executions.expand((e) => e.sets).map((set) => set.plannedSetId).toSet();
+    final hasPending = item.planned.workingSets.any((set) => !recordedIds.contains(set.id));
+    final isDone = total > 0 && done >= total;
+    final current = index == state.exerciseIndex && !isDone && !skipped;
+    final statusColor = isDone ? const Color(0xFF83D8B1) : current ? const Color(0xFFFF91A9) : _muted;
+    final status = skipped
+        ? 'Пропущено'
+        : isDone
+        ? 'Выполнено · $done / $total'
+        : current
+        ? 'Сейчас · подход ${state.setNumber} из $total'
+        : '$done / $total подходов';
+    return Material(
+      color: current ? const Color(0xFF2B1720) : Colors.transparent,
+      borderRadius: BorderRadius.circular(8),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: !state.isBusy && (current || (!skipped && hasPending)) ? () => viewModel.selectExercise(index) : null,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: FitImage(url: item.exercise.imageUrl, width: 40, height: 40),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(item.exercise.name, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 2),
+                    Text(status, style: TextStyle(fontSize: 12, color: statusColor)),
+                  ],
                 ),
               ),
             ],
