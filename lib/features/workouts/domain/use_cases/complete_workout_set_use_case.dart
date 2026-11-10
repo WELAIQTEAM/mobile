@@ -67,7 +67,7 @@ class CompleteWorkoutSetUseCase {
       }
       final recorded = current.recordedSet;
       final result = await _logSet.execute(workoutId: workoutId, exercise: exercise, set: set,
-          executionId: current.execution?.id ?? draft?.executionId, editingSetId: editingSetId,
+          editingSetId: editingSetId,
           repetitions: draft?.repetitions ?? repetitions, weightKg: draft?.weightKg ?? weightKg,
           startedAtMs: draft?.startedAtMs ?? recorded?.startedAtMs ?? lastStartedAtMs,
           finishedAtMs: draft?.finishedAtMs ?? recorded?.finishedAtMs ?? lastFinishedAtMs);

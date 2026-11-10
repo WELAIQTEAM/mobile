@@ -11,7 +11,8 @@ class RecordWorkoutSetUseCase {
 
   Future<Either<RecordWorkoutSetFailure, String>> execute({
     required String workoutId,
-    required String executionId,
+    required String plannedExerciseId,
+    String? actualExerciseId,
     required WorkoutSetOutcome outcome,
     String? plannedSetId,
     required String kind,
@@ -24,7 +25,8 @@ class RecordWorkoutSetUseCase {
   }) => _repository
       .recordSet(
         workoutId: workoutId,
-        executionId: executionId,
+        plannedExerciseId: plannedExerciseId,
+        actualExerciseId: actualExerciseId,
         outcome: outcome,
         plannedSetId: plannedSetId,
         kind: kind,

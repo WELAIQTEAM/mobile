@@ -112,7 +112,8 @@ class DioWorkoutRepository implements WorkoutRepository {
   @override
   Future<Either<WorkoutFailure, String>> recordSet({
     required String workoutId,
-    required String executionId,
+    required String plannedExerciseId,
+    String? actualExerciseId,
     required WorkoutSetOutcome outcome,
     String? plannedSetId,
     required String kind,
@@ -124,21 +125,63 @@ class DioWorkoutRepository implements WorkoutRepository {
     int? finishedAtMs,
   }) => _api.post(
     services: ApiServices.workouts,
-    method: '/${Uri.encodeComponent(workoutId)}/exercise-executions/${Uri.encodeComponent(executionId)}/sets',
-    data: SetExecutionRequest(
-      outcome: outcome.name,
-      plannedSetId: plannedSetId,
-      setKind: kind,
-      reps: repetitions,
-      weightKg: weightKg,
-      durationSec: durationSec,
-      distanceM: distanceM,
-      startedAtMs: startedAtMs,
-      finishedAtMs: finishedAtMs,
+    method: '/${Uri.encodeComponent(workoutId)}/planned-exercises/${Uri.encodeComponent(plannedExerciseId)}/sets',
+    data: RecordPlannedSetRequest(
+      actualExerciseId: actualExerciseId,
+      set: SetExecutionRequest(
+        outcome: outcome.name,
+        plannedSetId: plannedSetId,
+        setKind: kind,
+        reps: repetitions,
+        weightKg: weightKg,
+        durationSec: durationSec,
+        distanceM: distanceM,
+        startedAtMs: startedAtMs,
+        finishedAtMs: finishedAtMs,
+      ),
     ),
     mappingFunc: WorkoutIdJsonMapper.map,
     errorMappingFunc: (error) => WorkoutFailure(WorkoutFailureType.recordSet, error),
     httpErrorMappingFunc: (error) => WorkoutFailure(WorkoutFailureType.recordSet, error),
+  );
+
+  @override
+  Future<Either<WorkoutFailure, String>> addPlannedExercise({required String workoutId, required String exerciseId, String? notes}) => _api.post(
+    services: ApiServices.workouts,
+    method: '/${Uri.encodeComponent(workoutId)}/planned-exercises',
+    data: PlannedExerciseRequest(exerciseId: exerciseId, notes: notes),
+    mappingFunc: WorkoutIdJsonMapper.map,
+    errorMappingFunc: (error) => WorkoutFailure(WorkoutFailureType.addExercise, error),
+    httpErrorMappingFunc: (error) => WorkoutFailure(WorkoutFailureType.addExercise, error),
+  );
+
+  @override
+  Future<Either<WorkoutFailure, Workout>> createSuperset({required String workoutId, required List<String> plannedExerciseIds}) => _api.post(
+    services: ApiServices.workouts,
+    method: '/${Uri.encodeComponent(workoutId)}/supersets',
+    data: SupersetRequest(plannedExerciseIds),
+    mappingFunc: WorkoutJsonMapper.map,
+    errorMappingFunc: (error) => WorkoutFailure(WorkoutFailureType.superset, error),
+    httpErrorMappingFunc: (error) => WorkoutFailure(WorkoutFailureType.superset, error),
+  );
+
+  @override
+  Future<Either<WorkoutFailure, Workout>> updateSuperset({required String workoutId, required String supersetId, required List<String> plannedExerciseIds}) => _api.put(
+    services: ApiServices.workouts,
+    method: '/${Uri.encodeComponent(workoutId)}/supersets/${Uri.encodeComponent(supersetId)}',
+    data: SupersetRequest(plannedExerciseIds),
+    mappingFunc: WorkoutJsonMapper.map,
+    errorMappingFunc: (error) => WorkoutFailure(WorkoutFailureType.superset, error),
+    httpErrorMappingFunc: (error) => WorkoutFailure(WorkoutFailureType.superset, error),
+  );
+
+  @override
+  Future<Either<WorkoutFailure, Workout>> deleteSuperset({required String workoutId, required String supersetId}) => _api.delete(
+    services: ApiServices.workouts,
+    method: '/${Uri.encodeComponent(workoutId)}/supersets/${Uri.encodeComponent(supersetId)}',
+    mappingFunc: WorkoutJsonMapper.map,
+    errorMappingFunc: (error) => WorkoutFailure(WorkoutFailureType.superset, error),
+    httpErrorMappingFunc: (error) => WorkoutFailure(WorkoutFailureType.superset, error),
   );
 
   @override

@@ -14,28 +14,16 @@ class LogWorkoutSetUseCase {
     required String workoutId,
     required PlannedExercise exercise,
     required PlannedSet set,
-    required String? executionId,
     required String? editingSetId,
     required int repetitions,
     required int weightKg,
     int? startedAtMs,
     int? finishedAtMs,
   }) async {
-    var selectedExecutionId = executionId;
-    if (selectedExecutionId == null) {
-      final selection = await _repository.selectExercise(
-        workoutId: workoutId,
-        plannedExerciseId: exercise.id,
-        actualExerciseId: exercise.exerciseId,
-      );
-      final failure = selection.fold((failure) => failure, (_) => null);
-      if (failure != null) return left(LogWorkoutSetFailure(failure));
-      selectedExecutionId = selection.getOrElse(() => '');
-    }
     final result = editingSetId == null
         ? await _repository.recordSet(
             workoutId: workoutId,
-            executionId: selectedExecutionId,
+            plannedExerciseId: exercise.id,
             outcome: WorkoutSetOutcome.performed,
             plannedSetId: set.id,
             kind: set.kind,

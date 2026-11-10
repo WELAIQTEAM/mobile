@@ -9,6 +9,8 @@ enum WorkoutFailureType {
   startWorkout,
   selectExercise,
   recordSet,
+  addExercise,
+  superset,
   updateSet,
   deleteSet,
   finishWorkout,

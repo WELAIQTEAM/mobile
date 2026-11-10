@@ -205,3 +205,21 @@ class ListWorkoutsQuery implements Jsonable {
     'offset': offset,
   };
 }
+
+class RecordPlannedSetRequest implements Jsonable {
+  const RecordPlannedSetRequest({required this.set, this.actualExerciseId});
+  final SetExecutionRequest set;
+  final String? actualExerciseId;
+  @override
+  Map<String, dynamic> toJson() => {
+    'set': set.toJson(),
+    if (actualExerciseId != null) 'actual_exercise_id': actualExerciseId,
+  };
+}
+
+class SupersetRequest implements Jsonable {
+  const SupersetRequest(this.plannedExerciseIds);
+  final List<String> plannedExerciseIds;
+  @override
+  Map<String, dynamic> toJson() => {'planned_exercise_ids': plannedExerciseIds};
+}

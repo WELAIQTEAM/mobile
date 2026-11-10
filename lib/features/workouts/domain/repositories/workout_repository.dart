@@ -42,7 +42,8 @@ abstract class WorkoutRepository {
 
   Future<Either<WorkoutFailure, String>> recordSet({
     required String workoutId,
-    required String executionId,
+    required String plannedExerciseId,
+    String? actualExerciseId,
     required WorkoutSetOutcome outcome,
     String? plannedSetId,
     required String kind,
@@ -53,6 +54,11 @@ abstract class WorkoutRepository {
     int? startedAtMs,
     int? finishedAtMs,
   });
+
+  Future<Either<WorkoutFailure, String>> addPlannedExercise({required String workoutId, required String exerciseId, String? notes});
+  Future<Either<WorkoutFailure, Workout>> createSuperset({required String workoutId, required List<String> plannedExerciseIds});
+  Future<Either<WorkoutFailure, Workout>> updateSuperset({required String workoutId, required String supersetId, required List<String> plannedExerciseIds});
+  Future<Either<WorkoutFailure, Workout>> deleteSuperset({required String workoutId, required String supersetId});
 
   Future<Either<WorkoutFailure, String>> updateSet({
     required String workoutId,

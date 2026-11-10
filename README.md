@@ -1,5 +1,15 @@
 # fitai
 
+## Generated Dart files
+
+Generated `.g.dart` files are not committed. After installing dependencies, generate
+these files before running or building the app:
+
+```sh
+fvm dart run build_runner build
+fvm dart run pigeon --input pigeons/watch_sync.dart
+```
+
 ## Android release APK
 
 Run `make release` to build a release APK using the Flutter version from FVM.
