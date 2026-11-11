@@ -1,4 +1,5 @@
 import 'package:fitai/core/presentation/fit_theme.dart';
+import 'package:fitai/core/presentation/fit_shimmer.dart';
 import 'package:fitai/features/workouts/presentation/exercise_video.dart';
 import 'package:fitai/core/utils/mvp_extensions.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
@@ -47,7 +48,12 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
             scrolledUnderElevation: 0,
             leading: _backButton(),
           ),
-          bottomNavigationBar: workout == null || state.isLoading
+          bottomNavigationBar: state.isLoading
+              ? const SafeArea(
+                  minimum: EdgeInsets.fromLTRB(16, 12, 16, 16),
+                  child: FitShimmer(child: FitShimmerBlock(height: 52, radius: 12)),
+                )
+              : workout == null
               ? null
               : SafeArea(
                   minimum: const EdgeInsets.fromLTRB(16, 12, 16, 16),
@@ -72,7 +78,7 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
           body: SafeArea(
             top: false,
             child: state.isLoading
-                ? const Center(child: CircularProgressIndicator())
+                ? _loadingOverview()
                 : workout == null
                 ? Center(
                     child: Column(
@@ -119,6 +125,48 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
           ),
         );
       },
+    ),
+  );
+
+  Widget _loadingOverview() => FitShimmer(
+    child: ListView(
+      physics: const NeverScrollableScrollPhysics(),
+      padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 54, 16, 24),
+      children: [
+        const FitShimmerBlock(width: double.infinity, height: 36),
+        const SizedBox(height: 8),
+        const Row(children: [
+          FitShimmerBlock(width: 100, height: 32, radius: 100),
+          SizedBox(width: 8),
+          FitShimmerBlock(width: 100, height: 32, radius: 100),
+        ]),
+        const SizedBox(height: 94),
+        const FitShimmerBlock(width: 100, height: 20),
+        const SizedBox(height: 8),
+        const FitShimmerBlock(height: 8),
+        const SizedBox(height: 28),
+        const Align(alignment: Alignment.centerLeft, child: FitShimmerBlock(width: 150, height: 28)),
+        const SizedBox(height: 24),
+        for (var index = 0; index < 4; index++) ...[
+          const Row(
+            children: [
+              FitShimmerBlock(width: 60, height: 60),
+              SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    FitShimmerBlock(width: 180, height: 20),
+                    SizedBox(height: 8),
+                    FitShimmerBlock(width: 110, height: 14),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+        ],
+      ],
     ),
   );
 

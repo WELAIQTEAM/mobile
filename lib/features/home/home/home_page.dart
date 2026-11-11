@@ -1,4 +1,5 @@
 import 'package:fitai/core/utils/mvp_extensions.dart';
+import 'package:fitai/core/presentation/fit_shimmer.dart';
 import 'package:fitai/core/utils/either_extensions.dart';
 import 'package:fitai/features/home/home/home_initial_params.dart';
 import 'package:fitai/features/home/home/home_presentation_view_state.dart';
@@ -66,9 +67,17 @@ class _HomePageState extends State<HomePage> with ViewModelStateMixinAuto<HomeVi
                 ),
                 const SizedBox(height: 12),
                 if (state.isLoading)
-                  const Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Center(child: CircularProgressIndicator()),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: FitShimmer(
+                      child: Column(
+                        children: [
+                          _workoutSkeleton(),
+                          const SizedBox(height: 12),
+                          _workoutSkeleton(),
+                        ],
+                      ),
+                    ),
                   )
                 else if (state.canRetryLoad)
                   Padding(
@@ -161,13 +170,45 @@ class _HomePageState extends State<HomePage> with ViewModelStateMixinAuto<HomeVi
                   ],
                 )
               else
-                Text('Загрузка упражнений…', style: theme.text.s14.w400.secondary),
+                const FitShimmer(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      FitShimmerBlock(width: 100, height: 28, radius: 100),
+                      SizedBox(height: 24),
+                      FitShimmerBlock(width: 190, height: 14),
+                      SizedBox(height: 10),
+                      FitShimmerBlock(width: 145, height: 14),
+                    ],
+                  ),
+                ),
             ],
           ),
         ),
       ),
     );
   }
+
+  Widget _workoutSkeleton() => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: UiKitTheme.of(context).overlay,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: const Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        FitShimmerBlock(width: 180, height: 20),
+        SizedBox(height: 12),
+        FitShimmerBlock(width: 100, height: 28, radius: 100),
+        SizedBox(height: 24),
+        FitShimmerBlock(width: 190, height: 14),
+        SizedBox(height: 10),
+        FitShimmerBlock(width: 145, height: 14),
+      ],
+    ),
+  );
 
   void _openWorkout(WorkoutSummary workout) {
     if (workout.status == 'finished') {
