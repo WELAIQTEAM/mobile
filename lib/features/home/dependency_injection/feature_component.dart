@@ -9,7 +9,7 @@ import 'package:fitai/features/home/home/home_view_model.dart';
 void configureDependencies() {
   getIt
     ..registerFactory<LoadHomeUseCase>(
-      () => LoadHomeUseCase(getIt(), getIt(), getIt()),
+      () => LoadHomeUseCase(getIt()),
     )
     ..registerFactory<CreateWorkoutUseCase>(() => CreateWorkoutUseCase(getIt()))
     ..registerFactory<HomeNavigator>(() => HomeNavigator(getIt()))
@@ -17,6 +17,6 @@ void configureDependencies() {
       (params, _) => HomePresentationViewState.initial(params),
     )
     ..registerFactoryParam<HomeViewModel, HomeInitialParams, dynamic>(
-      (params, _) => HomeViewModel(getIt(param1: params), getIt(), getIt(), getIt()),
+      (params, _) => HomeViewModel(getIt(param1: params), getIt(), getIt(), getIt(), getIt()),
     );
 }

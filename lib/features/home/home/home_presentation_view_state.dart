@@ -5,51 +5,62 @@ import 'package:fitai/core/utils/future_result.dart';
 import 'package:fitai/features/home/domain/model/home_content.dart';
 import 'package:fitai/features/home/domain/model/home_failure.dart';
 import 'package:fitai/features/home/home/home_initial_params.dart';
-import 'package:fitai/features/workouts/domain/model/exercise.dart';
-import 'package:fitai/features/workouts/domain/model/workout_summary.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
+import 'package:fitai/features/workouts/domain/model/failures/get_workout_by_id_failure.dart';
+import 'package:fitai/features/workouts/domain/model/workout_summary.dart';
 
 abstract class HomeViewState {
-  String get userName;
-  List<WorkoutSummary> get workouts;
+  DateTime get calendarStart;
+  DateTime get selectedDate;
+  List<WorkoutSummary> get selectedWorkouts;
+  FutureResult<Either<GetWorkoutByIdFailure, Workout>>? workoutDetails(String id);
   bool get isLoading;
-  bool get isCreating;
   bool get canRetryLoad;
-  WorkoutSummary? get nextWorkout;
-  WorkoutSummary? get lastWorkout;
-  Workout? get upcomingPlan;
-  Exercise? get firstExercise;
 }
 
 class HomePresentationViewState implements HomeViewState {
   const HomePresentationViewState({
     required this.loadResult,
     required this.createResult,
+    required this.calendarStart,
+    required this.selectedDate,
+    required this.details,
   });
 
-  factory HomePresentationViewState.initial(HomeInitialParams params) => const HomePresentationViewState(
-    loadResult: FutureResult<Either<HomeFailure, HomeContent>>.empty(),
-    createResult: FutureResult<Either<HomeFailure, Workout>>.empty(),
-  );
+  factory HomePresentationViewState.initial(HomeInitialParams params) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    return HomePresentationViewState(
+      loadResult: const FutureResult<Either<HomeFailure, HomeContent>>.empty(),
+      createResult: const FutureResult<Either<HomeFailure, Workout>>.empty(),
+      calendarStart: today,
+      selectedDate: today,
+      details: const {},
+    );
+  }
 
   final FutureResult<Either<HomeFailure, HomeContent>> loadResult;
   final FutureResult<Either<HomeFailure, Workout>> createResult;
+  @override
+  final DateTime calendarStart;
+  @override
+  final DateTime selectedDate;
+  final Map<String, FutureResult<Either<GetWorkoutByIdFailure, Workout>>> details;
 
   @override
-  String get userName => loadResult.result?.getSuccess()?.userName ?? '';
+  FutureResult<Either<GetWorkoutByIdFailure, Workout>>? workoutDetails(String id) => details[id];
+
   @override
-  List<WorkoutSummary> get workouts => loadResult.result?.getSuccess()?.workouts ?? const [];
-  @override
-  WorkoutSummary? get nextWorkout => loadResult.result?.getSuccess()?.nextWorkout;
-  @override
-  WorkoutSummary? get lastWorkout => loadResult.result?.getSuccess()?.lastWorkout;
-  @override
-  Workout? get upcomingPlan => loadResult.result?.getSuccess()?.upcomingPlan;
-  @override
-  Exercise? get firstExercise => loadResult.result?.getSuccess()?.firstExercise;
+  List<WorkoutSummary> get selectedWorkouts =>
+      (loadResult.result?.getSuccess()?.workouts ?? const <WorkoutSummary>[]).where((workout) {
+        final date = workout.scheduledDate;
+        return date != null &&
+            date.year == selectedDate.year &&
+            date.month == selectedDate.month &&
+            date.day == selectedDate.day;
+      }).toList(growable: false);
   @override
   bool get isLoading => loadResult.isNotStarted || loadResult.isPending;
-  @override
   bool get isCreating => createResult.isPending;
   @override
   bool get canRetryLoad => loadResult.isRejected || loadResult.result?.isFailure == true;
@@ -57,8 +68,13 @@ class HomePresentationViewState implements HomeViewState {
   HomePresentationViewState copyWith({
     FutureResult<Either<HomeFailure, HomeContent>>? loadResult,
     FutureResult<Either<HomeFailure, Workout>>? createResult,
+    DateTime? selectedDate,
+    Map<String, FutureResult<Either<GetWorkoutByIdFailure, Workout>>>? details,
   }) => HomePresentationViewState(
     loadResult: loadResult ?? this.loadResult,
     createResult: createResult ?? this.createResult,
+    calendarStart: calendarStart,
+    selectedDate: selectedDate ?? this.selectedDate,
+    details: details ?? this.details,
   );
 }
