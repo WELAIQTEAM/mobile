@@ -1,4 +1,5 @@
 import 'package:dartz/dartz.dart';
+import 'package:fitai/core/data/rest_api_error_response.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:fitai/features/workouts/domain/model/workout_progress.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_draft.dart';
@@ -72,7 +73,15 @@ class CompleteWorkoutSetUseCase {
           startedAtMs: draft?.startedAtMs ?? recorded?.startedAtMs ?? lastStartedAtMs,
           finishedAtMs: draft?.finishedAtMs ?? recorded?.finishedAtMs ?? lastFinishedAtMs);
       final failure = result.fold((failure) => failure, (_) => null);
-      if (failure != null) return left(CompleteWorkoutSetFailure(cause: failure.cause, draft: draft));
+      if (failure != null) {
+        final cause = failure.cause.cause;
+        if (draft != null && cause is RestApiErrorResponse && cause.statusCode == 422) {
+          final editableDraft = draft.editable();
+          await _drafts.save(editableDraft);
+          draft = editableDraft;
+        }
+        return left(CompleteWorkoutSetFailure(cause: failure.cause, draft: draft));
+      }
       if (draft != null) await _drafts.delete(draft.workoutId, draft.plannedSetId);
       return right(CompletedWorkoutSet(result.getOrElse(() => ''), draft?.startedAtMs ?? recorded?.startedAtMs ?? lastStartedAtMs,
           draft?.finishedAtMs ?? recorded?.finishedAtMs ?? lastFinishedAtMs, null));

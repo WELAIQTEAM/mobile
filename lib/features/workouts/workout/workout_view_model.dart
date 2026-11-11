@@ -108,7 +108,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
                 weightKg: resume.weightKg,
                 repetitions: resume.repetitions,
                 phase: WorkoutPhase.set,
-                isCollapsed: false,
+                isCollapsed: true,
               ),
             );
           },
@@ -190,7 +190,6 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
       emit(
         _current.copyWith(
           seconds: seconds,
-          isCollapsed: seconds >= 60 ? false : null,
         ),
       );
     }
@@ -220,6 +219,18 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     );
   }
 
+  void setWeight(int value) {
+    if (!_current.isBusy && _current.activeDraft?.finishedAtMs == null) {
+      emit(_current.copyWith(weightKg: value.clamp(0, 9999)));
+    }
+  }
+
+  void setRepetitions(int value) {
+    if (!_current.isBusy && _current.activeDraft?.finishedAtMs == null) {
+      emit(_current.copyWith(repetitions: value.clamp(0, 9999)));
+    }
+  }
+
   void collapseSheet() => emit(_current.copyWith(isCollapsed: true));
 
   void expandSheet() => emit(_current.copyWith(isCollapsed: false));
@@ -238,11 +249,15 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
       closeExerciseList();
       return;
     }
-    final resume = _resumeExercise(index);
-    if (resume == null) return;
+    final resume = _resumeExercise(index) ?? WorkoutResumeProgress(
+      exerciseIndex: index,
+      setIndex: 0,
+      weightKg: _current.params.exercises[index].planned.workingSets.firstOrNull?.targetWeightKg?.round() ?? 0,
+      repetitions: _current.params.exercises[index].planned.workingSets.firstOrNull?.minReps ?? 0,
+    );
     final resting = _current.phase == WorkoutPhase.rest;
     _openExercise(index, resume, preserveRest: resting);
-    if (!resting) await _activateSafely();
+    if (!resting && _resumeExercise(index) != null) await _activateSafely();
   }
 
   WorkoutResumeProgress? _resumeExercise(int index) => _resolveProgress
@@ -257,6 +272,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
   void _openExercise(int index, WorkoutResumeProgress resume, {bool preserveRest = false}) {
     emit(
       _current.copyWith(
+        activeDraft: null,
         lastRecordedSetId: null,
         editingSetId: null,
         lastStartedAtMs: null,
@@ -268,7 +284,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
         repetitions: resume.repetitions,
         phase: preserveRest ? WorkoutPhase.rest : WorkoutPhase.set,
         showsRecordedSet: false,
-        isCollapsed: false,
+        isCollapsed: true,
         isExerciseListOpen: false,
       ),
     );
@@ -423,6 +439,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
         setIndex: _current.setIndex + 1,
         seconds: 0,
         phase: WorkoutPhase.set,
+        showsRecordedSet: false,
         isCollapsed: false,
       ),
     );
@@ -506,7 +523,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
       phase: WorkoutPhase.rest,
       showsRecordedSet: true,
       seconds: 72,
-      isCollapsed: false,
+      isCollapsed: true,
     ),
   );
 

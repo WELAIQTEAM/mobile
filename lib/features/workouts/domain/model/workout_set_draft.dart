@@ -33,6 +33,17 @@ class WorkoutSetDraft {
     executionId: executionId,
   );
 
+  WorkoutSetDraft editable() => WorkoutSetDraft(
+    workoutId: workoutId,
+    plannedExerciseId: plannedExerciseId,
+    plannedSetId: plannedSetId,
+    startedAtMs: startedAtMs,
+    lastOpenedAtMs: lastOpenedAtMs,
+    repetitions: repetitions,
+    weightKg: weightKg,
+    executionId: executionId,
+  );
+
   WorkoutSetDraft completed({
     required int finishedAtMs,
     required int repetitions,
@@ -45,8 +56,8 @@ class WorkoutSetDraft {
     startedAtMs: startedAtMs,
     lastOpenedAtMs: lastOpenedAtMs,
     finishedAtMs: this.finishedAtMs ?? finishedAtMs,
-    repetitions: this.repetitions ?? repetitions,
-    weightKg: this.weightKg ?? weightKg,
+    repetitions: this.finishedAtMs == null ? repetitions : this.repetitions ?? repetitions,
+    weightKg: this.finishedAtMs == null ? weightKg : this.weightKg ?? weightKg,
     executionId: executionId ?? this.executionId,
   );
 }

@@ -66,7 +66,7 @@ class WorkoutPresentationViewState implements WorkoutViewState {
       weightKg: set?.targetWeightKg?.round() ?? 80,
       repetitions: set?.minReps ?? 7,
       phase: WorkoutPhase.set,
-      isCollapsed: false,
+      isCollapsed: true,
     );
   }
 

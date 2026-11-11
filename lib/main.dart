@@ -10,7 +10,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final sharedPreferences = await SharedPreferences.getInstance();
   final endpoints = ApiEndpoints.forEnvironment(
-    kReleaseMode ? AppEnvironment.production : AppEnvironment.production,
+    kReleaseMode ? AppEnvironment.production : AppEnvironment.development,
   );
   configureDependencies(
     apiEndpoints: endpoints,

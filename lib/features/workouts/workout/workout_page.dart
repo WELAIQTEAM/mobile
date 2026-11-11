@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 
 import 'package:fitai/core/presentation/fit_theme.dart';
 import 'package:fitai/core/presentation/fit_widgets.dart';
-import 'package:fitai/features/workouts/presentation/exercise_video.dart';
-import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
 import 'package:fitai/core/utils/mvp_extensions.dart';
+import 'package:fitai/features/workouts/domain/model/workout_set_execution.dart';
+import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
+import 'package:fitai/features/workouts/presentation/exercise_video.dart';
 import 'package:fitai/features/workouts/workout/workout_initial_params.dart';
 import 'package:fitai/features/workouts/workout/workout_presentation_view_state.dart';
 import 'package:fitai/features/workouts/workout/workout_view_model.dart';
@@ -21,752 +22,246 @@ class WorkoutPage extends StatefulWidget with HasInitialParams {
 
 class _WorkoutPageState extends State<WorkoutPage>
     with ViewModelStateMixinAuto<WorkoutViewState, WorkoutViewModel, WorkoutPage> {
-  static const _panel = Color(0xFF101014);
-  static const _card = Color(0xFF1B1B20);
-  static const _control = Color(0xFF26262D);
-  static const _muted = Color(0xFFA7A3AE);
-  double? _dragOffset;
+  static const _muted = FitColors.muted;
   double? _sheetHeight;
 
-  void _sheetDragStart(WorkoutViewState state, double expandedHeight) {
-    setState(() => _sheetHeight = state.isCollapsed ? 133 : expandedHeight);
-  }
+  String _time(int seconds) => '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
 
-  void _sheetDragUpdate(DragUpdateDetails details, double expandedHeight) {
-    setState(() => _sheetHeight = ((_sheetHeight ?? expandedHeight) - details.delta.dy).clamp(133.0, expandedHeight));
-  }
-
-  void _sheetDragEnd(DragEndDetails details, double expandedHeight) {
-    final velocity = details.primaryVelocity ?? 0;
-    final collapse = velocity.abs() > 200 ? velocity > 0 : (_sheetHeight ?? expandedHeight) < (133 + expandedHeight) / 2;
-    setState(() => _sheetHeight = null);
-    if (collapse) {
-      viewModel.collapseSheet();
-    } else {
-      viewModel.expandSheet();
+  double _exerciseProgress(WorkoutViewState state, int index) {
+    final exercise = state.exercises[index].planned;
+    final sets = exercise.workingSets;
+    if (sets.isEmpty) return 0;
+    final plannedIds = sets.map((set) => set.id).toSet();
+    final performedIds = <String>{};
+    for (final execution in state.workout?.executions ?? []) {
+      for (final set in execution.sets) {
+        final id = set.plannedSetId;
+        if (id != null && plannedIds.contains(id) && set.outcome == WorkoutSetOutcome.performed) {
+          performedIds.add(id);
+        }
+      }
     }
-  }
-
-  void _dragStart(WorkoutViewState state, double width) {
-    setState(() => _dragOffset = state.isExerciseListOpen ? width : 0);
-  }
-
-  void _dragUpdate(DragUpdateDetails details, double width) {
-    setState(() => _dragOffset = ((_dragOffset ?? 0) + details.delta.dx).clamp(0.0, width));
-  }
-
-  void _dragEnd(DragEndDetails details, double width) {
-    final velocity = details.primaryVelocity ?? 0;
-    final open = velocity.abs() > 200 ? velocity > 0 : (_dragOffset ?? 0) >= width / 2;
-    setState(() => _dragOffset = null);
-    if (open) {
-      viewModel.openExerciseList();
-    } else {
-      viewModel.closeExerciseList();
+    if (index == state.exerciseIndex && state.showsRecordedSet && state.setNumber <= sets.length) {
+      performedIds.add(sets[state.setNumber - 1].id);
     }
+    return performedIds.length / sets.length;
+  }
+
+  WorkoutSetExecution? _recorded(WorkoutViewState state, int index) {
+    if (state.exercises.isEmpty) return null;
+    final exercise = state.exercises[state.exerciseIndex].planned;
+    final sets = exercise.workingSets;
+    if (index >= sets.length) return null;
+    for (final execution in (state.workout?.executions ?? []).reversed) {
+      if (execution.plannedExerciseId != exercise.id) continue;
+      for (final set in execution.sets.reversed) {
+        if (set.plannedSetId == sets[index].id) return set;
+      }
+    }
+    return null;
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
+    resizeToAvoidBottomInset: true,
     backgroundColor: FitColors.background,
-    body: stateObserver(
-      builder: (context, state) {
-        final resting = state.phase == WorkoutPhase.rest;
-        final expandedHeight = resting ? 450.0 : 440.0;
-        return LayoutBuilder(
-          builder: (context, constraints) {
-            final panelWidth = (constraints.maxWidth - 80).clamp(0.0, 310.0);
-            final headerHeight = MediaQuery.paddingOf(context).top + 52;
-            return Stack(
-              fit: StackFit.expand,
-              children: [
-                Positioned.fill(top: headerHeight, child: _exerciseList(state, panelWidth)),
-                AnimatedPositioned(
-                  duration: _dragOffset == null ? const Duration(milliseconds: 260) : Duration.zero,
-                  curve: Curves.easeOutCubic,
-                  top: headerHeight,
-                  bottom: 0,
-                  left: _dragOffset ?? (state.isExerciseListOpen ? panelWidth : 0),
-                  width: constraints.maxWidth,
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.translucent,
-                    onHorizontalDragStart: (_) => _dragStart(state, panelWidth),
-                    onHorizontalDragUpdate: (details) => _dragUpdate(details, panelWidth),
-                    onHorizontalDragEnd: (details) => _dragEnd(details, panelWidth),
-                    onHorizontalDragCancel: () => setState(() => _dragOffset = null),
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        const Positioned.fill(
-                          child: ColoredBox(color: FitColors.background),
-                        ),
-                        Positioned.fill(
-                          bottom: 90,
-                          child: ExerciseVideo(
-                            videoUrl: state.exerciseVideoUrl,
-                            imageUrl: state.exerciseImageUrl,
-                            autoplay: true,
-                            isPlaying: !resting,
-                            background: true,
-                          ),
-                        ),
-                        const Positioned.fill(
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [
-                                  Color(0xC90C0C10),
-                                  Color(0x7A0C0C10),
-                                  Color(0x000C0C10),
-                                  Color(0x990C0C10),
-                                  FitColors.background,
-                                ],
-                                stops: [0, .22, .43, .73, 1],
-                              ),
-                            ),
-                          ),
-                        ),
-                        Positioned(
-                          top: 12,
-                          left: 24,
-                          right: 24,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                state.exerciseName,
-                                style: const TextStyle(
-                                  fontSize: 29,
-                                  height: 1.15,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.white,
-                                ),
-                              ),
-                              const SizedBox(height: 38),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                                decoration: BoxDecoration(
-                                  color: const Color(0x660C0C10),
-                                  borderRadius: BorderRadius.circular(100),
-                                ),
-                                child: const Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(Icons.videocam_outlined, size: 14),
-                                    SizedBox(width: 6),
-                                    Text('Техника упражнения', style: TextStyle(fontSize: 11)),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        if (resting)
-                          Positioned(
-                            bottom: 471,
-                            left: 0,
-                            right: 0,
-                            child: Center(
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 18,
-                                  vertical: 9,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF151519),
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                child: const Text(
-                                  'Ⅱ  На паузе',
-                                  style: TextStyle(fontSize: 12),
-                                ),
-                              ),
-                            ),
-                          ),
-                        Align(
-                          alignment: Alignment.bottomCenter,
-                          child: GestureDetector(
-                            onVerticalDragStart: (_) => _sheetDragStart(state, expandedHeight),
-                            onVerticalDragUpdate: (details) => _sheetDragUpdate(details, expandedHeight),
-                            onVerticalDragEnd: (details) => _sheetDragEnd(details, expandedHeight),
-                            onVerticalDragCancel: () => setState(() => _sheetHeight = null),
-                            child: AnimatedContainer(
-                            duration: _sheetHeight == null ? const Duration(milliseconds: 260) : Duration.zero,
-                            curve: Curves.easeOutCubic,
-                            height: _sheetHeight ?? (state.isCollapsed ? 133 : expandedHeight),
-                            width: double.infinity,
-                            decoration: const BoxDecoration(
-                              color: _panel,
-                              borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-                              border: Border(top: BorderSide(color: Color(0xFF2C2C32))),
-                            ),
-                            child: ClipRect(
-                              child: OverflowBox(
-                                alignment: Alignment.topCenter,
-                                minHeight: expandedHeight,
-                                maxHeight: expandedHeight,
-                                child: SafeArea(
-                              top: false,
-                              child: Column(
-                                children: [
-                                  GestureDetector(
-                                    onTap: state.isCollapsed ? viewModel.expandSheet : viewModel.collapseSheet,
-                                    behavior: HitTestBehavior.opaque,
-                                    child: SizedBox(
-                                      height: 27,
-                                      width: double.infinity,
-                                      child: Center(
-                                        child: Container(
-                                          height: 4,
-                                          width: 40,
-                                          decoration: BoxDecoration(
-                                            color: const Color(0xFF414148),
-                                            borderRadius: BorderRadius.circular(2),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  Expanded(
-                                    child: Padding(
-                                      padding: const EdgeInsets.fromLTRB(21, 0, 21, 0),
-                                      child: IgnorePointer(
-                                        ignoring: state.isBusy,
-                                        child: state.isCollapsed && _sheetHeight == null
-                                            ? _collapsedPanel(state)
-                                            : resting
-                                            ? _restPanel(state)
-                                            : _setPanel(state),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                                ),
-                              ),
-                            ),
-                            ),
-                          ),
-                        ),
-                      ],
+    body: stateObserver(builder: (context, state) {
+      final resting = state.phase == WorkoutPhase.rest;
+      return LayoutBuilder(builder: (context, constraints) {
+        final expanded = constraints.maxHeight * .5;
+        final collapsed = (constraints.maxHeight * .25).clamp(0.0, 220.0).clamp(0.0, expanded);
+        return Stack(fit: StackFit.expand, children: [
+          GestureDetector(
+            onHorizontalDragEnd: (details) {
+              final velocity = details.primaryVelocity ?? 0;
+              if (velocity.abs() < 200) return;
+              viewModel.selectExercise(state.exerciseIndex + (velocity < 0 ? 1 : -1));
+            },
+            child: ExerciseVideo(
+              videoUrl: state.exerciseVideoUrl,
+              imageUrl: state.exerciseImageUrl,
+              autoplay: true,
+              isPlaying: !resting,
+              background: true,
+            ),
+          ),
+          const IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(
+            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
+              colors: [Color(0xBB0C0C10), Color(0x000C0C10), Color(0x660C0C10)],
+              stops: [0, .45, 1]),
+          ))),
+          if (resting)
+            Positioned.fill(bottom: collapsed, child: ColoredBox(
+              color: const Color(0xB50C0C10),
+              child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+                const Text('Следующий подход через:', style: TextStyle(fontSize: 16)),
+                const SizedBox(height: 12),
+                Text(_time(state.seconds), style: const TextStyle(fontSize: 48, fontWeight: FontWeight.bold)),
+                TextButton(onPressed: state.isBusy ? null : viewModel.startNextSet, child: const Text('Продолжить')),
+              ])),
+            )),
+          Positioned(top: MediaQuery.paddingOf(context).top + 8, left: 20, right: 20,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                IconButton.filledTonal(onPressed: viewModel.navigateBack, icon: const Icon(Icons.close)),
+                const Spacer(),
+                FilledButton.tonal(
+                  onPressed: viewModel.openExerciseList,
+                  style: FilledButton.styleFrom(minimumSize: const Size(0, 40)),
+                  child: const Text('Все упражнения'),
+                ),
+              ]),
+              const SizedBox(height: 18),
+              Text(state.workout?.startedAt == null ? _time(state.seconds) : _time(DateTime.now().difference(state.workout!.startedAt!).inSeconds.clamp(0, 9999999))),
+              const SizedBox(height: 8),
+              Row(children: [for (var i = 0; i < state.exercises.length; i++) Expanded(child: Container(
+                height: 8, margin: const EdgeInsets.only(right: 6),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: LinearProgressIndicator(
+                    value: _exerciseProgress(state, i),
+                    minHeight: 8,
+                    backgroundColor: FitColors.surfaceSoft,
+                    valueColor: const AlwaysStoppedAnimation<Color>(FitColors.primary),
+                  ),
+                ),
+              ))]),
+            ])),
+          Align(alignment: Alignment.bottomCenter, child: GestureDetector(
+            onVerticalDragStart: (_) => setState(() => _sheetHeight = state.isCollapsed ? collapsed : expanded),
+            onVerticalDragUpdate: (details) => setState(() => _sheetHeight = ((_sheetHeight ?? collapsed) - details.delta.dy).clamp(collapsed, expanded)),
+            onVerticalDragEnd: (details) {
+              final open = (details.primaryVelocity ?? 0).abs() > 200
+                  ? (details.primaryVelocity ?? 0) < 0
+                  : (_sheetHeight ?? collapsed) > (collapsed + expanded) / 2;
+              setState(() => _sheetHeight = null);
+              if (open) { viewModel.expandSheet(); } else { viewModel.collapseSheet(); }
+            },
+            child: AnimatedContainer(
+              duration: _sheetHeight == null ? const Duration(milliseconds: 220) : Duration.zero,
+              constraints: BoxConstraints(
+                minHeight: state.isCollapsed && _sheetHeight == null ? collapsed : 0,
+                maxHeight: _sheetHeight ?? (state.isCollapsed ? collapsed : expanded),
+              ),
+              decoration: const BoxDecoration(color: FitColors.surface, borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+              child: ClipRRect(borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                child: _journal(state)),
+            ),
+          )),
+          IgnorePointer(
+            ignoring: !state.isExerciseListOpen,
+            child: AnimatedOpacity(
+              opacity: state.isExerciseListOpen ? 1 : 0,
+              duration: const Duration(milliseconds: 250),
+              child: GestureDetector(onTap: viewModel.closeExerciseList, child: const ColoredBox(color: Colors.black54)),
+            ),
+          ),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: IgnorePointer(
+              ignoring: !state.isExerciseListOpen,
+              child: AnimatedSlide(
+                offset: state.isExerciseListOpen ? Offset.zero : const Offset(0, 1),
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeOutCubic,
+                child: GestureDetector(
+                  onVerticalDragEnd: (details) { if ((details.primaryVelocity ?? 0) > 200) viewModel.closeExerciseList(); },
+                  child: SizedBox(
+                    height: constraints.maxHeight * .9,
+                    child: Material(
+                      color: FitColors.surface,
+                      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                      clipBehavior: Clip.antiAlias,
+                      child: _exerciseList(state),
                     ),
                   ),
                 ),
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  height: headerHeight,
-                  child: _header(state),
-                ),
-              ],
-            );
-          },
-        );
-      },
-    ),
+              ),
+            ),
+          ),
+        ]);
+      });
+    }),
   );
 
-  Widget _header(WorkoutViewState state) {
-    final startedAt = state.workout?.startedAt;
-    final elapsed = startedAt == null ? null : DateTime.now().difference(startedAt).inSeconds.clamp(0, 9999999);
-    return Container(
-      color: const Color(0xEE0C0C10),
-      padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top, left: 20, right: 20),
-      child: Row(
-        children: [
-          Expanded(
-            child: InkWell(
-              onTap: viewModel.navigateBack,
-              child: Row(
-                children: [
-                  const Icon(Icons.chevron_left, size: 22),
-                  const SizedBox(width: 4),
-                  Flexible(
-                    child: Text(
-                      state.workoutTitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 14),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          if (state.isBusy)
-            const Padding(
-              padding: EdgeInsets.only(right: 12),
-              child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
-            ),
-          Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('Тренировка', style: TextStyle(fontSize: 10, color: Color(0xFFC4C0C9))),
-              Row(
-                children: [
-                  const Icon(Icons.circle, size: 5, color: Color(0xFF83D8B1)),
-                  const SizedBox(width: 9),
-                  Text(
-                    elapsed == null ? '—' : _time(elapsed),
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
+  Widget _handle() => Center(child: Container(margin: const EdgeInsets.symmetric(vertical: 12), width: 36, height: 4,
+    decoration: BoxDecoration(color: FitColors.muted, borderRadius: BorderRadius.circular(4))));
 
-  Widget _exerciseList(WorkoutViewState state, double width) {
-    final executions = state.workout?.executions ?? [];
-    final items = state.exercises;
-    int completedSets(int index) {
-      final planned = items[index].planned;
-      final ids = planned.workingSets.map((set) => set.id).toSet();
-      return executions
-          .where((e) => e.plannedExerciseId == planned.id)
-          .expand((e) => e.sets)
-          .where((set) => set.outcome == WorkoutSetOutcome.performed && ids.contains(set.plannedSetId))
-          .map((set) => set.plannedSetId)
-          .toSet()
-          .length;
-    }
-
-    final completed = List.generate(items.length, completedSets);
-    final completedExercises = List.generate(
-      items.length,
-      (i) => items[i].planned.workingSets.isNotEmpty && completed[i] >= items[i].planned.workingSets.length,
-    ).where((value) => value).length;
-    final rows = <Widget>[];
-    var index = 0;
-    while (index < items.length) {
-      final id = items[index].planned.supersetId;
-      if (id == null || id.isEmpty) {
-        rows.add(_exerciseListRow(state, index, completed[index]));
-        index++;
-      } else {
-        final start = index;
-        while (index < items.length && items[index].planned.supersetId == id) {
-          index++;
-        }
-        rows.add(_exerciseListSuperset(state, completed, start, index));
-      }
-      rows.add(const SizedBox(height: 12));
-    }
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onHorizontalDragStart: (_) => _dragStart(state, width),
-        onHorizontalDragUpdate: (details) => _dragUpdate(details, width),
-        onHorizontalDragEnd: (details) => _dragEnd(details, width),
-        onHorizontalDragCancel: () => setState(() => _dragOffset = null),
-        child: SizedBox(
-          width: width,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Padding(
-                padding: EdgeInsets.fromLTRB(20, 20, 20, 0),
-                child: Text('Упражнения', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 6, 20, 30),
-                child: Text(
-                  '$completedExercises из ${items.length} выполнено',
-                  style: const TextStyle(fontSize: 12, color: _muted),
-                ),
-              ),
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  children: rows,
-                ),
-              ),
-              const Padding(
-                padding: EdgeInsets.fromLTRB(12, 12, 12, 32),
-                child: Center(
-                  child: Text('Свайп влево — к упражнению', style: TextStyle(fontSize: 11, color: _muted)),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _exerciseListSuperset(
-    WorkoutViewState state,
-    List<int> completed,
-    int start,
-    int end,
-  ) {
-    final items = state.exercises;
-    final counts = items.sublist(start, end).map((item) => item.planned.workingSets.length).toSet();
-    final rounds = counts.length == 1 && counts.first > 0 ? counts.first : null;
-    return Container(
-      padding: const EdgeInsets.only(left: 8),
-      decoration: const BoxDecoration(border: Border(left: BorderSide(color: _muted, width: 2))),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            rounds == null ? 'СУПЕРСЕТ' : 'СУПЕРСЕТ · $rounds ${_roundLabel(rounds)}',
-            style: const TextStyle(color: _muted, fontSize: 12),
-          ),
-          const SizedBox(height: 8),
-          for (var index = start; index < end; index++) ...[
-            _exerciseListRow(state, index, completed[index]),
-            if (index < end - 1) const SizedBox(height: 8),
-          ],
-        ],
-      ),
-    );
-  }
-
-  String _roundLabel(int count) {
-    final lastTwo = count % 100;
-    if (lastTwo >= 11 && lastTwo <= 14) return 'кругов';
-    switch (count % 10) {
-      case 1:
-        return 'круг';
-      case 2:
-      case 3:
-      case 4:
-        return 'круга';
-      default:
-        return 'кругов';
-    }
-  }
-
-  Widget _exerciseListRow(WorkoutViewState state, int index, int done) {
-    final item = state.exercises[index];
-    final total = item.planned.workingSets.length;
-    final executions = (state.workout?.executions ?? []).where((e) => e.plannedExerciseId == item.planned.id);
-    final skipped = executions.any((e) => e.outcome == 'skipped');
-    final recordedIds = executions.expand((e) => e.sets).map((set) => set.plannedSetId).toSet();
-    final hasPending = item.planned.workingSets.any((set) => !recordedIds.contains(set.id));
-    final isDone = total > 0 && done >= total;
-    final current = index == state.exerciseIndex && !isDone && !skipped;
-    final statusColor = isDone ? const Color(0xFF83D8B1) : current ? const Color(0xFFFF91A9) : _muted;
-    final status = skipped
-        ? 'Пропущено'
-        : isDone
-        ? 'Выполнено · $done / $total'
-        : current
-        ? 'Сейчас · подход ${state.setNumber} из $total'
-        : '$done / $total подходов';
-    return Material(
-      color: current ? const Color(0xFF2B1720) : Colors.transparent,
-      borderRadius: BorderRadius.circular(8),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(8),
-        onTap: !state.isBusy && (current || (!skipped && hasPending)) ? () => viewModel.selectExercise(index) : null,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Row(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: FitImage(url: item.exercise.imageUrl, width: 40, height: 40),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(item.exercise.name, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 2),
-                    Text(status, style: TextStyle(fontSize: 12, color: statusColor)),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _collapsedPanel(WorkoutViewState state) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            state.phase == WorkoutPhase.rest ? 'Время отдыха' : 'Время подхода',
-            style: const TextStyle(fontSize: 11, color: _muted),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            _time(state.seconds),
-            style: const TextStyle(
-              fontSize: 32,
-              fontWeight: FontWeight.w600,
-              height: 1.15,
-            ),
-          ),
-        ],
-      ),
-    ],
-  );
-
-  Widget _setPanel(WorkoutViewState state) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      _panelHeading('Подход ${state.setNumber} из ${state.totalSets}'),
-      const SizedBox(height: 3),
-      Text(
-        _time(state.seconds),
-        style: const TextStyle(
-          fontSize: 46,
-          fontWeight: FontWeight.w600,
-          height: 1.25,
-        ),
-      ),
-      const SizedBox(height: 2),
-      Text(
-        'Цель: ${state.targetWeightKg} кг × ${state.targetMinReps}–${state.targetMaxReps}',
-        style: const TextStyle(color: _muted, fontSize: 13),
-      ),
-      const SizedBox(height: 18),
-      Row(
-        children: [
-          Expanded(
-            child: _numberControl(
-              'Вес, кг',
-              state.weightKg,
-              viewModel.changeWeight,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: _numberControl(
-              'Повторения',
-              state.repetitions,
-              viewModel.changeRepetitions,
-            ),
-          ),
-        ],
-      ),
-      const Spacer(),
-      _primaryButton('Log set', viewModel.logSet),
-      const SizedBox(height: 10),
-      _secondaryButton('Завершить упражнение', viewModel.finishExercise),
-      const SizedBox(height: 15),
-    ],
-  );
-
-  Widget _restPanel(WorkoutViewState state) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      _panelHeading(state.showsRecordedSet ? 'Отдых после подхода ${state.setNumber}' : 'Отдых'),
-      const SizedBox(height: 2),
-      Row(
-        children: [
-          Text(
-            _time(state.seconds),
-            style: const TextStyle(
-              fontSize: 46,
-              fontWeight: FontWeight.w600,
-              height: 1.25,
-            ),
-          ),
-          const Spacer(),
-          TextButton(
-            onPressed: viewModel.addRestTime,
-            style: TextButton.styleFrom(
-              foregroundColor: Colors.white,
-              backgroundColor: _control,
-              minimumSize: const Size(86, 40),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
-            ),
-            child: const Text('+30 с'),
-          ),
-        ],
-      ),
-      const SizedBox(height: 5),
-      if (state.showsRecordedSet) Container(
-        height: 70,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-        decoration: BoxDecoration(
-          color: _card,
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '✓ Подход ${state.setNumber} записан',
-                    style: const TextStyle(
-                      color: Color(0xFFEA7894),
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    '${state.weightKg} кг × ${state.repetitions} повторений',
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                _textAction('Изменить', viewModel.editLoggedSet),
-                _textAction('Отменить', viewModel.undoLoggedSet, muted: true),
-              ],
-            ),
-          ],
-        ),
-      ),
-      const SizedBox(height: 16),
-      Text(
-        !state.showsRecordedSet
-            ? 'Далее · Подход ${state.setNumber} из ${state.totalSets}'
-            : state.isLastSet ? 'Упражнение завершено' : 'Следующий · Подход ${state.setNumber + 1} из ${state.totalSets}',
-        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-      ),
-      const SizedBox(height: 5),
-      if (!state.showsRecordedSet || !state.isLastSet)
-        Text(
-          '${state.weightKg} кг × ${state.repetitions} · Автостарт после отдыха',
-          style: const TextStyle(color: _muted, fontSize: 12),
-        ),
-      const Spacer(),
-      _primaryButton(
-        state.showsRecordedSet && state.isLastSet ? 'Продолжить' : 'Начать раньше',
-        viewModel.startNextSet,
-      ),
-      const SizedBox(height: 10),
-      _secondaryButton('Завершить упражнение', viewModel.finishExercise),
-      const SizedBox(height: 15),
-    ],
-  );
-
-  Widget _panelHeading(String title) => SizedBox(
-    height: 28,
-    child: Align(
-      alignment: Alignment.centerLeft,
-      child: Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-    ),
-  );
-
-  Widget _numberControl(String label, int value, void Function(int) onChange) => Container(
-    height: 110,
-    padding: const EdgeInsets.fromLTRB(10, 9, 10, 10),
-    decoration: BoxDecoration(
-      color: _card,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: const Color(0xFF29292F)),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: const TextStyle(fontSize: 12, color: _muted)),
-        const SizedBox(height: 13),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            _stepButton('−', () => onChange(-1)),
-            Text(
-              '$value',
-              style: const TextStyle(
-                fontSize: 30,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            _stepButton('+', () => onChange(1)),
-          ],
-        ),
+  Widget _journal(WorkoutViewState state) {
+    final exercise = state.exercises.isEmpty ? null : state.exercises[state.exerciseIndex];
+    final sets = exercise?.planned.workingSets ?? [];
+    return SingleChildScrollView(
+      physics: state.isCollapsed ? const NeverScrollableScrollPhysics() : null,
+      padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 20), child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start, children: [
+        GestureDetector(behavior: HitTestBehavior.opaque, onTap: state.isCollapsed ? viewModel.expandSheet : viewModel.collapseSheet, child: _handle()),
+        Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(state.exerciseName, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 4),
+          Text('${state.totalSets} подхода · ${state.targetMinReps}–${state.targetMaxReps} повторений', style: const TextStyle(color: _muted)),
+          const SizedBox(height: 20),
+          const Text('Журнал выполнения', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 12),
+          const Row(children: [SizedBox(width: 65, child: Text('Подход', style: TextStyle(color: _muted, fontSize: 12))), Expanded(child: Text('Повтор', style: TextStyle(color: _muted, fontSize: 12))), Expanded(child: Text('Вес, кг', style: TextStyle(color: _muted, fontSize: 12))), SizedBox(width: 48)]),
+          const SizedBox(height: 6),
+          for (var i = 0; i < (sets.isEmpty ? state.totalSets : sets.length); i++) _setRow(state, i),
+          const SizedBox(height: 20),
+          TextButton(onPressed: state.isBusy ? null : viewModel.finishExercise, child: const Text('Завершить упражнение')),
+        ])),
       ],
+    ));
+  }
+
+  Widget _setRow(WorkoutViewState state, int index) {
+    final recorded = _recorded(state, index);
+    final done = recorded?.outcome == WorkoutSetOutcome.performed ||
+        (state.showsRecordedSet && index == state.setNumber - 1);
+    final active = index == state.setNumber - 1 && !done && state.phase == WorkoutPhase.set;
+    final sets = state.exercises.isEmpty ? null : state.exercises[state.exerciseIndex].planned.workingSets;
+    final planned = sets != null && index < sets.length ? sets[index] : null;
+    return Padding(padding: const EdgeInsets.only(bottom: 8), child: Row(children: [
+      SizedBox(width: 65, child: Text('${index + 1}', style: const TextStyle(color: _muted))),
+      Expanded(child: Align(alignment: Alignment.centerLeft, child: _numberField(
+        active ? state.repetitions : recorded?.repetitions ?? planned?.minReps ?? 0,
+        active && !state.isBusy, viewModel.setRepetitions, '${state.exerciseIndex}: Повторения подхода ${index + 1}'))),
+      Expanded(child: Align(alignment: Alignment.centerLeft, child: _numberField(
+        active ? state.weightKg : recorded?.weightKg?.round() ?? planned?.targetWeightKg?.round() ?? 0,
+        active && !state.isBusy, viewModel.setWeight, '${state.exerciseIndex}: Вес подхода ${index + 1}'))),
+      SizedBox(width: 48, child: IconButton.filledTonal(
+        onPressed: active && !state.isBusy ? () { FocusScope.of(context).unfocus(); viewModel.logSet(); } : null,
+        style: IconButton.styleFrom(backgroundColor: done ? FitColors.primary : FitColors.surfaceSoft, disabledBackgroundColor: done ? FitColors.primary : FitColors.surfaceSoft),
+        icon: Icon(Icons.check, color: done ? Colors.white : _muted, size: 20),
+      )),
+    ]));
+  }
+
+  Widget _numberField(int value, bool enabled, ValueChanged<int> onChanged, String label) => SizedBox(
+    width: 70, height: 40,
+    child: TextFormField(
+      key: ValueKey('$label-$enabled'), initialValue: '$value', enabled: enabled,
+      keyboardType: TextInputType.number, textAlign: TextAlign.center,
+      scrollPadding: const EdgeInsets.only(bottom: 100),
+      decoration: InputDecoration(contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+        isDense: true, filled: true, fillColor: FitColors.surfaceSoft,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+        semanticCounterText: label),
+      onChanged: (text) { final number = int.tryParse(text); if (number != null) onChanged(number); },
     ),
   );
 
-  Widget _stepButton(String label, VoidCallback onTap) => InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(14),
-    child: Container(
-      width: 40,
-      height: 44,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: _control,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Text(
-        label,
-        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-      ),
-    ),
-  );
-
-  Widget _textAction(String label, VoidCallback onTap, {bool muted = false}) => GestureDetector(
-    onTap: onTap,
-    child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: muted ? 11 : 12,
-          color: muted ? _muted : Colors.white,
-        ),
-      ),
-    ),
-  );
-
-  Widget _primaryButton(String label, VoidCallback onTap) => SizedBox(
-    width: double.infinity,
-    height: 54,
-    child: FilledButton(
-      onPressed: onTap,
-      style: FilledButton.styleFrom(
-        backgroundColor: FitColors.primary,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      ),
-      child: Text(
-        label,
-        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-      ),
-    ),
-  );
-
-  Widget _secondaryButton(String label, VoidCallback onTap) => SizedBox(
-    width: double.infinity,
-    height: 44,
-    child: OutlinedButton(
-      onPressed: onTap,
-      style: OutlinedButton.styleFrom(
-        foregroundColor: Colors.white,
-        backgroundColor: _card,
-        side: const BorderSide(color: Color(0xFF36363D)),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      ),
-      child: Text(
-        label,
-        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-      ),
-    ),
-  );
-
-  String _time(int seconds) =>
-      '${(seconds ~/ 60).toString().padLeft(2, '0')}:${(seconds % 60).toString().padLeft(2, '0')}';
+  Widget _exerciseList(WorkoutViewState state) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    GestureDetector(behavior: HitTestBehavior.opaque, onTap: viewModel.closeExerciseList, child: _handle()),
+    const Padding(padding: EdgeInsets.fromLTRB(20, 14, 20, 8), child: Text('Все упражнения', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold))),
+    Expanded(child: ListView.builder(padding: const EdgeInsets.symmetric(horizontal: 20), itemCount: state.exercises.length,
+      itemBuilder: (context, index) {
+        final item = state.exercises[index];
+        final current = index == state.exerciseIndex;
+        return ListTile(contentPadding: EdgeInsets.zero,
+          leading: ClipRRect(borderRadius: BorderRadius.circular(8), child: FitImage(url: item.exercise.imageUrl, width: 48, height: 48)),
+          title: Text(item.exercise.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+          subtitle: Text('${item.planned.workingSets.length} подходов${current ? ' · сейчас' : ''}'),
+          trailing: current ? const Icon(Icons.play_arrow, color: FitColors.accent) : null,
+          onTap: state.isBusy ? null : () => viewModel.selectExercise(index));
+      })),
+  ]);
 }
