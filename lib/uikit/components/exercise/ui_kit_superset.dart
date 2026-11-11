@@ -12,11 +12,13 @@ class UiKitSupersetItemData {
     required this.title,
     required this.subtitle,
     required this.image,
+    this.onTap,
   });
 
   final String title;
   final String subtitle;
-  final ImageProvider image;
+  final ImageProvider? image;
+  final VoidCallback? onTap;
 }
 
 class UiKitSuperset extends StatelessWidget {
@@ -102,6 +104,7 @@ class UiKitSuperset extends StatelessWidget {
                               title: items[i].title,
                               subtitle: items[i].subtitle,
                               image: items[i].image,
+                              onTap: items[i].onTap,
                             ),
                           ),
                         ],

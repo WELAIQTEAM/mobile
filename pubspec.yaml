@@ -94,6 +94,7 @@ dev_dependencies:
 flutter:
   assets:
     - assets/workout/bench_press.jpg
+    - assets/workout/overview_header.png
     - assets/uikit/chevron_right.svg
     - assets/uikit/drag_handle.svg
     - assets/uikit/play.svg
