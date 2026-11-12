@@ -1,6 +1,7 @@
 import 'package:fitai/core/presentation/fit_theme.dart';
 import 'package:fitai/core/presentation/fit_shimmer.dart';
 import 'package:fitai/features/workouts/presentation/exercise_video.dart';
+import 'package:fitai/features/workouts/presentation/workout_muscle_images.dart';
 import 'package:fitai/core/utils/mvp_extensions.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
@@ -13,6 +14,7 @@ import 'package:fitai/features/workouts/workout_overview/workout_overview_view_m
 import 'package:fitai/uikit/components/button/ui_kit_button.dart';
 import 'package:fitai/uikit/components/chip/ui_kit_chip.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_exercise_item.dart';
+import 'package:fitai/uikit/components/exercise/ui_kit_image_strip.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_superset.dart';
 import 'package:fitai/uikit/components/progress/ui_kit_segmented_progress.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
@@ -38,6 +40,7 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
       builder: (context, state) {
         final workout = state.workout;
         final theme = UiKitTheme.of(context);
+        final muscleImages = workout == null ? <ImageProvider>[] : workoutMuscleImages(workout);
         return Scaffold(
           backgroundColor: const Color(0xFF040B0E),
           extendBodyBehindAppBar: true,
@@ -46,7 +49,10 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
             surfaceTintColor: Colors.transparent,
             elevation: 0,
             scrolledUnderElevation: 0,
-            leading: _backButton(),
+            leading: IconButton(
+              onPressed: viewModel.navigateBack,
+              icon: Icon(Icons.chevron_left, color: theme.textSecondary),
+            ),
           ),
           bottomNavigationBar: state.isLoading
               ? const SafeArea(
@@ -78,7 +84,7 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
           body: SafeArea(
             top: false,
             child: state.isLoading
-                ? _loadingOverview()
+                ? const _OverviewLoading()
                 : workout == null
                 ? Center(
                     child: Column(
@@ -95,27 +101,42 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
                       physics: const AlwaysScrollableScrollPhysics(),
                       padding: EdgeInsets.zero,
                       children: [
-                        _header(workout, state.exercises.length),
+                        _OverviewHeader(workout: workout, exerciseCount: state.exercises.length),
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _progress(workout),
+                              _OverviewProgress(workout: workout),
                               const SizedBox(height: 28),
-                              Text('Упражнения', style: TextStyle(
-                                fontFamily: 'Sora', fontSize: 20, height: 28 / 20,
-                                fontWeight: FontWeight.w700, color: theme.textPrimary,
-                              )),
+                              Text(
+                                'Упражнения',
+                                style: theme.text.s20.w700.primary,
+                              ),
                               if (workout.notes?.isNotEmpty == true) ...[
                                 const SizedBox(height: 4),
                                 Text(workout.notes!, style: theme.text.s14.w400.secondary),
                               ],
-                              const SizedBox(height: 24),
+                            ],
+                          ),
+                        ),
+                        if (muscleImages.isNotEmpty) ...[
+                          const SizedBox(height: 24),
+                          UiKitImageStrip(
+                            images: muscleImages,
+                            height: 60,
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                          ),
+                        ],
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 28, 16, 24),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
                               if (state.exercises.isEmpty)
                                 Text('В плане пока нет упражнений', style: theme.text.s14.w400.secondary)
                               else
-                                ..._exerciseList(state.exercises),
+                                _OverviewExerciseList(exercises: state.exercises, onTap: viewModel.showExercise),
                             ],
                           ),
                         ),
@@ -128,18 +149,125 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
     ),
   );
 
-  Widget _loadingOverview() => FitShimmer(
+  Future<void> _showExerciseSheet() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      backgroundColor: FitColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (context) => SafeArea(
+        child: FractionallySizedBox(
+          heightFactor: 0.76,
+          child: stateObserver(
+            builder: (context, state) {
+              final item = state.selectedExercise;
+              if (item == null) return const SizedBox.shrink();
+              final theme = UiKitTheme.of(context);
+              return ListView(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(18),
+                    child: ExerciseVideo(
+                      videoUrl: item.exercise.videoUrl,
+                      imageUrl: item.exercise.imageUrl,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    item.exercise.name,
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Text(
+                        '${item.planned.workingSets.length} рабочих подхода',
+                        style: theme.text.s13.w400.secondary,
+                      ),
+                      const Spacer(),
+                      const Icon(
+                        Icons.timer_outlined,
+                        size: 15,
+                        color: FitColors.muted,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Отдых по самочувствию',
+                        style: theme.text.s12.w400.secondary,
+                      ),
+                    ],
+                  ),
+                  if (item.exercise.description?.isNotEmpty == true) ...[
+                    const SizedBox(height: 16),
+                    Text(item.exercise.description!),
+                  ],
+                  if (item.exercise.instructionText?.isNotEmpty == true) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      item.exercise.instructionText!,
+                      style: theme.text.s14.w400.secondary,
+                    ),
+                  ],
+                  if (item.exercise.warning?.isNotEmpty == true) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      item.exercise.warning!,
+                      style: theme.text.s14.w400.accent,
+                    ),
+                  ],
+                  const SizedBox(height: 18),
+                  Row(
+                    children: [
+                      SizedBox(
+                        width: 30,
+                        child: Text(
+                          '№',
+                          style: theme.text.s14.w400.secondary,
+                        ),
+                      ),
+                      Expanded(
+                        child: Text(
+                          'Рекомендация',
+                          style: theme.text.s14.w400.accent,
+                        ),
+                      ),
+                    ],
+                  ),
+                  for (var index = 0; index < item.planned.workingSets.length; index++)
+                    _ExerciseSetRow(number: index + 1, set: item.planned.workingSets[index]),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+    if (mounted) viewModel.closeExercise();
+  }
+}
+
+class _OverviewLoading extends StatelessWidget {
+  const _OverviewLoading();
+
+  @override
+  Widget build(BuildContext context) => FitShimmer(
     child: ListView(
       physics: const NeverScrollableScrollPhysics(),
       padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 54, 16, 24),
       children: [
         const FitShimmerBlock(width: double.infinity, height: 36),
         const SizedBox(height: 8),
-        const Row(children: [
-          FitShimmerBlock(width: 100, height: 32, radius: 100),
-          SizedBox(width: 8),
-          FitShimmerBlock(width: 100, height: 32, radius: 100),
-        ]),
+        const Row(
+          children: [
+            FitShimmerBlock(width: 100, height: 32, radius: 100),
+            SizedBox(width: 8),
+            FitShimmerBlock(width: 100, height: 32, radius: 100),
+          ],
+        ),
         const SizedBox(height: 94),
         const FitShimmerBlock(width: 100, height: 20),
         const SizedBox(height: 8),
@@ -169,54 +297,84 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
       ],
     ),
   );
+}
 
-  Widget _backButton() => IconButton(
-    onPressed: viewModel.navigateBack,
-    icon: Icon(Icons.chevron_left, color: UiKitTheme.of(context).textSecondary),
-  );
+class _OverviewHeader extends StatelessWidget {
+  const _OverviewHeader({required this.workout, required this.exerciseCount});
+  final Workout workout;
+  final int exerciseCount;
 
-  Widget _header(Workout workout, int exerciseCount) => SizedBox(
-    height: MediaQuery.paddingOf(context).top + 214,
-    child: Stack(
-      fit: StackFit.expand,
-      children: [
-        Positioned(
-          top: MediaQuery.paddingOf(context).top + 17, left: 0, right: 0, height: 197,
-          child: Image.asset('assets/workout/overview_header.png', fit: BoxFit.cover),
-        ),
-        Positioned(
-          left: 0, right: 0, bottom: 0, height: 16,
-          child: Container(decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Colors.transparent, Color(0xFF040B0E)],
-            ),
-          )),
-        ),
-        Positioned(
-          left: 16, right: 16, top: MediaQuery.paddingOf(context).top + 54,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(workout.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(
-                fontFamily: 'Sora', fontSize: 28, height: 36 / 28,
-                fontWeight: FontWeight.w700, color: UiKitTheme.of(context).textPrimary,
-              )),
-              const SizedBox(height: 8),
-              Wrap(spacing: 8, runSpacing: 8, children: [
-                UiKitChip(label: '$exerciseCount ${_exerciseLabel(exerciseCount)}', variant: UiKitChipVariant.bright),
-                if (workout.workingSetCount > 0)
-                  UiKitChip(label: '${workout.workingSetCount} подходов', variant: UiKitChipVariant.bright),
-              ]),
-            ],
+  @override
+  Widget build(BuildContext context) {
+    final theme = UiKitTheme.of(context);
+    return SizedBox(
+      height: MediaQuery.paddingOf(context).top + 214,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Positioned(
+            top: MediaQuery.paddingOf(context).top + 17,
+            left: 0,
+            right: 0,
+            height: 197,
+            child: Image.asset('assets/workout/overview_header.png', fit: BoxFit.cover),
           ),
-        ),
-      ],
-    ),
-  );
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 16,
+            child: Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.transparent, Color(0xFF040B0E)],
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            left: 16,
+            right: 16,
+            top: MediaQuery.paddingOf(context).top + 54,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  workout.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.text.s28.w700.primary,
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    UiKitChip(
+                      label: '$exerciseCount ${_exerciseLabel(exerciseCount)}',
+                      variant: UiKitChipVariant.bright,
+                    ),
+                    if (workout.workingSetCount > 0)
+                      UiKitChip(label: '${workout.workingSetCount} подходов', variant: UiKitChipVariant.bright),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
-  Widget _progress(Workout workout) {
+class _OverviewProgress extends StatelessWidget {
+  const _OverviewProgress({required this.workout});
+  final Workout workout;
+
+  @override
+  Widget build(BuildContext context) {
     final exercises = [...workout.plan]..sort((a, b) => a.position.compareTo(b.position));
     final plannedIds = {
       for (final exercise in exercises)
@@ -233,7 +391,9 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
         UiKitProgressSegment(
           percent: exercise.workingSets.isEmpty
               ? 0
-              : exercise.workingSets.where((set) => performedIds.contains(set.id)).length * 100 / exercise.workingSets.length,
+              : exercise.workingSets.where((set) => performedIds.contains(set.id)).length *
+                    100 /
+                    exercise.workingSets.length,
         ),
     ];
     return StreamBuilder<int>(
@@ -252,8 +412,15 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
       },
     );
   }
+}
 
-  List<Widget> _exerciseList(List<WorkoutExercise> exercises) {
+class _OverviewExerciseList extends StatelessWidget {
+  const _OverviewExerciseList({required this.exercises, required this.onTap});
+  final List<WorkoutExercise> exercises;
+  final ValueChanged<WorkoutExercise> onTap;
+
+  @override
+  Widget build(BuildContext context) {
     final widgets = <Widget>[];
     var index = 0;
     var supersetNumber = 0;
@@ -261,21 +428,37 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
       final item = exercises[index];
       final supersetId = item.planned.supersetId;
       if (supersetId == null || supersetId.isEmpty) {
-        widgets.add(_exerciseRow(item));
+        widgets.add(
+          UiKitExerciseItem(
+            title: item.exercise.name,
+            subtitle: _setSummary(item.planned),
+            image: _exerciseImage(item),
+            onTap: () => onTap(item),
+          ),
+        );
         index++;
       } else {
         final group = <WorkoutExercise>[];
         while (index < exercises.length && exercises[index].planned.supersetId == supersetId) {
           group.add(exercises[index++]);
         }
-        widgets.add(_superset(group, ++supersetNumber));
+        widgets.add(_OverviewSuperset(exercises: group, number: ++supersetNumber, onTap: onTap));
       }
       widgets.add(const SizedBox(height: 12));
     }
-    return widgets;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: widgets);
   }
+}
 
-  Widget _superset(List<WorkoutExercise> exercises, int number) {
+class _OverviewSuperset extends StatelessWidget {
+  const _OverviewSuperset({required this.exercises, required this.number, required this.onTap});
+
+  final List<WorkoutExercise> exercises;
+  final int number;
+  final ValueChanged<WorkoutExercise> onTap;
+
+  @override
+  Widget build(BuildContext context) {
     final counts = exercises.map((item) => item.planned.workingSets.length).toSet();
     final rounds = counts.length == 1 && counts.first > 0 ? counts.first : null;
     return UiKitSuperset(
@@ -287,197 +470,98 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
             title: item.exercise.name,
             subtitle: _setSummary(item.planned),
             image: _exerciseImage(item),
-            onTap: () => viewModel.showExercise(item),
+            onTap: () => onTap(item),
           ),
       ],
     );
   }
+}
 
-  ImageProvider? _exerciseImage(WorkoutExercise item) {
-    final url = item.exercise.imageUrl;
-    return url == null || url.isEmpty ? null : NetworkImage(url);
-  }
+class _ExerciseSetRow extends StatelessWidget {
+  const _ExerciseSetRow({required this.number, required this.set});
+  final int number;
+  final PlannedSet set;
 
-  String _exerciseLabel(int count) {
-    final lastTwo = count % 100;
-    if (lastTwo >= 11 && lastTwo <= 14) return 'упражнений';
-    switch (count % 10) {
-      case 1:
-        return 'упражнение';
-      case 2:
-      case 3:
-      case 4:
-        return 'упражнения';
-      default:
-        return 'упражнений';
-    }
-  }
-
-  String _roundLabel(int count) {
-    final lastTwo = count % 100;
-    if (lastTwo >= 11 && lastTwo <= 14) return 'кругов';
-    switch (count % 10) {
-      case 1:
-        return 'круг';
-      case 2:
-      case 3:
-      case 4:
-        return 'круга';
-      default:
-        return 'кругов';
-    }
-  }
-
-  Widget _exerciseRow(WorkoutExercise item) => UiKitExerciseItem(
-    title: item.exercise.name,
-    subtitle: _setSummary(item.planned),
-    image: _exerciseImage(item),
-    onTap: () => viewModel.showExercise(item),
-  );
-
-  Future<void> _showExerciseSheet() async {
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      backgroundColor: FitColors.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+  @override
+  Widget build(BuildContext context) {
+    final theme = UiKitTheme.of(context);
+    return Container(
+      height: 44,
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: FitColors.border)),
       ),
-      builder: (context) => SafeArea(
-        child: FractionallySizedBox(
-          heightFactor: 0.76,
-          child: stateObserver(
-            builder: (context, state) {
-              final item = state.selectedExercise;
-              if (item == null) return const SizedBox.shrink();
-              return ListView(
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(18),
-                    child: ExerciseVideo(
-                      videoUrl: item.exercise.videoUrl,
-                      imageUrl: item.exercise.imageUrl,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    item.exercise.name,
-                    style: Theme.of(context).textTheme.headlineMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Text(
-                        '${item.planned.workingSets.length} рабочих подхода',
-                        style: const TextStyle(
-                          color: FitColors.muted,
-                          fontSize: 13,
-                        ),
-                      ),
-                      const Spacer(),
-                      const Icon(
-                        Icons.timer_outlined,
-                        size: 15,
-                        color: FitColors.muted,
-                      ),
-                      const SizedBox(width: 4),
-                      const Text(
-                        'Отдых по самочувствию',
-                        style: TextStyle(color: FitColors.muted, fontSize: 12),
-                      ),
-                    ],
-                  ),
-                  if (item.exercise.description?.isNotEmpty == true) ...[
-                    const SizedBox(height: 16),
-                    Text(item.exercise.description!),
-                  ],
-                  if (item.exercise.instructionText?.isNotEmpty == true) ...[
-                    const SizedBox(height: 12),
-                    Text(
-                      item.exercise.instructionText!,
-                      style: const TextStyle(color: FitColors.muted),
-                    ),
-                  ],
-                  if (item.exercise.warning?.isNotEmpty == true) ...[
-                    const SizedBox(height: 12),
-                    Text(
-                      item.exercise.warning!,
-                      style: const TextStyle(color: FitColors.accent),
-                    ),
-                  ],
-                  const SizedBox(height: 18),
-                  const Row(
-                    children: [
-                      SizedBox(
-                        width: 30,
-                        child: Text(
-                          '№',
-                          style: TextStyle(color: FitColors.muted),
-                        ),
-                      ),
-                      Expanded(
-                        child: Text(
-                          'Рекомендация',
-                          style: TextStyle(color: FitColors.accent),
-                        ),
-                      ),
-                    ],
-                  ),
-                  for (var index = 0; index < item.planned.workingSets.length; index++)
-                    _setRow(index + 1, item.planned.workingSets[index]),
-                ],
-              );
-            },
+      child: Row(
+        children: [
+          SizedBox(
+            width: 30,
+            child: Text(
+              '$number',
+              style: theme.text.s14.w400.secondary,
+            ),
           ),
-        ),
+          Expanded(
+            child: Text(
+              _setTarget(set),
+              style: theme.text.s14.w600.primary,
+            ),
+          ),
+        ],
       ),
     );
-    if (mounted) viewModel.closeExercise();
   }
+}
 
-  Widget _setRow(int number, PlannedSet set) => Container(
-    height: 44,
-    decoration: const BoxDecoration(
-      border: Border(top: BorderSide(color: FitColors.border)),
-    ),
-    child: Row(
-      children: [
-        SizedBox(
-          width: 30,
-          child: Text(
-            '$number',
-            style: const TextStyle(color: FitColors.muted),
-          ),
-        ),
-        Expanded(
-          child: Text(
-            _setTarget(set),
-            style: const TextStyle(fontWeight: FontWeight.w600),
-          ),
-        ),
-      ],
-    ),
-  );
+ImageProvider? _exerciseImage(WorkoutExercise item) {
+  final url = item.exercise.imageUrl;
+  return url == null || url.isEmpty ? null : NetworkImage(url);
+}
 
-  String _setSummary(PlannedExercise item) {
-    final working = item.workingSets;
-    if (working.isEmpty) return 'План пока пуст';
-    return '${working.length} подхода · ${_setTarget(working.first)}';
+String _exerciseLabel(int count) {
+  final lastTwo = count % 100;
+  if (lastTwo >= 11 && lastTwo <= 14) return 'упражнений';
+  switch (count % 10) {
+    case 1:
+      return 'упражнение';
+    case 2:
+    case 3:
+    case 4:
+      return 'упражнения';
+    default:
+      return 'упражнений';
   }
+}
 
-  String _setTarget(PlannedSet set) {
-    final parts = <String>[];
-    if (set.targetWeightKg != null) parts.add('${set.targetWeightKg} кг');
-    if (set.minReps != null) {
-      final range = set.maxReps == null || set.maxReps == set.minReps
-          ? '${set.minReps}'
-          : '${set.minReps}–${set.maxReps}';
-      parts.add('$range повт.');
-    }
-    if (set.targetDurationSec != null) parts.add('${set.targetDurationSec} сек');
-    if (set.targetDistanceM != null) parts.add('${set.targetDistanceM} м');
-    return parts.isEmpty ? 'По самочувствию' : parts.join(' · ');
+String _roundLabel(int count) {
+  final lastTwo = count % 100;
+  if (lastTwo >= 11 && lastTwo <= 14) return 'кругов';
+  switch (count % 10) {
+    case 1:
+      return 'круг';
+    case 2:
+    case 3:
+    case 4:
+      return 'круга';
+    default:
+      return 'кругов';
   }
+}
+
+String _setSummary(PlannedExercise item) {
+  final working = item.workingSets;
+  if (working.isEmpty) return 'План пока пуст';
+  return '${working.length} подхода · ${_setTarget(working.first)}';
+}
+
+String _setTarget(PlannedSet set) {
+  final parts = <String>[];
+  if (set.targetWeightKg != null) parts.add('${set.targetWeightKg} кг');
+  if (set.minReps != null) {
+    final range = set.maxReps == null || set.maxReps == set.minReps
+        ? '${set.minReps}'
+        : '${set.minReps}–${set.maxReps}';
+    parts.add('$range повт.');
+  }
+  if (set.targetDurationSec != null) parts.add('${set.targetDurationSec} сек');
+  if (set.targetDistanceM != null) parts.add('${set.targetDistanceM} м');
+  return parts.isEmpty ? 'По самочувствию' : parts.join(' · ');
 }

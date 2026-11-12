@@ -3,6 +3,7 @@ export 'package:fitai/uikit/components/calendar/calendar_day_item.dart';
 export 'package:fitai/uikit/components/chip/ui_kit_chip.dart';
 export 'package:fitai/uikit/components/drag/ui_kit_drag_handle_wrapper.dart';
 export 'package:fitai/uikit/components/exercise/ui_kit_exercise_item.dart';
+export 'package:fitai/uikit/components/exercise/ui_kit_image_strip.dart';
 export 'package:fitai/uikit/components/exercise/ui_kit_superset.dart';
 export 'package:fitai/uikit/components/exercise/ui_kit_summary_card.dart';
 export 'package:fitai/uikit/components/list/ui_kit_bullet_item.dart';

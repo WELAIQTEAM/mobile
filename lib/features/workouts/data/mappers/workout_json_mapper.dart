@@ -1,5 +1,4 @@
 import 'package:fitai/core/data/json_values.dart';
-import 'package:fitai/features/workouts/data/mappers/exercise_json_mapper.dart';
 import 'package:fitai/features/workouts/data/mappers/planned_exercise_json_mapper.dart';
 import 'package:fitai/features/workouts/data/mappers/workout_exercise_execution_json_mapper.dart';
 import 'package:fitai/features/workouts/data/mappers/workout_summary_json_mapper.dart';
@@ -21,7 +20,7 @@ class WorkoutJsonMapper {
       notes: base.notes,
       plan: PlannedExerciseJsonMapper.mapList(json['plan']),
       executions: WorkoutExerciseExecutionJsonMapper.mapList(json['executions']),
-      exercises: json['exercises'] == null ? const [] : ExerciseJsonMapper.mapList(json['exercises']),
+      exercises: base.exercises,
     );
   }
 

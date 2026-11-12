@@ -17,8 +17,8 @@ class ApiEndpoints extends Equatable {
 
   factory ApiEndpoints.development() => ApiEndpoints(
     environment: AppEnvironment.development,
-    endpoint: 'http://192.168.1.113:8000',
-    logtoEndpoint: 'http://192.168.1.113:3001/',
+    endpoint: 'http://127.0.0.1:8000',
+    logtoEndpoint: 'http://127.0.0.1:3001/',
     logtoAppId: 'stblbucq7qo4sbbjxtex7',
     logtoApiResource: 'https://api.fitness.local',
     logtoRedirectUri: 'com.fitai.fitai://callback',

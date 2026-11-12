@@ -14,6 +14,8 @@ abstract final class FitColors {
 ThemeData fitTheme() => ThemeData(
   useMaterial3: true,
   brightness: Brightness.dark,
+  fontFamily: 'Sora',
+  fontFamilyFallback: const ['Manrope'],
   scaffoldBackgroundColor: FitColors.background,
   colorScheme: const ColorScheme.dark(
     primary: FitColors.primary,

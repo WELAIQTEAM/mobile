@@ -14,7 +14,7 @@ class UiKitThemeData {
     this.overlayBright = UiKitColors.white8,
     this.accent = UiKitColors.cyan400,
     this.textOnAccent = UiKitColors.gray800,
-  }) : text = UiKitTypography(primary: textPrimary, secondary: textSecondary, onAccent: textOnAccent);
+  }) : text = UiKitTypography(primary: textPrimary, secondary: textSecondary, onAccent: textOnAccent, accent: accent);
 
   final Color textPrimary;
   final Color textSecondary;

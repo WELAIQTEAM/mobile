@@ -1,7 +1,6 @@
 import 'package:fitai/features/workouts/domain/model/workout_summary.dart';
 import 'package:fitai/features/workouts/domain/model/planned_exercise.dart';
 import 'package:fitai/features/workouts/domain/model/workout_exercise_execution.dart';
-import 'package:fitai/features/workouts/domain/model/exercise.dart';
 
 class Workout extends WorkoutSummary {
   const Workout({
@@ -14,12 +13,11 @@ class Workout extends WorkoutSummary {
     super.notes,
     required this.plan,
     this.executions = const [],
-    this.exercises = const [],
+    super.exercises,
   });
 
   final List<PlannedExercise> plan;
   final List<WorkoutExerciseExecution> executions;
-  final List<Exercise> exercises;
 
   int get workingSetCount => plan.fold(
     0,

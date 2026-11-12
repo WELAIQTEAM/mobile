@@ -17,6 +17,6 @@ void configureDependencies() {
       (params, _) => HomePresentationViewState.initial(params),
     )
     ..registerFactoryParam<HomeViewModel, HomeInitialParams, dynamic>(
-      (params, _) => HomeViewModel(getIt(param1: params), getIt(), getIt(), getIt(), getIt()),
+      (params, _) => HomeViewModel(getIt(param1: params), getIt(), getIt(), getIt()),
     );
 }

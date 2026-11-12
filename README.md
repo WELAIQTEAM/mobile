@@ -20,23 +20,24 @@ The current Android release configuration signs the APK with the debug key.
 
 ## Local development services
 
-The backend API uses `http://localhost:8000/`. The development Logto
-application uses `http://localhost:3001/`, app ID
+The backend API uses `http://localhost:8000/` on the host. The development Logto
+application uses `http://127.0.0.1:3001/`, app ID
 `stblbucq7qo4sbbjxtex7`, and redirect URI `com.fitai.fitai://callback`.
 Its API resource is `https://api.fitness.local`, matching the backend's
 `LOGTO_AUDIENCE`. Register that exact API resource in the local Logto console.
 Logto settings for each environment are centralized in
 `lib/core/data/api_endpoints.dart`. Debug and profile builds use the development
-environment, while release builds use production. The configured
-development URLs use the Android emulator host address `10.0.2.2`.
+environment, while release builds use production. The development API URL uses
+the Android emulator host address `10.0.2.2`; Logto uses the forwarded loopback address.
 Production uses `https://api.mindoo.ru` and Logto at `https://auth.mindoo.ru`
 with API resource `https://api.mindoo.ru`. API and Logto settings are defined per
 environment in `ApiEndpoints`. Staging has no API or Logto values configured yet.
 
-- For the iOS simulator, change the development URLs in `ApiEndpoints` to
+- For the iOS simulator, change the development API URL in `ApiEndpoints` to
   `localhost` and choose **Debug iOS Simulator (local services)**.
 - Choose **Debug Android (local services)** for an Android emulator. Its launch
-  task forwards emulator ports 8000 and 3001 to the host with `adb reverse`.
+  task forwards emulator port 3001 to the host with `adb reverse`, so Logto is
+  available at `http://127.0.0.1:3001/` inside the emulator.
   When launching from Android Studio or the terminal, run
   `bash .vscode/forward_local_ports.sh` before starting the app; VS Code's
   `preLaunchTask` does not run for those launch methods.
