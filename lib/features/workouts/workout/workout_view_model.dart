@@ -48,6 +48,9 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
   final RestoreWorkoutProgressUseCase _restoreProgress;
   final ActivateWorkoutSetUseCase _activateWorkoutSet;
   Timer? _ticker;
+  bool _canFinishAfterRestore = false;
+  bool _isExitMenuOpen = false;
+  bool _finishWithSkipped = false;
 
   WorkoutPresentationViewState get _current => state as WorkoutPresentationViewState;
 
@@ -69,6 +72,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
   }
 
   Future<void> _initialize() async {
+    var finishAfterRestore = false;
     try {
       if (await _loadWorkout(restoreProgress: true)) {
         if (!await _restoreDrafts() || isClosed) return;
@@ -76,13 +80,20 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
           _navigator.openCompletedWorkout(_current.workout!.id);
           return;
         }
-        await _activateSet();
+        final hasWorkingSets = _current.exercises.any((exercise) => exercise.planned.workingSets.isNotEmpty);
+        if (_canFinishAfterRestore && hasWorkingSets && _progress.resume == null) {
+          emit(_current.copyWith(phase: WorkoutPhase.rest, seconds: 0, showsRecordedSet: true));
+          finishAfterRestore = true;
+        } else {
+          await _activateSet();
+        }
       }
     } catch (_) {
       _showDraftError();
     } finally {
       _finishOperation();
     }
+    if (finishAfterRestore && !isClosed) await _finishWorkout();
   }
 
   Future<bool> _loadWorkout({
@@ -122,6 +133,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
         .doOn(
           fail: (_) => _showDraftError(),
           success: (restored) {
+            _canFinishAfterRestore = !restored.hasConflict && restored.resume == null;
             if (restored.hasConflict) {
               _showDraftError('Сет уже есть на сервере, но его данные отличаются от черновика. Проверьте тренировку.');
             }
@@ -172,8 +184,9 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
   }
 
   void _tick() {
-    if (isClosed) return;
+    if (isClosed || _isExitMenuOpen) return;
     if (_current.phase == WorkoutPhase.rest) {
+      if (_current.canRetryFinish) return;
       if (_current.seconds <= 1) {
         unawaited(startNextSet());
       } else {
@@ -284,6 +297,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
         repetitions: resume.repetitions,
         phase: preserveRest ? WorkoutPhase.rest : WorkoutPhase.set,
         showsRecordedSet: false,
+        canRetryFinish: false,
         isCollapsed: true,
         isExerciseListOpen: false,
       ),
@@ -449,6 +463,12 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
   Future<void> finishExercise({bool preserveRest = true}) async {
     if (_current.isBusy) return;
     if (_current.workout != null) {
+      final currentResume = _resumeExercise(_current.exerciseIndex);
+      if (currentResume != null) {
+        _openExercise(_current.exerciseIndex, currentResume);
+        await _activateSafely();
+        return;
+      }
       final count = _current.params.exercises.length;
       for (var offset = 1; offset < count; offset++) {
         final index = (_current.exerciseIndex + offset) % count;
@@ -489,13 +509,17 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     );
   }
 
-  Future<void> _finishWorkout() async {
+  Future<void> _finishWorkout({bool allowIncomplete = false}) async {
     if (_current.params.workoutId.isEmpty) {
       _navigator.closeWorkout();
       return;
     }
     if (_current.isBusy) return;
+    _finishWithSkipped = allowIncomplete;
+    emit(_current.copyWith(canRetryFinish: false));
     _setOperationPending();
+    var completed = false;
+    WorkoutResumeProgress? resumeAfterCheck;
     try {
       final workoutResult = await _getWorkout
           .execute(_current.params.workoutId)
@@ -505,18 +529,37 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
           );
       final workout = workoutResult.getSuccess();
       if (workout == null) return;
+      if (workout.status == 'finished') {
+        completed = true;
+        _navigator.openCompletedWorkout(workout.id);
+        return;
+      }
+      final resume = _progress.resume;
+      if (resume != null && !allowIncomplete) {
+        completed = true;
+        resumeAfterCheck = resume;
+        _openExercise(resume.exerciseIndex, resume);
+        return;
+      }
       await _finishWorkoutUseCase
           .execute(workout: workout)
           .doOn(
             fail: (failure) => _showFailure(failure.cause, failure.displayableError()),
-            success: (workout) => _navigator.openCompletedWorkout(workout.id),
+            success: (workout) {
+              completed = true;
+              _navigator.openCompletedWorkout(workout.id);
+            },
           );
     } catch (_) {
       _showDraftError('Не удалось завершить тренировку.');
     } finally {
+      if (!completed && !isClosed) emit(_current.copyWith(canRetryFinish: true));
       _finishOperation();
+      if (resumeAfterCheck != null && !isClosed) await _activateSafely();
     }
   }
+
+  Future<void> retryFinish() => _finishWorkout(allowIncomplete: _finishWithSkipped);
 
   void _showRest() => emit(
     _current.copyWith(
@@ -537,7 +580,19 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
   void _showFailure(Object? cause, DisplayableError fallback) =>
       _navigator.showError(cause is WorkoutFailure ? cause.displayableError() : fallback);
 
-  void navigateBack() => _navigator.closeWorkout();
+  void openExitMenu() => _isExitMenuOpen = true;
+
+  void dismissExitMenu() => _isExitMenuOpen = false;
+
+  Future<void> finishFromMenu() async {
+    _isExitMenuOpen = false;
+    if (!_current.isBusy) await _finishWorkout(allowIncomplete: true);
+  }
+
+  void returnToWorkoutDetails() {
+    _isExitMenuOpen = false;
+    if (!_current.isBusy) _navigator.openWorkoutDetails(_current.params.workoutId);
+  }
 
   @override
   FutureOr<void> onClose() {

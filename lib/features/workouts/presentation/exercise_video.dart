@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fitai/core/presentation/fit_widgets.dart';
+import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
@@ -106,6 +107,19 @@ class _ExerciseVideoState extends State<ExerciseVideo> {
     final controller = _controller;
     final initialized = controller?.value.isInitialized == true && !_error;
     if (widget.background) {
+      if (_loading) return const _VideoLoading();
+      if (_error) {
+        return ColoredBox(
+          color: UiKitTheme.of(context).surface,
+          child: Center(
+            child: TextButton.icon(
+              onPressed: _retry,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Не удалось загрузить видео. Повторить'),
+            ),
+          ),
+        );
+      }
       if (!initialized) return FitImage(url: widget.imageUrl, fit: BoxFit.cover);
       return ClipRect(
         child: SizedBox.expand(
@@ -125,18 +139,18 @@ class _ExerciseVideoState extends State<ExerciseVideo> {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          if (initialized) VideoPlayer(controller!) else FitImage(url: widget.imageUrl, fit: BoxFit.cover),
+          if (initialized)
+            VideoPlayer(controller!)
+          else if (_loading || _error)
+            ColoredBox(color: UiKitTheme.of(context).surface)
+          else
+            FitImage(url: widget.imageUrl, fit: BoxFit.cover),
           if (_loading)
-            const Center(child: CircularProgressIndicator())
+            const _VideoLoading()
           else if (_error)
             Center(
               child: FilledButton.icon(
-                onPressed: () {
-                  _controller?.removeListener(_onVideoChanged);
-                  _controller?.dispose();
-                  _controller = null;
-                  _play();
-                },
+                onPressed: _retry,
                 icon: const Icon(Icons.refresh),
                 label: const Text('Не удалось загрузить видео. Повторить'),
               ),
@@ -164,6 +178,38 @@ class _ExerciseVideoState extends State<ExerciseVideo> {
               child: VideoProgressIndicator(controller!, allowScrubbing: true),
             ),
         ],
+      ),
+    );
+  }
+
+  void _retry() {
+    _controller?.removeListener(_onVideoChanged);
+    _controller?.dispose();
+    _controller = null;
+    unawaited(_play());
+  }
+}
+
+class _VideoLoading extends StatelessWidget {
+  const _VideoLoading();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = UiKitTheme.of(context);
+    return ColoredBox(
+      color: theme.surface,
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox.square(
+              dimension: 24,
+              child: CircularProgressIndicator(strokeWidth: 2, color: theme.accent),
+            ),
+            const SizedBox(height: 12),
+            Text('Видео загружается…', style: theme.text.s14.w400.secondary),
+          ],
+        ),
       ),
     );
   }

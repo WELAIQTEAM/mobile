@@ -96,8 +96,22 @@ class UiKitTypography {
         onAccent,
         accent,
       ),
+      s24 = UiKitWeightedTextStyle(
+        const TextStyle(fontFamily: 'Sora', fontFamilyFallback: ['Manrope'], fontSize: 24, height: 29 / 24),
+        primary,
+        secondary,
+        onAccent,
+        accent,
+      ),
       s28 = UiKitWeightedTextStyle(
         const TextStyle(fontFamily: 'Sora', fontFamilyFallback: ['Manrope'], fontSize: 28, height: 36 / 28),
+        primary,
+        secondary,
+        onAccent,
+        accent,
+      ),
+      s48 = UiKitWeightedTextStyle(
+        const TextStyle(fontFamily: 'Sora', fontFamilyFallback: ['Manrope'], fontSize: 48, height: 56 / 48),
         primary,
         secondary,
         onAccent,
@@ -111,5 +125,7 @@ class UiKitTypography {
   final UiKitWeightedTextStyle s14;
   final UiKitWeightedTextStyle s16;
   final UiKitWeightedTextStyle s20;
+  final UiKitWeightedTextStyle s24;
   final UiKitWeightedTextStyle s28;
+  final UiKitWeightedTextStyle s48;
 }

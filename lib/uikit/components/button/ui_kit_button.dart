@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-enum UiKitButtonSize { standard }
+enum UiKitButtonSize { standard, compact }
 
 enum UiKitButtonWidth { content, expanded }
 
-enum UiKitButtonVariant { primary }
+enum UiKitButtonVariant { primary, secondary }
 
 class UiKitButton extends StatelessWidget {
   const UiKitButton({
@@ -30,9 +30,13 @@ class UiKitButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
-    final height = switch (size) { UiKitButtonSize.standard => 52.0 };
+    final height = switch (size) {
+      UiKitButtonSize.standard => 52.0,
+      UiKitButtonSize.compact => 36.0,
+    };
     final (background, textStyle) = switch (variant) {
       UiKitButtonVariant.primary => (theme.accent, theme.text.s16.w600.onAccent),
+      UiKitButtonVariant.secondary => (theme.surface, theme.text.s12.w400.primary),
     };
 
     return SizedBox(
@@ -47,11 +51,9 @@ class UiKitButton extends StatelessWidget {
           child: Opacity(
             opacity: onPressed == null ? 0.5 : 1,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: EdgeInsets.symmetric(horizontal: size == UiKitButtonSize.compact ? 9 : 16),
               child: Row(
-                mainAxisSize: width == UiKitButtonWidth.expanded
-                    ? MainAxisSize.max
-                    : MainAxisSize.min,
+                mainAxisSize: width == UiKitButtonWidth.expanded ? MainAxisSize.max : MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Flexible(
@@ -88,4 +90,13 @@ Widget uiKitButtonPreview() => SizedBox(
     onPressed: () {},
     trailing: SvgPicture.asset('assets/uikit/play.svg'),
   ),
+);
+
+@Preview(name: 'Compact secondary button')
+Widget uiKitCompactButtonPreview() => UiKitButton(
+  label: 'Все упражнения',
+  onPressed: () {},
+  size: UiKitButtonSize.compact,
+  width: UiKitButtonWidth.content,
+  variant: UiKitButtonVariant.secondary,
 );

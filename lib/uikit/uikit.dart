@@ -10,6 +10,7 @@ export 'package:fitai/uikit/components/list/ui_kit_bullet_item.dart';
 export 'package:fitai/uikit/components/list/ui_kit_bullet_list.dart';
 export 'package:fitai/uikit/components/progress/ui_kit_segmented_progress.dart';
 export 'package:fitai/uikit/components/text/ui_kit_title_subtitle.dart';
+export 'package:fitai/uikit/components/workout/ui_kit_set_row.dart';
 export 'package:fitai/uikit/theme/ui_kit_colors.dart';
 export 'package:fitai/uikit/theme/ui_kit_theme.dart';
 export 'package:fitai/uikit/theme/ui_kit_typography.dart';

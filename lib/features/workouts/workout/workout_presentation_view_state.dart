@@ -31,6 +31,7 @@ abstract class WorkoutViewState {
   bool get isExerciseListOpen;
   bool get showsRecordedSet;
   bool get isBusy;
+  bool get canRetryFinish;
 }
 
 class WorkoutPresentationViewState implements WorkoutViewState {
@@ -51,6 +52,7 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     this.lastFinishedAtMs,
     this.isExerciseListOpen = false,
     this.showsRecordedSet = false,
+    this.canRetryFinish = false,
     this.operationResult = const FutureResult<void>.empty(),
   });
 
@@ -88,6 +90,8 @@ class WorkoutPresentationViewState implements WorkoutViewState {
   final bool isExerciseListOpen;
   @override
   final bool showsRecordedSet;
+  @override
+  final bool canRetryFinish;
   @override
   final int exerciseIndex;
   final int setIndex;
@@ -147,6 +151,7 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     Object? lastFinishedAtMs = _unchanged,
     bool? isExerciseListOpen,
     bool? showsRecordedSet,
+    bool? canRetryFinish,
     FutureResult<void>? operationResult,
   }) => WorkoutPresentationViewState(
     params: params,
@@ -165,6 +170,7 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     lastFinishedAtMs: identical(lastFinishedAtMs, _unchanged) ? this.lastFinishedAtMs : lastFinishedAtMs as int?,
     isExerciseListOpen: isExerciseListOpen ?? this.isExerciseListOpen,
     showsRecordedSet: showsRecordedSet ?? this.showsRecordedSet,
+    canRetryFinish: canRetryFinish ?? this.canRetryFinish,
     operationResult: operationResult ?? this.operationResult,
   );
 }
