@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:fitai/uikit/theme/ui_kit_colors.dart';
 
 abstract final class FitColors {
-  static const background = Color(0xFF0C0C10);
-  static const surface = Color(0xFF1A191F);
-  static const surfaceSoft = Color(0xFF232128);
-  static const primary = Color(0xFFB81A3D);
-  static const accent = Color(0xFFE06B85);
-  static const text = Color(0xFFF5F5F7);
-  static const muted = Color(0xFFA6A1AD);
+  static const background = UiKitColors.ink950;
+  static const surface = UiKitColors.charcoal900;
+  static const surfaceSoft = UiKitColors.brown950;
+  static const primary = UiKitColors.orange300;
+  static const accent = UiKitColors.orange300;
+  static const text = UiKitColors.blueGray50;
+  static const muted = UiKitColors.blueGray400;
   static const border = Color(0x22FFFFFF);
+  static const accent20 = UiKitColors.orange20;
+  static const accent27 = UiKitColors.orange27;
+  static const accent40 = UiKitColors.orange40;
 }
 
 ThemeData fitTheme() => ThemeData(
@@ -19,6 +23,7 @@ ThemeData fitTheme() => ThemeData(
   scaffoldBackgroundColor: FitColors.background,
   colorScheme: const ColorScheme.dark(
     primary: FitColors.primary,
+    onPrimary: UiKitColors.gray800,
     surface: FitColors.surface,
     onSurface: FitColors.text,
   ),
@@ -35,7 +40,7 @@ ThemeData fitTheme() => ThemeData(
   filledButtonTheme: FilledButtonThemeData(
     style: FilledButton.styleFrom(
       backgroundColor: FitColors.primary,
-      foregroundColor: Colors.white,
+      foregroundColor: UiKitColors.gray800,
       minimumSize: const Size.fromHeight(58),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),

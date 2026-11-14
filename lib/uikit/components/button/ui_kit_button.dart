@@ -1,9 +1,12 @@
+import 'dart:ui';
+
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-enum UiKitButtonSize { standard, compact }
+enum UiKitButtonSize { standard, compact, small, extraSmall }
 
 enum UiKitButtonWidth { content, expanded }
 
@@ -18,6 +21,7 @@ class UiKitButton extends StatelessWidget {
     this.size = UiKitButtonSize.standard,
     this.width = UiKitButtonWidth.expanded,
     this.variant = UiKitButtonVariant.primary,
+    this.loading = false,
   });
 
   final String label;
@@ -26,55 +30,98 @@ class UiKitButton extends StatelessWidget {
   final UiKitButtonSize size;
   final UiKitButtonWidth width;
   final UiKitButtonVariant variant;
+  final bool loading;
 
   @override
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
     final height = switch (size) {
-      UiKitButtonSize.standard => 52.0,
+      UiKitButtonSize.standard => 48.0,
       UiKitButtonSize.compact => 36.0,
+      UiKitButtonSize.small => 32.0,
+      UiKitButtonSize.extraSmall => 28.0,
     };
     final (background, textStyle) = switch (variant) {
-      UiKitButtonVariant.primary => (theme.accent, theme.text.s16.w600.onAccent),
-      UiKitButtonVariant.secondary => (theme.surface, theme.text.s12.w400.primary),
+      UiKitButtonVariant.primary => (
+        Colors.transparent,
+        size == UiKitButtonSize.standard ? theme.text.s14Line24.w600.onGradient : theme.text.s14.w600.onGradient,
+      ),
+      UiKitButtonVariant.secondary => (theme.surfaceSelected, theme.text.s12.w400.accent),
     };
+    final radius = BorderRadius.circular(
+      variant == UiKitButtonVariant.secondary ? 100 : size == UiKitButtonSize.standard ? 20 : 12,
+    );
+
+    final button = Ink(
+      decoration: BoxDecoration(
+        color: variant == UiKitButtonVariant.primary ? null : background,
+        gradient: variant == UiKitButtonVariant.primary
+            ? (size == UiKitButtonSize.compact ? theme.compactPrimaryGradient : theme.primaryGradient)
+            : null,
+        borderRadius: radius,
+      ),
+      child: InkWell(
+        onTap: loading ? null : onPressed,
+        borderRadius: radius,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: variant == UiKitButtonVariant.secondary ? 10 : 16),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Opacity(
+                opacity: loading ? 0 : 1,
+                child: Row(
+                  mainAxisSize: width == UiKitButtonWidth.expanded ? MainAxisSize.max : MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        label,
+                        style: textStyle,
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (trailing != null) ...[
+                      const SizedBox(width: 4),
+                      IconTheme(
+                        data: IconThemeData(color: textStyle.color, size: 20),
+                        child: trailing!,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              if (loading)
+                Positioned.fill(
+                  child: Center(
+                    child: CupertinoActivityIndicator(radius: 10, color: textStyle.color),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
 
     return SizedBox(
       height: height,
       width: width == UiKitButtonWidth.expanded ? double.infinity : null,
-      child: Material(
-        color: background,
-        borderRadius: BorderRadius.circular(12),
-        child: InkWell(
-          onTap: onPressed,
-          borderRadius: BorderRadius.circular(12),
-          child: Opacity(
-            opacity: onPressed == null ? 0.5 : 1,
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: size == UiKitButtonSize.compact ? 9 : 16),
-              child: Row(
-                mainAxisSize: width == UiKitButtonWidth.expanded ? MainAxisSize.max : MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Flexible(
-                    child: Text(
-                      label,
-                      style: textStyle,
-                      textAlign: TextAlign.center,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  if (trailing != null) ...[
-                    const SizedBox(width: 4),
-                    IconTheme(
-                      data: IconThemeData(color: theme.textOnAccent, size: 20),
-                      child: trailing!,
-                    ),
-                  ],
-                ],
-              ),
-            ),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minWidth: variant == UiKitButtonVariant.primary && size == UiKitButtonSize.compact ? 96 : 0,
+        ),
+        child: Opacity(
+          opacity: onPressed == null && !loading ? 0.5 : 1,
+          child: Material(
+            color: Colors.transparent,
+            child: variant == UiKitButtonVariant.secondary
+                ? ClipRRect(
+                    borderRadius: radius,
+                    child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2), child: button),
+                  )
+                : button,
           ),
         ),
       ),
@@ -92,11 +139,32 @@ Widget uiKitButtonPreview() => SizedBox(
   ),
 );
 
+@Preview(name: 'Disabled primary button')
+Widget uiKitDisabledButtonPreview() => const SizedBox(
+  width: 337,
+  child: UiKitButton(label: 'Заменить упражнение', onPressed: null),
+);
+
 @Preview(name: 'Compact secondary button')
 Widget uiKitCompactButtonPreview() => UiKitButton(
   label: 'Все упражнения',
   onPressed: () {},
-  size: UiKitButtonSize.compact,
+  size: UiKitButtonSize.small,
   width: UiKitButtonWidth.content,
   variant: UiKitButtonVariant.secondary,
+);
+
+@Preview(name: 'Compact primary button')
+Widget uiKitCompactPrimaryButtonPreview() => UiKitButton(
+  label: 'Finish',
+  onPressed: () {},
+  size: UiKitButtonSize.compact,
+  width: UiKitButtonWidth.content,
+);
+
+@Preview(name: 'Loading button')
+Widget uiKitLoadingButtonPreview() => const UiKitButton(
+  label: 'Start workout',
+  onPressed: null,
+  loading: true,
 );

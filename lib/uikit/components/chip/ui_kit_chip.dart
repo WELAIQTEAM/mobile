@@ -21,7 +21,7 @@ class UiKitChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
     final (color, textStyle) = switch (variant) {
-      UiKitChipVariant.subtle => (theme.overlay, theme.text.s12.w400.secondary),
+      UiKitChipVariant.subtle => (theme.surfaceSelected, theme.text.s12.w400.accent),
       UiKitChipVariant.bright => (theme.overlayBright, theme.text.s14.w400.primary),
     };
 

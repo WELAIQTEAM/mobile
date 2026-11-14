@@ -42,7 +42,7 @@ class _AuthEntryPageState extends State<AuthEntryPage>
                 width: 96,
                 height: 96,
                 decoration: const BoxDecoration(
-                  color: Color(0x33B81A3D),
+                  color: FitColors.accent20,
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(

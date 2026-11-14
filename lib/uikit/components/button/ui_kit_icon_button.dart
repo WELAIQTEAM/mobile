@@ -1,0 +1,121 @@
+import 'package:fitai/uikit/theme/ui_kit_theme.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/widget_previews.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+
+enum UiKitIconButtonVariant { circle, plain, square }
+
+class UiKitIconButton extends StatelessWidget {
+  const UiKitIconButton({
+    super.key,
+    required this.iconAsset,
+    required this.label,
+    required this.onPressed,
+    required this.variant,
+    this.isSelected = false,
+    this.loading = false,
+  });
+
+  final String iconAsset;
+  final String label;
+  final VoidCallback? onPressed;
+  final UiKitIconButtonVariant variant;
+  final bool isSelected;
+  final bool loading;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = UiKitTheme.of(context);
+    final (size, radius, background, iconColor) = switch (variant) {
+      UiKitIconButtonVariant.circle => (
+        32.0, 100.0, theme.overlay, theme.textSecondary,
+      ),
+      UiKitIconButtonVariant.plain => (
+        24.0, 0.0, Colors.transparent, theme.accent,
+      ),
+      UiKitIconButtonVariant.square => (
+        28.0, 8.0, theme.surface, theme.textSecondary,
+      ),
+    };
+    final color = isSelected ? theme.accent : background;
+    final foreground = isSelected ? theme.textOnAccent : iconColor;
+    final borderRadius = BorderRadius.circular(radius);
+    return Semantics(
+      button: true,
+      label: label,
+      enabled: onPressed != null && !loading,
+      selected: isSelected,
+      child: Opacity(
+        opacity: onPressed == null && !isSelected && !loading ? 0.4 : 1,
+        child: SizedBox.square(
+          dimension: size,
+          child: Material(
+            color: color,
+            borderRadius: borderRadius,
+            child: InkWell(
+              onTap: loading ? null : onPressed,
+              borderRadius: borderRadius,
+              child: Center(
+                child: loading
+                    ? CupertinoActivityIndicator(radius: 10, color: foreground)
+                    : SvgPicture.asset(
+                        iconAsset,
+                        colorFilter: ColorFilter.mode(foreground, BlendMode.srcIn),
+                        excludeFromSemantics: true,
+                      ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+@Preview(name: 'Icon buttons')
+Widget uiKitIconButtonPreview() => Material(
+  child: Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      UiKitIconButton(
+        iconAsset: 'assets/uikit/icon_close.svg',
+        label: 'Закрыть',
+        onPressed: () {},
+        variant: UiKitIconButtonVariant.circle,
+      ),
+      UiKitIconButton(
+        iconAsset: 'assets/uikit/icon_more.svg',
+        label: 'Ещё',
+        onPressed: () {},
+        variant: UiKitIconButtonVariant.plain,
+      ),
+      UiKitIconButton(
+        iconAsset: 'assets/uikit/icon_check.svg',
+        label: 'Записать',
+        onPressed: () {},
+        variant: UiKitIconButtonVariant.square,
+      ),
+      UiKitIconButton(
+        iconAsset: 'assets/uikit/icon_check.svg',
+        label: 'Записано',
+        onPressed: null,
+        variant: UiKitIconButtonVariant.square,
+        isSelected: true,
+      ),
+      const UiKitIconButton(
+        iconAsset: 'assets/uikit/icon_check.svg',
+        label: 'Недоступно',
+        onPressed: null,
+        variant: UiKitIconButtonVariant.square,
+      ),
+      const UiKitIconButton(
+        iconAsset: 'assets/uikit/icon_check.svg',
+        label: 'Загрузка',
+        onPressed: null,
+        variant: UiKitIconButtonVariant.square,
+        loading: true,
+      ),
+    ],
+  ),
+);

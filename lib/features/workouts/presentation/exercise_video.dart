@@ -1,6 +1,9 @@
 import 'dart:async';
+import 'dart:io';
 
-import 'package:fitai/core/presentation/fit_widgets.dart';
+import 'package:fitai/core/dependency_injection/get_it.dart';
+import 'package:fitai/core/utils/logging.dart';
+import 'package:fitai/features/workouts/data/exercise_video_cache.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
@@ -9,16 +12,16 @@ class ExerciseVideo extends StatefulWidget {
   const ExerciseVideo({
     super.key,
     required this.videoUrl,
-    required this.imageUrl,
     this.autoplay = false,
     this.isPlaying = true,
+    this.isActive = true,
     this.background = false,
   });
 
   final String? videoUrl;
-  final String? imageUrl;
   final bool autoplay;
   final bool isPlaying;
+  final bool isActive;
   final bool background;
 
   @override
@@ -28,7 +31,12 @@ class ExerciseVideo extends StatefulWidget {
 class _ExerciseVideoState extends State<ExerciseVideo> {
   VideoPlayerController? _controller;
   bool _loading = false;
+  bool _showLoadingIndicator = false;
   bool _error = false;
+  int _requestId = 0;
+  File? _fallbackFile;
+  bool _usingNetwork = false;
+  bool _switchingToFallback = false;
 
   @override
   void initState() {
@@ -42,15 +50,25 @@ class _ExerciseVideoState extends State<ExerciseVideo> {
   void didUpdateWidget(covariant ExerciseVideo oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.videoUrl != widget.videoUrl) {
+      _requestId++;
+      _fallbackFile = null;
+      _usingNetwork = false;
+      _switchingToFallback = false;
       _controller?.removeListener(_onVideoChanged);
       _controller?.dispose();
       _controller = null;
       _loading = false;
+      _showLoadingIndicator = false;
       _error = false;
       if (widget.autoplay && widget.videoUrl?.isNotEmpty == true) {
         unawaited(_play());
       }
-    } else if (widget.autoplay && oldWidget.isPlaying != widget.isPlaying) {
+    } else {
+      if (!oldWidget.isActive && widget.isActive && _usingNetwork) {
+        final url = widget.videoUrl;
+        if (url != null && url.isNotEmpty) getIt<ExerciseVideoCache>().cacheCurrent(url);
+      }
+      if (!widget.autoplay || oldWidget.isPlaying == widget.isPlaying) return;
       final controller = _controller;
       if (controller?.value.isInitialized == true) {
         if (widget.isPlaying) {
@@ -68,28 +86,75 @@ class _ExerciseVideoState extends State<ExerciseVideo> {
       setState(() => _error = true);
       return;
     }
-    final controller = VideoPlayerController.networkUrl(uri);
-    _controller = controller;
+    final requestId = ++_requestId;
     setState(() {
       _loading = true;
+      _showLoadingIndicator = false;
       _error = false;
     });
+    final cache = getIt<ExerciseVideoCache>();
+    final cached = await cache.cached(uri.toString());
+    if (!mounted || requestId != _requestId) return;
+    final fresh = cached != null && cached.validTill.isAfter(DateTime.now());
+    debugLog(fresh ? 'Видео: воспроизведение из кеша' : cached == null ? 'Видео: кеш отсутствует' : 'Видео: кеш устарел', 'ExerciseVideo');
+    _fallbackFile = cached == null ? null : File(cached.file.path);
+    if (!fresh) setState(() => _showLoadingIndicator = true);
+    if (!fresh && widget.isActive) cache.cacheCurrent(uri.toString());
+    await _startController(
+      fresh ? VideoPlayerController.file(_fallbackFile!) : VideoPlayerController.networkUrl(uri),
+      requestId,
+      usingNetwork: !fresh,
+    );
+  }
+
+  Future<void> _startController(VideoPlayerController controller, int requestId, {required bool usingNetwork}) async {
+    _controller = controller;
+    _usingNetwork = usingNetwork;
     try {
       await controller.initialize();
-      if (!mounted || _controller != controller) return;
+      if (!mounted || _controller != controller || requestId != _requestId) return;
       await controller.setLooping(true);
-      if (!mounted || _controller != controller) return;
+      if (!mounted || _controller != controller || requestId != _requestId) return;
       controller.addListener(_onVideoChanged);
       if (!widget.autoplay || widget.isPlaying) await controller.play();
     } catch (_) {
-      if (mounted && _controller == controller) setState(() => _error = true);
+      if (mounted && _controller == controller && requestId == _requestId) {
+        if (usingNetwork && _fallbackFile != null) {
+          await _playFallback(controller, requestId);
+        } else {
+          setState(() => _error = true);
+        }
+      }
     } finally {
       if (mounted && _controller == controller) setState(() => _loading = false);
     }
   }
 
+  Future<void> _playFallback(VideoPlayerController previous, int requestId) async {
+    if (_switchingToFallback || _fallbackFile == null) return;
+    _switchingToFallback = true;
+    debugLog('Видео: переход на сохранённую копию', 'ExerciseVideo');
+    setState(() {
+      _loading = true;
+      _showLoadingIndicator = false;
+    });
+    previous.removeListener(_onVideoChanged);
+    _controller = null;
+    await previous.dispose();
+    if (!mounted || requestId != _requestId) return;
+    final cached = await getIt<ExerciseVideoCache>().cached(widget.videoUrl ?? '');
+    if (!mounted || requestId != _requestId) return;
+    final file = cached == null ? _fallbackFile! : File(cached.file.path);
+    await _startController(VideoPlayerController.file(file), requestId, usingNetwork: false);
+  }
+
   void _onVideoChanged() {
     if (!mounted) return;
+    final controller = _controller;
+    if (controller?.value.hasError == true && _usingNetwork && _fallbackFile != null) {
+      unawaited(_playFallback(controller!, _requestId));
+      return;
+    }
     setState(() {
       if (_controller?.value.hasError == true) _error = true;
     });
@@ -97,6 +162,7 @@ class _ExerciseVideoState extends State<ExerciseVideo> {
 
   @override
   void dispose() {
+    _requestId++;
     _controller?.removeListener(_onVideoChanged);
     _controller?.dispose();
     super.dispose();
@@ -107,7 +173,7 @@ class _ExerciseVideoState extends State<ExerciseVideo> {
     final controller = _controller;
     final initialized = controller?.value.isInitialized == true && !_error;
     if (widget.background) {
-      if (_loading) return const _VideoLoading();
+      if (_loading && _showLoadingIndicator) return const _VideoLoading();
       if (_error) {
         return ColoredBox(
           color: UiKitTheme.of(context).surface,
@@ -120,7 +186,7 @@ class _ExerciseVideoState extends State<ExerciseVideo> {
           ),
         );
       }
-      if (!initialized) return FitImage(url: widget.imageUrl, fit: BoxFit.cover);
+      if (!initialized) return ColoredBox(color: UiKitTheme.of(context).surface);
       return ClipRect(
         child: SizedBox.expand(
           child: FittedBox(
@@ -141,11 +207,9 @@ class _ExerciseVideoState extends State<ExerciseVideo> {
         children: [
           if (initialized)
             VideoPlayer(controller!)
-          else if (_loading || _error)
-            ColoredBox(color: UiKitTheme.of(context).surface)
           else
-            FitImage(url: widget.imageUrl, fit: BoxFit.cover),
-          if (_loading)
+            ColoredBox(color: UiKitTheme.of(context).surface),
+          if (_loading && _showLoadingIndicator)
             const _VideoLoading()
           else if (_error)
             Center(
@@ -155,7 +219,7 @@ class _ExerciseVideoState extends State<ExerciseVideo> {
                 label: const Text('Не удалось загрузить видео. Повторить'),
               ),
             )
-          else if (widget.videoUrl?.isNotEmpty == true)
+          else if (!_loading && widget.videoUrl?.isNotEmpty == true)
             Center(
               child: IconButton.filled(
                 onPressed: () {
@@ -183,6 +247,8 @@ class _ExerciseVideoState extends State<ExerciseVideo> {
   }
 
   void _retry() {
+    _requestId++;
+    _switchingToFallback = false;
     _controller?.removeListener(_onVideoChanged);
     _controller?.dispose();
     _controller = null;

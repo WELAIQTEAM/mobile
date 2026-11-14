@@ -1,4 +1,5 @@
 export 'package:fitai/uikit/components/button/ui_kit_button.dart';
+export 'package:fitai/uikit/components/button/ui_kit_icon_button.dart';
 export 'package:fitai/uikit/components/calendar/calendar_day_item.dart';
 export 'package:fitai/uikit/components/chip/ui_kit_chip.dart';
 export 'package:fitai/uikit/components/drag/ui_kit_drag_handle_wrapper.dart';

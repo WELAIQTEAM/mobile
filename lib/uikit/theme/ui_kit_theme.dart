@@ -8,22 +8,44 @@ class UiKitThemeData {
   UiKitThemeData({
     this.textPrimary = UiKitColors.blueGray50,
     this.textSecondary = UiKitColors.blueGray400,
-    this.surface = UiKitColors.blueGray950,
-    this.surfaceSelected = UiKitColors.teal950,
+    this.dragHandle = UiKitColors.lightGreen50,
+    this.background = UiKitColors.ink950,
+    this.surface = UiKitColors.charcoal900,
+    this.surfaceSelected = UiKitColors.brown950,
+    this.sheetSurface = UiKitColors.ink72,
     this.overlay = UiKitColors.black24,
     this.overlayBright = UiKitColors.white8,
-    this.accent = UiKitColors.cyan400,
+    this.accent = UiKitColors.orange300,
     this.textOnAccent = UiKitColors.gray800,
-  }) : text = UiKitTypography(primary: textPrimary, secondary: textSecondary, onAccent: textOnAccent, accent: accent);
+    this.textOnGradient = UiKitColors.gray700,
+    this.primaryGradient = const LinearGradient(
+      begin: Alignment(-1, -1),
+      end: Alignment(1, 1),
+      colors: [UiKitColors.peach200, UiKitColors.orange300],
+      stops: [0.055543, 0.98374],
+    ),
+    this.compactPrimaryGradient = const LinearGradient(
+      begin: Alignment(-1, -0.16),
+      end: Alignment(1, 0.16),
+      colors: [UiKitColors.peach200, UiKitColors.orange300],
+      stops: [0.055543, 0.98374],
+    ),
+  }) : text = UiKitTypography(primary: textPrimary, secondary: textSecondary, onAccent: textOnAccent, accent: accent, onGradient: textOnGradient);
 
   final Color textPrimary;
   final Color textSecondary;
+  final Color dragHandle;
+  final Color background;
   final Color surface;
   final Color surfaceSelected;
+  final Color sheetSurface;
   final Color overlay;
   final Color overlayBright;
   final Color accent;
   final Color textOnAccent;
+  final Color textOnGradient;
+  final Gradient primaryGradient;
+  final Gradient compactPrimaryGradient;
   final UiKitTypography text;
 }
 

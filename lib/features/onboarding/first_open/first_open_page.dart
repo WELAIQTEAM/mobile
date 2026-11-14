@@ -156,9 +156,9 @@ class _FeatureSlide extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             gradient: const RadialGradient(
-              colors: [Color(0x66B81A3D), FitColors.background],
+              colors: [FitColors.accent40, FitColors.background],
             ),
-            border: Border.all(color: const Color(0x44E06B85)),
+            border: Border.all(color: FitColors.accent27),
           ),
           child: Icon(icon, size: 94, color: FitColors.accent),
         ),

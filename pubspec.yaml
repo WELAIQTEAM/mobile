@@ -67,6 +67,7 @@ dependencies:
 
   # Media
   cached_network_image: ^3.4.1
+  flutter_cache_manager: ^3.4.6
   video_player: ^2.9.5
 
   # UI
@@ -114,8 +115,12 @@ flutter:
     - assets/workout/overview_header.png
     - assets/uikit/chevron_right.svg
     - assets/uikit/drag_handle.svg
+    - assets/uikit/icon_check.svg
+    - assets/uikit/icon_close.svg
+    - assets/uikit/icon_more.svg
     - assets/uikit/play.svg
-    # - assets/uikit/swap_vertical.svg
+    - assets/uikit/progress_fill.svg
+    - assets/uikit/swap_vertical.svg
 
 
   uses-material-design: true

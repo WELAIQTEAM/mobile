@@ -25,7 +25,7 @@ class _HomePageState extends State<HomePage> with ViewModelStateMixinAuto<HomeVi
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
     return Scaffold(
-      backgroundColor: const Color(0xFF040B0E),
+      backgroundColor: theme.background,
       body: SafeArea(
         child: stateObserver(
           builder: (context, state) => RefreshIndicator(

@@ -170,7 +170,7 @@ class _OnboardingPageState extends State<OnboardingPage>
   Widget _gender(String value, String label, OnboardingViewState state) {
     final selected = state.answers.gender == value;
     return Material(
-      color: selected ? const Color(0x332B1020) : FitColors.surfaceSoft,
+      color: selected ? FitColors.accent20 : FitColors.surfaceSoft,
       shape: RoundedRectangleBorder(
         side: BorderSide(color: selected ? FitColors.accent : FitColors.border),
         borderRadius: BorderRadius.circular(14),

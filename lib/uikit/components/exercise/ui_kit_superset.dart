@@ -4,7 +4,7 @@ import 'package:fitai/uikit/theme/ui_kit_colors.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
-// import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 @immutable
 class UiKitSupersetItemData {
@@ -26,16 +26,13 @@ class UiKitSuperset extends StatelessWidget {
     super.key,
     required this.label,
     required this.items,
-    // this.onSwap,
-    // this.swapSemanticsLabel,
+    this.onSwap,
     this.handleBuilder,
   });
 
   final String label;
   final List<UiKitSupersetItemData> items;
-  // Restore the swap action when changing item order is supported.
-  // final VoidCallback? onSwap;
-  // final String? swapSemanticsLabel;
+  final VoidCallback? onSwap;
   final Widget Function(BuildContext context, Widget handle)? handleBuilder;
 
   @override
@@ -73,29 +70,30 @@ class UiKitSuperset extends StatelessWidget {
                               height: 8,
                               child: Align(
                                 alignment: Alignment.centerLeft,
-                                // child: i == 1
-                                //     ? OverflowBox(
-                                //         minHeight: 20,
-                                //         maxHeight: 20,
-                                //         minWidth: 20,
-                                //         maxWidth: 20,
-                                //         child: Semantics(
-                                //           button: onSwap != null,
-                                //           label: swapSemanticsLabel,
-                                //           child: GestureDetector(
-                                //             onTap: onSwap,
-                                //             behavior: HitTestBehavior.opaque,
-                                //             child: SvgPicture.asset(
-                                //               'assets/uikit/swap_vertical.svg',
-                                //               colorFilter: ColorFilter.mode(
-                                //                 theme.textSecondary,
-                                //                 BlendMode.srcIn,
-                                //               ),
-                                //             ),
-                                //           ),
-                                //         ),
-                                //       )
-                                //     : null,
+                                child: i == 1
+                                    ? OverflowBox(
+                                        minHeight: 20,
+                                        maxHeight: 20,
+                                        minWidth: 20,
+                                        maxWidth: 20,
+                                        child: Semantics(
+                                          button: onSwap != null,
+                                          label: 'Поменять упражнения местами',
+                                          child: GestureDetector(
+                                            onTap: onSwap,
+                                            behavior: HitTestBehavior.opaque,
+                                            child: SvgPicture.asset(
+                                              'assets/uikit/swap_vertical.svg',
+                                              colorFilter: ColorFilter.mode(
+                                                theme.textSecondary,
+                                                BlendMode.srcIn,
+                                              ),
+                                              excludeFromSemantics: true,
+                                            ),
+                                          ),
+                                        ),
+                                      )
+                                    : null,
                               ),
                             ),
                           Padding(

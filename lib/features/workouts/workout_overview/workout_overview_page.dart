@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:fitai/core/presentation/fit_theme.dart';
 import 'package:fitai/core/presentation/fit_shimmer.dart';
 import 'package:fitai/features/workouts/presentation/exercise_video.dart';
@@ -19,6 +20,7 @@ import 'package:fitai/uikit/components/exercise/ui_kit_superset.dart';
 import 'package:fitai/uikit/components/progress/ui_kit_segmented_progress.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 class WorkoutOverviewPage extends StatefulWidget with HasInitialParams {
   const WorkoutOverviewPage({super.key, required this.initialParams});
@@ -42,22 +44,26 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
         final theme = UiKitTheme.of(context);
         final muscleImages = workout == null ? <ImageProvider>[] : workoutMuscleImages(workout);
         return Scaffold(
-          backgroundColor: const Color(0xFF040B0E),
+          backgroundColor: theme.background,
           extendBodyBehindAppBar: true,
           appBar: AppBar(
+            toolbarHeight: 48,
             backgroundColor: Colors.transparent,
             surfaceTintColor: Colors.transparent,
             elevation: 0,
             scrolledUnderElevation: 0,
             leading: IconButton(
               onPressed: viewModel.navigateBack,
-              icon: Icon(Icons.chevron_left, color: theme.textSecondary),
+              icon: SvgPicture.asset(
+                'assets/uikit/chevron_right.svg',
+                colorFilter: ColorFilter.mode(theme.textSecondary, BlendMode.srcIn),
+              ),
             ),
           ),
           bottomNavigationBar: state.isLoading
               ? const SafeArea(
                   minimum: EdgeInsets.fromLTRB(16, 12, 16, 16),
-                  child: FitShimmer(child: FitShimmerBlock(height: 52, radius: 12)),
+                  child: FitShimmer(child: FitShimmerBlock(height: 48, radius: 20)),
                 )
               : workout == null
               ? null
@@ -108,7 +114,7 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               _OverviewProgress(workout: workout),
-                              const SizedBox(height: 28),
+                              const SizedBox(height: 36),
                               Text(
                                 'Упражнения',
                                 style: theme.text.s20.w700.primary,
@@ -121,15 +127,15 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
                           ),
                         ),
                         if (muscleImages.isNotEmpty) ...[
-                          const SizedBox(height: 24),
+                          SizedBox(height: workout.notes?.isNotEmpty == true ? 8 : 24),
                           UiKitImageStrip(
                             images: muscleImages,
-                            height: 60,
+                            height: 56,
                             padding: const EdgeInsets.symmetric(horizontal: 16),
                           ),
                         ],
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 28, 16, 24),
+                          padding: const EdgeInsets.only(left: 16, top: 32, right: 16, bottom: 24),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -173,7 +179,6 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
                     borderRadius: BorderRadius.circular(18),
                     child: ExerciseVideo(
                       videoUrl: item.exercise.videoUrl,
-                      imageUrl: item.exercise.imageUrl,
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -257,7 +262,7 @@ class _OverviewLoading extends StatelessWidget {
   Widget build(BuildContext context) => FitShimmer(
     child: ListView(
       physics: const NeverScrollableScrollPhysics(),
-      padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 54, 16, 24),
+      padding: EdgeInsets.only(left: 16, top: MediaQuery.viewPaddingOf(context).top + 60, right: 16, bottom: 24),
       children: [
         const FitShimmerBlock(width: double.infinity, height: 36),
         const SizedBox(height: 8),
@@ -308,12 +313,12 @@ class _OverviewHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
     return SizedBox(
-      height: MediaQuery.paddingOf(context).top + 214,
+      height: MediaQuery.viewPaddingOf(context).top + 214,
       child: Stack(
         fit: StackFit.expand,
         children: [
           Positioned(
-            top: MediaQuery.paddingOf(context).top + 17,
+            top: MediaQuery.viewPaddingOf(context).top + 17,
             left: 0,
             right: 0,
             height: 197,
@@ -325,11 +330,11 @@ class _OverviewHeader extends StatelessWidget {
             bottom: 0,
             height: 16,
             child: Container(
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [Colors.transparent, Color(0xFF040B0E)],
+                  colors: [Colors.transparent, theme.background],
                 ),
               ),
             ),
@@ -337,7 +342,7 @@ class _OverviewHeader extends StatelessWidget {
           Positioned(
             left: 16,
             right: 16,
-            top: MediaQuery.paddingOf(context).top + 54,
+            top: MediaQuery.viewPaddingOf(context).top + 60,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -513,7 +518,7 @@ class _ExerciseSetRow extends StatelessWidget {
 
 ImageProvider? _exerciseImage(WorkoutExercise item) {
   final url = item.exercise.imageUrl;
-  return url == null || url.isEmpty ? null : NetworkImage(url);
+  return url == null || url.isEmpty ? null : CachedNetworkImageProvider(url);
 }
 
 String _exerciseLabel(int count) {

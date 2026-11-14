@@ -2,6 +2,7 @@ import 'package:fitai/uikit/theme/ui_kit_colors.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 @immutable
 class UiKitProgressSegment {
@@ -41,25 +42,16 @@ class UiKitSegmentedProgress extends StatelessWidget {
           children: [
             Text.rich(
               TextSpan(
-                style: theme.text.s14.w600.primary,
+                style: theme.text.s12.w600.primary,
                 children: [
                   TextSpan(text: timeLabel),
-                  WidgetSpan(
-                    alignment: PlaceholderAlignment.middle,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: SizedBox.square(
-                        dimension: 4,
-                        child: ColoredBox(color: theme.textPrimary),
-                      ),
-                    ),
-                  ),
+                  const TextSpan(text: ' • '),
                   TextSpan(text: '$totalPercent%'),
                 ],
               ),
             ),
             if (segments.isNotEmpty) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: 4),
               LayoutBuilder(
                 builder: (context, constraints) {
                   final totalWeight = segments.fold<double>(
@@ -80,11 +72,15 @@ class UiKitSegmentedProgress extends StatelessWidget {
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(100),
                             child: ColoredBox(
-                              color: theme.surface,
-                              child: FractionallySizedBox(
-                                alignment: Alignment.centerLeft,
-                                widthFactor: segments[i].percent / 100,
-                                child: ColoredBox(color: theme.accent),
+                              color: theme.overlayBright,
+                              child: ClipRect(
+                                clipper: _ProgressClipper(segments[i].percent / 100),
+                                child: SvgPicture.asset(
+                                  'assets/uikit/progress_fill.svg',
+                                  fit: BoxFit.fill,
+                                  width: available * segments[i].weight / totalWeight,
+                                  height: 8,
+                                ),
                               ),
                             ),
                           ),
@@ -100,6 +96,18 @@ class UiKitSegmentedProgress extends StatelessWidget {
       ),
     );
   }
+}
+
+class _ProgressClipper extends CustomClipper<Rect> {
+  const _ProgressClipper(this.fraction);
+
+  final double fraction;
+
+  @override
+  Rect getClip(Size size) => Rect.fromLTWH(0, 0, size.width * fraction, size.height);
+
+  @override
+  bool shouldReclip(_ProgressClipper oldClipper) => fraction != oldClipper.fraction;
 }
 
 @Preview(name: 'Segmented progress')

@@ -41,6 +41,7 @@ import 'package:fitai/features/workouts/domain/use_cases/get_workout_completion_
 import 'package:fitai/core/dependency_injection/get_it.dart';
 import 'package:fitai/core/watch_sync/watch_sync.dart';
 import 'package:fitai/features/workouts/data/dio_exercise_repository.dart';
+import 'package:fitai/features/workouts/data/exercise_video_cache.dart';
 import 'package:fitai/features/workouts/data/dio_workout_repository.dart';
 import 'package:fitai/features/workouts/data/url_launcher_exercise_video_repository.dart';
 import 'package:fitai/features/workouts/domain/repositories/exercise_repository.dart';
@@ -59,6 +60,9 @@ import 'package:fitai/features/workouts/workout/workout_presentation_view_state.
 import 'package:fitai/features/workouts/workout/workout_view_model.dart';
 
 void configureDependencies() {
+  if (!getIt.isRegistered<ExerciseVideoCache>()) {
+    getIt.registerLazySingleton<ExerciseVideoCache>(ExerciseVideoCache.new);
+  }
   if (!getIt.isRegistered<ActivateWorkoutSetUseCase>()) {
     getIt.registerFactory<ActivateWorkoutSetUseCase>(() => ActivateWorkoutSetUseCase(getIt()));
   }
@@ -264,6 +268,7 @@ void configureDependencies() {
     ..registerFactoryParam<WorkoutViewModel, WorkoutInitialParams, dynamic>(
       (params, _) => WorkoutViewModel(
         getIt(param1: params),
+        getIt(),
         getIt(),
         getIt(),
         getIt(),

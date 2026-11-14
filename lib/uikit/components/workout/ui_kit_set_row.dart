@@ -1,3 +1,7 @@
+import 'dart:math' as math;
+
+import 'package:fitai/uikit/components/button/ui_kit_button.dart';
+import 'package:fitai/uikit/components/button/ui_kit_icon_button.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
@@ -8,6 +12,7 @@ class UiKitSetRow extends StatelessWidget {
     required this.number,
     required this.repetitions,
     required this.weight,
+    required this.target,
     required this.isActive,
     required this.isDone,
     required this.onRepetitionsChanged,
@@ -19,6 +24,7 @@ class UiKitSetRow extends StatelessWidget {
   final int number;
   final int repetitions;
   final int weight;
+  final String target;
   final bool isActive;
   final bool isDone;
   final bool isBusy;
@@ -30,90 +36,138 @@ class UiKitSetRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
     final enabled = isActive && !isBusy;
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 289),
-      child: Row(
-      children: [
-        Expanded(
-          flex: 75,
-          child: Padding(
-            padding: const EdgeInsets.only(left: 19),
-            child: Text('$number', style: theme.text.s16.w400.secondary),
-          ),
-        ),
-        Expanded(
-          flex: 94,
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: _SetNumberField(
-              value: repetitions,
-              enabled: enabled,
-              label: 'Повторения подхода $number',
-              onChanged: onRepetitionsChanged,
-            ),
-          ),
-        ),
-        Expanded(
-          flex: 88,
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: _SetNumberField(
-              value: weight,
-              enabled: enabled,
-              label: 'Вес подхода $number',
-              onChanged: onWeightChanged,
-            ),
-          ),
-        ),
-        SizedBox.square(
-          dimension: 32,
-          child: Opacity(
-            opacity: !isDone && (!isActive || isBusy) ? 0.4 : 1,
-            child: CustomPaint(
-              foregroundPainter: isDone || isActive ? null : _DashedOutline(theme.textSecondary),
-              child: Material(
-                color: isDone ? theme.accent : isActive ? theme.textPrimary : Colors.transparent,
-                borderRadius: BorderRadius.circular(8),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(8),
-                  onTap: enabled ? onComplete : null,
-                  child: Icon(
-                    Icons.check,
-                    size: 24,
-                    color: isDone || isActive ? theme.textOnAccent : theme.textSecondary,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
+    return _SetColumns(
+      height: 28,
+      number: Text('$number', textAlign: TextAlign.center, style: theme.text.s14.w400.primary),
+      target: Text(
+        target,
+        textAlign: TextAlign.center,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: theme.text.s14.w400.primary,
+      ),
+      weight: _SetNumberField(
+        value: weight,
+        enabled: enabled,
+        label: 'Вес подхода $number',
+        onChanged: onWeightChanged,
+      ),
+      repetitions: _SetNumberField(
+        value: repetitions,
+        enabled: enabled,
+        label: 'Повторения подхода $number',
+        onChanged: onRepetitionsChanged,
+      ),
+      action: UiKitIconButton(
+        iconAsset: 'assets/uikit/icon_check.svg',
+        label: 'Записать подход $number',
+        onPressed: enabled ? onComplete : null,
+        variant: UiKitIconButtonVariant.square,
+        isSelected: isDone,
       ),
     );
   }
 }
 
-class _DashedOutline extends CustomPainter {
-  const _DashedOutline(this.color);
-
-  final Color color;
+class UiKitSetRowHeader extends StatelessWidget {
+  const UiKitSetRowHeader({super.key});
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
-    final path = Path()..addRRect(RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(8)));
-    for (final metric in path.computeMetrics()) {
-      for (var start = 0.0; start < metric.length; start += 4) {
-        canvas.drawPath(metric.extractPath(start, (start + 2).clamp(0.0, metric.length)), paint);
-      }
-    }
+  Widget build(BuildContext context) {
+    final style = UiKitTheme.of(context).text.s12.w400.secondary;
+    return _SetColumns(
+      height: 16,
+      number: OverflowBox(
+        alignment: Alignment.centerLeft,
+        maxWidth: 50,
+        child: Text('Подход', style: style, softWrap: false),
+      ),
+      target: Text('Цель', style: style, textAlign: TextAlign.center),
+      weight: Text('Вес, кг', style: style, textAlign: TextAlign.center),
+      repetitions: Text('Повтор', style: style, textAlign: TextAlign.center),
+      action: const SizedBox.shrink(),
+    );
   }
+}
+
+class UiKitSetAddButton extends StatelessWidget {
+  const UiKitSetAddButton({super.key, this.onPressed});
+
+  final VoidCallback? onPressed;
 
   @override
-  bool shouldRepaint(covariant _DashedOutline oldDelegate) => color != oldDelegate.color;
+  Widget build(BuildContext context) => _SetColumns(
+    height: 28,
+    number: const SizedBox.shrink(),
+    target: const SizedBox.shrink(),
+    weight: const SizedBox.shrink(),
+    repetitions: const SizedBox.shrink(),
+    action: const SizedBox.shrink(),
+    trailing: UiKitButton(
+      label: 'Добавить подход',
+      onPressed: onPressed ?? () {},
+      size: UiKitButtonSize.extraSmall,
+      variant: UiKitButtonVariant.secondary,
+    ),
+  );
+}
+
+class _SetColumns extends StatelessWidget {
+  const _SetColumns({
+    required this.height,
+    required this.number,
+    required this.target,
+    required this.weight,
+    required this.repetitions,
+    required this.action,
+    this.trailing,
+  });
+
+  final double height;
+  final Widget number;
+  final Widget target;
+  final Widget weight;
+  final Widget repetitions;
+  final Widget action;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final availableWidth = constraints.hasBoundedWidth
+          ? constraints.maxWidth
+          : MediaQuery.sizeOf(context).width;
+      final width = math.max(availableWidth, 290.0);
+      final fieldWidth = math.max(72.0, (width - 96) * 72 / 255);
+      return SizedBox(
+        height: height,
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          physics: width == availableWidth ? const NeverScrollableScrollPhysics() : null,
+          child: SizedBox(
+            width: width,
+            child: Row(
+              children: [
+                SizedBox(width: 20, child: number),
+                const SizedBox(width: 12),
+                Expanded(child: target),
+                const SizedBox(width: 12),
+                if (trailing != null)
+                  SizedBox(width: fieldWidth * 2 + 52, child: trailing)
+                else ...[
+                  SizedBox(width: fieldWidth, child: weight),
+                  const SizedBox(width: 12),
+                  SizedBox(width: fieldWidth, child: repetitions),
+                  const SizedBox(width: 12),
+                  SizedBox(width: 28, child: action),
+                ],
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+  );
 }
 
 class _SetNumberField extends StatelessWidget {
@@ -127,37 +181,35 @@ class _SetNumberField extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
     return SizedBox(
-      width: 64,
-      height: 32,
-      child: TextFormField(
-        key: ValueKey('$label-$enabled'),
-        initialValue: '$value',
-        enabled: enabled,
-        keyboardType: TextInputType.number,
-        textAlign: TextAlign.center,
-        style: theme.text.s16.w400.secondary,
-        scrollPadding: const EdgeInsets.only(bottom: 100),
-        decoration: InputDecoration(
-          isDense: true,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-          filled: true,
-          fillColor: theme.overlayBright,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: BorderSide(color: theme.accent),
+      height: 28,
+      child: Semantics(
+        label: label,
+        child: TextFormField(
+          key: ValueKey('$label-$enabled'),
+          initialValue: '$value',
+          enabled: enabled,
+          keyboardType: TextInputType.number,
+          textAlign: TextAlign.center,
+          style: enabled ? theme.text.s12.w400.primary : theme.text.s12.w400.secondary,
+          scrollPadding: const EdgeInsets.only(bottom: 100),
+          decoration: InputDecoration(
+            isDense: true,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+            filled: true,
+            fillColor: theme.surface,
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
+            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: BorderSide(color: theme.accent),
+            ),
+            disabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
           ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: BorderSide(color: theme.accent),
-          ),
-          disabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
-          semanticCounterText: label,
+          onChanged: (text) {
+            final number = int.tryParse(text);
+            if (number != null) onChanged(number);
+          },
         ),
-        onChanged: (text) {
-          final number = int.tryParse(text);
-          if (number != null) onChanged(number);
-        },
       ),
     );
   }
@@ -172,12 +224,15 @@ Widget uiKitSetRowPreview() => Builder(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          const UiKitSetRowHeader(),
+          const SizedBox(height: 4),
           for (var index = 0; index < 3; index++) ...[
             if (index > 0) const SizedBox(height: 8),
             UiKitSetRow(
               number: index + 1,
               repetitions: 12,
               weight: 20,
+              target: '20 кг × 12',
               isActive: index == 1,
               isDone: index == 0,
               onRepetitionsChanged: (_) {},
@@ -185,6 +240,8 @@ Widget uiKitSetRowPreview() => Builder(
               onComplete: () {},
             ),
           ],
+          const SizedBox(height: 8),
+          const UiKitSetAddButton(),
         ],
       ),
     ),

@@ -11,6 +11,7 @@ import 'package:fitai/features/workouts/workout/workout_initial_params.dart';
 import 'package:fitai/features/workouts/workout/workout_presentation_view_state.dart';
 import 'package:fitai/features/workouts/workout/workout_view_model.dart';
 import 'package:fitai/uikit/components/button/ui_kit_button.dart';
+import 'package:fitai/uikit/components/button/ui_kit_icon_button.dart';
 import 'package:fitai/uikit/components/progress/ui_kit_segmented_progress.dart';
 import 'package:fitai/uikit/components/workout/ui_kit_set_row.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
@@ -75,24 +76,29 @@ class _WorkoutPageState extends State<WorkoutPage>
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
-      leading: stateObserver(
-        builder: (context, state) => _WorkoutExitMenu(
-          enabled: !state.isBusy,
-          onOpened: viewModel.openExitMenu,
-          onCanceled: viewModel.dismissExitMenu,
-          onFinish: viewModel.finishFromMenu,
-          onDetails: viewModel.returnToWorkoutDetails,
-        ),
-      ),
+      automaticallyImplyLeading: false,
       actions: [
+        UiKitButton(
+          label: 'Все упражнения',
+          onPressed: viewModel.openExerciseList,
+          size: UiKitButtonSize.extraSmall,
+          width: UiKitButtonWidth.content,
+          variant: UiKitButtonVariant.secondary,
+        ),
+        const SizedBox(width: 12),
         Padding(
           padding: const EdgeInsets.only(right: 16),
-          child: UiKitButton(
-            label: 'Все упражнения',
-            onPressed: viewModel.openExerciseList,
-            size: UiKitButtonSize.compact,
-            width: UiKitButtonWidth.content,
-            variant: UiKitButtonVariant.secondary,
+          child: SizedBox.square(
+            dimension: 32,
+            child: stateObserver(
+              builder: (context, state) => _WorkoutExitMenu(
+                enabled: !state.isBusy,
+                onOpened: viewModel.openExitMenu,
+                onCanceled: viewModel.dismissExitMenu,
+                onFinish: viewModel.finishFromMenu,
+                onDetails: viewModel.returnToWorkoutDetails,
+              ),
+            ),
           ),
         ),
       ],
@@ -103,7 +109,7 @@ class _WorkoutPageState extends State<WorkoutPage>
         final resting = state.phase == WorkoutPhase.rest;
         return LayoutBuilder(
           builder: (context, constraints) {
-            final expanded = constraints.maxHeight * .5;
+            final expanded = 380.0.clamp(0.0, constraints.maxHeight);
             final collapsed = 184.0.clamp(0.0, expanded);
             return Stack(
               fit: StackFit.expand,
@@ -114,22 +120,39 @@ class _WorkoutPageState extends State<WorkoutPage>
                     if (velocity.abs() < 200) return;
                     viewModel.selectExercise(state.exerciseIndex + (velocity < 0 ? 1 : -1));
                   },
-                  child: ExerciseVideo(
-                    videoUrl: state.exerciseVideoUrl,
-                    imageUrl: state.exerciseImageUrl,
-                    autoplay: true,
-                    isPlaying: !resting,
-                    background: true,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      for (var index = state.exerciseIndex - 1; index <= state.exerciseIndex + 1; index++)
+                        if (index >= 0 && index < state.exercises.length)
+                          Positioned.fill(
+                            key: ValueKey(index),
+                            child: Offstage(
+                              offstage: index != state.exerciseIndex,
+                              child: ExerciseVideo(
+                                videoUrl: state.exercises[index].exercise.videoUrl,
+                                autoplay: true,
+                                isActive: index == state.exerciseIndex,
+                                isPlaying: index == state.exerciseIndex && !resting,
+                                background: true,
+                              ),
+                            ),
+                          ),
+                    ],
                   ),
                 ),
-                const IgnorePointer(
+                IgnorePointer(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [Color(0xBB0C0C10), Color(0x000C0C10), Color(0x660C0C10)],
-                        stops: [0, .45, 1],
+                        colors: [
+                          theme.background.withValues(alpha: 0.73),
+                          theme.background.withValues(alpha: 0),
+                          theme.background.withValues(alpha: 0.4),
+                        ],
+                        stops: const [0, .45, 1],
                       ),
                     ),
                   ),
@@ -138,7 +161,7 @@ class _WorkoutPageState extends State<WorkoutPage>
                   Positioned.fill(
                     bottom: collapsed,
                     child: ColoredBox(
-                      color: const Color(0xB50C0C10),
+                      color: theme.background.withValues(alpha: 0.71),
                       child: Center(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
@@ -171,30 +194,39 @@ class _WorkoutPageState extends State<WorkoutPage>
                 ),
                 Align(
                   alignment: Alignment.bottomCenter,
-                  child: GestureDetector(
-                    onVerticalDragStart: (_) => setState(() => _sheetHeight = state.isCollapsed ? collapsed : expanded),
-                    onVerticalDragUpdate: (details) => setState(
-                      () => _sheetHeight = ((_sheetHeight ?? collapsed) - details.delta.dy).clamp(collapsed, expanded),
-                    ),
-                    onVerticalDragEnd: (details) {
-                      final open = (details.primaryVelocity ?? 0).abs() > 200
-                          ? (details.primaryVelocity ?? 0) < 0
-                          : (_sheetHeight ?? collapsed) > (collapsed + expanded) / 2;
-                      setState(() => _sheetHeight = null);
-                      if (open) {
-                        viewModel.expandSheet();
-                      } else {
-                        viewModel.collapseSheet();
-                      }
-                    },
-                    child: AnimatedContainer(
-                      duration: _sheetHeight == null ? const Duration(milliseconds: 220) : Duration.zero,
-                      constraints: BoxConstraints(
-                        minHeight: state.isCollapsed && _sheetHeight == null ? collapsed : 0,
-                        maxHeight: _sheetHeight ?? (state.isCollapsed ? collapsed : expanded),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: GestureDetector(
+                      onVerticalDragStart: (_) => setState(() => _sheetHeight = state.isCollapsed ? collapsed : expanded),
+                      onVerticalDragUpdate: (details) => setState(
+                        () => _sheetHeight = ((_sheetHeight ?? collapsed) - details.delta.dy).clamp(collapsed, expanded),
                       ),
-                      decoration: BoxDecoration(color: theme.surface),
-                      child: ClipRect(child: _journal(state)),
+                      onVerticalDragEnd: (details) {
+                        final open = (details.primaryVelocity ?? 0).abs() > 200
+                            ? (details.primaryVelocity ?? 0) < 0
+                            : (_sheetHeight ?? collapsed) > (collapsed + expanded) / 2;
+                        setState(() => _sheetHeight = null);
+                        if (open) {
+                          viewModel.expandSheet();
+                        } else {
+                          viewModel.collapseSheet();
+                        }
+                      },
+                      child: AnimatedContainer(
+                        duration: _sheetHeight == null ? const Duration(milliseconds: 220) : Duration.zero,
+                        constraints: BoxConstraints(
+                          minHeight: state.isCollapsed && _sheetHeight == null ? collapsed : 0,
+                          maxHeight: _sheetHeight ?? (state.isCollapsed ? collapsed : expanded),
+                        ),
+                        decoration: BoxDecoration(
+                          color: theme.sheetSurface,
+                          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                          child: _journal(state),
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -244,10 +276,10 @@ class _WorkoutPageState extends State<WorkoutPage>
 
   Widget _handle() => Center(
     child: Container(
-      margin: const EdgeInsets.fromLTRB(0, 8, 0, 26),
-      width: 28,
-      height: 2,
-      decoration: BoxDecoration(color: UiKitTheme.of(context).textSecondary, borderRadius: BorderRadius.circular(4)),
+      margin: const EdgeInsets.only(top: 8, bottom: 15),
+      width: 32,
+      height: 3,
+      decoration: BoxDecoration(color: UiKitTheme.of(context).dragHandle, borderRadius: BorderRadius.circular(100)),
     ),
   );
 
@@ -255,6 +287,14 @@ class _WorkoutPageState extends State<WorkoutPage>
     final theme = UiKitTheme.of(context);
     final exercise = state.exercises.isEmpty ? null : state.exercises[state.exerciseIndex];
     final sets = exercise?.planned.workingSets ?? [];
+    final firstSet = sets.firstOrNull;
+    final weight = firstSet?.targetWeightKg;
+    final reps = firstSet?.minReps ?? firstSet?.maxReps;
+    final summary = weight != null
+        ? '${sets.length} × $weight кг'
+        : reps != null
+        ? '${sets.length} × $reps повторений'
+        : null;
     return SingleChildScrollView(
       physics: state.isCollapsed ? const NeverScrollableScrollPhysics() : null,
       padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 20),
@@ -267,35 +307,26 @@ class _WorkoutPageState extends State<WorkoutPage>
             child: _handle(),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(state.exerciseName, style: theme.text.s24.w700.primary),
-                const SizedBox(height: 4),
-                Text(
-                  '${state.totalSets} подхода · ${state.targetMinReps}–${state.targetMaxReps} повторений',
-                  style: theme.text.s16.w400.secondary,
-                ),
+                Text(state.exerciseName, style: theme.text.s24Line32.w700.primary),
+                if (summary != null) ...[
+                  const SizedBox(height: 4),
+                  Text(summary, style: theme.text.s14.w400.secondary),
+                ],
                 const SizedBox(height: 20),
                 Text('Журнал выполнения', style: theme.text.s16.w700.primary),
                 const SizedBox(height: 10),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 289),
-                  child: Row(
-                    children: [
-                      Expanded(flex: 75, child: Text('Подход', style: theme.text.s12.w400.secondary)),
-                      Expanded(flex: 94, child: Text('Повтор', style: theme.text.s12.w400.secondary)),
-                      Expanded(flex: 88, child: Text('Вес', style: theme.text.s12.w400.secondary)),
-                      const SizedBox(width: 32),
-                    ],
-                  ),
-                ),
+                const UiKitSetRowHeader(),
                 const SizedBox(height: 4),
                 for (var i = 0; i < (sets.isEmpty ? state.totalSets : sets.length); i++) ...[
                   if (i > 0) const SizedBox(height: 8),
                   _setRow(state, i),
                 ],
+                const SizedBox(height: 8),
+                const UiKitSetAddButton(),
               ],
             ),
           ),
@@ -311,11 +342,22 @@ class _WorkoutPageState extends State<WorkoutPage>
     final active = index == state.setNumber - 1 && !done && state.phase == WorkoutPhase.set;
     final sets = state.exercises.isEmpty ? null : state.exercises[state.exerciseIndex].planned.workingSets;
     final planned = sets != null && index < sets.length ? sets[index] : null;
+    final plannedWeight = planned?.targetWeightKg;
+    final minReps = planned?.minReps;
+    final maxReps = planned?.maxReps;
+    final targetReps = minReps != null && maxReps != null && minReps != maxReps
+        ? '$minReps–$maxReps'
+        : '${minReps ?? maxReps ?? ''}';
+    final target = [
+      if (plannedWeight != null) '$plannedWeight кг',
+      if (targetReps.isNotEmpty) targetReps,
+    ].join(' × ');
     return UiKitSetRow(
       key: ValueKey('${state.exerciseIndex}:$index'),
       number: index + 1,
       repetitions: active ? state.repetitions : recorded?.repetitions ?? planned?.minReps ?? 0,
       weight: active ? state.weightKg : recorded?.weightKg?.round() ?? planned?.targetWeightKg?.round() ?? 0,
+      target: target.isEmpty ? '—' : target,
       isActive: active,
       isDone: done,
       isBusy: state.isBusy,
@@ -439,11 +481,11 @@ class _WorkoutExitMenuState extends State<_WorkoutExitMenu> with SingleTickerPro
               child: CompositedTransformFollower(
                 link: _link,
                 showWhenUnlinked: false,
-                targetAnchor: Alignment.bottomLeft,
-                followerAnchor: Alignment.topLeft,
-                offset: const Offset(8, 4),
+                targetAnchor: Alignment.bottomRight,
+                followerAnchor: Alignment.topRight,
+                offset: const Offset(0, 4),
                 child: Align(
-                  alignment: Alignment.topLeft,
+                  alignment: Alignment.topRight,
                   child: AnimatedBuilder(
                     animation: _animation,
                     builder: (context, child) {
@@ -452,7 +494,7 @@ class _WorkoutExitMenuState extends State<_WorkoutExitMenu> with SingleTickerPro
                         opacity: value,
                         child: Transform.scale(
                           scale: 0.94 + value * 0.06,
-                          alignment: Alignment.topLeft,
+                          alignment: Alignment.topRight,
                           child: child,
                         ),
                       );
@@ -501,12 +543,15 @@ class _WorkoutExitMenuState extends State<_WorkoutExitMenu> with SingleTickerPro
             ),
           ],
         ),
-        child: CompositedTransformTarget(
-          link: _link,
-          child: IconButton(
-            onPressed: widget.enabled ? _open : null,
-            tooltip: 'Действия с тренировкой',
-            icon: const Icon(Icons.close),
+        child: Center(
+          child: CompositedTransformTarget(
+            link: _link,
+            child: UiKitIconButton(
+              iconAsset: 'assets/uikit/icon_close.svg',
+              label: 'Действия с тренировкой',
+              onPressed: widget.enabled ? _open : null,
+              variant: UiKitIconButtonVariant.circle,
+            ),
           ),
         ),
       ),

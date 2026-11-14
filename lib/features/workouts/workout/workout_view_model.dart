@@ -4,6 +4,7 @@ import 'package:fitai/core/presentation/app_cubit.dart';
 import 'package:fitai/core/presentation/displayable_error.dart';
 import 'package:fitai/core/utils/either_extensions.dart';
 import 'package:fitai/core/utils/future_result.dart';
+import 'package:fitai/features/workouts/data/exercise_video_cache.dart';
 import 'package:fitai/features/workouts/domain/model/workout_failure.dart';
 import 'package:fitai/features/workouts/domain/model/workout_progress.dart';
 import 'package:fitai/features/workouts/domain/use_cases/activate_workout_set_use_case.dart';
@@ -34,6 +35,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     this._changeRepetitions,
     this._restoreProgress,
     this._activateWorkoutSet,
+    this._videoCache,
   );
 
   final WorkoutNavigator _navigator;
@@ -47,6 +49,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
   final ChangeWorkoutSetRepetitionsUseCase _changeRepetitions;
   final RestoreWorkoutProgressUseCase _restoreProgress;
   final ActivateWorkoutSetUseCase _activateWorkoutSet;
+  final ExerciseVideoCache _videoCache;
   Timer? _ticker;
   bool _canFinishAfterRestore = false;
   bool _isExitMenuOpen = false;
@@ -68,6 +71,8 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     if (_current.params.workoutId.isNotEmpty) {
       _setOperationPending();
       unawaited(_initialize());
+    } else {
+      _prefetchNextVideo();
     }
   }
 
@@ -93,6 +98,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     } finally {
       _finishOperation();
     }
+    if (!isClosed) _prefetchNextVideo();
     if (finishAfterRestore && !isClosed) await _finishWorkout();
   }
 
@@ -302,6 +308,32 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
         isExerciseListOpen: false,
       ),
     );
+    _prefetchNextVideo();
+  }
+
+  void _prefetchNextVideo() {
+    final exercises = _current.params.exercises;
+    final current = _current.exerciseIndex;
+    int? nextIndex;
+    if (_current.workout != null) {
+      for (var offset = 1; offset < exercises.length; offset++) {
+        final index = (current + offset) % exercises.length;
+        if (_resumeExercise(index) != null) {
+          nextIndex = index;
+          break;
+        }
+      }
+    } else {
+      nextIndex = _resolveNextExercise.execute(exercises: exercises, currentExerciseIndex: current)?.exerciseIndex;
+    }
+    final url = nextIndex == null ? null : exercises[nextIndex].exercise.videoUrl;
+    final uri = Uri.tryParse(url ?? '');
+    _videoCache.prefetch(
+      url != (exercises.isEmpty ? null : exercises[current].exercise.videoUrl) &&
+              uri != null && uri.hasAuthority && ['http', 'https'].contains(uri.scheme)
+          ? url
+          : null,
+    );
   }
 
   Future<void> _activateSafely() async {
@@ -377,6 +409,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
           );
       if (result.isFailure) return;
       if (result.getSuccess()?.workout == null) await _loadWorkout(showFailure: false);
+      if (!isClosed) _prefetchNextVideo();
       if (!isClosed) _showRest();
     } catch (_) {
       _showDraftError();
@@ -507,6 +540,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
         isCollapsed: false,
       ),
     );
+    _prefetchNextVideo();
   }
 
   Future<void> _finishWorkout({bool allowIncomplete = false}) async {
@@ -597,6 +631,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
   @override
   FutureOr<void> onClose() {
     _ticker?.cancel();
+    _videoCache.prefetch(null);
     return super.onClose();
   }
 }

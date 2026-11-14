@@ -12,8 +12,6 @@ enum WorkoutPhase { set, rest }
 abstract class WorkoutViewState {
   String get workoutTitle;
   String get exerciseName;
-  String? get exerciseImageUrl;
-  String? get exerciseVideoUrl;
   int get setNumber;
   int get totalSets;
   int get seconds;
@@ -111,10 +109,6 @@ class WorkoutPresentationViewState implements WorkoutViewState {
   @override
   String get exerciseName =>
       params.exercises.isEmpty ? 'Жим штанги лёжа' : params.exercises[exerciseIndex].exercise.name;
-  @override
-  String? get exerciseImageUrl => params.exercises.isEmpty ? null : params.exercises[exerciseIndex].exercise.imageUrl;
-  @override
-  String? get exerciseVideoUrl => params.exercises.isEmpty ? null : params.exercises[exerciseIndex].exercise.videoUrl;
   int get _setCount => params.exercises.isEmpty ? 4 : params.exercises[exerciseIndex].planned.workingSets.length;
   @override
   int get setNumber => setIndex + 1;
