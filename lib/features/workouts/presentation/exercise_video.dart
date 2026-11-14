@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:fitai/core/dependency_injection/get_it.dart';
 import 'package:fitai/core/utils/logging.dart';
 import 'package:fitai/features/workouts/data/exercise_video_cache.dart';
+import 'package:fitai/features/workouts/presentation/exercise_video_warmup.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
@@ -31,7 +32,6 @@ class ExerciseVideo extends StatefulWidget {
 class _ExerciseVideoState extends State<ExerciseVideo> {
   VideoPlayerController? _controller;
   bool _loading = false;
-  bool _showLoadingIndicator = false;
   bool _error = false;
   int _requestId = 0;
   File? _fallbackFile;
@@ -58,7 +58,6 @@ class _ExerciseVideoState extends State<ExerciseVideo> {
       _controller?.dispose();
       _controller = null;
       _loading = false;
-      _showLoadingIndicator = false;
       _error = false;
       if (widget.autoplay && widget.videoUrl?.isNotEmpty == true) {
         unawaited(_play());
@@ -89,16 +88,29 @@ class _ExerciseVideoState extends State<ExerciseVideo> {
     final requestId = ++_requestId;
     setState(() {
       _loading = true;
-      _showLoadingIndicator = false;
       _error = false;
     });
     final cache = getIt<ExerciseVideoCache>();
+    final pending = getIt<ExerciseVideoWarmup>().take(uri.toString());
+    if (pending != null) {
+      final warmed = await pending;
+      if (!mounted || requestId != _requestId) {
+        await warmed?.controller.dispose();
+        return;
+      }
+      if (warmed != null) {
+        debugLog('Видео: используется подготовленный плеер', 'ExerciseVideo');
+        _fallbackFile = warmed.fallbackFile;
+        if (warmed.usingNetwork && widget.isActive) cache.cacheCurrent(uri.toString());
+        await _startController(warmed.controller, requestId, usingNetwork: warmed.usingNetwork);
+        return;
+      }
+    }
     final cached = await cache.cached(uri.toString());
     if (!mounted || requestId != _requestId) return;
     final fresh = cached != null && cached.validTill.isAfter(DateTime.now());
     debugLog(fresh ? 'Видео: воспроизведение из кеша' : cached == null ? 'Видео: кеш отсутствует' : 'Видео: кеш устарел', 'ExerciseVideo');
     _fallbackFile = cached == null ? null : File(cached.file.path);
-    if (!fresh) setState(() => _showLoadingIndicator = true);
     if (!fresh && widget.isActive) cache.cacheCurrent(uri.toString());
     await _startController(
       fresh ? VideoPlayerController.file(_fallbackFile!) : VideoPlayerController.networkUrl(uri),
@@ -111,7 +123,7 @@ class _ExerciseVideoState extends State<ExerciseVideo> {
     _controller = controller;
     _usingNetwork = usingNetwork;
     try {
-      await controller.initialize();
+      if (!controller.value.isInitialized) await controller.initialize();
       if (!mounted || _controller != controller || requestId != _requestId) return;
       await controller.setLooping(true);
       if (!mounted || _controller != controller || requestId != _requestId) return;
@@ -136,7 +148,6 @@ class _ExerciseVideoState extends State<ExerciseVideo> {
     debugLog('Видео: переход на сохранённую копию', 'ExerciseVideo');
     setState(() {
       _loading = true;
-      _showLoadingIndicator = false;
     });
     previous.removeListener(_onVideoChanged);
     _controller = null;
@@ -173,7 +184,7 @@ class _ExerciseVideoState extends State<ExerciseVideo> {
     final controller = _controller;
     final initialized = controller?.value.isInitialized == true && !_error;
     if (widget.background) {
-      if (_loading && _showLoadingIndicator) return const _VideoLoading();
+      if (_loading) return const _VideoLoading();
       if (_error) {
         return ColoredBox(
           color: UiKitTheme.of(context).surface,
@@ -209,7 +220,7 @@ class _ExerciseVideoState extends State<ExerciseVideo> {
             VideoPlayer(controller!)
           else
             ColoredBox(color: UiKitTheme.of(context).surface),
-          if (_loading && _showLoadingIndicator)
+          if (_loading)
             const _VideoLoading()
           else if (_error)
             Center(

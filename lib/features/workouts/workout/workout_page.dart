@@ -2,11 +2,13 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
+import 'package:fitai/core/dependency_injection/get_it.dart';
 import 'package:fitai/core/presentation/fit_widgets.dart';
 import 'package:fitai/core/utils/mvp_extensions.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_execution.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
 import 'package:fitai/features/workouts/presentation/exercise_video.dart';
+import 'package:fitai/features/workouts/presentation/exercise_video_warmup.dart';
 import 'package:fitai/features/workouts/workout/workout_initial_params.dart';
 import 'package:fitai/features/workouts/workout/workout_presentation_view_state.dart';
 import 'package:fitai/features/workouts/workout/workout_view_model.dart';
@@ -29,6 +31,14 @@ class WorkoutPage extends StatefulWidget with HasInitialParams {
 class _WorkoutPageState extends State<WorkoutPage>
     with ViewModelStateMixinAuto<WorkoutViewState, WorkoutViewModel, WorkoutPage> {
   double? _sheetHeight;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) getIt<ExerciseVideoWarmup>().clear();
+    });
+  }
 
   String _time(int seconds) => '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
 
