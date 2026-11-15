@@ -23,6 +23,7 @@ Future<T?> showUiKitActionSheet<T>({
   context: context,
   backgroundColor: Colors.transparent,
   isScrollControlled: true,
+  waitForDismissal: true,
   builder: (context) => UiKitActionSheet<T>(
     header: header,
     actions: actions,

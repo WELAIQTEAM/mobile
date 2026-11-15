@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:fitai/core/presentation/fit_theme.dart';
 import 'package:fitai/core/presentation/fit_shimmer.dart';
+import 'package:fitai/features/workouts/presentation/superset_label.dart';
 import 'package:fitai/features/workouts/presentation/exercise_video.dart';
 import 'package:fitai/features/workouts/presentation/workout_muscle_images.dart';
 import 'package:fitai/core/utils/mvp_extensions.dart';
@@ -458,7 +459,7 @@ class _OverviewSuperset extends StatelessWidget {
     final counts = exercises.map((item) => item.planned.workingSets.length).toSet();
     final rounds = counts.length == 1 && counts.first > 0 ? counts.first : null;
     return UiKitSuperset(
-      label: rounds == null ? 'Суперсет $number' : 'Суперсет $number · $rounds ${_roundLabel(rounds)}',
+      label: rounds == null ? 'Суперсет $number' : 'Суперсет $number · $rounds ${supersetRoundLabel(rounds)}',
       handleBuilder: (context, handle) => const SizedBox.shrink(),
       items: [
         for (final item in exercises)
@@ -524,21 +525,6 @@ String _exerciseLabel(int count) {
       return 'упражнения';
     default:
       return 'упражнений';
-  }
-}
-
-String _roundLabel(int count) {
-  final lastTwo = count % 100;
-  if (lastTwo >= 11 && lastTwo <= 14) return 'кругов';
-  switch (count % 10) {
-    case 1:
-      return 'круг';
-    case 2:
-    case 3:
-    case 4:
-      return 'круга';
-    default:
-      return 'кругов';
   }
 }
 

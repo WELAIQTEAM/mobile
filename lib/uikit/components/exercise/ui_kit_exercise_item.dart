@@ -9,6 +9,7 @@ class UiKitExerciseItem extends StatelessWidget {
     required this.title,
     required this.subtitle,
     this.image,
+    this.imageSize = 60,
     this.onTap,
     this.titleStyle,
     this.subtitleStyle,
@@ -20,6 +21,7 @@ class UiKitExerciseItem extends StatelessWidget {
   final String title;
   final String subtitle;
   final ImageProvider? image;
+  final double imageSize;
   final VoidCallback? onTap;
   final TextStyle? titleStyle;
   final TextStyle? subtitleStyle;
@@ -33,7 +35,7 @@ class UiKitExerciseItem extends StatelessWidget {
     Widget fallback() => ColoredBox(
       color: UiKitTheme.of(context).surface,
       child: SizedBox.square(
-        dimension: 60,
+        dimension: imageSize,
         child: Icon(Icons.fitness_center, color: UiKitTheme.of(context).textSecondary),
       ),
     );
@@ -51,8 +53,8 @@ class UiKitExerciseItem extends StatelessWidget {
                   ? fallback()
                   : Image(
                       image: image!,
-                      width: 60,
-                      height: 60,
+                      width: imageSize,
+                      height: imageSize,
                       fit: BoxFit.cover,
                       errorBuilder: (_, _, _) => fallback(),
                     ),

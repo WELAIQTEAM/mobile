@@ -38,6 +38,11 @@ abstract final class WorkoutReorderRoute {
   static const name = 'workout-reorder';
 }
 
+abstract final class WorkoutReplaceExerciseRoute {
+  static const path = '/workout/replace-exercise';
+  static const name = 'workout-replace-exercise';
+}
+
 abstract final class WorkoutRoute {
   static const path = '/workout/session';
   static const name = 'workout-session';

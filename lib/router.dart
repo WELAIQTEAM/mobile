@@ -7,6 +7,10 @@ import 'package:fitai/features/workouts/workout_journal_details/workout_journal_
 import 'package:fitai/features/workouts/workout_journal_details/workout_journal_details_page.dart';
 import 'package:fitai/features/workouts/workout_reorder/workout_reorder_initial_params.dart';
 import 'package:fitai/features/workouts/workout_reorder/workout_reorder_page.dart';
+import 'package:fitai/features/workouts/workout_replace_exercise/workout_replace_exercise_initial_params.dart';
+import 'package:fitai/features/workouts/workout_replace_exercise/workout_replace_exercise_page.dart';
+import 'package:fitai/features/workouts/domain/model/exercise.dart';
+import 'package:fitai/uikit/components/bottom_sheet/ui_kit_modal_bottom_sheet.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:fitai/core/navigation/app_routes.dart';
@@ -115,6 +119,14 @@ GoRouter createAppRouter() => GoRouter(
       name: WorkoutReorderRoute.name,
       builder: (context, state) => WorkoutReorderPage(
         initialParams: WorkoutReorderInitialParams.fromRouteExtra(state.extra),
+      ),
+    ),
+    GoRoute(
+      path: WorkoutReplaceExerciseRoute.path,
+      name: WorkoutReplaceExerciseRoute.name,
+      pageBuilder: (context, state) => UiKitModalBottomSheetPage<Exercise>(
+        key: state.pageKey,
+        child: WorkoutReplaceExercisePage(initialParams: WorkoutReplaceExerciseInitialParams.fromRouteExtra(state.extra)),
       ),
     ),
     GoRoute(

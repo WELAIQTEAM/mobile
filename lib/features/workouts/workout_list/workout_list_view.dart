@@ -2,6 +2,7 @@ import 'package:fitai/core/presentation/fit_widgets.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_execution.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
+import 'package:fitai/features/workouts/presentation/superset_label.dart';
 import 'package:fitai/features/workouts/workout/workout_presentation_view_state.dart';
 import 'package:fitai/features/workouts/workout/workout_view_model.dart';
 import 'package:fitai/uikit/components/workout/ui_kit_set_row.dart';
@@ -28,6 +29,8 @@ class WorkoutListView extends StatelessWidget {
 
   Future<void> _showExerciseActions(BuildContext context, int index) async {
     final item = state.exercises[index];
+    final execution = state.workout?.executions.where((entry) => entry.plannedExerciseId == item.planned.id).firstOrNull;
+    final canReplace = state.workout != null && (execution == null || (execution.outcome == 'pending' && execution.sets.isEmpty));
     final theme = UiKitTheme.of(context);
     final imageUrl = item.exercise.imageUrl;
     final action = await showUiKitActionSheet<_ExerciseAction>(
@@ -42,25 +45,26 @@ class WorkoutListView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.end,
         titleMaxLines: 2,
       ),
-      actions: const [
-        UiKitSheetAction(value: _ExerciseAction.reorder, label: 'Изменить порядок упражнений', iconAsset: 'assets/uikit/icon_reorder.svg'),
-        UiKitSheetAction(value: _ExerciseAction.replace, label: 'Заменить упражнение', iconAsset: 'assets/uikit/icon_replace.svg', enabled: false),
-        UiKitSheetAction(value: _ExerciseAction.delete, label: 'Удалить упражнение', iconAsset: 'assets/uikit/icon_delete_exercise.svg', destructive: true, enabled: false),
+      actions: [
+        const UiKitSheetAction(value: _ExerciseAction.reorder, label: 'Изменить порядок упражнений', iconAsset: 'assets/uikit/icon_reorder.svg'),
+        UiKitSheetAction(value: _ExerciseAction.replace, label: 'Заменить упражнение', iconAsset: 'assets/uikit/icon_replace.svg', enabled: canReplace),
+        const UiKitSheetAction(value: _ExerciseAction.delete, label: 'Удалить упражнение', iconAsset: 'assets/uikit/icon_delete_exercise.svg', destructive: true, enabled: false),
       ],
     );
     if (context.mounted && action == _ExerciseAction.reorder) await viewModel.reorderExercises();
+    if (context.mounted && action == _ExerciseAction.replace) await viewModel.replaceExercise(index);
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
     return ListView.builder(
-      padding: EdgeInsets.fromLTRB(0, 12, 0, MediaQuery.paddingOf(context).bottom + 24),
+      padding: EdgeInsets.only(top: 12, bottom: MediaQuery.paddingOf(context).bottom + 24),
       itemCount: state.exercises.length + 1,
       itemBuilder: (context, index) {
         if (index == 0) {
           return Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+            padding: const EdgeInsets.only(left: 16, right: 16, bottom: 20),
             child: Text(state.workoutTitle, style: theme.text.s24Line32.w700.primary),
           );
         }
@@ -68,17 +72,51 @@ class WorkoutListView extends StatelessWidget {
         final item = state.exercises[exerciseIndex];
         final sets = item.planned.workingSets;
         final selected = exerciseIndex == state.exerciseIndex;
+        final supersetId = item.planned.supersetId;
+        final isSuperset = supersetId != null && supersetId.isNotEmpty;
+        final startsSuperset = isSuperset &&
+            (exerciseIndex == 0 || state.exercises[exerciseIndex - 1].planned.supersetId != supersetId);
+        final endsSuperset = isSuperset &&
+            (exerciseIndex == state.exercises.length - 1 || state.exercises[exerciseIndex + 1].planned.supersetId != supersetId);
+        var supersetNumber = 0;
+        if (startsSuperset) {
+          for (var i = 0; i <= exerciseIndex; i++) {
+            final id = state.exercises[i].planned.supersetId;
+            if (id != null && id.isNotEmpty && (i == 0 || state.exercises[i - 1].planned.supersetId != id)) {
+              supersetNumber++;
+            }
+          }
+        }
+        final counts = <int>{};
+        if (startsSuperset) {
+          for (var i = exerciseIndex; i < state.exercises.length && state.exercises[i].planned.supersetId == supersetId; i++) {
+            counts.add(state.exercises[i].planned.workingSets.length);
+          }
+        }
+        final rounds = counts.length == 1 && counts.first > 0 ? counts.first : null;
+        final horizontalPadding = isSuperset ? 0.0 : 16.0;
         return Padding(
-          padding: const EdgeInsets.only(bottom: 24),
-          child: Column(
+          padding: EdgeInsets.only(left: isSuperset ? 16 : 0, right: isSuperset ? 16 : 0,
+            bottom: !isSuperset || endsSuperset ? 24 : 0),
+          child: Container(
+            decoration: isSuperset ? BoxDecoration(border: Border(left: BorderSide(color: theme.accent, width: 2))) : null,
+            padding: EdgeInsets.only(left: isSuperset ? 8 : 0, bottom: isSuperset && !endsSuperset ? 20 : 0),
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (startsSuperset) ...[
+                Text(
+                  (rounds == null ? 'Суперсет $supersetNumber' : 'Суперсет $supersetNumber · $rounds ${supersetRoundLabel(rounds)}').toUpperCase(),
+                  style: theme.text.s10.w400.primary.copyWith(color: theme.textMuted),
+                ),
+                const SizedBox(height: 8),
+              ],
               Material(
                 color: Colors.transparent,
                 child: InkWell(
                   onTap: state.isBusy ? null : () => onOpenExercise(exerciseIndex),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
                     child: Row(
                       children: [
                         ClipRRect(
@@ -115,7 +153,7 @@ class WorkoutListView extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
                 child: UiKitSetLog(
                   showRest: true,
                   onRest: () {},
@@ -176,7 +214,7 @@ class WorkoutListView extends StatelessWidget {
               if (selected && state.phase == WorkoutPhase.rest) ...[
                 const SizedBox(height: 8),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
                   child: TextButton(
                     onPressed: state.isBusy ? null : viewModel.startNextSet,
                     child: Text('Продолжить · ${state.seconds} с'),
@@ -184,6 +222,7 @@ class WorkoutListView extends StatelessWidget {
                 ),
               ],
             ],
+            ),
           ),
         );
       },

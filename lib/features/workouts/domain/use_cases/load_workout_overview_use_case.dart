@@ -29,7 +29,8 @@ class LoadWorkoutOverviewUseCase {
     final byId = {for (final exercise in workout.exercises) exercise.id: exercise};
     final exercises = <WorkoutExercise>[];
     for (final item in planned) {
-      final exercise = byId[item.exerciseId];
+      final execution = workout.executions.where((entry) => entry.plannedExerciseId == item.id).firstOrNull;
+      final exercise = byId[execution?.actualExerciseId ?? item.exerciseId];
       if (exercise == null) {
         return failure(
           WorkoutFailure(WorkoutFailureType.loadExercises, 'Missing exercise: ${item.exerciseId}'),

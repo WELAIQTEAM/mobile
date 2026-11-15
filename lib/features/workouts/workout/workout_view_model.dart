@@ -1,5 +1,7 @@
 import 'package:fitai/features/workouts/domain/use_cases/load_workout_overview_use_case.dart';
 import 'package:fitai/features/workouts/workout/workout_initial_params.dart';
+import 'package:fitai/features/workouts/workout_replace_exercise/workout_replace_exercise_initial_params.dart';
+import 'package:fitai/features/workouts/domain/model/workout_overview_content.dart';
 import 'dart:async';
 
 import 'package:fitai/core/presentation/app_cubit.dart';
@@ -117,7 +119,11 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
             if (!isClosed && showFailure) _showFailure(failure.cause, failure.displayableError());
           },
           success: (workout) {
-            emit(_current.copyWith(workout: workout));
+            _loadOverview.contentFor(workout).fold(
+              (_) => emit(_current.copyWith(workout: workout)),
+              (content) => emit(_current.copyWith(workout: workout, params: WorkoutInitialParams(
+                workoutId: workout.id, workoutTitle: workout.title, exercises: content.exercises))),
+            );
             if (!restoreProgress) return;
             final resume = _progress.resume;
             if (resume == null) return;
@@ -351,6 +357,23 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
   void collapseSheet() => emit(_current.copyWith(isCollapsed: true));
 
   void expandSheet() => emit(_current.copyWith(isCollapsed: false));
+
+  Future<void> replaceExercise(int index) async {
+    if (_current.isBusy || _current.workout == null || index < 0 || index >= _current.exercises.length) return;
+    final item = _current.exercises[index];
+    final execution = _current.workout!.executions.where((entry) => entry.plannedExerciseId == item.planned.id).firstOrNull;
+    if (execution != null && (execution.outcome != 'pending' || execution.sets.isNotEmpty)) return;
+    final replacement = await _navigator.replaceExercise(WorkoutReplaceExerciseInitialParams(
+      workoutId: _current.params.workoutId, exercise: item, execution: execution));
+    if (isClosed || replacement == null) return;
+    final exercises = [..._current.exercises];
+    exercises[index] = WorkoutExercise(item.planned, replacement);
+    emit(_current.copyWith(params: WorkoutInitialParams(workoutId: _current.params.workoutId,
+      workoutTitle: _current.params.workoutTitle, exercises: exercises)));
+    _setOperationPending();
+    try { await _loadWorkout(); } finally { _finishOperation(); }
+    if (!isClosed) _prefetchNextVideo();
+  }
 
   Future<void> reorderExercises() async {
     if (_current.isBusy || _current.params.workoutId.isEmpty) return;

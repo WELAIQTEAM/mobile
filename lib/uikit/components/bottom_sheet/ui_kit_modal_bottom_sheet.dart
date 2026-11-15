@@ -4,6 +4,27 @@ import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
+class UiKitModalBottomSheetPage<T> extends Page<T> {
+  const UiKitModalBottomSheetPage({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Route<T> createRoute(BuildContext context) {
+    final localizations = MaterialLocalizations.of(context);
+    return _BlurredBottomSheetRoute<T>(
+      settings: this,
+      builder: (_) => child,
+      isScrollControlled: true,
+      enableDrag: false,
+      barrierLabel: localizations.scrimLabel,
+      barrierOnTapHint: localizations.scrimOnTapHint(localizations.bottomSheetLabel),
+      modalBarrierColor: UiKitTheme.of(context).sheetBarrier,
+      backgroundColor: Colors.transparent,
+    );
+  }
+}
+
 Future<T?> showUiKitModalBottomSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -12,22 +33,24 @@ Future<T?> showUiKitModalBottomSheet<T>({
   bool isScrollControlled = false,
   bool useRootNavigator = false,
   bool? showDragHandle,
-}) {
+  bool waitForDismissal = false,
+}) async {
   final navigator = Navigator.of(context, rootNavigator: useRootNavigator);
   final localizations = MaterialLocalizations.of(context);
-  return navigator.push<T>(
-    _BlurredBottomSheetRoute<T>(
-      builder: builder,
-      capturedThemes: InheritedTheme.capture(from: context, to: navigator.context),
-      isScrollControlled: isScrollControlled,
-      barrierLabel: localizations.scrimLabel,
-      barrierOnTapHint: localizations.scrimOnTapHint(localizations.bottomSheetLabel),
-      modalBarrierColor: UiKitTheme.of(context).sheetBarrier,
-      backgroundColor: backgroundColor,
-      shape: shape,
-      showDragHandle: showDragHandle,
-    ),
+  final route = _BlurredBottomSheetRoute<T>(
+    builder: builder,
+    capturedThemes: InheritedTheme.capture(from: context, to: navigator.context),
+    isScrollControlled: isScrollControlled,
+    barrierLabel: localizations.scrimLabel,
+    barrierOnTapHint: localizations.scrimOnTapHint(localizations.bottomSheetLabel),
+    modalBarrierColor: UiKitTheme.of(context).sheetBarrier,
+    backgroundColor: backgroundColor,
+    shape: shape,
+    showDragHandle: showDragHandle,
   );
+  final result = await navigator.push<T>(route);
+  if (waitForDismissal) await route.completed;
+  return result;
 }
 
 class _BlurredBottomSheetRoute<T> extends ModalBottomSheetRoute<T> {
@@ -41,6 +64,8 @@ class _BlurredBottomSheetRoute<T> extends ModalBottomSheetRoute<T> {
     super.backgroundColor,
     super.shape,
     super.showDragHandle,
+    super.settings,
+    super.enableDrag,
   });
 
   @override

@@ -1,6 +1,8 @@
 import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:fitai/features/workouts/domain/model/workout_overview_content.dart';
 import 'package:fitai/features/workouts/workout_reorder/workout_reorder_initial_params.dart';
+import 'package:fitai/features/workouts/workout_replace_exercise/workout_replace_exercise_initial_params.dart';
+import 'package:fitai/features/workouts/domain/model/exercise.dart';
 import 'package:fitai/core/navigation/app_navigator.dart';
 import 'package:fitai/core/presentation/displayable_error.dart';
 import 'package:fitai/core/navigation/app_routes.dart';
@@ -12,6 +14,9 @@ class WorkoutNavigator {
   const WorkoutNavigator(this._navigator);
 
   final AppNavigator _navigator;
+
+  Future<Exercise?> replaceExercise(WorkoutReplaceExerciseInitialParams params) =>
+      _navigator.push<Exercise>(WorkoutReplaceExerciseRoute.path, extra: params);
 
   Future<Workout?> reorderExercises(String workoutId, List<WorkoutExercise> exercises) => _navigator.push<Workout>(
     WorkoutReorderRoute.path,

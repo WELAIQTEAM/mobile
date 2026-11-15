@@ -1,4 +1,8 @@
 import 'package:fitai/features/workouts/domain/use_cases/reorder_workout_exercises_use_case.dart';
+import 'package:fitai/features/workouts/workout_replace_exercise/workout_replace_exercise_initial_params.dart';
+import 'package:fitai/features/workouts/workout_replace_exercise/workout_replace_exercise_navigator.dart';
+import 'package:fitai/features/workouts/workout_replace_exercise/workout_replace_exercise_presentation_view_state.dart';
+import 'package:fitai/features/workouts/workout_replace_exercise/workout_replace_exercise_view_model.dart';
 import 'package:fitai/features/workouts/workout_reorder/workout_reorder_initial_params.dart';
 import 'package:fitai/features/workouts/workout_reorder/workout_reorder_navigator.dart';
 import 'package:fitai/features/workouts/workout_reorder/workout_reorder_presentation_view_state.dart';
@@ -235,6 +239,17 @@ void configureDependencies() {
     getIt.registerFactoryParam<WorkoutReorderViewModel, WorkoutReorderInitialParams, dynamic>(
       (params, _) => WorkoutReorderViewModel(getIt(param1: params), params, getIt(), getIt()),
     );
+  }
+  if (!getIt.isRegistered<WorkoutReplaceExerciseNavigator>()) {
+    getIt.registerFactory<WorkoutReplaceExerciseNavigator>(() => WorkoutReplaceExerciseNavigator(getIt()));
+  }
+  if (!getIt.isRegistered<WorkoutReplaceExerciseViewState>()) {
+    getIt.registerFactoryParam<WorkoutReplaceExerciseViewState, WorkoutReplaceExerciseInitialParams, dynamic>(
+      (params, _) => WorkoutReplaceExercisePresentationViewState.initial(params));
+  }
+  if (!getIt.isRegistered<WorkoutReplaceExerciseViewModel>()) {
+    getIt.registerFactoryParam<WorkoutReplaceExerciseViewModel, WorkoutReplaceExerciseInitialParams, dynamic>(
+      (params, _) => WorkoutReplaceExerciseViewModel(getIt(param1: params), params, getIt(), getIt(), getIt(), getIt(), getIt()));
   }
   if (getIt.isRegistered<WorkoutRepository>()) return;
   getIt
