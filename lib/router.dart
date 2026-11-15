@@ -5,6 +5,8 @@ import 'package:fitai/features/workouts/workout_journal/workout_journal_initial_
 import 'package:fitai/features/workouts/workout_journal/workout_journal_page.dart';
 import 'package:fitai/features/workouts/workout_journal_details/workout_journal_details_initial_params.dart';
 import 'package:fitai/features/workouts/workout_journal_details/workout_journal_details_page.dart';
+import 'package:fitai/features/workouts/workout_reorder/workout_reorder_initial_params.dart';
+import 'package:fitai/features/workouts/workout_reorder/workout_reorder_page.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:fitai/core/navigation/app_routes.dart';
@@ -106,6 +108,13 @@ GoRouter createAppRouter() => GoRouter(
       name: WorkoutOverviewRoute.name,
       builder: (context, state) => WorkoutOverviewPage(
         initialParams: WorkoutOverviewInitialParams.fromRouteExtra(state.extra),
+      ),
+    ),
+    GoRoute(
+      path: WorkoutReorderRoute.path,
+      name: WorkoutReorderRoute.name,
+      builder: (context, state) => WorkoutReorderPage(
+        initialParams: WorkoutReorderInitialParams.fromRouteExtra(state.extra),
       ),
     ),
     GoRoute(

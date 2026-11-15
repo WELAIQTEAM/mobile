@@ -15,6 +15,7 @@ import 'package:fitai/features/workouts/workout/workout_view_model.dart';
 import 'package:fitai/features/workouts/workout_list/workout_list_view.dart';
 import 'package:fitai/uikit/components/app_bar/ui_kit_app_bar.dart';
 import 'package:fitai/uikit/components/button/ui_kit_button.dart';
+import 'package:fitai/uikit/components/bottom_sheet/ui_kit_bottom_sheet_surface.dart';
 import 'package:fitai/uikit/components/button/ui_kit_icon_button.dart';
 import 'package:fitai/uikit/components/progress/ui_kit_segmented_progress.dart';
 import 'package:fitai/uikit/components/workout/ui_kit_set_row.dart';
@@ -251,14 +252,7 @@ class _WorkoutPageState extends State<WorkoutPage>
                           minHeight: state.isCollapsed && _sheetHeight == null ? collapsed : 0,
                           maxHeight: _sheetHeight ?? (state.isCollapsed ? collapsed : expanded),
                         ),
-                        decoration: BoxDecoration(
-                          color: theme.sheetSurface,
-                          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-                        ),
-                        child: ClipRRect(
-                          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-                          child: _journal(state),
-                        ),
+                        child: UiKitBottomSheetSurface(child: _journal(state)),
                       ),
                     ),
                   ),
@@ -309,14 +303,7 @@ class _WorkoutPageState extends State<WorkoutPage>
 
   }
 
-  Widget _handle() => Center(
-    child: Container(
-      margin: const EdgeInsets.only(top: 8, bottom: 15),
-      width: 32,
-      height: 3,
-      decoration: BoxDecoration(color: UiKitTheme.of(context).dragHandle, borderRadius: BorderRadius.circular(100)),
-    ),
-  );
+  Widget _handle() => const UiKitBottomSheetHandle();
 
   Widget _journal(WorkoutViewState state) {
     final theme = UiKitTheme.of(context);

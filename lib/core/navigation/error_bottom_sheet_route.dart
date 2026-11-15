@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
 import 'package:fitai/core/presentation/displayable_error.dart';
+import 'package:fitai/uikit/components/bottom_sheet/ui_kit_modal_bottom_sheet.dart';
 
 Future<void> showErrorBottomSheet(
   BuildContext context,
   DisplayableError error,
-) => showModalBottomSheet<void>(
+) => showUiKitModalBottomSheet<void>(
   context: context,
   useRootNavigator: true,
   showDragHandle: true,

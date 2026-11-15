@@ -14,6 +14,7 @@ import 'package:fitai/features/workouts/workout_overview/workout_overview_presen
 import 'package:fitai/features/workouts/workout_overview/workout_overview_view_model.dart';
 import 'package:fitai/uikit/components/app_bar/ui_kit_app_bar.dart';
 import 'package:fitai/uikit/components/button/ui_kit_button.dart';
+import 'package:fitai/uikit/components/bottom_sheet/ui_kit_modal_bottom_sheet.dart';
 import 'package:fitai/uikit/components/chip/ui_kit_chip.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_exercise_item.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_image_strip.dart';
@@ -102,9 +103,12 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
                             children: [
                               _OverviewProgress(workout: workout),
                               const SizedBox(height: 36),
-                              Text(
-                                'Упражнения',
-                                style: theme.text.s20.w700.primary,
+                              Row(
+                                children: [
+                                  Expanded(child: Text('Упражнения', style: theme.text.s20.w700.primary)),
+                                  if (state.exercises.length > 1 && workout.status != 'finished')
+                                    TextButton(onPressed: viewModel.reorderExercises, child: const Text('Изменить порядок')),
+                                ],
                               ),
                               if (workout.notes?.isNotEmpty == true) ...[
                                 const SizedBox(height: 4),
@@ -143,7 +147,7 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
   );
 
   Future<void> _showExerciseSheet() async {
-    await showModalBottomSheet<void>(
+    await showUiKitModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,

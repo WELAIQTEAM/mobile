@@ -1,3 +1,5 @@
+import 'package:fitai/features/workouts/domain/use_cases/load_workout_overview_use_case.dart';
+import 'package:fitai/features/workouts/workout/workout_initial_params.dart';
 import 'dart:async';
 
 import 'package:fitai/core/presentation/app_cubit.dart';
@@ -36,6 +38,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     this._restoreProgress,
     this._activateWorkoutSet,
     this._videoCache,
+    this._loadOverview,
   );
 
   final WorkoutNavigator _navigator;
@@ -50,6 +53,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
   final RestoreWorkoutProgressUseCase _restoreProgress;
   final ActivateWorkoutSetUseCase _activateWorkoutSet;
   final ExerciseVideoCache _videoCache;
+  final LoadWorkoutOverviewUseCase _loadOverview;
   Timer? _ticker;
   bool _canFinishAfterRestore = false;
   bool _isExitMenuOpen = false;
@@ -262,11 +266,13 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
       repetitions: repetitions?.clamp(0, 9999) ?? previous?.repetitions,
     );
     final currentSet = exerciseIndex == _current.exerciseIndex && setIndex == _current.setIndex;
-    emit(_current.copyWith(
-      setInputs: Map.unmodifiable(inputs),
-      weightKg: currentSet ? weight?.clamp(0, 9999) : null,
-      repetitions: currentSet ? repetitions?.clamp(0, 9999) : null,
-    ));
+    emit(
+      _current.copyWith(
+        setInputs: Map.unmodifiable(inputs),
+        weightKg: currentSet ? weight?.clamp(0, 9999) : null,
+        repetitions: currentSet ? repetitions?.clamp(0, 9999) : null,
+      ),
+    );
   }
 
   Future<void> logSelectedSet(int exerciseIndex, int setIndex) async {
@@ -346,6 +352,31 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
 
   void expandSheet() => emit(_current.copyWith(isCollapsed: false));
 
+  Future<void> reorderExercises() async {
+    if (_current.isBusy || _current.params.workoutId.isEmpty) return;
+    final workout = await _navigator.reorderExercises(_current.params.workoutId, _current.exercises);
+    if (isClosed || workout == null) return;
+    _loadOverview.contentFor(workout).fold(
+      (failure) => _navigator.showError(failure.displayableError()),
+      (content) {
+        final currentId = _current.exercises.isEmpty ? null : _current.exercises[_current.exerciseIndex].planned.id;
+        final index = content.exercises.indexWhere((item) => item.planned.id == currentId);
+        emit(
+          _current.copyWith(
+            workout: workout,
+            params: WorkoutInitialParams(
+              workoutId: workout.id,
+              workoutTitle: workout.title,
+              exercises: content.exercises,
+            ),
+            exerciseIndex: index < 0 ? 0 : index,
+          ),
+        );
+        _prefetchNextVideo();
+      },
+    );
+  }
+
   void openExerciseList() => emit(_current.copyWith(isExerciseListOpen: true));
 
   void closeExerciseList() => emit(_current.copyWith(isExerciseListOpen: false));
@@ -354,18 +385,21 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     if (_current.isBusy ||
         (_current.workout == null && _current.params.workoutId.isNotEmpty) ||
         index < 0 ||
-        index >= _current.params.exercises.length)
+        index >= _current.params.exercises.length) {
       return;
+    }
     if (index == _current.exerciseIndex) {
       closeExerciseList();
       return;
     }
-    final resume = _resumeExercise(index) ?? WorkoutResumeProgress(
-      exerciseIndex: index,
-      setIndex: 0,
-      weightKg: _current.params.exercises[index].planned.workingSets.firstOrNull?.targetWeightKg?.round() ?? 0,
-      repetitions: _current.params.exercises[index].planned.workingSets.firstOrNull?.minReps ?? 0,
-    );
+    final resume =
+        _resumeExercise(index) ??
+        WorkoutResumeProgress(
+          exerciseIndex: index,
+          setIndex: 0,
+          weightKg: _current.params.exercises[index].planned.workingSets.firstOrNull?.targetWeightKg?.round() ?? 0,
+          repetitions: _current.params.exercises[index].planned.workingSets.firstOrNull?.minReps ?? 0,
+        );
     final resting = _current.phase == WorkoutPhase.rest;
     _openExercise(index, resume, preserveRest: resting);
     if (!resting && _resumeExercise(index) != null) await _activateSafely();
@@ -422,7 +456,9 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     final uri = Uri.tryParse(url ?? '');
     _videoCache.prefetch(
       url != (exercises.isEmpty ? null : exercises[current].exercise.videoUrl) &&
-              uri != null && uri.hasAuthority && ['http', 'https'].contains(uri.scheme)
+              uri != null &&
+              uri.hasAuthority &&
+              ['http', 'https'].contains(uri.scheme)
           ? url
           : null,
     );

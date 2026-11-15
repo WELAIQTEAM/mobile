@@ -134,6 +134,7 @@ class WorkoutPresentationViewState implements WorkoutViewState {
   }
 
   WorkoutPresentationViewState copyWith({
+    WorkoutInitialParams? params,
     int? exerciseIndex,
     int? setIndex,
     int? seconds,
@@ -153,7 +154,7 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     FutureResult<void>? operationResult,
     Map<String, ({int? weight, int? repetitions})>? setInputs,
   }) => WorkoutPresentationViewState(
-    params: params,
+    params: params ?? this.params,
     exerciseIndex: exerciseIndex ?? this.exerciseIndex,
     setIndex: setIndex ?? this.setIndex,
     seconds: seconds ?? this.seconds,

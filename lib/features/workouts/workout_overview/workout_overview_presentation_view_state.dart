@@ -47,9 +47,10 @@ class WorkoutOverviewPresentationViewState implements WorkoutOverviewViewState {
     FutureResult<Either<WorkoutFailure, Workout>>? startResult,
     WorkoutExercise? selectedExercise,
     bool clearSelection = false,
+    bool clearStartResult = false,
   }) => WorkoutOverviewPresentationViewState(
     loadResult: loadResult ?? this.loadResult,
-    startResult: startResult ?? this.startResult,
+    startResult: clearStartResult ? const FutureResult.empty() : startResult ?? this.startResult,
     selectedExercise: clearSelection ? null : selectedExercise ?? this.selectedExercise,
   );
 }

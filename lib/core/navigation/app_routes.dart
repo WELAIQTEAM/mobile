@@ -33,6 +33,11 @@ abstract final class WorkoutOverviewRoute {
   static const name = 'workout-overview';
 }
 
+abstract final class WorkoutReorderRoute {
+  static const path = '/workout/reorder';
+  static const name = 'workout-reorder';
+}
+
 abstract final class WorkoutRoute {
   static const path = '/workout/session';
   static const name = 'workout-session';

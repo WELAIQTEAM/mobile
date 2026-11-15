@@ -23,7 +23,7 @@ class UiKitImageStrip extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         padding: padding,
         itemCount: images.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, index) => ClipRRect(
           borderRadius: BorderRadius.circular(12),
           child: Image(
@@ -31,7 +31,7 @@ class UiKitImageStrip extends StatelessWidget {
             width: height,
             height: height,
             fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => SizedBox.square(
+            errorBuilder: (_, _, _) => SizedBox.square(
               dimension: height,
               child: ColoredBox(color: theme.overlay),
             ),

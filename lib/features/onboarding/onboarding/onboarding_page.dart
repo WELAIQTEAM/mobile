@@ -45,10 +45,11 @@ class _OnboardingPageState extends State<OnboardingPage>
   }
 
   void _toStep(int step) {
-    if (step == 0)
+    if (step == 0) {
       viewModel.onBack();
-    else
+    } else {
       viewModel.onNext();
+    }
     _pager.animateToPage(
       step,
       duration: const Duration(milliseconds: 350),

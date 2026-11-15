@@ -11,8 +11,12 @@ abstract final class UiKitColors {
   static const cyan400 = Color(0xFF00DCEB);
   static const gray800 = Color(0xFF313131);
   static const gray700 = Color(0xFF4A4A4A);
+  static const gray500 = Color(0xFF706E6B);
   static const peach200 = Color(0xFFF7D3AB);
   static const ink950 = Color(0xFF060A0D);
+  static const red700 = Color(0xFFB23232);
+  static const ink88 = Color(0xE0060A0D);
+  static const warmBlack88 = Color(0xE013120F);
   static const ink72 = Color(0xB8060A0D);
   static const charcoal900 = Color(0xFF151A1C);
   static const brown950 = Color(0xFF29221A);

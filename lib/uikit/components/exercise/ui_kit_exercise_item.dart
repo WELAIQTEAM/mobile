@@ -10,12 +10,22 @@ class UiKitExerciseItem extends StatelessWidget {
     required this.subtitle,
     this.image,
     this.onTap,
+    this.titleStyle,
+    this.subtitleStyle,
+    this.subtitleSpacing = 0,
+    this.crossAxisAlignment = CrossAxisAlignment.center,
+    this.titleMaxLines,
   });
 
   final String title;
   final String subtitle;
   final ImageProvider? image;
   final VoidCallback? onTap;
+  final TextStyle? titleStyle;
+  final TextStyle? subtitleStyle;
+  final double subtitleSpacing;
+  final CrossAxisAlignment crossAxisAlignment;
+  final int? titleMaxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +43,7 @@ class UiKitExerciseItem extends StatelessWidget {
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: Row(
+          crossAxisAlignment: crossAxisAlignment,
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
@@ -43,7 +54,7 @@ class UiKitExerciseItem extends StatelessWidget {
                       width: 60,
                       height: 60,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => fallback(),
+                      errorBuilder: (_, _, _) => fallback(),
                     ),
             ),
             const SizedBox(width: 8),
@@ -52,8 +63,12 @@ class UiKitExerciseItem extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: text.s16.w600.primary),
-                  Text(subtitle, style: text.s14.w400.secondary),
+                  Text(title, style: titleStyle ?? text.s16.w600.primary, maxLines: titleMaxLines,
+                    overflow: titleMaxLines == null ? null : TextOverflow.ellipsis),
+                  if (subtitle.isNotEmpty) ...[
+                    if (subtitleSpacing > 0) SizedBox(height: subtitleSpacing),
+                    Text(subtitle, style: subtitleStyle ?? text.s14.w400.secondary),
+                  ],
                 ],
               ),
             ),
@@ -84,4 +99,26 @@ Widget uiKitExerciseItemWithoutImagePreview() => const ColoredBox(
     width: 320,
     child: UiKitExerciseItem(title: 'Hip circles', subtitle: '1 min x 2 sets'),
   ),
+);
+
+@Preview(name: 'Exercise action sheet header')
+Widget uiKitExerciseActionHeaderPreview() => Builder(
+  builder: (context) {
+    final text = UiKitTheme.of(context).text;
+    return ColoredBox(
+      color: UiKitColors.ink950,
+      child: SizedBox(
+        width: 333,
+        child: UiKitExerciseItem(
+          title: 'Goblet squat',
+          subtitle: 'Choose an action for this exercise.',
+          image: const AssetImage('assets/workout/bench_press.jpg'),
+          titleStyle: text.s24Line32.w700.primary,
+          subtitleStyle: text.s14Muted,
+          subtitleSpacing: 4,
+          crossAxisAlignment: CrossAxisAlignment.end,
+        ),
+      ),
+    );
+  },
 );

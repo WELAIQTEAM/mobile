@@ -1,0 +1,95 @@
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:fitai/core/utils/mvp_extensions.dart';
+import 'package:fitai/features/workouts/domain/model/workout_overview_content.dart';
+import 'package:fitai/features/workouts/workout_reorder/workout_reorder_initial_params.dart';
+import 'package:fitai/features/workouts/workout_reorder/workout_reorder_presentation_view_state.dart';
+import 'package:fitai/features/workouts/workout_reorder/workout_reorder_view_model.dart';
+import 'package:fitai/uikit/components/app_bar/ui_kit_app_bar.dart';
+import 'package:fitai/uikit/components/button/ui_kit_button.dart';
+import 'package:fitai/uikit/components/drag/ui_kit_drag_handle_wrapper.dart';
+import 'package:fitai/uikit/components/exercise/ui_kit_exercise_item.dart';
+import 'package:fitai/uikit/components/exercise/ui_kit_superset.dart';
+import 'package:fitai/uikit/theme/ui_kit_theme.dart';
+import 'package:flutter/material.dart';
+
+class WorkoutReorderPage extends StatefulWidget with HasInitialParams {
+  const WorkoutReorderPage({super.key, required this.initialParams});
+  @override
+  final WorkoutReorderInitialParams initialParams;
+  @override
+  State<WorkoutReorderPage> createState() => _WorkoutReorderPageState();
+}
+
+class _WorkoutReorderPageState extends State<WorkoutReorderPage>
+    with ViewModelStateMixinAuto<WorkoutReorderViewState, WorkoutReorderViewModel, WorkoutReorderPage> {
+  @override
+  Widget build(BuildContext context) => stateObserver(
+    builder: (context, state) {
+      final theme = UiKitTheme.of(context);
+      return PopScope(
+        canPop: !state.isSaving,
+        child: Scaffold(
+          backgroundColor: theme.background,
+          appBar: UiKitAppBar(onBack: state.isSaving ? null : viewModel.onTapClose),
+          bottomNavigationBar: SafeArea(
+            minimum: const EdgeInsets.fromLTRB(28, 12, 28, 16),
+            child: UiKitButton(
+              label: 'Сохранить изменения',
+              onPressed: state.canSave ? viewModel.save : null,
+              loading: state.isSaving,
+            ),
+          ),
+          body: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                child: Text('Порядок упражнений', style: theme.text.s24.w700.primary),
+              ),
+              Expanded(
+                child: ReorderableListView.builder(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  buildDefaultDragHandles: false,
+                  itemCount: state.groups.length,
+                  onReorder: viewModel.reorder,
+                  itemBuilder: (context, index) {
+                    final group = state.groups[index];
+                    final isSuperset = group.first.planned.supersetId?.isNotEmpty == true;
+                    Widget handle(BuildContext context, Widget child) =>
+                        state.isSaving ? child : ReorderableDragStartListener(index: index, child: child);
+                    return Padding(
+                      key: ValueKey(group.first.planned.id),
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: isSuperset
+                          ? UiKitSuperset(
+                              label: 'Суперсет',
+                              handleBuilder: handle,
+                              items: [
+                                for (final item in group)
+                                  UiKitSupersetItemData(title: item.exercise.name, subtitle: '', image: _image(item)),
+                              ],
+                            )
+                          : UiKitDragHandleWrapper(
+                              handleBuilder: handle,
+                              child: UiKitExerciseItem(
+                                title: group.first.exercise.name,
+                                subtitle: '',
+                                image: _image(group.first),
+                              ),
+                            ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
+ImageProvider? _image(WorkoutExercise item) {
+  final url = item.exercise.imageUrl;
+  return url == null || url.isEmpty ? null : CachedNetworkImageProvider(url);
+}

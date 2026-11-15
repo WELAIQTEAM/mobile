@@ -14,11 +14,11 @@ class DebugHttpInterceptor extends Interceptor {
   }
 
   @override
-  void onError(DioException error, ErrorInterceptorHandler handler) {
-    final statusCode = error.response?.statusCode;
-    final outcome = statusCode?.toString() ?? (error.error?.runtimeType.toString() ?? error.type.name);
-    _log(error.requestOptions, outcome);
-    handler.next(error);
+  void onError(DioException err, ErrorInterceptorHandler handler) {
+    final statusCode = err.response?.statusCode;
+    final outcome = statusCode?.toString() ?? (err.error?.runtimeType.toString() ?? err.type.name);
+    _log(err.requestOptions, outcome);
+    handler.next(err);
   }
 
   void _log(RequestOptions options, String outcome) {

@@ -1,3 +1,8 @@
+import 'package:fitai/features/workouts/domain/use_cases/reorder_workout_exercises_use_case.dart';
+import 'package:fitai/features/workouts/workout_reorder/workout_reorder_initial_params.dart';
+import 'package:fitai/features/workouts/workout_reorder/workout_reorder_navigator.dart';
+import 'package:fitai/features/workouts/workout_reorder/workout_reorder_presentation_view_state.dart';
+import 'package:fitai/features/workouts/workout_reorder/workout_reorder_view_model.dart';
 import 'package:fitai/features/workouts/domain/use_cases/activate_workout_set_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/restore_workout_progress_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/complete_workout_set_use_case.dart';
@@ -215,6 +220,22 @@ void configureDependencies() {
       () => GetWorkoutCompletionPreviewUseCase(getIt()),
     );
   }
+  if (!getIt.isRegistered<ReorderWorkoutExercisesUseCase>()) {
+    getIt.registerFactory<ReorderWorkoutExercisesUseCase>(() => ReorderWorkoutExercisesUseCase(getIt()));
+  }
+  if (!getIt.isRegistered<WorkoutReorderNavigator>()) {
+    getIt.registerFactory<WorkoutReorderNavigator>(() => WorkoutReorderNavigator(getIt()));
+  }
+  if (!getIt.isRegistered<WorkoutReorderViewState>()) {
+    getIt.registerFactoryParam<WorkoutReorderViewState, WorkoutReorderInitialParams, dynamic>(
+      (params, _) => WorkoutReorderPresentationViewState.initial(params),
+    );
+  }
+  if (!getIt.isRegistered<WorkoutReorderViewModel>()) {
+    getIt.registerFactoryParam<WorkoutReorderViewModel, WorkoutReorderInitialParams, dynamic>(
+      (params, _) => WorkoutReorderViewModel(getIt(param1: params), params, getIt(), getIt()),
+    );
+  }
   if (getIt.isRegistered<WorkoutRepository>()) return;
   getIt
     ..registerLazySingleton<WorkoutRepository>(
@@ -273,6 +294,7 @@ void configureDependencies() {
     ..registerFactoryParam<WorkoutViewModel, WorkoutInitialParams, dynamic>(
       (params, _) => WorkoutViewModel(
         getIt(param1: params),
+        getIt(),
         getIt(),
         getIt(),
         getIt(),

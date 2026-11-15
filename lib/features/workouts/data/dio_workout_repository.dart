@@ -6,6 +6,7 @@ import 'package:fitai/features/workouts/domain/model/failures/skip_workout_exerc
 import 'package:fitai/features/workouts/domain/model/failures/update_workout_execution_notes_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/correct_workout_finish_time_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/replace_workout_plan_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/reorder_workout_exercises_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/delete_workout_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/update_workout_metadata_failure.dart';
 import 'package:fitai/features/workouts/domain/model/workout_inputs.dart';
@@ -153,6 +154,16 @@ class DioWorkoutRepository implements WorkoutRepository {
     mappingFunc: WorkoutIdJsonMapper.map,
     errorMappingFunc: (error) => WorkoutFailure(WorkoutFailureType.addExercise, error),
     httpErrorMappingFunc: (error) => WorkoutFailure(WorkoutFailureType.addExercise, error),
+  );
+
+  @override
+  Future<Either<ReorderWorkoutExercisesFailure, Workout>> reorderExercises({required String workoutId, required List<String> plannedExerciseIds}) => _api.put(
+    services: ApiServices.workouts,
+    method: '/${Uri.encodeComponent(workoutId)}/exercise-order',
+    data: ReorderWorkoutExercisesRequest(plannedExerciseIds),
+    mappingFunc: WorkoutJsonMapper.map,
+    errorMappingFunc: ReorderWorkoutExercisesFailure.unknown,
+    httpErrorMappingFunc: ReorderWorkoutExercisesFailure.unknown,
   );
 
   @override

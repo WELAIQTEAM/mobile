@@ -30,7 +30,7 @@ class UiKitAppBar extends StatelessWidget implements PreferredSizeWidget {
     automaticallyImplyLeading: false,
     title: title,
     leading: Padding(
-      padding: const EdgeInsets.only(left: 16),
+      padding: const EdgeInsets.only(left: 0),
       child: Center(
         child: UiKitIconButton(
           iconAsset: 'assets/uikit/chevron_right.svg',

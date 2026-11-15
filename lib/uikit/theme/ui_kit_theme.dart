@@ -8,11 +8,15 @@ class UiKitThemeData {
   UiKitThemeData({
     this.textPrimary = UiKitColors.blueGray50,
     this.textSecondary = UiKitColors.blueGray400,
+    this.textMuted = UiKitColors.gray500,
     this.dragHandle = UiKitColors.lightGreen50,
     this.background = UiKitColors.ink950,
     this.surface = UiKitColors.charcoal900,
     this.surfaceSelected = UiKitColors.brown950,
     this.sheetSurface = UiKitColors.ink72,
+    this.menuSheetSurface = UiKitColors.ink88,
+    this.sheetBarrier = UiKitColors.warmBlack88,
+    this.destructive = UiKitColors.red700,
     this.overlay = UiKitColors.black24,
     this.overlayBright = UiKitColors.white8,
     this.accent = UiKitColors.orange300,
@@ -30,15 +34,20 @@ class UiKitThemeData {
       colors: [UiKitColors.peach200, UiKitColors.orange300],
       stops: [0.055543, 0.98374],
     ),
-  }) : text = UiKitTypography(primary: textPrimary, secondary: textSecondary, onAccent: textOnAccent, accent: accent, onGradient: textOnGradient);
+  }) : text = UiKitTypography(primary: textPrimary, secondary: textSecondary, muted: textMuted, onAccent: textOnAccent, accent: accent, onGradient: textOnGradient);
 
   final Color textPrimary;
   final Color textSecondary;
+  final Color textMuted;
   final Color dragHandle;
   final Color background;
   final Color surface;
   final Color surfaceSelected;
   final Color sheetSurface;
+  final Color menuSheetSurface;
+  final Color sheetBarrier;
+  final Color destructive;
+  late final TextStyle destructiveActionText = text.s16.w400.primary.copyWith(color: destructive);
   final Color overlay;
   final Color overlayBright;
   final Color accent;

@@ -1,5 +1,15 @@
 # fitai
 
+## Use case failures
+
+Each use case that can fail must have its own `<UseCase>Failure` type in a
+separate file under the feature's `domain/model/failures/`. Do not reuse a
+feature-wide failure type or another use case's failure for a new operation.
+Expose that failure in the use case's `Either` result and keep the repository,
+error mapping, and presentation state aligned with it. Preserve the underlying
+cause and provide an appropriate user-facing error for the operation. Existing
+shared failure types in older code are not a pattern for new use cases.
+
 ## Generated Dart files
 
 Generated `.g.dart` files are not committed. After installing dependencies, generate

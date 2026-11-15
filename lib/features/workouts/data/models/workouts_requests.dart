@@ -223,3 +223,10 @@ class SupersetRequest implements Jsonable {
   @override
   Map<String, dynamic> toJson() => {'planned_exercise_ids': plannedExerciseIds};
 }
+
+class ReorderWorkoutExercisesRequest implements Jsonable {
+  const ReorderWorkoutExercisesRequest(this.plannedExerciseIds);
+  final List<String> plannedExerciseIds;
+  @override
+  Map<String, dynamic> toJson() => {'planned_exercise_ids': plannedExerciseIds};
+}

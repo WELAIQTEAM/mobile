@@ -1,3 +1,6 @@
+export 'package:fitai/uikit/components/bottom_sheet/ui_kit_modal_bottom_sheet.dart';
+export 'package:fitai/uikit/components/bottom_sheet/ui_kit_action_sheet.dart';
+export 'package:fitai/uikit/components/bottom_sheet/ui_kit_bottom_sheet_surface.dart';
 export 'package:fitai/uikit/components/button/ui_kit_button.dart';
 export 'package:fitai/uikit/components/button/ui_kit_icon_button.dart';
 export 'package:fitai/uikit/components/calendar/calendar_day_item.dart';

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fitai/core/presentation/app_cubit.dart';
 import 'package:fitai/core/utils/bloc_extensions.dart';
+import 'package:fitai/core/utils/future_result.dart';
 import 'package:fitai/core/utils/either_extensions.dart';
 import 'package:fitai/core/watch_sync/watch_sync.dart';
 import 'package:fitai/features/workouts/domain/model/workout_overview_content.dart';
@@ -53,6 +54,20 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
         });
   }
 
+  Future<void> reorderExercises() async {
+    final workout = _current.workout;
+    if (workout == null) return;
+    final updated = await _navigator.reorder(workout, _current.exercises);
+    if (updated == null || isClosed) return;
+    _loadOverview.contentFor(updated).fold(
+      (failure) => _navigator.showError(failure.displayableError()),
+      (content) {
+        _warmVideos(content.exercises);
+        emit(_current.copyWith(loadResult: FutureResult.success(success(content)), clearStartResult: true));
+      },
+    );
+  }
+
   void showExercise(WorkoutExercise exercise) => emit(_current.copyWith(selectedExercise: exercise));
 
   void closeExercise() => emit(_current.copyWith(clearSelection: true));
@@ -75,7 +90,7 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
                 },
                 (content) {
                   _handingOffVideos = true;
-                  _navigator.openWorkout(startedWorkout.id, startedWorkout.title, content.exercises);
+                  unawaited(_openWorkout(startedWorkout.id, startedWorkout.title, content.exercises));
                 },
               );
             }
@@ -96,8 +111,16 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
       _warmVideos(_current.exercises);
       unawaited(_watchSync.startWorkout(workout));
       _handingOffVideos = true;
-      _navigator.openWorkout(workout.id, workout.title, _current.exercises);
+      unawaited(_openWorkout(workout.id, workout.title, _current.exercises));
     }
+  }
+
+  Future<void> _openWorkout(String id, String title, List<WorkoutExercise> exercises) async {
+    await _navigator.openWorkout(id, title, exercises);
+    if (isClosed) return;
+    _handingOffVideos = false;
+    emit(_current.copyWith(clearStartResult: true));
+    await load();
   }
 
   void _warmVideos(List<WorkoutExercise> exercises) {

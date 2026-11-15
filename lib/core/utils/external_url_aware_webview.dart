@@ -10,10 +10,9 @@ typedef AllowedUrlChangeHandler = void Function(String? url);
 class ExternalUrlAwareWebView {
   ExternalUrlAwareWebView(
     this._controller, {
-    required ExternalUrlHandler onExternalUrl,
-    AllowedUrlChangeHandler? onAllowedUrlChange,
-  }) : _onExternalUrl = onExternalUrl,
-       _onAllowedUrlChange = onAllowedUrlChange;
+    required this._onExternalUrl,
+    this._onAllowedUrlChange,
+  });
 
   final WebViewController _controller;
   final ExternalUrlHandler _onExternalUrl;

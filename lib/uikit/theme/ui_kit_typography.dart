@@ -51,8 +51,9 @@ class UiKitWeightedTextStyle {
 
 @immutable
 class UiKitTypography {
-  UiKitTypography({required Color primary, required Color secondary, required Color onAccent, required Color accent, required Color onGradient})
-    : s10 = UiKitWeightedTextStyle(
+  UiKitTypography({required Color primary, required Color secondary, required Color muted, required Color onAccent, required Color accent, required Color onGradient})
+    : s14Muted = TextStyle(fontFamily: 'Sora', fontFamilyFallback: const ['Manrope'], fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w400, color: muted),
+      s10 = UiKitWeightedTextStyle(
         const TextStyle(fontFamily: 'Sora', fontFamilyFallback: ['Manrope'], fontSize: 10, height: 16 / 10),
         primary,
         secondary,
@@ -149,6 +150,7 @@ class UiKitTypography {
         onGradient,
       );
 
+  final TextStyle s14Muted;
   final UiKitWeightedTextStyle s10;
   final UiKitWeightedTextStyle s12;
   final UiKitWeightedTextStyle s12Line20;

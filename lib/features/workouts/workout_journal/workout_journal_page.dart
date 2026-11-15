@@ -23,10 +23,11 @@ class _WorkoutJournalPageState extends State<WorkoutJournalPage>
       child: stateObserver(
         builder: (context, state) {
           if (state.isLoading && state.workouts.isEmpty) return const Center(child: CircularProgressIndicator());
-          if (state.hasError && state.workouts.isEmpty)
+          if (state.hasError && state.workouts.isEmpty) {
             return Center(
               child: TextButton(onPressed: viewModel.load, child: const Text('Не удалось загрузить журнал. Повторить')),
             );
+          }
           final groups = <String, List<WorkoutSummary>>{};
           for (final workout in state.workouts) {
             final date = journalDate(workout);

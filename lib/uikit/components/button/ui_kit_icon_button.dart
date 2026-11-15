@@ -34,7 +34,7 @@ class UiKitIconButton extends StatelessWidget {
         32.0, 100.0, theme.overlay, theme.textSecondary,
       ),
       UiKitIconButtonVariant.plain => (
-        24.0, 0.0, Colors.transparent, theme.accent,
+        24.0, 12.0, Colors.transparent, theme.accent,
       ),
       UiKitIconButtonVariant.square => (
         28.0, 8.0, theme.surface, theme.textSecondary,
@@ -55,6 +55,7 @@ class UiKitIconButton extends StatelessWidget {
           child: Material(
             color: color,
             borderRadius: borderRadius,
+            clipBehavior: Clip.antiAlias,
             child: InkWell(
               onTap: loading ? null : onPressed,
               borderRadius: borderRadius,
