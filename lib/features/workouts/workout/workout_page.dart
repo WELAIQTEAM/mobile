@@ -372,9 +372,10 @@ class _WorkoutPageState extends State<WorkoutPage>
     final recorded = _recorded(state, index);
     final done =
         recorded?.outcome == WorkoutSetOutcome.performed || (state.showsRecordedSet && index == state.setNumber - 1);
-    final active = index == state.setNumber - 1 && !done && state.phase == WorkoutPhase.set;
+    final current = index == state.setNumber - 1 && state.phase == WorkoutPhase.set;
     final sets = state.exercises.isEmpty ? null : state.exercises[state.exerciseIndex].planned.workingSets;
     final planned = sets != null && index < sets.length ? sets[index] : null;
+    final input = planned == null ? null : state.setInputs[planned.id];
     final plannedWeight = planned?.targetWeightKg;
     final minReps = planned?.minReps;
     final maxReps = planned?.maxReps;
@@ -388,17 +389,17 @@ class _WorkoutPageState extends State<WorkoutPage>
     return UiKitSetRow(
       key: ValueKey('${state.exerciseIndex}:$index'),
       number: index + 1,
-      repetitions: active ? state.repetitions : recorded?.repetitions ?? planned?.minReps ?? 0,
-      weight: active ? state.weightKg : recorded?.weightKg?.round() ?? planned?.targetWeightKg?.round() ?? 0,
+      repetitions: input?.repetitions ?? (current ? state.repetitions : recorded?.repetitions ?? planned?.minReps ?? 0),
+      weight: input?.weight ?? (current ? state.weightKg : recorded?.weightKg?.round() ?? planned?.targetWeightKg?.round() ?? 0),
       target: target.isEmpty ? '—' : target,
-      isActive: active,
+      isActive: !done,
       isDone: done,
       isBusy: state.isBusy,
-      onRepetitionsChanged: viewModel.setRepetitions,
-      onWeightChanged: viewModel.setWeight,
+      onRepetitionsChanged: (value) => viewModel.changeSetInput(state.exerciseIndex, index, repetitions: value),
+      onWeightChanged: (value) => viewModel.changeSetInput(state.exerciseIndex, index, weight: value),
       onComplete: () {
         FocusScope.of(context).unfocus();
-        viewModel.logSet();
+        viewModel.logSelectedSet(state.exerciseIndex, index);
       },
     );
   }

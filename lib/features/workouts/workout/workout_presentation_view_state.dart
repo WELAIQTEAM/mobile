@@ -30,6 +30,7 @@ abstract class WorkoutViewState {
   bool get showsRecordedSet;
   bool get isBusy;
   bool get canRetryFinish;
+  Map<String, ({int? weight, int? repetitions})> get setInputs;
 }
 
 class WorkoutPresentationViewState implements WorkoutViewState {
@@ -52,6 +53,7 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     this.showsRecordedSet = false,
     this.canRetryFinish = false,
     this.operationResult = const FutureResult<void>.empty(),
+    this.setInputs = const {},
   });
 
   factory WorkoutPresentationViewState.initial(WorkoutInitialParams params) {
@@ -71,6 +73,8 @@ class WorkoutPresentationViewState implements WorkoutViewState {
   }
 
   final FutureResult<void> operationResult;
+  @override
+  final Map<String, ({int? weight, int? repetitions})> setInputs;
   @override
   bool get isBusy => operationResult.isPending;
 
@@ -147,6 +151,7 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     bool? showsRecordedSet,
     bool? canRetryFinish,
     FutureResult<void>? operationResult,
+    Map<String, ({int? weight, int? repetitions})>? setInputs,
   }) => WorkoutPresentationViewState(
     params: params,
     exerciseIndex: exerciseIndex ?? this.exerciseIndex,
@@ -166,5 +171,6 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     showsRecordedSet: showsRecordedSet ?? this.showsRecordedSet,
     canRetryFinish: canRetryFinish ?? this.canRetryFinish,
     operationResult: operationResult ?? this.operationResult,
+    setInputs: setInputs ?? this.setInputs,
   );
 }

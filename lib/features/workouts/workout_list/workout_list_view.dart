@@ -12,7 +12,12 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 /// A second presentation of the same live workout session.
 class WorkoutListView extends StatelessWidget {
-  const WorkoutListView({super.key, required this.state, required this.viewModel, required this.onOpenExercise});
+  const WorkoutListView({
+    super.key,
+    required this.state,
+    required this.viewModel,
+    required this.onOpenExercise,
+  });
 
   final WorkoutViewState state;
   final WorkoutViewModel viewModel;
@@ -40,40 +45,43 @@ class WorkoutListView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(children: [
-                InkWell(
-                  onTap: state.isBusy ? null : () => onOpenExercise(exerciseIndex),
-                  child:
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: FitImage(url: item.exercise.imageUrl, width: 60, height: 60),
+              Row(
+                children: [
+                  InkWell(
+                    onTap: state.isBusy ? null : () => onOpenExercise(exerciseIndex),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: FitImage(url: item.exercise.imageUrl, width: 60, height: 60),
+                    ),
                   ),
-                ),
                   const SizedBox(width: 8),
-                  Expanded(child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      InkWell(
-                        onTap: state.isBusy ? null : () => onOpenExercise(exerciseIndex),
-                        child: Text(item.exercise.name, style: theme.text.s16.w600.primary),
-                      ),
-                      UiKitButton(
-                        label: 'Добавить заметку',
-                        onPressed: () {},
-                        leading: SvgPicture.asset('assets/uikit/icon_note.svg'),
-                        size: UiKitButtonSize.small,
-                        width: UiKitButtonWidth.content,
-                        variant: UiKitButtonVariant.text,
-                      ),
-                    ],
-                  )),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        InkWell(
+                          onTap: state.isBusy ? null : () => onOpenExercise(exerciseIndex),
+                          child: Text(item.exercise.name, style: theme.text.s16.w600.primary),
+                        ),
+                        UiKitButton(
+                          label: 'Добавить заметку',
+                          onPressed: () {},
+                          leading: SvgPicture.asset('assets/uikit/icon_note.svg'),
+                          size: UiKitButtonSize.small,
+                          width: UiKitButtonWidth.content,
+                          variant: UiKitButtonVariant.text,
+                        ),
+                      ],
+                    ),
+                  ),
                   UiKitIconButton(
                     iconAsset: 'assets/uikit/icon_more.svg',
                     label: 'Действия с упражнением',
                     onPressed: () {},
                     variant: UiKitIconButtonVariant.plain,
                   ),
-                ]),
+                ],
+              ),
               const SizedBox(height: 12),
               UiKitSetLog(
                 showRest: true,
@@ -81,43 +89,54 @@ class WorkoutListView extends StatelessWidget {
                 onAddSet: () {},
                 rows: [
                   for (var i = 0; i < sets.length; i++)
-                    Builder(builder: (context) {
-                      WorkoutSetExecution? recorded;
-                      for (final execution in (state.workout?.executions ?? []).reversed) {
-                        if (execution.plannedExerciseId != item.planned.id) continue;
-                        for (final set in execution.sets.reversed) {
-                          if (set.plannedSetId == sets[i].id) {
-                            recorded = set;
-                            break;
+                    Builder(
+                      builder: (context) {
+                        WorkoutSetExecution? recorded;
+                        for (final execution in (state.workout?.executions ?? []).reversed) {
+                          if (execution.plannedExerciseId != item.planned.id) continue;
+                          for (final set in execution.sets.reversed) {
+                            if (set.plannedSetId == sets[i].id) {
+                              recorded = set;
+                              break;
+                            }
                           }
+                          if (recorded != null) break;
                         }
-                        if (recorded != null) break;
-                      }
-                      final done = recorded?.outcome == WorkoutSetOutcome.performed ||
-                          (selected && state.showsRecordedSet && i == state.setNumber - 1);
-                      final active = selected && i == state.setNumber - 1 && !done && state.phase == WorkoutPhase.set;
-                      final planned = sets[i];
-                      final target = [
-                        if (planned.targetWeightKg != null) '${planned.targetWeightKg} кг',
-                        if (planned.minReps != null) '${planned.minReps}',
-                      ].join(' × ');
-                      return UiKitSetRow(
-                        key: ValueKey('${item.planned.id}:${planned.id}'),
-                        number: i + 1,
-                        repetitions: active ? state.repetitions : recorded?.repetitions ?? planned.minReps ?? 0,
-                        weight: active ? state.weightKg : recorded?.weightKg?.round() ?? planned.targetWeightKg?.round() ?? 0,
-                        target: target.isEmpty ? '—' : target,
-                        isActive: active,
-                        isDone: done,
-                        isBusy: state.isBusy,
-                        onRepetitionsChanged: viewModel.setRepetitions,
-                        onWeightChanged: viewModel.setWeight,
-                        onComplete: () {
-                          FocusScope.of(context).unfocus();
-                          viewModel.logSet();
-                        },
-                      );
-                    }),
+                        final done =
+                            recorded?.outcome == WorkoutSetOutcome.performed ||
+                            (selected && state.showsRecordedSet && i == state.setNumber - 1);
+                        final current = selected && i == state.setNumber - 1 && state.phase == WorkoutPhase.set;
+                        final planned = sets[i];
+                        final input = state.setInputs[planned.id];
+                        final target = [
+                          if (planned.targetWeightKg != null) '${planned.targetWeightKg} кг',
+                          if (planned.minReps != null) '${planned.minReps}',
+                        ].join(' × ');
+                        return UiKitSetRow(
+                          key: ValueKey('${item.planned.id}:${planned.id}'),
+                          number: i + 1,
+                          repetitions:
+                              input?.repetitions ??
+                              (current ? state.repetitions : recorded?.repetitions ?? planned.minReps ?? 0),
+                          weight:
+                              input?.weight ??
+                              (current
+                                  ? state.weightKg
+                                  : recorded?.weightKg?.round() ?? planned.targetWeightKg?.round() ?? 0),
+                          target: target.isEmpty ? '—' : target,
+                          isActive: !done,
+                          isDone: done,
+                          isBusy: state.isBusy,
+                          onRepetitionsChanged: (value) =>
+                              viewModel.changeSetInput(exerciseIndex, i, repetitions: value),
+                          onWeightChanged: (value) => viewModel.changeSetInput(exerciseIndex, i, weight: value),
+                          onComplete: () {
+                            FocusScope.of(context).unfocus();
+                            viewModel.logSelectedSet(exerciseIndex, i);
+                          },
+                        );
+                      },
+                    ),
                 ],
               ),
               if (selected && state.phase == WorkoutPhase.rest) ...[

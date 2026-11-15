@@ -250,6 +250,98 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     }
   }
 
+  void changeSetInput(int exerciseIndex, int setIndex, {int? weight, int? repetitions}) {
+    if (_current.isBusy || exerciseIndex < 0 || exerciseIndex >= _current.exercises.length) return;
+    final sets = _current.exercises[exerciseIndex].planned.workingSets;
+    if (setIndex < 0 || setIndex >= sets.length) return;
+    final id = sets[setIndex].id;
+    final previous = _current.setInputs[id];
+    final inputs = Map<String, ({int? weight, int? repetitions})>.of(_current.setInputs);
+    inputs[id] = (
+      weight: weight?.clamp(0, 9999) ?? previous?.weight,
+      repetitions: repetitions?.clamp(0, 9999) ?? previous?.repetitions,
+    );
+    final currentSet = exerciseIndex == _current.exerciseIndex && setIndex == _current.setIndex;
+    emit(_current.copyWith(
+      setInputs: Map.unmodifiable(inputs),
+      weightKg: currentSet ? weight?.clamp(0, 9999) : null,
+      repetitions: currentSet ? repetitions?.clamp(0, 9999) : null,
+    ));
+  }
+
+  Future<void> logSelectedSet(int exerciseIndex, int setIndex) async {
+    if (_current.isBusy || _current.workout == null || _current.workout?.status == 'finished') return;
+    if (exerciseIndex < 0 || exerciseIndex >= _current.exercises.length) return;
+    final sets = _current.exercises[exerciseIndex].planned.workingSets;
+    if (setIndex < 0 || setIndex >= sets.length) return;
+    final progress = _resolveProgress.execute(
+      exercises: _current.exercises,
+      workout: _current.workout,
+      exerciseIndex: exerciseIndex,
+      setIndex: setIndex,
+    );
+    if (progress.recordedSet != null) return;
+    final isCurrent = exerciseIndex == _current.exerciseIndex && setIndex == _current.setIndex;
+    final input = _current.setInputs[sets[setIndex].id];
+    final weight = input?.weight ?? (isCurrent ? _current.weightKg : sets[setIndex].targetWeightKg?.round() ?? 0);
+    final repetitions = input?.repetitions ?? (isCurrent ? _current.repetitions : sets[setIndex].minReps ?? 0);
+    _setOperationPending();
+    var activateNext = false;
+    try {
+      final draftResult = isCurrent && _current.activeDraft != null
+          ? null
+          : await _activateWorkoutSet.execute(_current.params.workoutId, progress);
+      if (draftResult != null && draftResult.isLeft()) {
+        _showDraftError();
+        return;
+      }
+      final draft = draftResult?.getOrElse(() => null) ?? (isCurrent ? _current.activeDraft : null);
+      if (draft == null) {
+        _showDraftError();
+        return;
+      }
+      final result = await _completeSet.execute(
+        workoutId: _current.params.workoutId,
+        progress: progress,
+        exercises: _current.exercises,
+        exerciseIndex: exerciseIndex,
+        setIndex: setIndex,
+        activeDraft: draft,
+        editingSetId: null,
+        repetitions: repetitions,
+        weightKg: weight,
+      );
+      if (isClosed) return;
+      final failure = result.fold((failure) => failure, (_) => null);
+      if (failure != null) {
+        if (isCurrent) emit(_current.copyWith(activeDraft: failure.draft));
+        if (failure.conflict) {
+          _showDraftError('Сет уже есть на сервере, но его данные отличаются от черновика.');
+        } else if (failure.cause is WorkoutFailure) {
+          _showFailure(failure.cause, const DisplayableError(message: 'Не удалось записать подход.'));
+        } else {
+          _showDraftError();
+        }
+        return;
+      }
+      if (isCurrent) emit(_current.copyWith(activeDraft: null));
+      if (!await _loadWorkout()) return;
+      if (isCurrent && !isClosed) {
+        final resume = _progress.resume;
+        if (resume != null) {
+          _openExercise(resume.exerciseIndex, resume);
+          activateNext = true;
+        }
+      }
+      _prefetchNextVideo();
+    } catch (_) {
+      _showDraftError();
+    } finally {
+      _finishOperation();
+      if (activateNext && !isClosed) await _activateSafely();
+    }
+  }
+
   void collapseSheet() => emit(_current.copyWith(isCollapsed: true));
 
   void expandSheet() => emit(_current.copyWith(isCollapsed: false));
