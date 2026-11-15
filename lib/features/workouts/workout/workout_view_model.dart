@@ -464,6 +464,11 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     }
   }
 
+  void startRest() {
+    if (_current.isBusy || _current.phase == WorkoutPhase.rest) return;
+    emit(_current.copyWith(phase: WorkoutPhase.rest, seconds: 72, showsRecordedSet: false));
+  }
+
   void addRestTime() => emit(_current.copyWith(seconds: _current.seconds + 30));
 
   Future<void> startNextSet() async {

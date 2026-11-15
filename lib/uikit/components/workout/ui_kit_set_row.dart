@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
-import 'package:fitai/uikit/components/button/ui_kit_button.dart';
 import 'package:fitai/uikit/components/button/ui_kit_icon_button.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter/widget_previews.dart';
 
 class UiKitSetRow extends StatelessWidget {
@@ -58,13 +58,21 @@ class UiKitSetRow extends StatelessWidget {
         label: 'Повторения подхода $number',
         onChanged: onRepetitionsChanged,
       ),
-      action: UiKitIconButton(
-        iconAsset: 'assets/uikit/icon_check.svg',
-        label: 'Записать подход $number',
-        onPressed: enabled ? onComplete : null,
-        variant: UiKitIconButtonVariant.square,
-        isSelected: isDone,
-      ),
+      action: isDone
+          ? SizedBox.square(
+              dimension: 28,
+              child: DecoratedBox(
+                decoration: BoxDecoration(color: theme.surface, borderRadius: BorderRadius.circular(8)),
+                child: const Center(child: Icon(Icons.check, size: 20, color: Color(0xFF008000))),
+              ),
+            )
+          : UiKitIconButton(
+              iconAsset: 'assets/uikit/icon_check.svg',
+              label: 'Записать подход $number',
+              onPressed: enabled ? onComplete : null,
+              variant: UiKitIconButtonVariant.square,
+              isSelected: isDone,
+            ),
     );
   }
 }
@@ -90,26 +98,77 @@ class UiKitSetRowHeader extends StatelessWidget {
   }
 }
 
-class UiKitSetAddButton extends StatelessWidget {
-  const UiKitSetAddButton({super.key, this.onPressed});
+class UiKitSetLog extends StatelessWidget {
+  const UiKitSetLog({
+    super.key,
+    required this.rows,
+    this.showRest = false,
+    this.onRest,
+    required this.onAddSet,
+  });
 
-  final VoidCallback? onPressed;
+  final List<Widget> rows;
+  final bool showRest;
+  final VoidCallback? onRest;
+  final VoidCallback onAddSet;
 
   @override
-  Widget build(BuildContext context) => _SetColumns(
-    height: 28,
-    number: const SizedBox.shrink(),
-    target: const SizedBox.shrink(),
-    weight: const SizedBox.shrink(),
-    repetitions: const SizedBox.shrink(),
-    action: const SizedBox.shrink(),
-    trailing: UiKitButton(
-      label: 'Добавить подход',
-      onPressed: onPressed ?? () {},
-      size: UiKitButtonSize.extraSmall,
-      variant: UiKitButtonVariant.secondary,
-    ),
+  Widget build(BuildContext context) => Column(
+    children: [
+      const UiKitSetRowHeader(),
+      const SizedBox(height: 4),
+      for (var index = 0; index < rows.length; index++) ...[
+        if (index > 0) const SizedBox(height: 8),
+        rows[index],
+      ],
+      const SizedBox(height: 8),
+      _UiKitSetActions(showRest: showRest, onRest: onRest, onAddSet: onAddSet),
+    ],
   );
+}
+
+class _UiKitSetActions extends StatelessWidget {
+  const _UiKitSetActions({this.showRest = false, this.onRest, required this.onAddSet});
+
+  final bool showRest;
+  final VoidCallback? onRest;
+  final VoidCallback onAddSet;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = UiKitTheme.of(context);
+    Widget button({required Widget child, required VoidCallback? onTap}) => Material(
+      color: theme.surfaceSelected,
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: Center(child: child),
+      ),
+    );
+    return _SetColumns(
+      height: 32,
+      number: const SizedBox.shrink(),
+      target: showRest ? button(
+        onTap: onRest,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            SvgPicture.asset('assets/uikit/icon_rest.svg'),
+            const SizedBox(width: 4),
+            Text('Отдых', style: theme.text.s12.w400.accent),
+          ],
+        ),
+      ) : const SizedBox.shrink(),
+      weight: const SizedBox.shrink(),
+      repetitions: const SizedBox.shrink(),
+      action: const SizedBox.shrink(),
+      trailing: button(
+        onTap: onAddSet,
+        child: Text('Добавить подход', style: theme.text.s12.w400.accent),
+      ),
+    );
+  }
 }
 
 class _SetColumns extends StatelessWidget {
@@ -184,19 +243,26 @@ class _SetNumberField extends StatelessWidget {
       height: 28,
       child: Semantics(
         label: label,
-        child: TextFormField(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: theme.surface,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: TextFormField(
           key: ValueKey('$label-$enabled'),
           initialValue: '$value',
           enabled: enabled,
           keyboardType: TextInputType.number,
+          expands: true,
+          maxLines: null,
           textAlign: TextAlign.center,
+          textAlignVertical: TextAlignVertical.center,
           style: enabled ? theme.text.s12.w400.primary : theme.text.s12.w400.secondary,
           scrollPadding: const EdgeInsets.only(bottom: 100),
           decoration: InputDecoration(
-            isDense: true,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-            filled: true,
-            fillColor: theme.surface,
+            isCollapsed: true,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+            filled: false,
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
             enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
             focusedBorder: OutlineInputBorder(
@@ -209,6 +275,7 @@ class _SetNumberField extends StatelessWidget {
             final number = int.tryParse(text);
             if (number != null) onChanged(number);
           },
+          ),
         ),
       ),
     );
@@ -241,7 +308,7 @@ Widget uiKitSetRowPreview() => Builder(
             ),
           ],
           const SizedBox(height: 8),
-          const UiKitSetAddButton(),
+          _UiKitSetActions(showRest: true, onRest: () {}, onAddSet: () {}),
         ],
       ),
     ),

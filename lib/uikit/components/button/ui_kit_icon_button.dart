@@ -15,6 +15,7 @@ class UiKitIconButton extends StatelessWidget {
     required this.variant,
     this.isSelected = false,
     this.loading = false,
+    this.iconOffset = Offset.zero,
   });
 
   final String iconAsset;
@@ -23,6 +24,7 @@ class UiKitIconButton extends StatelessWidget {
   final UiKitIconButtonVariant variant;
   final bool isSelected;
   final bool loading;
+  final Offset iconOffset;
 
   @override
   Widget build(BuildContext context) {
@@ -59,10 +61,13 @@ class UiKitIconButton extends StatelessWidget {
               child: Center(
                 child: loading
                     ? CupertinoActivityIndicator(radius: 10, color: foreground)
-                    : SvgPicture.asset(
-                        iconAsset,
-                        colorFilter: ColorFilter.mode(foreground, BlendMode.srcIn),
-                        excludeFromSemantics: true,
+                    : Transform.translate(
+                        offset: iconOffset,
+                        child: SvgPicture.asset(
+                          iconAsset,
+                          colorFilter: ColorFilter.mode(foreground, BlendMode.srcIn),
+                          excludeFromSemantics: true,
+                        ),
                       ),
               ),
             ),

@@ -10,13 +10,14 @@ enum UiKitButtonSize { standard, compact, small, extraSmall }
 
 enum UiKitButtonWidth { content, expanded }
 
-enum UiKitButtonVariant { primary, secondary }
+enum UiKitButtonVariant { primary, secondary, text }
 
 class UiKitButton extends StatelessWidget {
   const UiKitButton({
     super.key,
     required this.label,
     required this.onPressed,
+    this.leading,
     this.trailing,
     this.size = UiKitButtonSize.standard,
     this.width = UiKitButtonWidth.expanded,
@@ -26,6 +27,7 @@ class UiKitButton extends StatelessWidget {
 
   final String label;
   final VoidCallback? onPressed;
+  final Widget? leading;
   final Widget? trailing;
   final UiKitButtonSize size;
   final UiKitButtonWidth width;
@@ -47,6 +49,7 @@ class UiKitButton extends StatelessWidget {
         size == UiKitButtonSize.standard ? theme.text.s14Line24.w600.onGradient : theme.text.s14.w600.onGradient,
       ),
       UiKitButtonVariant.secondary => (theme.surfaceSelected, theme.text.s12.w400.accent),
+      UiKitButtonVariant.text => (Colors.transparent, theme.text.s14.w400.accent),
     };
     final radius = BorderRadius.circular(
       variant == UiKitButtonVariant.secondary ? 100 : size == UiKitButtonSize.standard ? 20 : 12,
@@ -64,7 +67,11 @@ class UiKitButton extends StatelessWidget {
         onTap: loading ? null : onPressed,
         borderRadius: radius,
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: variant == UiKitButtonVariant.secondary ? 10 : 16),
+          padding: EdgeInsets.symmetric(horizontal: switch (variant) {
+            UiKitButtonVariant.primary => 16,
+            UiKitButtonVariant.secondary => 10,
+            UiKitButtonVariant.text => 0,
+          }),
           child: Stack(
             alignment: Alignment.center,
             children: [
@@ -74,6 +81,13 @@ class UiKitButton extends StatelessWidget {
                   mainAxisSize: width == UiKitButtonWidth.expanded ? MainAxisSize.max : MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
+                    if (leading != null) ...[
+                      IconTheme(
+                        data: IconThemeData(color: textStyle.color, size: 16),
+                        child: leading!,
+                      ),
+                      const SizedBox(width: 4),
+                    ],
                     Flexible(
                       child: Text(
                         label,

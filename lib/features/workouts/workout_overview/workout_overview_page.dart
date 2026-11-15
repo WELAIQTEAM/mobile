@@ -12,6 +12,7 @@ import 'package:fitai/features/workouts/domain/model/workout_overview_content.da
 import 'package:fitai/features/workouts/workout_overview/workout_overview_initial_params.dart';
 import 'package:fitai/features/workouts/workout_overview/workout_overview_presentation_view_state.dart';
 import 'package:fitai/features/workouts/workout_overview/workout_overview_view_model.dart';
+import 'package:fitai/uikit/components/app_bar/ui_kit_app_bar.dart';
 import 'package:fitai/uikit/components/button/ui_kit_button.dart';
 import 'package:fitai/uikit/components/chip/ui_kit_chip.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_exercise_item.dart';
@@ -20,7 +21,6 @@ import 'package:fitai/uikit/components/exercise/ui_kit_superset.dart';
 import 'package:fitai/uikit/components/progress/ui_kit_segmented_progress.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 class WorkoutOverviewPage extends StatefulWidget with HasInitialParams {
   const WorkoutOverviewPage({super.key, required this.initialParams});
@@ -46,20 +46,7 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
         return Scaffold(
           backgroundColor: theme.background,
           extendBodyBehindAppBar: true,
-          appBar: AppBar(
-            toolbarHeight: 48,
-            backgroundColor: Colors.transparent,
-            surfaceTintColor: Colors.transparent,
-            elevation: 0,
-            scrolledUnderElevation: 0,
-            leading: IconButton(
-              onPressed: viewModel.navigateBack,
-              icon: SvgPicture.asset(
-                'assets/uikit/chevron_right.svg',
-                colorFilter: ColorFilter.mode(theme.textSecondary, BlendMode.srcIn),
-              ),
-            ),
-          ),
+          appBar: UiKitAppBar(onBack: viewModel.navigateBack),
           bottomNavigationBar: state.isLoading
               ? const SafeArea(
                   minimum: EdgeInsets.fromLTRB(16, 12, 16, 16),

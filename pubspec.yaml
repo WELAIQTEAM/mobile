@@ -118,6 +118,8 @@ flutter:
     - assets/uikit/icon_check.svg
     - assets/uikit/icon_close.svg
     - assets/uikit/icon_more.svg
+    - assets/uikit/icon_note.svg
+    - assets/uikit/icon_rest.svg
     - assets/uikit/play.svg
     - assets/uikit/progress_fill.svg
     - assets/uikit/swap_vertical.svg

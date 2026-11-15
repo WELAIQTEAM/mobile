@@ -12,6 +12,8 @@ import 'package:fitai/features/workouts/presentation/exercise_video_warmup.dart'
 import 'package:fitai/features/workouts/workout/workout_initial_params.dart';
 import 'package:fitai/features/workouts/workout/workout_presentation_view_state.dart';
 import 'package:fitai/features/workouts/workout/workout_view_model.dart';
+import 'package:fitai/features/workouts/workout_list/workout_list_view.dart';
+import 'package:fitai/uikit/components/app_bar/ui_kit_app_bar.dart';
 import 'package:fitai/uikit/components/button/ui_kit_button.dart';
 import 'package:fitai/uikit/components/button/ui_kit_icon_button.dart';
 import 'package:fitai/uikit/components/progress/ui_kit_segmented_progress.dart';
@@ -31,6 +33,7 @@ class WorkoutPage extends StatefulWidget with HasInitialParams {
 class _WorkoutPageState extends State<WorkoutPage>
     with ViewModelStateMixinAuto<WorkoutViewState, WorkoutViewModel, WorkoutPage> {
   double? _sheetHeight;
+  bool _showList = true;
 
   @override
   void initState() {
@@ -77,37 +80,57 @@ class _WorkoutPageState extends State<WorkoutPage>
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) {
+    if (_showList) {
+      return Scaffold(
+        backgroundColor: UiKitTheme.of(context).background,
+        appBar: UiKitAppBar(
+          backgroundColor: UiKitTheme.of(context).background,
+          onBack: viewModel.returnToWorkoutDetails,
+          backLabel: 'Вернуться к деталям тренировки',
+          actions: [
+            stateObserver(builder: (context, state) => UiKitButton(
+              label: 'Завершить',
+              onPressed: state.isBusy ? null : viewModel.finishFromMenu,
+              size: UiKitButtonSize.compact,
+              width: UiKitButtonWidth.content,
+            )),
+          ],
+        ),
+        body: stateObserver(builder: (context, state) => WorkoutListView(
+          state: state,
+          viewModel: viewModel,
+          onOpenExercise: (index) async {
+            await viewModel.selectExercise(index);
+            if (mounted) setState(() => _showList = false);
+          },
+        )),
+      );
+    }
+    return Scaffold(
     resizeToAvoidBottomInset: true,
     backgroundColor: UiKitTheme.of(context).surface,
     extendBodyBehindAppBar: true,
-    appBar: AppBar(
-      backgroundColor: Colors.transparent,
-      surfaceTintColor: Colors.transparent,
-      elevation: 0,
-      scrolledUnderElevation: 0,
-      automaticallyImplyLeading: false,
+    appBar: UiKitAppBar(
+      onBack: () => setState(() => _showList = true),
+      backLabel: 'Вернуться к списку упражнений',
       actions: [
-        UiKitButton(
-          label: 'Все упражнения',
-          onPressed: viewModel.openExerciseList,
-          size: UiKitButtonSize.extraSmall,
+        stateObserver(builder: (context, state) => UiKitButton(
+          label: 'Завершить',
+          onPressed: state.isBusy ? null : viewModel.finishFromMenu,
+          size: UiKitButtonSize.compact,
           width: UiKitButtonWidth.content,
-          variant: UiKitButtonVariant.secondary,
-        ),
+        )),
         const SizedBox(width: 12),
-        Padding(
-          padding: const EdgeInsets.only(right: 16),
-          child: SizedBox.square(
-            dimension: 32,
-            child: stateObserver(
-              builder: (context, state) => _WorkoutExitMenu(
-                enabled: !state.isBusy,
-                onOpened: viewModel.openExitMenu,
-                onCanceled: viewModel.dismissExitMenu,
-                onFinish: viewModel.finishFromMenu,
-                onDetails: viewModel.returnToWorkoutDetails,
-              ),
+        SizedBox.square(
+          dimension: 32,
+          child: stateObserver(
+            builder: (context, state) => _WorkoutExitMenu(
+              enabled: !state.isBusy,
+              onOpened: viewModel.openExitMenu,
+              onCanceled: viewModel.dismissExitMenu,
+              onFinish: viewModel.finishFromMenu,
+              onDetails: viewModel.returnToWorkoutDetails,
             ),
           ),
         ),
@@ -284,6 +307,8 @@ class _WorkoutPageState extends State<WorkoutPage>
     ),
   );
 
+  }
+
   Widget _handle() => Center(
     child: Container(
       margin: const EdgeInsets.only(top: 8, bottom: 15),
@@ -329,14 +354,12 @@ class _WorkoutPageState extends State<WorkoutPage>
                 const SizedBox(height: 20),
                 Text('Журнал выполнения', style: theme.text.s16.w700.primary),
                 const SizedBox(height: 10),
-                const UiKitSetRowHeader(),
-                const SizedBox(height: 4),
-                for (var i = 0; i < (sets.isEmpty ? state.totalSets : sets.length); i++) ...[
-                  if (i > 0) const SizedBox(height: 8),
-                  _setRow(state, i),
-                ],
-                const SizedBox(height: 8),
-                const UiKitSetAddButton(),
+                UiKitSetLog(
+                  rows: [
+                    for (var i = 0; i < (sets.isEmpty ? state.totalSets : sets.length); i++) _setRow(state, i),
+                  ],
+                  onAddSet: () {},
+                ),
               ],
             ),
           ),
@@ -557,7 +580,7 @@ class _WorkoutExitMenuState extends State<_WorkoutExitMenu> with SingleTickerPro
           child: CompositedTransformTarget(
             link: _link,
             child: UiKitIconButton(
-              iconAsset: 'assets/uikit/icon_close.svg',
+              iconAsset: 'assets/uikit/icon_more.svg',
               label: 'Действия с тренировкой',
               onPressed: widget.enabled ? _open : null,
               variant: UiKitIconButtonVariant.circle,
