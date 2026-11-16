@@ -15,11 +15,16 @@ class UiKitThemeData {
     this.surfaceSelected = UiKitColors.brown950,
     this.sheetSurface = UiKitColors.ink72,
     this.menuSheetSurface = UiKitColors.ink88,
+    this.navigationSurface = UiKitColors.transparent,
+    this.navigationSeparator = UiKitColors.black10,
+    this.navigationSelectedLabel = UiKitColors.orange60,
     this.sheetBarrier = UiKitColors.warmBlack88,
     this.destructive = UiKitColors.red700,
     this.overlay = UiKitColors.black24,
+    this.overlayStrong = UiKitColors.black84,
     this.overlayBright = UiKitColors.white8,
     this.accent = UiKitColors.orange300,
+    this.accentBorder = UiKitColors.orange40,
     this.textOnAccent = UiKitColors.gray800,
     this.textOnGradient = UiKitColors.gray700,
     this.primaryGradient = const LinearGradient(
@@ -34,7 +39,7 @@ class UiKitThemeData {
       colors: [UiKitColors.peach200, UiKitColors.orange300],
       stops: [0.055543, 0.98374],
     ),
-  }) : text = UiKitTypography(primary: textPrimary, secondary: textSecondary, muted: textMuted, onAccent: textOnAccent, accent: accent, onGradient: textOnGradient);
+  }) : text = UiKitTypography(primary: textPrimary, secondary: textSecondary, muted: textMuted, onAccent: textOnAccent, accent: accent, onGradient: textOnGradient, navigationSelected: navigationSelectedLabel);
 
   final Color textPrimary;
   final Color textSecondary;
@@ -45,12 +50,17 @@ class UiKitThemeData {
   final Color surfaceSelected;
   final Color sheetSurface;
   final Color menuSheetSurface;
+  final Color navigationSurface;
+  final Color navigationSeparator;
+  final Color navigationSelectedLabel;
   final Color sheetBarrier;
   final Color destructive;
   late final TextStyle destructiveActionText = text.s16.w400.primary.copyWith(color: destructive);
   final Color overlay;
+  final Color overlayStrong;
   final Color overlayBright;
   final Color accent;
+  final Color accentBorder;
   final Color textOnAccent;
   final Color textOnGradient;
   final Gradient primaryGradient;

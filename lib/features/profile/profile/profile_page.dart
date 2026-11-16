@@ -21,6 +21,7 @@ class _ProfilePageState extends State<ProfilePage>
   @override
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(
+      bottom: false,
       child: stateObserver(
         builder: (context, state) {
           final profile = state.profile;
@@ -29,7 +30,7 @@ class _ProfilePageState extends State<ProfilePage>
             onRefresh: viewModel.load,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+              padding: EdgeInsets.only(left: 20, top: 16, right: 20, bottom: MediaQuery.paddingOf(context).bottom + 24),
               children: [
                 Text('Профиль', style: Theme.of(context).textTheme.headlineMedium),
                 const SizedBox(height: 24),

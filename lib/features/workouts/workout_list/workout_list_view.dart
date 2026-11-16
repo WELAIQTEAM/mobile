@@ -1,15 +1,12 @@
 import 'package:fitai/core/presentation/fit_widgets.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_execution.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
 import 'package:fitai/features/workouts/presentation/superset_label.dart';
 import 'package:fitai/features/workouts/workout/workout_presentation_view_state.dart';
 import 'package:fitai/features/workouts/workout/workout_view_model.dart';
 import 'package:fitai/uikit/components/workout/ui_kit_set_row.dart';
-import 'package:fitai/uikit/components/bottom_sheet/ui_kit_action_sheet.dart';
 import 'package:fitai/uikit/components/button/ui_kit_icon_button.dart';
 import 'package:fitai/uikit/components/button/ui_kit_button.dart';
-import 'package:fitai/uikit/components/exercise/ui_kit_exercise_item.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -26,34 +23,6 @@ class WorkoutListView extends StatelessWidget {
   final WorkoutViewState state;
   final WorkoutViewModel viewModel;
   final ValueChanged<int> onOpenExercise;
-
-  Future<void> _showExerciseActions(BuildContext context, int index) async {
-    final item = state.exercises[index];
-    final execution = state.workout?.executions.where((entry) => entry.plannedExerciseId == item.planned.id).firstOrNull;
-    final canReplace = state.workout != null && (execution == null || (execution.outcome == 'pending' && execution.sets.isEmpty));
-    final theme = UiKitTheme.of(context);
-    final imageUrl = item.exercise.imageUrl;
-    final action = await showUiKitActionSheet<_ExerciseAction>(
-      context: context,
-      header: UiKitExerciseItem(
-        title: item.exercise.name,
-        subtitle: 'Выберите действие для упражнения.',
-        image: imageUrl == null || imageUrl.isEmpty ? null : CachedNetworkImageProvider(imageUrl),
-        titleStyle: theme.text.s24Line32.w700.primary,
-        subtitleStyle: theme.text.s14Muted,
-        subtitleSpacing: 4,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        titleMaxLines: 2,
-      ),
-      actions: [
-        const UiKitSheetAction(value: _ExerciseAction.reorder, label: 'Изменить порядок упражнений', iconAsset: 'assets/uikit/icon_reorder.svg'),
-        UiKitSheetAction(value: _ExerciseAction.replace, label: 'Заменить упражнение', iconAsset: 'assets/uikit/icon_replace.svg', enabled: canReplace),
-        const UiKitSheetAction(value: _ExerciseAction.delete, label: 'Удалить упражнение', iconAsset: 'assets/uikit/icon_delete_exercise.svg', destructive: true, enabled: false),
-      ],
-    );
-    if (context.mounted && action == _ExerciseAction.reorder) await viewModel.reorderExercises();
-    if (context.mounted && action == _ExerciseAction.replace) await viewModel.replaceExercise(index);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -143,7 +112,7 @@ class WorkoutListView extends StatelessWidget {
                         UiKitIconButton(
                           iconAsset: 'assets/uikit/icon_more.svg',
                           label: 'Действия с упражнением',
-                          onPressed: state.isBusy ? null : () => _showExerciseActions(context, exerciseIndex),
+                          onPressed: state.isBusy ? null : () => viewModel.showExerciseActions(exerciseIndex),
                           variant: UiKitIconButtonVariant.plain,
                         ),
                       ],
@@ -230,4 +199,3 @@ class WorkoutListView extends StatelessWidget {
   }
 }
 
-enum _ExerciseAction { reorder, replace, delete }

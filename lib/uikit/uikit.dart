@@ -11,6 +11,7 @@ export 'package:fitai/uikit/components/exercise/ui_kit_image_strip.dart';
 export 'package:fitai/uikit/components/exercise/ui_kit_superset.dart';
 export 'package:fitai/uikit/components/exercise/ui_kit_summary_card.dart';
 export 'package:fitai/uikit/components/list/ui_kit_bullet_item.dart';
+export 'package:fitai/uikit/components/navigation/ui_kit_bottom_navigation.dart';
 export 'package:fitai/uikit/components/list/ui_kit_bullet_list.dart';
 export 'package:fitai/uikit/components/progress/ui_kit_segmented_progress.dart';
 export 'package:fitai/uikit/components/text/ui_kit_title_subtitle.dart';

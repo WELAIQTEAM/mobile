@@ -20,6 +20,7 @@ class _WorkoutJournalPageState extends State<WorkoutJournalPage>
   @override
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(
+      bottom: false,
       child: stateObserver(
         builder: (context, state) {
           if (state.isLoading && state.workouts.isEmpty) return const Center(child: CircularProgressIndicator());
@@ -37,7 +38,7 @@ class _WorkoutJournalPageState extends State<WorkoutJournalPage>
             onRefresh: viewModel.load,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+              padding: EdgeInsets.only(left: 20, top: 8, right: 20, bottom: MediaQuery.paddingOf(context).bottom + 24),
               children: [
                 Text('Журнал', style: Theme.of(context).textTheme.headlineMedium),
                 const SizedBox(height: 8),

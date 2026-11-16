@@ -32,7 +32,7 @@ class _WorkoutReorderPageState extends State<WorkoutReorderPage>
           backgroundColor: theme.background,
           appBar: UiKitAppBar(onBack: state.isSaving ? null : viewModel.onTapClose),
           bottomNavigationBar: SafeArea(
-            minimum: const EdgeInsets.fromLTRB(28, 12, 28, 16),
+            minimum: const EdgeInsets.only(left: 28, top: 12, right: 28, bottom: 16),
             child: UiKitButton(
               label: 'Сохранить изменения',
               onPressed: state.canSave ? viewModel.save : null,
@@ -43,7 +43,7 @@ class _WorkoutReorderPageState extends State<WorkoutReorderPage>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                padding: const EdgeInsets.only(left: 16, right: 16, bottom: 12),
                 child: Text('Порядок упражнений', style: theme.text.s24.w700.primary),
               ),
               Expanded(
@@ -58,15 +58,16 @@ class _WorkoutReorderPageState extends State<WorkoutReorderPage>
                     Widget handle(BuildContext context, Widget child) =>
                         state.isSaving ? child : ReorderableDragStartListener(index: index, child: child);
                     return Padding(
-                      key: ValueKey(group.first.planned.id),
+                      key: ValueKey(isSuperset ? 'superset:${group.first.planned.supersetId}' : 'exercise:${group.first.planned.id}'),
                       padding: const EdgeInsets.only(bottom: 8),
                       child: isSuperset
                           ? UiKitSuperset(
                               label: 'Суперсет',
                               handleBuilder: handle,
+                              onSwap: state.isSaving ? null : (itemIndex) => viewModel.swapSupersetExercises(index, itemIndex),
                               items: [
                                 for (final item in group)
-                                  UiKitSupersetItemData(title: item.exercise.name, subtitle: '', image: _image(item)),
+                                  UiKitSupersetItemData(id: item.planned.id, title: item.exercise.name, subtitle: '', image: _image(item)),
                               ],
                             )
                           : UiKitDragHandleWrapper(

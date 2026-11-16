@@ -58,6 +58,7 @@ import 'package:fitai/features/workouts/domain/repositories/exercise_repository.
 import 'package:fitai/features/workouts/domain/repositories/exercise_video_repository.dart';
 import 'package:fitai/features/workouts/domain/repositories/workout_repository.dart';
 import 'package:fitai/features/workouts/domain/use_cases/load_workout_overview_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/can_replace_workout_exercise_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/open_exercise_video_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/start_workout_use_case.dart';
 import 'package:fitai/features/workouts/workout_overview/workout_overview_initial_params.dart';
@@ -70,6 +71,7 @@ import 'package:fitai/features/workouts/workout/workout_presentation_view_state.
 import 'package:fitai/features/workouts/workout/workout_view_model.dart';
 
 void configureDependencies() {
+  getIt.registerFactory<CanReplaceWorkoutExerciseUseCase>(CanReplaceWorkoutExerciseUseCase.new);
   if (!getIt.isRegistered<ExerciseVideoCache>()) {
     getIt.registerLazySingleton<ExerciseVideoCache>(ExerciseVideoCache.new);
   }
@@ -304,11 +306,14 @@ void configureDependencies() {
         getIt(),
         getIt(),
         getIt(),
+        getIt(),
+        getIt(),
       ),
     )
     ..registerFactoryParam<WorkoutViewModel, WorkoutInitialParams, dynamic>(
       (params, _) => WorkoutViewModel(
         getIt(param1: params),
+        getIt(),
         getIt(),
         getIt(),
         getIt(),

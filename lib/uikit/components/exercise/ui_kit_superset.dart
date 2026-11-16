@@ -12,16 +12,20 @@ class UiKitSupersetItemData {
     required this.title,
     required this.subtitle,
     required this.image,
+    this.id,
     this.onTap,
+    this.trailing,
   });
 
   final String title;
   final String subtitle;
   final ImageProvider? image;
+  final String? id;
   final VoidCallback? onTap;
+  final Widget? trailing;
 }
 
-class UiKitSuperset extends StatelessWidget {
+class UiKitSuperset extends StatefulWidget {
   const UiKitSuperset({
     super.key,
     required this.label,
@@ -32,12 +36,27 @@ class UiKitSuperset extends StatelessWidget {
 
   final String label;
   final List<UiKitSupersetItemData> items;
-  final VoidCallback? onSwap;
+  final ValueChanged<int>? onSwap;
   final Widget Function(BuildContext context, Widget handle)? handleBuilder;
+
+  @override
+  State<UiKitSuperset> createState() => _UiKitSupersetState();
+}
+
+class _UiKitSupersetState extends State<UiKitSuperset> {
+  int? _swappedIndex;
+
+  void _swap(int index) {
+    if (widget.onSwap == null) return;
+    setState(() => _swappedIndex = index);
+    widget.onSwap!(index);
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
+    final items = widget.items;
+    final onSwap = widget.onSwap;
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -49,13 +68,10 @@ class UiKitSuperset extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 UiKitDragHandleWrapper(
-                  handleBuilder: handleBuilder,
+                  handleBuilder: widget.handleBuilder,
                   child: Padding(
                     padding: const EdgeInsets.only(left: 8),
-                    child: Text(
-                      label.toUpperCase(),
-                      style: theme.text.s10.w400.secondary,
-                    ),
+                    child: Text(widget.label.toUpperCase(), style: theme.text.s10.w400.secondary),
                   ),
                 ),
                 if (items.isNotEmpty)
@@ -70,40 +86,78 @@ class UiKitSuperset extends StatelessWidget {
                               height: 8,
                               child: Align(
                                 alignment: Alignment.centerLeft,
-                                child: i == 1
-                                    ? OverflowBox(
-                                        minHeight: 20,
-                                        maxHeight: 20,
-                                        minWidth: 20,
-                                        maxWidth: 20,
-                                        child: Semantics(
-                                          button: onSwap != null,
-                                          label: 'Поменять упражнения местами',
-                                          child: GestureDetector(
-                                            onTap: onSwap,
-                                            behavior: HitTestBehavior.opaque,
-                                            child: SvgPicture.asset(
-                                              'assets/uikit/swap_vertical.svg',
-                                              colorFilter: ColorFilter.mode(
-                                                theme.textSecondary,
-                                                BlendMode.srcIn,
-                                              ),
-                                              excludeFromSemantics: true,
-                                            ),
+                                child: SizedBox(
+                                  width: 20,
+                                  height: 8,
+                                  child: OverflowBox(
+                                    minHeight: 20,
+                                    maxHeight: 20,
+                                    minWidth: 20,
+                                    maxWidth: 20,
+                                    child: Semantics(
+                                      button: onSwap != null,
+                                      label: 'Поменять местами упражнения $i и ${i + 1}',
+                                      child: GestureDetector(
+                                        onTap: onSwap == null ? null : () => _swap(i - 1),
+                                        behavior: HitTestBehavior.opaque,
+                                        child: SvgPicture.asset(
+                                          'assets/uikit/swap_vertical.svg',
+                                          colorFilter: ColorFilter.mode(
+                                            theme.textSecondary,
+                                            BlendMode.srcIn,
                                           ),
+                                          excludeFromSemantics: true,
                                         ),
-                                      )
-                                    : null,
+                                      ),
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
-                          Padding(
-                            padding: const EdgeInsets.only(left: 28),
-                            child: UiKitExerciseItem(
-                              title: items[i].title,
-                              subtitle: items[i].subtitle,
-                              image: items[i].image,
-                              onTap: items[i].onTap,
-                            ),
+                          Row(
+                            children: [
+                              Semantics(
+                                button: onSwap != null && items.length > 1,
+                                label: 'Поменять упражнения местами',
+                                child: GestureDetector(
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: onSwap == null || items.length < 2
+                                      ? null
+                                      : () => _swap(i == 0 ? 0 : i - 1),
+                                  child: const SizedBox(width: 28, height: 60),
+                                ),
+                              ),
+                              Expanded(
+                                child: AnimatedSwitcher(
+                                  duration: const Duration(milliseconds: 300),
+                                  switchInCurve: Curves.easeInOut,
+                                  switchOutCurve: Curves.easeInOut,
+                                  layoutBuilder: (current, previous) => Stack(
+                                    alignment: Alignment.centerLeft,
+                                    clipBehavior: Clip.none,
+                                    children: [...previous, if (current != null) current],
+                                  ),
+                                  transitionBuilder: (child, animation) {
+                                    final direction = i == _swappedIndex ? 1.0 : -1.0;
+                                    return FadeTransition(
+                                      opacity: animation,
+                                      child: SlideTransition(
+                                        position: Tween(begin: Offset(0, direction * 1.1), end: Offset.zero).animate(animation),
+                                        child: child,
+                                      ),
+                                    );
+                                  },
+                                  child: UiKitExerciseItem(
+                                    key: ValueKey(items[i].id ?? items[i].title),
+                                    title: items[i].title,
+                                    subtitle: items[i].subtitle,
+                                    image: items[i].image,
+                                    onTap: items[i].onTap,
+                                    trailing: items[i].trailing,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ],
@@ -136,6 +190,24 @@ Widget uiKitSupersetPreview() => const ColoredBox(
           subtitle: '12 reps',
           image: AssetImage('assets/workout/bench_press.jpg'),
         ),
+      ],
+    ),
+  ),
+);
+
+@Preview(name: 'Superset with actions')
+Widget uiKitSupersetActionsPreview() => ColoredBox(
+  color: UiKitColors.blueGray950,
+  child: SizedBox(
+    width: 361,
+    child: UiKitSuperset(
+      label: 'Superset 1 • 3 rounds',
+      onSwap: (_) {},
+      items: [
+        UiKitSupersetItemData(title: 'Romanian deadlift', subtitle: '10 reps', image: null,
+          trailing: SvgPicture.asset('assets/uikit/icon_more.svg')),
+        UiKitSupersetItemData(title: 'Goblet squat', subtitle: '12 reps', image: null,
+          trailing: SvgPicture.asset('assets/uikit/icon_more.svg')),
       ],
     ),
   ),

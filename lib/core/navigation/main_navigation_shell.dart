@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:fitai/uikit/components/navigation/ui_kit_bottom_navigation.dart';
 
 class MainNavigationShell extends StatelessWidget {
   const MainNavigationShell({super.key, required this.navigationShell});
@@ -8,26 +9,16 @@ class MainNavigationShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+    extendBody: true,
     body: navigationShell,
-    bottomNavigationBar: NavigationBar(
-      selectedIndex: navigationShell.currentIndex,
-      onDestinationSelected: navigationShell.goBranch,
+    bottomNavigationBar: UiKitBottomNavigation(
+      selectedIndex: navigationShell.currentIndex == 2 ? 3 : navigationShell.currentIndex,
+      onSelected: (index) => navigationShell.goBranch(index == 3 ? 2 : index),
       destinations: const [
-        NavigationDestination(
-          icon: Icon(Icons.home_outlined),
-          selectedIcon: Icon(Icons.home),
-          label: 'Главная',
-        ),
-        NavigationDestination(
-          icon: Icon(Icons.menu_book_outlined),
-          selectedIcon: Icon(Icons.menu_book),
-          label: 'Журнал',
-        ),
-        NavigationDestination(
-          icon: Icon(Icons.person_outline),
-          selectedIcon: Icon(Icons.person),
-          label: 'Профиль',
-        ),
+        UiKitNavigationDestination(label: 'Тренировки', icon: UiKitNavigationIcon.workouts),
+        UiKitNavigationDestination(label: 'Журнал', icon: UiKitNavigationIcon.journal),
+        UiKitNavigationDestination(label: 'Прогресс', icon: UiKitNavigationIcon.progress, enabled: false),
+        UiKitNavigationDestination(label: 'Профиль', icon: UiKitNavigationIcon.profile),
       ],
     ),
   );

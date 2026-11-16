@@ -11,24 +11,13 @@ class UiKitTitleSubtitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = UiKitTheme.of(context);
-    final text = theme.text;
+    final text = UiKitTheme.of(context).text;
     return Text.rich(
       TextSpan(
         style: text.s16.w600.primary,
         children: [
           TextSpan(text: title),
-          WidgetSpan(
-            alignment: PlaceholderAlignment.middle,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: SizedBox.square(
-                dimension: 4,
-                child: ColoredBox(color: theme.textSecondary),
-              ),
-            ),
-          ),
-          TextSpan(text: subtitle, style: text.s14.w400.secondary),
+          TextSpan(text: ' • $subtitle', style: text.s14Muted),
         ],
       ),
     );

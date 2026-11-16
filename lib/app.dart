@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
@@ -15,8 +16,23 @@ class FitAiApp extends StatelessWidget {
     title: 'FitAI',
     theme: fitTheme(),
     routerConfig: getIt<GoRouter>(),
-    builder: (context, child) =>
-        kDebugMode ? _TalkerOverlay(child: child ?? const SizedBox.shrink()) : child ?? const SizedBox.shrink(),
+    builder: (context, child) {
+      final content = kDebugMode
+          ? _TalkerOverlay(child: child ?? const SizedBox.shrink())
+          : child ?? const SizedBox.shrink();
+      if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return content;
+      return AnnotatedRegion<SystemUiOverlayStyle>(
+        value: const SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.light,
+          systemNavigationBarColor: Colors.transparent,
+          systemNavigationBarDividerColor: Colors.transparent,
+          systemNavigationBarIconBrightness: Brightness.light,
+          systemNavigationBarContrastEnforced: false,
+        ),
+        child: content,
+      );
+    },
   );
 }
 

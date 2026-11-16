@@ -23,7 +23,7 @@ class UiKitBulletList extends StatelessWidget {
         ],
         if (footer != null) ...[
           if (items.isNotEmpty) const SizedBox(height: 4),
-          Text(footer!, style: text.s12Line20.w400.secondary),
+          Text(footer!, style: text.s12Line20Muted),
         ],
       ],
     );

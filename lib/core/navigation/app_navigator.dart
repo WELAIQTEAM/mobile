@@ -28,6 +28,12 @@ class AppNavigator {
 
   Future<T?> push<T extends Object?>(String location, {Object? extra}) => router.push<T>(location, extra: extra);
 
+  Future<T?> showSheet<T>(Future<T?> Function(BuildContext context) show) async {
+    final context = rootNavigatorKey.currentContext;
+    if (context == null) return null;
+    return show(context);
+  }
+
   bool get canPop => router.canPop();
 
   void pop<T extends Object?>([T? result]) {

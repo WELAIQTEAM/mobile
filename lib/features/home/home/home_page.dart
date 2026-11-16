@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fitai/core/utils/mvp_extensions.dart';
 import 'package:fitai/core/presentation/fit_shimmer.dart';
 import 'package:fitai/features/home/home/home_initial_params.dart';
@@ -20,19 +22,56 @@ class HomePage extends StatefulWidget with HasInitialParams {
   State<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage> with ViewModelStateMixinAuto<HomeViewState, HomeViewModel, HomePage> {
+class _HomePageState extends State<HomePage>
+    with WidgetsBindingObserver, ViewModelStateMixinAuto<HomeViewState, HomeViewModel, HomePage> {
+  Timer? _midnightTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _scheduleMidnightRefresh();
+  }
+
+  void _scheduleMidnightRefresh() {
+    _midnightTimer?.cancel();
+    final now = DateTime.now();
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+    _midnightTimer = Timer(tomorrow.difference(now), () {
+      if (!mounted) return;
+      setState(() {});
+      _scheduleMidnightRefresh();
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      setState(() {});
+      _scheduleMidnightRefresh();
+    }
+  }
+
+  @override
+  void dispose() {
+    _midnightTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
     return Scaffold(
       backgroundColor: theme.background,
       body: SafeArea(
+        bottom: false,
         child: stateObserver(
           builder: (context, state) => RefreshIndicator(
             onRefresh: viewModel.load,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.symmetric(vertical: 24),
+              padding: EdgeInsets.only(top: 24, bottom: MediaQuery.paddingOf(context).bottom + 24),
               children: [
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -53,6 +92,7 @@ class _HomePageState extends State<HomePage> with ViewModelStateMixinAuto<HomeVi
                           weekday: _weekday(date),
                           day: '${date.day}',
                           isSelected: date == state.selectedDate,
+                          isToday: DateUtils.isSameDay(date, DateTime.now()),
                           onTap: () => viewModel.selectDate(date),
                         ),
                       );
@@ -178,3 +218,4 @@ class _HomePageState extends State<HomePage> with ViewModelStateMixinAuto<HomeVi
 
   String _weekday(DateTime date) => const ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'][date.weekday - 1];
 }
+

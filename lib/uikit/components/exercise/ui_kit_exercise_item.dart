@@ -11,6 +11,7 @@ class UiKitExerciseItem extends StatelessWidget {
     this.image,
     this.imageSize = 60,
     this.onTap,
+    this.trailing,
     this.titleStyle,
     this.subtitleStyle,
     this.subtitleSpacing = 0,
@@ -23,6 +24,7 @@ class UiKitExerciseItem extends StatelessWidget {
   final ImageProvider? image;
   final double imageSize;
   final VoidCallback? onTap;
+  final Widget? trailing;
   final TextStyle? titleStyle;
   final TextStyle? subtitleStyle;
   final double subtitleSpacing;
@@ -74,6 +76,10 @@ class UiKitExerciseItem extends StatelessWidget {
                 ],
               ),
             ),
+            if (trailing != null) ...[
+              const SizedBox(width: 8),
+              trailing!,
+            ],
           ],
         ),
       ),

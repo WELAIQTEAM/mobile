@@ -51,8 +51,12 @@ class UiKitWeightedTextStyle {
 
 @immutable
 class UiKitTypography {
-  UiKitTypography({required Color primary, required Color secondary, required Color muted, required Color onAccent, required Color accent, required Color onGradient})
-    : s14Muted = TextStyle(fontFamily: 'Sora', fontFamilyFallback: const ['Manrope'], fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w400, color: muted),
+  UiKitTypography({required Color primary, required Color secondary, required Color muted, required Color onAccent, required Color accent, required Color onGradient, required Color navigationSelected})
+    : navigationLabel = TextStyle(fontFamily: 'Sora', fontFamilyFallback: const ['Manrope'], fontSize: 10, height: 1.3, fontWeight: FontWeight.w400, color: secondary),
+      navigationSelectedLabel = TextStyle(fontFamily: 'Sora', fontFamilyFallback: const ['Manrope'], fontSize: 10, height: 1.3, fontWeight: FontWeight.w400, color: navigationSelected),
+      s12Muted = TextStyle(fontFamily: 'Sora', fontFamilyFallback: const ['Manrope'], fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w400, color: muted),
+      s12Line20Muted = TextStyle(fontFamily: 'Sora', fontFamilyFallback: const ['Manrope'], fontSize: 12, height: 20 / 12, fontWeight: FontWeight.w400, color: muted),
+      s14Muted = TextStyle(fontFamily: 'Sora', fontFamilyFallback: const ['Manrope'], fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w400, color: muted),
       s10 = UiKitWeightedTextStyle(
         const TextStyle(fontFamily: 'Sora', fontFamilyFallback: ['Manrope'], fontSize: 10, height: 16 / 10),
         primary,
@@ -150,6 +154,10 @@ class UiKitTypography {
         onGradient,
       );
 
+  final TextStyle navigationLabel;
+  final TextStyle navigationSelectedLabel;
+  final TextStyle s12Muted;
+  final TextStyle s12Line20Muted;
   final TextStyle s14Muted;
   final UiKitWeightedTextStyle s10;
   final UiKitWeightedTextStyle s12;

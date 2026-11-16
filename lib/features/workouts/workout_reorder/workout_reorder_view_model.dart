@@ -21,6 +21,19 @@ class WorkoutReorderViewModel extends AppCubit<WorkoutReorderViewState> {
     emit(_current.copyWith(groups: List.unmodifiable(groups)));
   }
 
+  void swapSupersetExercises(int groupIndex, int firstIndex) {
+    if (_current.isSaving || groupIndex < 0 || groupIndex >= _current.groups.length) return;
+    final group = _current.groups[groupIndex];
+    if (firstIndex < 0 || firstIndex + 1 >= group.length) return;
+    final swapped = [...group];
+    final first = swapped[firstIndex];
+    swapped[firstIndex] = swapped[firstIndex + 1];
+    swapped[firstIndex + 1] = first;
+    final groups = [..._current.groups];
+    groups[groupIndex] = List.unmodifiable(swapped);
+    emit(_current.copyWith(groups: List.unmodifiable(groups)));
+  }
+
   Future<void> save() async {
     if (!_current.canSave || _params.workoutId.isEmpty) return;
     final result = await _reorder.execute(workoutId: _params.workoutId, plannedExerciseIds: _current.orderedIds)

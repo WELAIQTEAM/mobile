@@ -12,6 +12,7 @@ import 'package:fitai/features/workouts/data/exercise_video_cache.dart';
 import 'package:fitai/features/workouts/domain/model/workout_failure.dart';
 import 'package:fitai/features/workouts/domain/model/workout_progress.dart';
 import 'package:fitai/features/workouts/domain/use_cases/activate_workout_set_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/can_replace_workout_exercise_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/change_workout_set_repetitions_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/change_workout_set_weight_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/complete_workout_set_use_case.dart';
@@ -22,6 +23,7 @@ import 'package:fitai/features/workouts/domain/use_cases/resolve_next_workout_ex
 import 'package:fitai/features/workouts/domain/use_cases/resolve_workout_progress_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/restore_workout_progress_use_case.dart';
 import 'package:fitai/features/workouts/presentation/workout_failure_displayable_error.dart';
+import 'package:fitai/features/workouts/presentation/workout_exercise_actions.dart';
 import 'package:fitai/features/workouts/workout/workout_navigator.dart';
 import 'package:fitai/features/workouts/workout/workout_presentation_view_state.dart';
 
@@ -41,6 +43,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     this._activateWorkoutSet,
     this._videoCache,
     this._loadOverview,
+    this._canReplaceExercise,
   );
 
   final WorkoutNavigator _navigator;
@@ -56,10 +59,12 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
   final ActivateWorkoutSetUseCase _activateWorkoutSet;
   final ExerciseVideoCache _videoCache;
   final LoadWorkoutOverviewUseCase _loadOverview;
+  final CanReplaceWorkoutExerciseUseCase _canReplaceExercise;
   Timer? _ticker;
   bool _canFinishAfterRestore = false;
   bool _isExitMenuOpen = false;
   bool _finishWithSkipped = false;
+  bool _isExerciseActionsOpen = false;
 
   WorkoutPresentationViewState get _current => state as WorkoutPresentationViewState;
 
@@ -119,11 +124,21 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
             if (!isClosed && showFailure) _showFailure(failure.cause, failure.displayableError());
           },
           success: (workout) {
-            _loadOverview.contentFor(workout).fold(
-              (_) => emit(_current.copyWith(workout: workout)),
-              (content) => emit(_current.copyWith(workout: workout, params: WorkoutInitialParams(
-                workoutId: workout.id, workoutTitle: workout.title, exercises: content.exercises))),
-            );
+            _loadOverview
+                .contentFor(workout)
+                .fold(
+                  (_) => emit(_current.copyWith(workout: workout)),
+                  (content) => emit(
+                    _current.copyWith(
+                      workout: workout,
+                      params: WorkoutInitialParams(
+                        workoutId: workout.id,
+                        workoutTitle: workout.title,
+                        exercises: content.exercises,
+                      ),
+                    ),
+                  ),
+                );
             if (!restoreProgress) return;
             final resume = _progress.resume;
             if (resume == null) return;
@@ -358,20 +373,61 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
 
   void expandSheet() => emit(_current.copyWith(isCollapsed: false));
 
+  bool canReplaceExercise(int index) =>
+      index >= 0 &&
+      index < _current.exercises.length &&
+      _canReplaceExercise.execute(workout: _current.workout, exercise: _current.exercises[index]);
+
+  Future<void> showExerciseActions(int index) async {
+    if (_isExerciseActionsOpen || _current.isBusy || index < 0 || index >= _current.exercises.length) return;
+    final item = _current.exercises[index];
+    _isExerciseActionsOpen = true;
+    try {
+      final action = await _navigator.showExerciseActions(item, canReplace: canReplaceExercise(index));
+      if (isClosed) return;
+      if (action == WorkoutExerciseAction.reorder) {
+        await reorderExercises();
+      } else if (action == WorkoutExerciseAction.replace) {
+        final currentIndex = _current.exercises.indexWhere((entry) => entry.planned.id == item.planned.id);
+        if (currentIndex >= 0) await replaceExercise(currentIndex);
+      }
+    } finally {
+      _isExerciseActionsOpen = false;
+    }
+  }
+
   Future<void> replaceExercise(int index) async {
     if (_current.isBusy || _current.workout == null || index < 0 || index >= _current.exercises.length) return;
+    if (!canReplaceExercise(index)) return;
     final item = _current.exercises[index];
-    final execution = _current.workout!.executions.where((entry) => entry.plannedExerciseId == item.planned.id).firstOrNull;
-    if (execution != null && (execution.outcome != 'pending' || execution.sets.isNotEmpty)) return;
-    final replacement = await _navigator.replaceExercise(WorkoutReplaceExerciseInitialParams(
-      workoutId: _current.params.workoutId, exercise: item, execution: execution));
+    final execution = _current.workout!.executions
+        .where((entry) => entry.plannedExerciseId == item.planned.id)
+        .firstOrNull;
+    final replacement = await _navigator.replaceExercise(
+      WorkoutReplaceExerciseInitialParams(
+        workoutId: _current.params.workoutId,
+        exercise: item,
+        execution: execution,
+      ),
+    );
     if (isClosed || replacement == null) return;
     final exercises = [..._current.exercises];
     exercises[index] = WorkoutExercise(item.planned, replacement);
-    emit(_current.copyWith(params: WorkoutInitialParams(workoutId: _current.params.workoutId,
-      workoutTitle: _current.params.workoutTitle, exercises: exercises)));
+    emit(
+      _current.copyWith(
+        params: WorkoutInitialParams(
+          workoutId: _current.params.workoutId,
+          workoutTitle: _current.params.workoutTitle,
+          exercises: exercises,
+        ),
+      ),
+    );
     _setOperationPending();
-    try { await _loadWorkout(); } finally { _finishOperation(); }
+    try {
+      await _loadWorkout();
+    } finally {
+      _finishOperation();
+    }
     if (!isClosed) _prefetchNextVideo();
   }
 

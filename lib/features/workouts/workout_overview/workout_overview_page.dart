@@ -15,6 +15,7 @@ import 'package:fitai/features/workouts/workout_overview/workout_overview_presen
 import 'package:fitai/features/workouts/workout_overview/workout_overview_view_model.dart';
 import 'package:fitai/uikit/components/app_bar/ui_kit_app_bar.dart';
 import 'package:fitai/uikit/components/button/ui_kit_button.dart';
+import 'package:fitai/uikit/components/button/ui_kit_icon_button.dart';
 import 'package:fitai/uikit/components/bottom_sheet/ui_kit_modal_bottom_sheet.dart';
 import 'package:fitai/uikit/components/chip/ui_kit_chip.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_exercise_item.dart';
@@ -66,7 +67,7 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
                         : workout.status == 'finished'
                         ? 'Тренировка завершена'
                         : 'Начать тренировку',
-                    onPressed: state.isStarting
+                    onPressed: state.isStarting || state.isSavingOrder
                         ? null
                         : workout.status == 'scheduled'
                         ? viewModel.start
@@ -104,13 +105,7 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
                             children: [
                               _OverviewProgress(workout: workout),
                               const SizedBox(height: 36),
-                              Row(
-                                children: [
-                                  Expanded(child: Text('Упражнения', style: theme.text.s20.w700.primary)),
-                                  if (state.exercises.length > 1 && workout.status != 'finished')
-                                    TextButton(onPressed: viewModel.reorderExercises, child: const Text('Изменить порядок')),
-                                ],
-                              ),
+                              Text('Упражнения', style: theme.text.s20.w700.primary),
                               if (workout.notes?.isNotEmpty == true) ...[
                                 const SizedBox(height: 4),
                                 Text(workout.notes!, style: theme.text.s14.w400.secondary),
@@ -134,7 +129,16 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
                               if (state.exercises.isEmpty)
                                 Text('В плане пока нет упражнений', style: theme.text.s14.w400.secondary)
                               else
-                                _OverviewExerciseList(exercises: state.exercises, onTap: viewModel.showExercise),
+                                _OverviewExerciseList(
+                                  exercises: state.exercises,
+                                  onTap: viewModel.showExercise,
+                                  onSwap: workout.status == 'finished' || state.isStarting
+                                      ? null
+                                      : viewModel.swapSupersetExercises,
+                                  onActions: state.isStarting
+                                      ? null
+                                      : viewModel.showExerciseActions,
+                                ),
                             ],
                           ),
                         ),
@@ -351,10 +355,10 @@ class _OverviewHeader extends StatelessWidget {
                   children: [
                     UiKitChip(
                       label: '$exerciseCount ${_exerciseLabel(exerciseCount)}',
-                      variant: UiKitChipVariant.bright,
+                      variant: UiKitChipVariant.dark,
                     ),
                     if (workout.workingSetCount > 0)
-                      UiKitChip(label: '${workout.workingSetCount} подходов', variant: UiKitChipVariant.bright),
+                      UiKitChip(label: '${workout.workingSetCount} подходов', variant: UiKitChipVariant.dark),
                   ],
                 ),
               ],
@@ -412,9 +416,11 @@ class _OverviewProgress extends StatelessWidget {
 }
 
 class _OverviewExerciseList extends StatelessWidget {
-  const _OverviewExerciseList({required this.exercises, required this.onTap});
+  const _OverviewExerciseList({required this.exercises, required this.onTap, this.onSwap, this.onActions});
   final List<WorkoutExercise> exercises;
   final ValueChanged<WorkoutExercise> onTap;
+  final void Function(String supersetId, int index)? onSwap;
+  final ValueChanged<WorkoutExercise>? onActions;
 
   @override
   Widget build(BuildContext context) {
@@ -431,6 +437,7 @@ class _OverviewExerciseList extends StatelessWidget {
             subtitle: _setSummary(item.planned),
             image: _exerciseImage(item),
             onTap: () => onTap(item),
+            trailing: onActions == null ? null : _ExerciseActionsButton(onPressed: () => onActions!(item)),
           ),
         );
         index++;
@@ -439,7 +446,12 @@ class _OverviewExerciseList extends StatelessWidget {
         while (index < exercises.length && exercises[index].planned.supersetId == supersetId) {
           group.add(exercises[index++]);
         }
-        widgets.add(_OverviewSuperset(exercises: group, number: ++supersetNumber, onTap: onTap));
+        final number = ++supersetNumber;
+        widgets.add(_OverviewSuperset(
+          key: ValueKey(supersetId), exercises: group, number: number, onTap: onTap,
+          onSwap: onSwap == null ? null : (itemIndex) => onSwap!(supersetId, itemIndex),
+          onActions: onActions,
+        ));
       }
       widgets.add(const SizedBox(height: 12));
     }
@@ -448,11 +460,13 @@ class _OverviewExerciseList extends StatelessWidget {
 }
 
 class _OverviewSuperset extends StatelessWidget {
-  const _OverviewSuperset({required this.exercises, required this.number, required this.onTap});
+  const _OverviewSuperset({super.key, required this.exercises, required this.number, required this.onTap, this.onSwap, this.onActions});
 
   final List<WorkoutExercise> exercises;
   final int number;
   final ValueChanged<WorkoutExercise> onTap;
+  final ValueChanged<int>? onSwap;
+  final ValueChanged<WorkoutExercise>? onActions;
 
   @override
   Widget build(BuildContext context) {
@@ -461,17 +475,33 @@ class _OverviewSuperset extends StatelessWidget {
     return UiKitSuperset(
       label: rounds == null ? 'Суперсет $number' : 'Суперсет $number · $rounds ${supersetRoundLabel(rounds)}',
       handleBuilder: (context, handle) => const SizedBox.shrink(),
+      onSwap: onSwap,
       items: [
         for (final item in exercises)
           UiKitSupersetItemData(
+            id: item.planned.id,
             title: item.exercise.name,
             subtitle: _setSummary(item.planned),
             image: _exerciseImage(item),
             onTap: () => onTap(item),
+            trailing: onActions == null ? null : _ExerciseActionsButton(onPressed: () => onActions!(item)),
           ),
       ],
     );
   }
+}
+
+class _ExerciseActionsButton extends StatelessWidget {
+  const _ExerciseActionsButton({required this.onPressed});
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => UiKitIconButton(
+    iconAsset: 'assets/uikit/icon_more.svg',
+    label: 'Действия с упражнением',
+    onPressed: onPressed,
+    variant: UiKitIconButtonVariant.plain,
+  );
 }
 
 class _ExerciseSetRow extends StatelessWidget {

@@ -5,13 +5,13 @@ import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
 
-enum UiKitChipVariant { subtle, bright }
+enum UiKitChipVariant { card, dark }
 
 class UiKitChip extends StatelessWidget {
   const UiKitChip({
     super.key,
     required this.label,
-    this.variant = UiKitChipVariant.subtle,
+    this.variant = UiKitChipVariant.card,
   });
 
   final String label;
@@ -20,9 +20,9 @@ class UiKitChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
-    final (color, textStyle) = switch (variant) {
-      UiKitChipVariant.subtle => (theme.surfaceSelected, theme.text.s12.w400.accent),
-      UiKitChipVariant.bright => (theme.overlayBright, theme.text.s14.w400.primary),
+    final color = switch (variant) {
+      UiKitChipVariant.card => theme.overlay,
+      UiKitChipVariant.dark => theme.overlayStrong,
     };
 
     return ClipRRect(
@@ -35,7 +35,7 @@ class UiKitChip extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             child: Text(
               label,
-              style: textStyle,
+              style: theme.text.s12Muted,
               textAlign: TextAlign.center,
               maxLines: 1,
             ),
@@ -57,7 +57,7 @@ Widget uiKitChipPreview() {
         children: [
           UiKitChip(label: '8 exercises'),
           SizedBox(width: 8),
-          UiKitChip(label: '50 min', variant: UiKitChipVariant.bright),
+          UiKitChip(label: '50 min', variant: UiKitChipVariant.dark),
         ],
       ),
     ),

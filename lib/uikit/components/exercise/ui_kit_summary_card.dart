@@ -70,10 +70,13 @@ class UiKitSummaryCard extends StatelessWidget {
                 ),
                 if (images.isNotEmpty) ...[
                   const SizedBox(height: 8),
-                  UiKitImageStrip(
-                    images: images,
-                    height: 56,
-                    padding: const EdgeInsets.only(left: 12, right: 8),
+                  Opacity(
+                    opacity: 0.6,
+                    child: UiKitImageStrip(
+                      images: images,
+                      height: 54,
+                      padding: const EdgeInsets.only(left: 12, right: 8),
+                    ),
                   ),
                 ],
                 const SizedBox(height: 24),
