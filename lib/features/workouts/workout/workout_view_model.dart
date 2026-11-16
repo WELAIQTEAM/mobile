@@ -1,4 +1,6 @@
 import 'package:fitai/features/workouts/domain/use_cases/load_workout_overview_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/record_workout_set_use_case.dart';
+import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
 import 'package:fitai/features/workouts/workout/workout_initial_params.dart';
 import 'package:fitai/features/workouts/workout_replace_exercise/workout_replace_exercise_initial_params.dart';
 import 'package:fitai/features/workouts/domain/model/workout_overview_content.dart';
@@ -44,6 +46,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     this._videoCache,
     this._loadOverview,
     this._canReplaceExercise,
+    this._recordSet,
   );
 
   final WorkoutNavigator _navigator;
@@ -60,6 +63,8 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
   final ExerciseVideoCache _videoCache;
   final LoadWorkoutOverviewUseCase _loadOverview;
   final CanReplaceWorkoutExerciseUseCase _canReplaceExercise;
+  final RecordWorkoutSetUseCase _recordSet;
+  int _nextExtraSetId = 0;
   Timer? _ticker;
   bool _canFinishAfterRestore = false;
   bool _isExitMenuOpen = false;
@@ -366,6 +371,89 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     } finally {
       _finishOperation();
       if (activateNext && !isClosed) await _activateSafely();
+    }
+  }
+
+  void addExtraSet(int exerciseIndex) {
+    if (_current.isBusy || _current.workout?.status == 'finished' ||
+        exerciseIndex < 0 || exerciseIndex >= _current.exercises.length) return;
+
+    final selected = _current.exercises[exerciseIndex].planned;
+    final supersetId = selected.supersetId;
+    final inputs = Map<String, List<({int id, int weight, int repetitions})>>.of(_current.extraSetInputs);
+    for (var index = 0; index < _current.exercises.length; index++) {
+      final exercise = _current.exercises[index].planned;
+      if (index != exerciseIndex &&
+          (supersetId == null || supersetId.isEmpty || exercise.supersetId != supersetId)) {
+        continue;
+      }
+      final last = exercise.workingSets.lastOrNull;
+      final existing = inputs[exercise.id] ?? const [];
+      final input = (
+        id: _nextExtraSetId++,
+        weight: existing.lastOrNull?.weight ??
+            (index == _current.exerciseIndex ? _current.weightKg : last?.targetWeightKg?.round() ?? 0),
+        repetitions: existing.lastOrNull?.repetitions ??
+            (index == _current.exerciseIndex ? _current.repetitions : last?.minReps ?? 0),
+      );
+      inputs[exercise.id] = List.unmodifiable([...existing, input]);
+    }
+    emit(_current.copyWith(extraSetInputs: Map.unmodifiable(inputs)));
+  }
+
+  void changeExtraSetInput(String exerciseId, int id, {int? weight, int? repetitions}) {
+    if (_current.isBusy) return;
+    final inputs = _current.extraSetInputs[exerciseId];
+    if (inputs == null) return;
+    emit(_current.copyWith(extraSetInputs: Map.unmodifiable({
+      ..._current.extraSetInputs,
+      exerciseId: List.unmodifiable([
+        for (final input in inputs)
+          if (input.id == id)
+            (id: input.id, weight: weight?.clamp(0, 9999) ?? input.weight,
+              repetitions: repetitions?.clamp(0, 9999) ?? input.repetitions)
+          else
+            input,
+      ]),
+    })));
+  }
+
+  Future<void> logExtraSet(String exerciseId, int id) async {
+    final input = _current.extraSetInputs[exerciseId]?.where((item) => item.id == id).firstOrNull;
+    if (_current.isBusy || input == null || _current.workout?.status == 'finished') return;
+    if (_current.workout == null) {
+      _showDraftError('Не удалось загрузить тренировку. Запись подхода пока недоступна.');
+      return;
+    }
+    _setOperationPending();
+    try {
+      final result = await _recordSet.execute(
+        workoutId: _current.params.workoutId,
+        plannedExerciseId: exerciseId,
+        outcome: WorkoutSetOutcome.performed,
+        kind: 'working',
+        repetitions: input.repetitions,
+        weightKg: input.weight,
+      );
+      if (isClosed) return;
+      final failure = result.fold((failure) => failure, (_) => null);
+      if (failure != null) {
+        _showFailure(failure.cause, failure.displayableError());
+        return;
+      }
+      final inputs = Map<String, List<({int id, int weight, int repetitions})>>.of(_current.extraSetInputs);
+      final remaining = inputs[exerciseId]!.where((item) => item.id != id).toList(growable: false);
+      if (remaining.isEmpty) {
+        inputs.remove(exerciseId);
+      } else {
+        inputs[exerciseId] = List.unmodifiable(remaining);
+      }
+      emit(_current.copyWith(extraSetInputs: Map.unmodifiable(inputs)));
+      await _loadWorkout();
+    } catch (_) {
+      _showDraftError('Не удалось записать подход.');
+    } finally {
+      _finishOperation();
     }
   }
 

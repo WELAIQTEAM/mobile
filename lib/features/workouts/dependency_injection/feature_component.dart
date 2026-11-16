@@ -327,6 +327,7 @@ void configureDependencies() {
         getIt(),
         getIt(),
         getIt(),
+        getIt(),
       ),
     );
 }

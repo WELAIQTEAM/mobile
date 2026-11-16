@@ -86,13 +86,15 @@ class _NavigationItem extends StatelessWidget {
               children: [
                 _NavigationIcon(icon: destination.icon),
                 const SizedBox(height: 2),
-                ExcludeSemantics(child: Text(
-                  destination.label,
-                  style: selected ? text.navigationSelectedLabel : text.navigationLabel,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                )),
+                ExcludeSemantics(
+                  child: Text(
+                    destination.label,
+                    style: selected ? text.navigationSelectedLabel : text.navigationLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
               ],
             ),
           ),
@@ -109,8 +111,13 @@ class _NavigationIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (icon == UiKitNavigationIcon.workouts) {
-      return Image.asset('assets/uikit/navigation/workouts.png', width: 24, height: 24, fit: BoxFit.cover,
-        excludeFromSemantics: true);
+      return Image.asset(
+        'assets/uikit/navigation/workouts.png',
+        width: 24,
+        height: 24,
+        fit: BoxFit.cover,
+        excludeFromSemantics: true,
+      );
     }
     final (width, height, left, top) = switch (icon) {
       UiKitNavigationIcon.journal => (3.969, 2.6667, -2.2868, -0.2474),
@@ -121,16 +128,21 @@ class _NavigationIcon extends StatelessWidget {
     return ClipRect(
       child: SizedBox.square(
         dimension: 24,
-        child: Stack(children: [
-          Positioned(
-            left: left * 24,
-            top: top * 24,
-            width: width * 24,
-            height: height * 24,
-            child: Image.asset('assets/uikit/navigation/fitness_icons.png', fit: BoxFit.fill,
-              excludeFromSemantics: true),
-          ),
-        ]),
+        child: Stack(
+          children: [
+            Positioned(
+              left: left * 24,
+              top: top * 24,
+              width: width * 24,
+              height: height * 24,
+              child: Image.asset(
+                'assets/uikit/navigation/fitness_icons.png',
+                fit: BoxFit.fill,
+                excludeFromSemantics: true,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -143,10 +155,23 @@ Widget uiKitBottomNavigationPreview() => ColoredBox(
     selectedIndex: 0,
     onSelected: (_) {},
     destinations: const [
-      UiKitNavigationDestination(label: 'Тренировки', icon: UiKitNavigationIcon.workouts),
-      UiKitNavigationDestination(label: 'Журнал', icon: UiKitNavigationIcon.journal),
-      UiKitNavigationDestination(label: 'Прогресс', icon: UiKitNavigationIcon.progress, enabled: false),
-      UiKitNavigationDestination(label: 'Профиль', icon: UiKitNavigationIcon.profile),
+      UiKitNavigationDestination(
+        label: 'Тренировки',
+        icon: UiKitNavigationIcon.workouts,
+      ),
+      UiKitNavigationDestination(
+        label: 'Журнал',
+        icon: UiKitNavigationIcon.journal,
+      ),
+      UiKitNavigationDestination(
+        label: 'Прогресс',
+        icon: UiKitNavigationIcon.progress,
+        enabled: false,
+      ),
+      UiKitNavigationDestination(
+        label: 'Профиль',
+        icon: UiKitNavigationIcon.profile,
+      ),
     ],
   ),
 );

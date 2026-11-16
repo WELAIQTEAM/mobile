@@ -309,6 +309,13 @@ class _WorkoutPageState extends State<WorkoutPage>
     final theme = UiKitTheme.of(context);
     final exercise = state.exercises.isEmpty ? null : state.exercises[state.exerciseIndex];
     final sets = exercise?.planned.workingSets ?? [];
+    final extraSets = [
+      for (final execution in state.workout?.executions ?? [])
+        if (execution.plannedExerciseId == exercise?.planned.id)
+          for (final set in execution.sets)
+            if (set.plannedSetId == null && set.outcome == WorkoutSetOutcome.performed) set,
+    ];
+    final extraInputs = state.extraSetInputs[exercise?.planned.id] ?? const [];
     final firstSet = sets.firstOrNull;
     final weight = firstSet?.targetWeightKg;
     final reps = firstSet?.minReps ?? firstSet?.maxReps;
@@ -344,8 +351,32 @@ class _WorkoutPageState extends State<WorkoutPage>
                 UiKitSetLog(
                   rows: [
                     for (var i = 0; i < (sets.isEmpty ? state.totalSets : sets.length); i++) _setRow(state, i),
+                    for (var i = 0; i < extraSets.length; i++)
+                      UiKitSetRow(
+                        key: ValueKey('extra:${extraSets[i].id}'),
+                        number: sets.length + i + 1,
+                        repetitions: extraSets[i].repetitions ?? 0,
+                        weight: extraSets[i].weightKg?.round() ?? 0,
+                        target: '—', isActive: false, isDone: true,
+                        onRepetitionsChanged: (_) {}, onWeightChanged: (_) {}, onComplete: null,
+                      ),
+                    if (exercise != null)
+                      for (var i = 0; i < extraInputs.length; i++)
+                        UiKitSetRow(
+                          key: ValueKey('extra-draft:${exercise.planned.id}:${extraInputs[i].id}'),
+                          number: sets.length + extraSets.length + i + 1,
+                          repetitions: extraInputs[i].repetitions,
+                          weight: extraInputs[i].weight,
+                          target: '—', isActive: true, isDone: false, isBusy: state.isBusy,
+                          onRepetitionsChanged: (value) => viewModel.changeExtraSetInput(exercise.planned.id, extraInputs[i].id, repetitions: value),
+                          onWeightChanged: (value) => viewModel.changeExtraSetInput(exercise.planned.id, extraInputs[i].id, weight: value),
+                          onComplete: () {
+                            FocusScope.of(context).unfocus();
+                            viewModel.logExtraSet(exercise.planned.id, extraInputs[i].id);
+                          },
+                        ),
                   ],
-                  onAddSet: () {},
+                  onAddSet: () => viewModel.addExtraSet(state.exerciseIndex),
                 ),
               ],
             ),

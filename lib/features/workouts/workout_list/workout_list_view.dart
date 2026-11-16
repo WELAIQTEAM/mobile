@@ -40,6 +40,13 @@ class WorkoutListView extends StatelessWidget {
         final exerciseIndex = index - 1;
         final item = state.exercises[exerciseIndex];
         final sets = item.planned.workingSets;
+        final extraSets = [
+          for (final execution in state.workout?.executions ?? [])
+            if (execution.plannedExerciseId == item.planned.id)
+              for (final set in execution.sets)
+                if (set.plannedSetId == null && set.outcome == WorkoutSetOutcome.performed) set,
+        ];
+        final extraInputs = state.extraSetInputs[item.planned.id] ?? const [];
         final selected = exerciseIndex == state.exerciseIndex;
         final supersetId = item.planned.supersetId;
         final isSuperset = supersetId != null && supersetId.isNotEmpty;
@@ -126,7 +133,7 @@ class WorkoutListView extends StatelessWidget {
                 child: UiKitSetLog(
                   showRest: true,
                   onRest: () {},
-                  onAddSet: () {},
+                  onAddSet: () => viewModel.addExtraSet(exerciseIndex),
                   rows: [
                     for (var i = 0; i < sets.length; i++)
                       Builder(
@@ -175,6 +182,29 @@ class WorkoutListView extends StatelessWidget {
                               viewModel.logSelectedSet(exerciseIndex, i);
                             },
                           );
+                        },
+                      ),
+                    for (var i = 0; i < extraSets.length; i++)
+                      UiKitSetRow(
+                        key: ValueKey('extra:${extraSets[i].id}'),
+                        number: sets.length + i + 1,
+                        repetitions: extraSets[i].repetitions ?? 0,
+                        weight: extraSets[i].weightKg?.round() ?? 0,
+                        target: '—', isActive: false, isDone: true,
+                        onRepetitionsChanged: (_) {}, onWeightChanged: (_) {}, onComplete: null,
+                      ),
+                    for (var i = 0; i < extraInputs.length; i++)
+                      UiKitSetRow(
+                        key: ValueKey('extra-draft:${item.planned.id}:${extraInputs[i].id}'),
+                        number: sets.length + extraSets.length + i + 1,
+                        repetitions: extraInputs[i].repetitions,
+                        weight: extraInputs[i].weight,
+                        target: '—', isActive: true, isDone: false, isBusy: state.isBusy,
+                        onRepetitionsChanged: (value) => viewModel.changeExtraSetInput(item.planned.id, extraInputs[i].id, repetitions: value),
+                        onWeightChanged: (value) => viewModel.changeExtraSetInput(item.planned.id, extraInputs[i].id, weight: value),
+                        onComplete: () {
+                          FocusScope.of(context).unfocus();
+                          viewModel.logExtraSet(item.planned.id, extraInputs[i].id);
                         },
                       ),
                   ],

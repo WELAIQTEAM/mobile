@@ -31,6 +31,7 @@ abstract class WorkoutViewState {
   bool get isBusy;
   bool get canRetryFinish;
   Map<String, ({int? weight, int? repetitions})> get setInputs;
+  Map<String, List<({int id, int weight, int repetitions})>> get extraSetInputs;
 }
 
 class WorkoutPresentationViewState implements WorkoutViewState {
@@ -54,6 +55,7 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     this.canRetryFinish = false,
     this.operationResult = const FutureResult<void>.empty(),
     this.setInputs = const {},
+    this.extraSetInputs = const {},
   });
 
   factory WorkoutPresentationViewState.initial(WorkoutInitialParams params) {
@@ -72,6 +74,8 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     );
   }
 
+  @override
+  final Map<String, List<({int id, int weight, int repetitions})>> extraSetInputs;
   final FutureResult<void> operationResult;
   @override
   final Map<String, ({int? weight, int? repetitions})> setInputs;
@@ -153,6 +157,7 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     bool? canRetryFinish,
     FutureResult<void>? operationResult,
     Map<String, ({int? weight, int? repetitions})>? setInputs,
+    Map<String, List<({int id, int weight, int repetitions})>>? extraSetInputs,
   }) => WorkoutPresentationViewState(
     params: params ?? this.params,
     exerciseIndex: exerciseIndex ?? this.exerciseIndex,
@@ -173,5 +178,6 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     canRetryFinish: canRetryFinish ?? this.canRetryFinish,
     operationResult: operationResult ?? this.operationResult,
     setInputs: setInputs ?? this.setInputs,
+    extraSetInputs: extraSetInputs ?? this.extraSetInputs,
   );
 }
