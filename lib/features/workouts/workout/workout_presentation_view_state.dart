@@ -15,6 +15,7 @@ abstract class WorkoutViewState {
   int get setNumber;
   int get totalSets;
   int get seconds;
+  int get restDuration;
   int get weightKg;
   int get repetitions;
   int get targetWeightKg;
@@ -40,6 +41,7 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     required this.exerciseIndex,
     required this.setIndex,
     required this.seconds,
+    this.restDuration = 72,
     required this.weightKg,
     required this.repetitions,
     required this.phase,
@@ -104,6 +106,8 @@ class WorkoutPresentationViewState implements WorkoutViewState {
   @override
   final int seconds;
   @override
+  final int restDuration;
+  @override
   final int weightKg;
   @override
   final int repetitions;
@@ -142,6 +146,7 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     int? exerciseIndex,
     int? setIndex,
     int? seconds,
+    int? restDuration,
     int? weightKg,
     int? repetitions,
     WorkoutPhase? phase,
@@ -163,6 +168,7 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     exerciseIndex: exerciseIndex ?? this.exerciseIndex,
     setIndex: setIndex ?? this.setIndex,
     seconds: seconds ?? this.seconds,
+    restDuration: restDuration ?? this.restDuration,
     weightKg: weightKg ?? this.weightKg,
     repetitions: repetitions ?? this.repetitions,
     phase: phase ?? this.phase,

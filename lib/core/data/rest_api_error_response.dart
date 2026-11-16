@@ -5,11 +5,13 @@ class RestApiErrorResponse {
   const RestApiErrorResponse({
     required this.data,
     this.detail,
+    this.code,
     this.statusCode,
   });
 
   final Object? data;
   final Object? detail;
+  final Object? code;
   final int? statusCode;
 
   factory RestApiErrorResponse.fromData(Object? data, {int? statusCode}) {
@@ -20,6 +22,7 @@ class RestApiErrorResponse {
     return RestApiErrorResponse(
       data: data,
       detail: json['detail'],
+      code: json['code'],
       statusCode: statusCode,
     );
   }

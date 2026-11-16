@@ -9,7 +9,8 @@ class ReorderWorkoutExercisesFailure {
   final ReorderWorkoutExercisesFailureType type;
   final Object? cause;
 
-  DisplayableError displayableError() => DisplayableError(
+  DisplayableError displayableError() => DisplayableError.fromCause(
+    cause: cause,
     message: switch (cause is RestApiErrorResponse ? (cause as RestApiErrorResponse).statusCode : null) {
       404 => 'Тренировка или её элемент не найдены.',
       409 => 'Действие недоступно в текущем состоянии тренировки.',

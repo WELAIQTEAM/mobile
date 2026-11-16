@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -19,6 +20,7 @@ import 'package:fitai/uikit/components/bottom_sheet/ui_kit_bottom_sheet_surface.
 import 'package:fitai/uikit/components/button/ui_kit_icon_button.dart';
 import 'package:fitai/uikit/components/progress/ui_kit_segmented_progress.dart';
 import 'package:fitai/uikit/components/workout/ui_kit_set_row.dart';
+import 'package:fitai/uikit/theme/ui_kit_colors.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 
 class WorkoutPage extends StatefulWidget with HasInitialParams {
@@ -44,7 +46,8 @@ class _WorkoutPageState extends State<WorkoutPage>
     });
   }
 
-  String _time(int seconds) => '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
+  String _time(int seconds) =>
+      '${(seconds ~/ 60).toString().padLeft(2, '0')} : ${(seconds % 60).toString().padLeft(2, '0')}';
 
   double _exerciseProgress(WorkoutViewState state, int index) {
     final exercise = state.exercises[index].planned;
@@ -193,30 +196,57 @@ class _WorkoutPageState extends State<WorkoutPage>
                 ),
                 if (resting || state.canRetryFinish)
                   Positioned.fill(
-                    bottom: collapsed,
-                    child: ColoredBox(
-                      color: theme.background.withValues(alpha: 0.71),
-                      child: Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (state.canRetryFinish)
-                              Text('Не удалось завершить тренировку', style: theme.text.s16.w400.primary)
-                            else ...[
-                              Text('Следующий подход через:', style: theme.text.s16.w400.primary),
-                              const SizedBox(height: 12),
-                              Text(_time(state.seconds), style: theme.text.s48.w700.primary),
-                            ],
-                            TextButton(
-                              onPressed: state.isBusy
-                                  ? null
-                                  : state.canRetryFinish
-                                  ? viewModel.retryFinish
-                                  : viewModel.startNextSet,
-                              child: Text(state.canRetryFinish ? 'Повторить завершение' : 'Продолжить'),
+                    child: ClipRect(
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+                        child: const ColoredBox(color: UiKitColors.warmBlack88),
+                      ),
+                    ),
+                  ),
+                if (resting || state.canRetryFinish)
+                  Positioned.fill(
+                    child: Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (state.canRetryFinish)
+                            Text('Не удалось завершить тренировку', style: theme.text.s16.w400.primary)
+                          else ...[
+                            Text(
+                              'The next rep in:',
+                              style: theme.text.s20.w400.primary.copyWith(fontWeight: FontWeight.w300),
+                            ),
+                            const SizedBox(height: 20),
+                            SizedBox(
+                              width: 210,
+                              height: 120,
+                              child: CustomPaint(
+                                painter: _RestProgressPainter(state.seconds / state.restDuration),
+                                child: Align(
+                                  alignment: Alignment.bottomCenter,
+                                  child: Text(
+                                    _time(state.seconds),
+                                    style: const TextStyle(
+                                      fontFamily: 'Sora',
+                                      fontSize: 32,
+                                      height: 1.25,
+                                      fontWeight: FontWeight.w700,
+                                      color: UiKitColors.orange300,
+                                    ),
+                                  ),
+                                ),
+                              ),
                             ),
                           ],
-                        ),
+                          TextButton(
+                            onPressed: state.isBusy
+                                ? null
+                                : state.canRetryFinish
+                                ? viewModel.retryFinish
+                                : viewModel.startNextSet,
+                            child: Text(state.canRetryFinish ? 'Повторить завершение' : 'Продолжить'),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -668,7 +698,39 @@ class _WorkoutProgress extends StatelessWidget {
     return UiKitSegmentedProgress(
       timeLabel: time,
       totalPercent: percent,
-      segments: [for (final progress in completed) UiKitProgressSegment(percent: progress * 100)],
+      segments: [
+        for (var index = 0; index < completed.length; index++)
+          UiKitProgressSegment(
+            percent: completed[index] * 100,
+            weight: counts[index] > 0 ? counts[index].toDouble() : 1,
+          ),
+      ],
     );
   }
+}
+
+class _RestProgressPainter extends CustomPainter {
+  const _RestProgressPainter(this.progress);
+
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const segments = 21;
+    final center = Offset(size.width / 2, size.height - 8);
+    final paint = Paint()
+      ..strokeWidth = 6
+      ..strokeCap = StrokeCap.round;
+    for (var index = 0; index < segments; index++) {
+      final angle = math.pi + math.pi * index / (segments - 1);
+      final direction = Offset(math.cos(angle), math.sin(angle));
+      paint.color = index < segments * progress.clamp(0.0, 1.0)
+          ? UiKitColors.orange300
+          : UiKitColors.gray700.withValues(alpha: 0.7);
+      canvas.drawLine(center + direction * 86, center + direction * 101, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RestProgressPainter oldDelegate) => progress != oldDelegate.progress;
 }

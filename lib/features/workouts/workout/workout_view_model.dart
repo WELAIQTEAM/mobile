@@ -318,7 +318,6 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     final weight = input?.weight ?? (isCurrent ? _current.weightKg : sets[setIndex].targetWeightKg?.round() ?? 0);
     final repetitions = input?.repetitions ?? (isCurrent ? _current.repetitions : sets[setIndex].minReps ?? 0);
     _setOperationPending();
-    var activateNext = false;
     try {
       final draftResult = isCurrent && _current.activeDraft != null
           ? null
@@ -359,18 +358,13 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
       if (isCurrent) emit(_current.copyWith(activeDraft: null));
       if (!await _loadWorkout()) return;
       if (isCurrent && !isClosed) {
-        final resume = _progress.resume;
-        if (resume != null) {
-          _openExercise(resume.exerciseIndex, resume);
-          activateNext = true;
-        }
+        _showRest();
       }
       _prefetchNextVideo();
     } catch (_) {
       _showDraftError();
     } finally {
       _finishOperation();
-      if (activateNext && !isClosed) await _activateSafely();
     }
   }
 
@@ -761,10 +755,10 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
 
   void startRest() {
     if (_current.isBusy || _current.phase == WorkoutPhase.rest) return;
-    emit(_current.copyWith(phase: WorkoutPhase.rest, seconds: 72, showsRecordedSet: false));
+    emit(_current.copyWith(phase: WorkoutPhase.rest, seconds: 72, restDuration: 72, showsRecordedSet: false));
   }
 
-  void addRestTime() => emit(_current.copyWith(seconds: _current.seconds + 30));
+  void addRestTime() => emit(_current.copyWith(seconds: _current.seconds + 30, restDuration: _current.restDuration + 30));
 
   Future<void> startNextSet() async {
     if (_current.isBusy) return;
@@ -773,7 +767,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
       await _activateSafely();
       return;
     }
-    if (_current.isLastSet) {
+    if (_current.workout != null || _current.isLastSet) {
       await finishExercise(preserveRest: false);
       return;
     }
@@ -900,6 +894,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
       phase: WorkoutPhase.rest,
       showsRecordedSet: true,
       seconds: 72,
+      restDuration: 72,
       isCollapsed: true,
     ),
   );

@@ -9,7 +9,8 @@ class GetWorkoutCompletionPreviewFailure {
   final GetWorkoutCompletionPreviewFailureType type;
   final Object? cause;
 
-  DisplayableError displayableError() => const DisplayableError(
+  DisplayableError displayableError() => DisplayableError.fromCause(
+    cause: cause,
     message: 'Не удалось выполнить операцию. Попробуйте ещё раз.',
   );
 

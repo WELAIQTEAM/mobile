@@ -3,7 +3,8 @@ import 'package:fitai/core/data/rest_api_error_response.dart';
 import 'package:fitai/features/workouts/domain/model/workout_failure.dart';
 
 extension WorkoutFailureDisplayableError on WorkoutFailure {
-  DisplayableError displayableError() => DisplayableError(
+  DisplayableError displayableError() => DisplayableError.fromCause(
+    cause: cause,
     message: switch (cause is RestApiErrorResponse ? (cause as RestApiErrorResponse).statusCode : null) {
       404 => 'Тренировка или её элемент не найдены.',
       409 => 'Действие недоступно в текущем состоянии тренировки.',
