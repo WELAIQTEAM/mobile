@@ -1,3 +1,4 @@
+import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -85,38 +86,38 @@ Widget uiKitIconButtonPreview() => Material(
     mainAxisSize: MainAxisSize.min,
     children: [
       UiKitIconButton(
-        iconAsset: 'assets/uikit/icon_close.svg',
+        iconAsset: Assets.uikit.iconClose.path,
         label: 'Закрыть',
         onPressed: () {},
         variant: UiKitIconButtonVariant.circle,
       ),
       UiKitIconButton(
-        iconAsset: 'assets/uikit/icon_more.svg',
+        iconAsset: Assets.uikit.iconMore.path,
         label: 'Ещё',
         onPressed: () {},
         variant: UiKitIconButtonVariant.plain,
       ),
       UiKitIconButton(
-        iconAsset: 'assets/uikit/icon_check.svg',
+        iconAsset: Assets.uikit.iconCheck.path,
         label: 'Записать',
         onPressed: () {},
         variant: UiKitIconButtonVariant.square,
       ),
       UiKitIconButton(
-        iconAsset: 'assets/uikit/icon_check.svg',
+        iconAsset: Assets.uikit.iconCheck.path,
         label: 'Записано',
         onPressed: null,
         variant: UiKitIconButtonVariant.square,
         isSelected: true,
       ),
-      const UiKitIconButton(
-        iconAsset: 'assets/uikit/icon_check.svg',
+      UiKitIconButton(
+        iconAsset: Assets.uikit.iconCheck.path,
         label: 'Недоступно',
         onPressed: null,
         variant: UiKitIconButtonVariant.square,
       ),
-      const UiKitIconButton(
-        iconAsset: 'assets/uikit/icon_check.svg',
+      UiKitIconButton(
+        iconAsset: Assets.uikit.iconCheck.path,
         label: 'Загрузка',
         onPressed: null,
         variant: UiKitIconButtonVariant.square,

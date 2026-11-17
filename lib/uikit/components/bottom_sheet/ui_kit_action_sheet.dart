@@ -1,3 +1,4 @@
+import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/bottom_sheet/ui_kit_bottom_sheet_surface.dart';
 import 'package:fitai/uikit/components/bottom_sheet/ui_kit_modal_bottom_sheet.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
@@ -54,29 +55,36 @@ class UiKitActionSheet<T> extends StatelessWidget {
               const UiKitBottomSheetHandle(),
               Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: header),
               const SizedBox(height: 24),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+              Material(
+                type: MaterialType.transparency,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     for (var i = 0; i < actions.length; i++) ...[
-                      if (i > 0) Divider(height: 16, thickness: 0.4, color: theme.overlayBright),
+                      if (i > 0)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Divider(height: 0.4, thickness: 0.4, color: theme.overlayBright),
+                        ),
                       Opacity(
                         opacity: actions[i].enabled ? 1 : 0.45,
                         child: InkWell(
                           onTap: actions[i].enabled ? () => onSelected(actions[i].value) : null,
-                          child: SizedBox(
-                            height: 40,
-                            child: Row(
-                              children: [
-                                SizedBox.square(
-                                  dimension: 24,
-                                  child: Center(child: SvgPicture.asset(actions[i].iconAsset)),
-                                ),
-                                const SizedBox(width: 4),
-                                Expanded(child: Text(actions[i].label, style: actions[i].destructive
-                                    ? theme.destructiveActionText : theme.text.s16.w400.primary)),
-                              ],
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                            child: SizedBox(
+                              height: 40,
+                              child: Row(
+                                children: [
+                                  SizedBox.square(
+                                    dimension: 24,
+                                    child: Center(child: SvgPicture.asset(actions[i].iconAsset)),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Expanded(child: Text(actions[i].label, style: actions[i].destructive
+                                      ? theme.destructiveActionText : theme.text.s16.w400.primary)),
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -96,6 +104,6 @@ class UiKitActionSheet<T> extends StatelessWidget {
 @Preview(name: 'Action bottom sheet')
 Widget uiKitActionSheetPreview() => UiKitActionSheet<int>(
   header: const Text('Упражнение'),
-  actions: const [UiKitSheetAction(value: 1, label: 'Изменить порядок', iconAsset: 'assets/uikit/icon_reorder.svg')],
+  actions: [UiKitSheetAction(value: 1, label: 'Изменить порядок', iconAsset: Assets.uikit.iconReorder.path)],
   onSelected: (_) {},
 );

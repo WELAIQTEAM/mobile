@@ -1,3 +1,4 @@
+import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/chip/ui_kit_chip.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_image_strip.dart';
 import 'package:fitai/uikit/components/list/ui_kit_bullet_list.dart';
@@ -52,7 +53,7 @@ class UiKitSummaryCard extends StatelessWidget {
                       Transform.flip(
                         flipX: true,
                         child: SvgPicture.asset(
-                          'assets/uikit/chevron_right.svg',
+                          Assets.uikit.chevronRight.path,
                           colorFilter: ColorFilter.mode(theme.textPrimary, BlendMode.srcIn),
                         ),
                       ),

@@ -12,8 +12,8 @@ shared failure types in older code are not a pattern for new use cases.
 
 ## Generated Dart files
 
-Generated `.g.dart` files are not committed. After installing dependencies, generate
-these files before running or building the app:
+Generated `.g.dart` files and FlutterGen assets in `lib/gen/` are not committed.
+After installing dependencies, generate these files before running or building the app:
 
 ```sh
 fvm dart run build_runner build

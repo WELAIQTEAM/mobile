@@ -1,3 +1,4 @@
+import 'package:fitai/gen/assets.gen.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:fitai/core/presentation/fit_theme.dart';
 import 'package:fitai/core/presentation/fit_shimmer.dart';
@@ -497,7 +498,7 @@ class _ExerciseActionsButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => UiKitIconButton(
-    iconAsset: 'assets/uikit/icon_more.svg',
+    iconAsset: Assets.uikit.iconMore.path,
     label: 'Действия с упражнением',
     onPressed: onPressed,
     variant: UiKitIconButtonVariant.plain,

@@ -1,3 +1,4 @@
+import 'package:fitai/gen/assets.gen.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:fitai/features/workouts/domain/model/workout_overview_content.dart';
 import 'package:fitai/uikit/components/bottom_sheet/ui_kit_action_sheet.dart';
@@ -10,8 +11,6 @@ enum WorkoutExerciseAction { reorder, replace, delete }
 Future<WorkoutExerciseAction?> showWorkoutExerciseActions({
   required BuildContext context,
   required WorkoutExercise exercise,
-  required bool canReplace,
-  bool canReorder = true,
 }) {
   final theme = UiKitTheme.of(context);
   final imageUrl = exercise.exercise.imageUrl;
@@ -29,11 +28,11 @@ Future<WorkoutExerciseAction?> showWorkoutExerciseActions({
     ),
     actions: [
       UiKitSheetAction(value: WorkoutExerciseAction.reorder, label: 'Изменить порядок упражнений',
-        iconAsset: 'assets/uikit/icon_reorder.svg', enabled: canReorder),
+        iconAsset: Assets.uikit.iconReorder.path),
       UiKitSheetAction(value: WorkoutExerciseAction.replace, label: 'Заменить упражнение',
-        iconAsset: 'assets/uikit/icon_replace.svg', enabled: canReplace),
-      const UiKitSheetAction(value: WorkoutExerciseAction.delete, label: 'Удалить упражнение',
-        iconAsset: 'assets/uikit/icon_delete_exercise.svg', destructive: true, enabled: false),
+        iconAsset: Assets.uikit.iconReplace.path),
+      UiKitSheetAction(value: WorkoutExerciseAction.delete, label: 'Удалить упражнение',
+        iconAsset: Assets.uikit.iconDeleteExercise.path, destructive: true),
     ],
   );
 }

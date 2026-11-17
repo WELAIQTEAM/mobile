@@ -1,3 +1,4 @@
+import 'package:fitai/gen/assets.gen.dart';
 import 'dart:math' as math;
 
 import 'package:fitai/uikit/components/button/ui_kit_icon_button.dart';
@@ -67,7 +68,7 @@ class UiKitSetRow extends StatelessWidget {
               ),
             )
           : UiKitIconButton(
-              iconAsset: 'assets/uikit/icon_check.svg',
+              iconAsset: Assets.uikit.iconCheck.path,
               label: 'Записать подход $number',
               onPressed: enabled ? onComplete : null,
               variant: UiKitIconButtonVariant.square,
@@ -154,7 +155,7 @@ class _UiKitSetActions extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            SvgPicture.asset('assets/uikit/icon_rest.svg'),
+            SvgPicture.asset(Assets.uikit.iconRest.path),
             const SizedBox(width: 4),
             Text('Отдых', style: theme.text.s12.w400.accent),
           ],

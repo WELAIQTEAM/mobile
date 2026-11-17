@@ -8,6 +8,7 @@ import 'package:fitai/features/workouts/domain/model/failures/correct_workout_fi
 import 'package:fitai/features/workouts/domain/model/failures/replace_workout_plan_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/reorder_workout_exercises_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/delete_workout_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/remove_planned_exercise_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/update_workout_metadata_failure.dart';
 import 'package:fitai/features/workouts/domain/model/workout_inputs.dart';
 import 'package:dartz/dartz.dart';
@@ -57,6 +58,10 @@ abstract class WorkoutRepository {
   });
 
   Future<Either<WorkoutFailure, String>> addPlannedExercise({required String workoutId, required String exerciseId, String? notes});
+  Future<Either<RemovePlannedExerciseFailure, Unit>> removePlannedExercise({
+    required String workoutId,
+    required String plannedExerciseId,
+  });
   Future<Either<ReorderWorkoutExercisesFailure, Workout>> reorderExercises({required String workoutId, required List<String> plannedExerciseIds});
   Future<Either<WorkoutFailure, Workout>> createSuperset({required String workoutId, required List<String> plannedExerciseIds});
   Future<Either<WorkoutFailure, Workout>> updateSuperset({required String workoutId, required String supersetId, required List<String> plannedExerciseIds});

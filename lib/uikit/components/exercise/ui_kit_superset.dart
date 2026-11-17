@@ -1,3 +1,4 @@
+import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/drag/ui_kit_drag_handle_wrapper.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_exercise_item.dart';
 import 'package:fitai/uikit/theme/ui_kit_colors.dart';
@@ -101,7 +102,7 @@ class _UiKitSupersetState extends State<UiKitSuperset> {
                                         onTap: onSwap == null ? null : () => _swap(i - 1),
                                         behavior: HitTestBehavior.opaque,
                                         child: SvgPicture.asset(
-                                          'assets/uikit/swap_vertical.svg',
+                                          Assets.uikit.swapVertical.path,
                                           colorFilter: ColorFilter.mode(
                                             theme.textSecondary,
                                             BlendMode.srcIn,
@@ -205,9 +206,9 @@ Widget uiKitSupersetActionsPreview() => ColoredBox(
       onSwap: (_) {},
       items: [
         UiKitSupersetItemData(title: 'Romanian deadlift', subtitle: '10 reps', image: null,
-          trailing: SvgPicture.asset('assets/uikit/icon_more.svg')),
+          trailing: SvgPicture.asset(Assets.uikit.iconMore.path)),
         UiKitSupersetItemData(title: 'Goblet squat', subtitle: '12 reps', image: null,
-          trailing: SvgPicture.asset('assets/uikit/icon_more.svg')),
+          trailing: SvgPicture.asset(Assets.uikit.iconMore.path)),
       ],
     ),
   ),

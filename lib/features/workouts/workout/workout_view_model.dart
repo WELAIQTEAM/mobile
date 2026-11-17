@@ -12,7 +12,7 @@ import 'package:fitai/core/utils/future_result.dart';
 import 'package:fitai/features/workouts/data/exercise_video_cache.dart';
 import 'package:fitai/features/workouts/domain/model/workout_failure.dart';
 import 'package:fitai/features/workouts/domain/model/workout_progress.dart';
-import 'package:fitai/features/workouts/domain/use_cases/can_replace_workout_exercise_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/remove_planned_exercise_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/finish_workout_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/get_workout_by_id_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/resolve_next_workout_exercise_use_case.dart';
@@ -32,7 +32,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     this._resolveNextExercise,
     this._videoCache,
     this._loadOverview,
-    this._canReplaceExercise,
+    this._removePlannedExerciseUseCase,
   );
 
   final WorkoutNavigator _navigator;
@@ -42,7 +42,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
   final ResolveNextWorkoutExerciseUseCase _resolveNextExercise;
   final ExerciseVideoCache _videoCache;
   final LoadWorkoutOverviewUseCase _loadOverview;
-  final CanReplaceWorkoutExerciseUseCase _canReplaceExercise;
+  final RemovePlannedExerciseUseCase _removePlannedExerciseUseCase;
   Timer? _ticker;
   bool _isExitMenuOpen = false;
   bool _finishWithSkipped = false;
@@ -267,23 +267,20 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
 
   void expandSheet() => emit(_current.copyWith(isCollapsed: false));
 
-  bool canReplaceExercise(int index) =>
-      index >= 0 &&
-      index < _current.exercises.length &&
-      _canReplaceExercise.execute(workout: _current.workout, exercise: _current.exercises[index]);
-
   Future<void> showExerciseActions(int index) async {
     if (_isExerciseActionsOpen || _current.isBusy || index < 0 || index >= _current.exercises.length) return;
     final item = _current.exercises[index];
     _isExerciseActionsOpen = true;
     try {
-      final action = await _navigator.showExerciseActions(item, canReplace: canReplaceExercise(index));
+      final action = await _navigator.showExerciseActions(item);
       if (isClosed) return;
       if (action == WorkoutExerciseAction.reorder) {
         await reorderExercises();
       } else if (action == WorkoutExerciseAction.replace) {
         final currentIndex = _current.exercises.indexWhere((entry) => entry.planned.id == item.planned.id);
         if (currentIndex >= 0) await replaceExercise(currentIndex);
+      } else if (action == WorkoutExerciseAction.delete) {
+        await _removeExercise(item.planned.id);
       }
     } finally {
       _isExerciseActionsOpen = false;
@@ -292,7 +289,6 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
 
   Future<void> replaceExercise(int index) async {
     if (_current.isBusy || _current.workout == null || index < 0 || index >= _current.exercises.length) return;
-    if (!canReplaceExercise(index)) return;
     final item = _current.exercises[index];
     final execution = _current.workout!.executions
         .where((entry) => entry.plannedExerciseId == item.planned.id)
@@ -323,6 +319,44 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
       _finishOperation();
     }
     if (!isClosed) _prefetchNextVideo();
+  }
+
+  Future<void> _removeExercise(String plannedExerciseId) async {
+    if (_current.isBusy || _current.params.workoutId.isEmpty) return;
+    _setOperationPending();
+    try {
+      final result = await _removePlannedExerciseUseCase.execute(
+        workoutId: _current.params.workoutId,
+        plannedExerciseId: plannedExerciseId,
+      ).doOn(fail: (failure) {
+        if (!isClosed) _navigator.showError(failure.displayableError());
+      });
+      if (isClosed || !result.isSuccess) return;
+      final currentId = _current.exercises[_current.exerciseIndex].planned.id;
+      final exercises = _current.exercises.where((item) => item.planned.id != plannedExerciseId).toList();
+      if (exercises.isEmpty) {
+        _navigator.openWorkoutDetails(_current.params.workoutId);
+        return;
+      }
+      final index = exercises.indexWhere((item) => item.planned.id == currentId);
+      final nextIndex = index < 0 ? 0 : index;
+      emit(_current.copyWith(
+        params: WorkoutInitialParams(
+          workoutId: _current.params.workoutId,
+          workoutTitle: _current.params.workoutTitle,
+          exercises: exercises,
+        ),
+        exerciseIndex: nextIndex,
+        setIndex: index < 0 ? 0 : _current.setIndex,
+        phase: index < 0 ? WorkoutPhase.set : _current.phase,
+        seconds: index < 0 ? 0 : _current.seconds,
+        showsRecordedSet: index < 0 ? false : _current.showsRecordedSet,
+      ));
+      await _loadWorkout();
+      if (!isClosed) _prefetchNextVideo();
+    } finally {
+      _finishOperation();
+    }
   }
 
   Future<void> reorderExercises() async {

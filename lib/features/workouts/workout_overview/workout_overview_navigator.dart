@@ -15,10 +15,8 @@ class WorkoutOverviewNavigator {
 
   final AppNavigator _navigator;
 
-  Future<WorkoutExerciseAction?> showExerciseActions(WorkoutExercise exercise, {
-    required bool canReplace, required bool canReorder,
-  }) => _navigator.showSheet((context) => showWorkoutExerciseActions(
-    context: context, exercise: exercise, canReplace: canReplace, canReorder: canReorder,
+  Future<WorkoutExerciseAction?> showExerciseActions(WorkoutExercise exercise) => _navigator.showSheet((context) => showWorkoutExerciseActions(
+    context: context, exercise: exercise,
   ));
 
   void showError(DisplayableError error) {

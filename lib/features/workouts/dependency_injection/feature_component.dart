@@ -28,6 +28,7 @@ import 'package:fitai/features/workouts/domain/use_cases/delete_workout_set_use_
 import 'package:fitai/features/workouts/domain/use_cases/finish_workout_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/update_workout_metadata_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/delete_workout_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/remove_planned_exercise_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/replace_workout_plan_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/correct_workout_finish_time_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/update_workout_execution_notes_use_case.dart';
@@ -47,7 +48,6 @@ import 'package:fitai/features/workouts/domain/repositories/exercise_repository.
 import 'package:fitai/features/workouts/domain/repositories/exercise_video_repository.dart';
 import 'package:fitai/features/workouts/domain/repositories/workout_repository.dart';
 import 'package:fitai/features/workouts/domain/use_cases/load_workout_overview_use_case.dart';
-import 'package:fitai/features/workouts/domain/use_cases/can_replace_workout_exercise_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/open_exercise_video_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/start_workout_use_case.dart';
 import 'package:fitai/features/workouts/workout_overview/workout_overview_initial_params.dart';
@@ -60,7 +60,6 @@ import 'package:fitai/features/workouts/workout/workout_presentation_view_state.
 import 'package:fitai/features/workouts/workout/workout_view_model.dart';
 
 void configureDependencies() {
-  getIt.registerFactory<CanReplaceWorkoutExerciseUseCase>(CanReplaceWorkoutExerciseUseCase.new);
   getIt.registerLazySingleton<ExerciseVideoCache>(ExerciseVideoCache.new);
   getIt.registerLazySingleton<ExerciseVideoWarmup>(() => ExerciseVideoWarmup(getIt()));
   getIt.registerFactory<AddExtraWorkoutSetUseCase>(AddExtraWorkoutSetUseCase.new);
@@ -116,6 +115,9 @@ void configureDependencies() {
   );
   getIt.registerFactory<DeleteWorkoutUseCase>(
     () => DeleteWorkoutUseCase(getIt()),
+  );
+  getIt.registerFactory<RemovePlannedExerciseUseCase>(
+    () => RemovePlannedExerciseUseCase(getIt()),
   );
   getIt.registerFactory<ReplaceWorkoutPlanUseCase>(
     () => ReplaceWorkoutPlanUseCase(getIt()),

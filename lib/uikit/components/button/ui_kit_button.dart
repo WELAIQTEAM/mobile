@@ -1,3 +1,4 @@
+import 'package:fitai/gen/assets.gen.dart';
 import 'dart:ui';
 
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
@@ -149,7 +150,7 @@ Widget uiKitButtonPreview() => SizedBox(
   child: UiKitButton(
     label: 'Start workout',
     onPressed: () {},
-    trailing: SvgPicture.asset('assets/uikit/play.svg'),
+    trailing: SvgPicture.asset(Assets.uikit.play.path),
   ),
 );
 

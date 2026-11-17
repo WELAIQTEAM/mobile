@@ -8,6 +8,7 @@ import 'package:fitai/features/workouts/domain/model/failures/correct_workout_fi
 import 'package:fitai/features/workouts/domain/model/failures/replace_workout_plan_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/reorder_workout_exercises_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/delete_workout_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/remove_planned_exercise_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/update_workout_metadata_failure.dart';
 import 'package:fitai/features/workouts/domain/model/workout_inputs.dart';
 import 'package:fitai/features/workouts/data/mappers/planned_exercise_request_mapper.dart';
@@ -154,6 +155,22 @@ class DioWorkoutRepository implements WorkoutRepository {
     mappingFunc: WorkoutIdJsonMapper.map,
     errorMappingFunc: (error) => WorkoutFailure(WorkoutFailureType.addExercise, error),
     httpErrorMappingFunc: (error) => WorkoutFailure(WorkoutFailureType.addExercise, error),
+  );
+
+  @override
+  Future<Either<RemovePlannedExerciseFailure, Unit>> removePlannedExercise({
+    required String workoutId,
+    required String plannedExerciseId,
+  }) => _api.delete(
+    services: ApiServices.workouts,
+    method: '/${Uri.encodeComponent(workoutId)}/planned-exercises/${Uri.encodeComponent(plannedExerciseId)}',
+    mappingFunc: (_) => unit,
+    errorMappingFunc: RemovePlannedExerciseFailure.unknown,
+    httpErrorMappingFunc: (error) => switch (error.statusCode) {
+      404 => RemovePlannedExerciseFailure.notFound(error),
+      409 => RemovePlannedExerciseFailure.hasPerformedSets(error),
+      _ => RemovePlannedExerciseFailure.unknown(error),
+    },
   );
 
   @override

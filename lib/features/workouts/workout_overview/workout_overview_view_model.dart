@@ -18,7 +18,7 @@ import 'package:fitai/features/workouts/workout_overview/workout_overview_presen
 import 'package:fitai/features/workouts/presentation/workout_failure_displayable_error.dart';
 import 'package:fitai/features/workouts/presentation/exercise_video_warmup.dart';
 import 'package:fitai/features/workouts/presentation/workout_exercise_actions.dart';
-import 'package:fitai/features/workouts/domain/use_cases/can_replace_workout_exercise_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/remove_planned_exercise_use_case.dart';
 import 'package:fitai/features/workouts/workout_replace_exercise/workout_replace_exercise_initial_params.dart';
 
 class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
@@ -31,7 +31,7 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
     this._watchSync,
     this._videoWarmup,
     this._reorderExercises,
-    this._canReplaceExercise,
+    this._removePlannedExerciseUseCase,
   );
 
   final WorkoutOverviewInitialParams _params;
@@ -41,7 +41,7 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
   final WatchSync _watchSync;
   final ExerciseVideoWarmup _videoWarmup;
   final ReorderWorkoutExercisesUseCase _reorderExercises;
-  final CanReplaceWorkoutExerciseUseCase _canReplaceExercise;
+  final RemovePlannedExerciseUseCase _removePlannedExerciseUseCase;
   Timer? _orderDebounce;
   Future<Either<ReorderWorkoutExercisesFailure, Workout>>? _orderRequest;
   WorkoutOverviewContent? _confirmedOrder;
@@ -88,21 +88,18 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
     );
   }
 
-  bool canReplaceExercise(WorkoutExercise exercise) =>
-      _canReplaceExercise.execute(workout: _current.workout, exercise: exercise);
-
   Future<void> showExerciseActions(WorkoutExercise exercise) async {
     if (_isExerciseActionsOpen || _current.isStarting) return;
     _isExerciseActionsOpen = true;
     try {
-      final action = await _navigator.showExerciseActions(
-        exercise, canReplace: canReplaceExercise(exercise), canReorder: _current.workout?.status != 'finished',
-      );
+      final action = await _navigator.showExerciseActions(exercise);
       if (isClosed) return;
       if (action == WorkoutExerciseAction.reorder) {
         await reorderExercises();
       } else if (action == WorkoutExerciseAction.replace) {
         await replaceExercise(exercise.planned.id);
+      } else if (action == WorkoutExerciseAction.delete) {
+        await _removeExercise(exercise.planned.id);
       }
     } finally {
       _isExerciseActionsOpen = false;
@@ -113,13 +110,26 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
     if (!await _flushOrder() || isClosed) return;
     final workout = _current.workout;
     final item = _current.exercises.where((entry) => entry.planned.id == plannedExerciseId).firstOrNull;
-    if (item == null || !canReplaceExercise(item)) return;
-    final execution = workout!.executions.where((entry) => entry.plannedExerciseId == plannedExerciseId).firstOrNull;
+    if (item == null || workout == null) return;
+    final execution = workout.executions.where((entry) => entry.plannedExerciseId == plannedExerciseId).firstOrNull;
     final replacement = await _navigator.replaceExercise(WorkoutReplaceExerciseInitialParams(
       workoutId: workout.id, exercise: item, execution: execution,
     ));
     if (replacement == null || isClosed) return;
     await load();
+  }
+
+  Future<void> _removeExercise(String plannedExerciseId) async {
+    if (!await _flushOrder() || isClosed) return;
+    final workout = _current.workout;
+    if (workout == null) return;
+    final result = await _removePlannedExerciseUseCase.execute(
+      workoutId: workout.id,
+      plannedExerciseId: plannedExerciseId,
+    ).doOn(fail: (failure) {
+      if (!isClosed) _navigator.showError(failure.displayableError());
+    });
+    if (!isClosed && result.isSuccess) await load();
   }
 
   void swapSupersetExercises(String supersetId, int index) {

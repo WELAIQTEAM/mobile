@@ -1,3 +1,4 @@
+import 'package:fitai/gen/assets.gen.dart';
 import 'dart:math' as math;
 import 'dart:ui';
 
@@ -513,7 +514,7 @@ class _WorkoutExitMenuState extends State<_WorkoutExitMenu> with SingleTickerPro
           child: CompositedTransformTarget(
             link: _link,
             child: UiKitIconButton(
-              iconAsset: 'assets/uikit/icon_more.svg',
+              iconAsset: Assets.uikit.iconMore.path,
               label: 'Действия с тренировкой',
               onPressed: widget.enabled ? _open : null,
               variant: UiKitIconButtonVariant.circle,

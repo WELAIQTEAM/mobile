@@ -1,3 +1,4 @@
+import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/theme/ui_kit_colors.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/widget_previews.dart';
@@ -76,7 +77,7 @@ class UiKitSegmentedProgress extends StatelessWidget {
                               child: ClipRect(
                                 clipper: _ProgressClipper(segments[i].percent / 100),
                                 child: SvgPicture.asset(
-                                  'assets/uikit/progress_fill.svg',
+                                  Assets.uikit.progressFill.path,
                                   fit: BoxFit.fill,
                                   width: available * segments[i].weight / totalWeight,
                                   height: 8,

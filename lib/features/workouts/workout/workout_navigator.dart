@@ -16,9 +16,9 @@ class WorkoutNavigator {
 
   final AppNavigator _navigator;
 
-  Future<WorkoutExerciseAction?> showExerciseActions(WorkoutExercise exercise, {required bool canReplace}) =>
+  Future<WorkoutExerciseAction?> showExerciseActions(WorkoutExercise exercise) =>
       _navigator.showSheet((context) => showWorkoutExerciseActions(
-        context: context, exercise: exercise, canReplace: canReplace,
+        context: context, exercise: exercise,
       ));
 
   Future<Exercise?> replaceExercise(WorkoutReplaceExerciseInitialParams params) =>

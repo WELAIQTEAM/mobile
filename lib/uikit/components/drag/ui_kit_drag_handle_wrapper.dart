@@ -1,3 +1,4 @@
+import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_exercise_item.dart';
 import 'package:fitai/uikit/theme/ui_kit_colors.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
@@ -20,7 +21,7 @@ class UiKitDragHandleWrapper extends StatelessWidget {
     final theme = UiKitTheme.of(context);
     final handle = Center(
       child: SvgPicture.asset(
-        'assets/uikit/drag_handle.svg',
+        Assets.uikit.dragHandle.path,
         colorFilter: ColorFilter.mode(theme.textSecondary, BlendMode.srcIn),
       ),
     );

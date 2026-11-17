@@ -1,3 +1,4 @@
+import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/features/workouts/workout/exercise_sets/exercise_sets_view.dart';
 import 'package:fitai/features/workouts/workout/exercise_sets/exercise_sets_view_model.dart';
 import 'package:fitai/core/presentation/fit_widgets.dart';
@@ -117,7 +118,7 @@ class WorkoutListView extends StatelessWidget {
                                 UiKitButton(
                                   label: 'Добавить заметку',
                                   onPressed: () {},
-                                  leading: SvgPicture.asset('assets/uikit/icon_note.svg'),
+                                  leading: SvgPicture.asset(Assets.uikit.iconNote.path),
                                   size: UiKitButtonSize.small,
                                   width: UiKitButtonWidth.content,
                                   variant: UiKitButtonVariant.text,
@@ -126,7 +127,7 @@ class WorkoutListView extends StatelessWidget {
                             ),
                           ),
                           UiKitIconButton(
-                            iconAsset: 'assets/uikit/icon_more.svg',
+                            iconAsset: Assets.uikit.iconMore.path,
                             label: 'Действия с упражнением',
                             onPressed: state.isBusy ? null : () => viewModel.showExerciseActions(exerciseIndex),
                             variant: UiKitIconButtonVariant.plain,

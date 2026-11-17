@@ -1,3 +1,4 @@
+import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/button/ui_kit_icon_button.dart';
 import 'package:flutter/material.dart';
 
@@ -33,7 +34,7 @@ class UiKitAppBar extends StatelessWidget implements PreferredSizeWidget {
       padding: const EdgeInsets.only(left: 0),
       child: Center(
         child: UiKitIconButton(
-          iconAsset: 'assets/uikit/chevron_right.svg',
+          iconAsset: Assets.uikit.chevronRight.path,
           label: backLabel,
           onPressed: onBack,
           variant: UiKitIconButtonVariant.circle,
