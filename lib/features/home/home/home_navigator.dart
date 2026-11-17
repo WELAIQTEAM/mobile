@@ -1,4 +1,4 @@
-import 'package:fitai/features/workouts/workout_journal_details/workout_journal_details_initial_params.dart';
+import 'package:fitai/features/journal/details/workout_journal_details_initial_params.dart';
 import 'package:fitai/core/presentation/displayable_error.dart';
 import 'package:fitai/core/navigation/app_navigator.dart';
 import 'package:fitai/core/navigation/app_routes.dart';

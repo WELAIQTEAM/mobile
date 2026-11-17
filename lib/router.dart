@@ -1,10 +1,10 @@
 import 'package:fitai/core/navigation/main_navigation_shell.dart';
 import 'package:fitai/features/profile/profile/profile_initial_params.dart';
 import 'package:fitai/features/profile/profile/profile_page.dart';
-import 'package:fitai/features/workouts/workout_journal/workout_journal_initial_params.dart';
-import 'package:fitai/features/workouts/workout_journal/workout_journal_page.dart';
-import 'package:fitai/features/workouts/workout_journal_details/workout_journal_details_initial_params.dart';
-import 'package:fitai/features/workouts/workout_journal_details/workout_journal_details_page.dart';
+import 'package:fitai/features/journal/list/workout_journal_initial_params.dart';
+import 'package:fitai/features/journal/list/workout_journal_page.dart';
+import 'package:fitai/features/journal/details/workout_journal_details_initial_params.dart';
+import 'package:fitai/features/journal/details/workout_journal_details_page.dart';
 import 'package:fitai/features/workouts/workout_reorder/workout_reorder_initial_params.dart';
 import 'package:fitai/features/workouts/workout_reorder/workout_reorder_page.dart';
 import 'package:fitai/features/workouts/workout_replace_exercise/workout_replace_exercise_initial_params.dart';

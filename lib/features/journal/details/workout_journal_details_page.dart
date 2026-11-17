@@ -5,10 +5,10 @@ import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:fitai/features/workouts/domain/model/workout_exercise_execution.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_execution.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
-import 'package:fitai/features/workouts/workout_journal/workout_journal_format.dart';
-import 'package:fitai/features/workouts/workout_journal_details/workout_journal_details_initial_params.dart';
-import 'package:fitai/features/workouts/workout_journal_details/workout_journal_details_presentation_view_state.dart';
-import 'package:fitai/features/workouts/workout_journal_details/workout_journal_details_view_model.dart';
+import 'package:fitai/features/journal/list/workout_journal_format.dart';
+import 'package:fitai/features/journal/details/workout_journal_details_initial_params.dart';
+import 'package:fitai/features/journal/details/workout_journal_details_presentation_view_state.dart';
+import 'package:fitai/features/journal/details/workout_journal_details_view_model.dart';
 import 'package:flutter/material.dart';
 
 class WorkoutJournalDetailsPage extends StatefulWidget with HasInitialParams {

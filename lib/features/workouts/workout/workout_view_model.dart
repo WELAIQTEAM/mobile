@@ -369,6 +369,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
   }
 
   void addExtraSet(int exerciseIndex) {
+    // TODO: Discuss coordinating set changes across exercises in a superset.
     if (_current.isBusy || _current.workout?.status == 'finished' ||
         exerciseIndex < 0 || exerciseIndex >= _current.exercises.length) return;
 
@@ -838,6 +839,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
   }
 
   Future<void> _finishWorkout({bool allowIncomplete = false}) async {
+    // TODO: Discuss finishing a workout while a set operation is in flight.
     if (_current.params.workoutId.isEmpty) {
       _navigator.closeWorkout();
       return;

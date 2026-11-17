@@ -1,5 +1,5 @@
 import 'package:fitai/features/workouts/domain/model/workout.dart';
-import 'package:fitai/features/workouts/workout_journal_details/workout_journal_details_initial_params.dart';
+import 'package:fitai/features/journal/details/workout_journal_details_initial_params.dart';
 
 abstract class WorkoutJournalDetailsViewState {
   Workout? get workout;

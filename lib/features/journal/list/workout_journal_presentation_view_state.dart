@@ -1,6 +1,6 @@
 import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:fitai/features/workouts/domain/model/workout_summary.dart';
-import 'package:fitai/features/workouts/workout_journal/workout_journal_initial_params.dart';
+import 'package:fitai/features/journal/list/workout_journal_initial_params.dart';
 
 abstract class WorkoutJournalViewState {
   List<WorkoutSummary> get workouts;

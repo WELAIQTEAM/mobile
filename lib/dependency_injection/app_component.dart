@@ -22,6 +22,7 @@ import 'package:fitai/features/profile/dependency_injection/feature_component.da
 import 'package:fitai/features/onboarding/dependency_injection/feature_component.dart' as onboarding;
 import 'package:fitai/features/home/dependency_injection/feature_component.dart' as home;
 import 'package:fitai/features/workouts/dependency_injection/feature_component.dart' as workouts;
+import 'package:fitai/features/journal/dependency_injection/feature_component.dart' as journal;
 import 'package:fitai/router.dart';
 
 /// Installs the app-wide graph followed by each feature graph.
@@ -69,6 +70,7 @@ void configureDependencies({
   profile.configureDependencies();
   onboarding.configureDependencies();
   workouts.configureDependencies();
+  journal.configureDependencies();
   catalog.configureDependencies();
   home.configureDependencies();
   splash.configureDependencies();

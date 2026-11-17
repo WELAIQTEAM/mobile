@@ -1,9 +1,9 @@
 import 'package:fitai/core/presentation/app_cubit.dart';
 import 'package:fitai/core/utils/either_extensions.dart';
 import 'package:fitai/features/workouts/domain/use_cases/get_workout_by_id_use_case.dart';
-import 'package:fitai/features/workouts/workout_journal_details/workout_journal_details_initial_params.dart';
-import 'package:fitai/features/workouts/workout_journal_details/workout_journal_details_navigator.dart';
-import 'package:fitai/features/workouts/workout_journal_details/workout_journal_details_presentation_view_state.dart';
+import 'package:fitai/features/journal/details/workout_journal_details_initial_params.dart';
+import 'package:fitai/features/journal/details/workout_journal_details_navigator.dart';
+import 'package:fitai/features/journal/details/workout_journal_details_presentation_view_state.dart';
 
 class WorkoutJournalDetailsViewModel extends AppCubit<WorkoutJournalDetailsViewState> {
   WorkoutJournalDetailsViewModel(
