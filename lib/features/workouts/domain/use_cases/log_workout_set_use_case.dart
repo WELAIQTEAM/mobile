@@ -1,7 +1,9 @@
 import 'package:dartz/dartz.dart';
 import 'package:fitai/features/workouts/domain/model/failures/log_workout_set_failure.dart';
-import 'package:fitai/features/workouts/domain/model/planned_exercise.dart';
-import 'package:fitai/features/workouts/domain/model/planned_set.dart';
+import 'package:fitai/features/workouts/domain/model/workout.dart';
+import 'package:fitai/features/workouts/domain/model/workout_failure.dart';
+import 'package:fitai/features/workouts/domain/model/workout_overview_content.dart';
+import 'package:fitai/features/workouts/domain/model/workout_set_input_target.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
 import 'package:fitai/features/workouts/domain/repositories/workout_repository.dart';
 
@@ -11,38 +13,63 @@ class LogWorkoutSetUseCase {
   final WorkoutRepository _repository;
 
   Future<Either<LogWorkoutSetFailure, String>> execute({
-    required String workoutId,
-    required PlannedExercise exercise,
-    required PlannedSet set,
-    required String? editingSetId,
-    required int repetitions,
-    required int weightKg,
-    int? startedAtMs,
-    int? finishedAtMs,
+    required Workout? workout,
+    required List<WorkoutExercise> exercises,
+    required WorkoutSetInputTarget target,
+    required Map<String, ({int? weight, int? repetitions})> plannedInputs,
+    required Map<String, List<({int id, int weight, int repetitions})>> extraInputs,
+    required int currentExerciseIndex,
+    required int currentSetIndex,
+    required int currentWeightKg,
+    required int currentRepetitions,
+    required int elapsedSeconds,
+    required bool isCurrentSetRunning,
   }) async {
-    final result = editingSetId == null
-        ? await _repository.recordSet(
-            workoutId: workoutId,
-            plannedExerciseId: exercise.id,
-            outcome: WorkoutSetOutcome.performed,
-            plannedSetId: set.id,
-            kind: set.kind,
-            repetitions: repetitions,
-            weightKg: weightKg,
-            startedAtMs: startedAtMs,
-            finishedAtMs: finishedAtMs,
-          )
-        : await _repository.updateSet(
-            workoutId: workoutId,
-            setId: editingSetId,
-            outcome: WorkoutSetOutcome.performed,
-            plannedSetId: set.id,
-            kind: set.kind,
-            repetitions: repetitions,
-            weightKg: weightKg,
-            startedAtMs: startedAtMs,
-            finishedAtMs: finishedAtMs,
-          );
-    return result.leftMap(LogWorkoutSetFailure.new);
+    if (workout == null || workout.status == 'finished') {
+      return left(const LogWorkoutSetFailure(WorkoutFailure(WorkoutFailureType.recordSet)));
+    }
+    switch (target) {
+      case PlannedWorkoutSetInputTarget():
+        final exerciseIndex = exercises.indexWhere((item) => item.planned.id == target.exerciseId);
+        if (exerciseIndex < 0) return left(const LogWorkoutSetFailure(WorkoutFailure(WorkoutFailureType.recordSet)));
+        final sets = exercises[exerciseIndex].planned.workingSets;
+        final setIndex = sets.indexWhere((set) => set.id == target.setId);
+        if (setIndex < 0 ||
+            workout.executions.any(
+              (execution) =>
+                  execution.plannedExerciseId == target.exerciseId &&
+                  execution.sets.any((set) => set.plannedSetId == target.setId),
+            )) {
+          return left(const LogWorkoutSetFailure(WorkoutFailure(WorkoutFailureType.recordSet)));
+        }
+        final set = sets[setIndex];
+        final input = plannedInputs[set.id];
+        final current = exerciseIndex == currentExerciseIndex && setIndex == currentSetIndex;
+        final now = DateTime.now().millisecondsSinceEpoch;
+        final result = await _repository.recordSet(
+          workoutId: workout.id,
+          plannedExerciseId: target.exerciseId,
+          plannedSetId: set.id,
+          outcome: WorkoutSetOutcome.performed,
+          kind: set.kind,
+          repetitions: input?.repetitions ?? (current ? currentRepetitions : set.minReps ?? 0),
+          weightKg: input?.weight ?? (current ? currentWeightKg : set.targetWeightKg?.round() ?? 0),
+          startedAtMs: current && isCurrentSetRunning ? now - elapsedSeconds * 1000 : null,
+          finishedAtMs: current && isCurrentSetRunning ? now : null,
+        );
+        return result.leftMap(LogWorkoutSetFailure.new);
+      case ExtraWorkoutSetInputTarget():
+        final input = extraInputs[target.exerciseId]?.where((item) => item.id == target.setId).firstOrNull;
+        if (input == null) return left(const LogWorkoutSetFailure(WorkoutFailure(WorkoutFailureType.recordSet)));
+        final result = await _repository.recordSet(
+          workoutId: workout.id,
+          plannedExerciseId: target.exerciseId,
+          outcome: WorkoutSetOutcome.performed,
+          kind: 'working',
+          repetitions: input.repetitions,
+          weightKg: input.weight,
+        );
+        return result.leftMap(LogWorkoutSetFailure.new);
+    }
   }
 }

@@ -1,3 +1,5 @@
+import 'package:fitai/features/workouts/workout/exercise_sets/exercise_sets_view_model.dart';
+import 'package:fitai/features/workouts/workout/exercise_sets/exercise_sets_presentation_view_state.dart';
 import 'package:fitai/features/workouts/domain/use_cases/reorder_workout_exercises_use_case.dart';
 import 'package:fitai/features/workouts/workout_replace_exercise/workout_replace_exercise_initial_params.dart';
 import 'package:fitai/features/workouts/workout_replace_exercise/workout_replace_exercise_navigator.dart';
@@ -7,12 +9,8 @@ import 'package:fitai/features/workouts/workout_reorder/workout_reorder_initial_
 import 'package:fitai/features/workouts/workout_reorder/workout_reorder_navigator.dart';
 import 'package:fitai/features/workouts/workout_reorder/workout_reorder_presentation_view_state.dart';
 import 'package:fitai/features/workouts/workout_reorder/workout_reorder_view_model.dart';
-import 'package:fitai/features/workouts/domain/use_cases/activate_workout_set_use_case.dart';
-import 'package:fitai/features/workouts/domain/use_cases/restore_workout_progress_use_case.dart';
-import 'package:fitai/features/workouts/domain/use_cases/complete_workout_set_use_case.dart';
-import 'package:fitai/features/workouts/data/local/drift_workout_set_draft_repository.dart';
-import 'package:fitai/features/workouts/domain/repositories/workout_set_draft_repository.dart';
-import 'package:fitai/features/workouts/domain/use_cases/save_workout_set_draft_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/add_extra_workout_set_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/change_workout_set_input_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/change_workout_set_weight_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/change_workout_set_repetitions_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/resolve_next_workout_exercise_use_case.dart';
@@ -25,7 +23,6 @@ import 'package:fitai/features/workouts/domain/use_cases/get_workout_by_id_use_c
 import 'package:fitai/features/workouts/domain/use_cases/create_workout_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/start_workout_by_id_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/select_workout_exercise_use_case.dart';
-import 'package:fitai/features/workouts/domain/use_cases/record_workout_set_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/update_workout_set_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/delete_workout_set_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/finish_workout_use_case.dart';
@@ -64,248 +61,166 @@ import 'package:fitai/features/workouts/workout/workout_view_model.dart';
 
 void configureDependencies() {
   getIt.registerFactory<CanReplaceWorkoutExerciseUseCase>(CanReplaceWorkoutExerciseUseCase.new);
-  if (!getIt.isRegistered<ExerciseVideoCache>()) {
-    getIt.registerLazySingleton<ExerciseVideoCache>(ExerciseVideoCache.new);
-  }
-  if (!getIt.isRegistered<ExerciseVideoWarmup>()) {
-    getIt.registerLazySingleton<ExerciseVideoWarmup>(() => ExerciseVideoWarmup(getIt()));
-  }
-  if (!getIt.isRegistered<ActivateWorkoutSetUseCase>()) {
-    getIt.registerFactory<ActivateWorkoutSetUseCase>(() => ActivateWorkoutSetUseCase(getIt()));
-  }
-  if (!getIt.isRegistered<RestoreWorkoutProgressUseCase>()) {
-    getIt.registerFactory<RestoreWorkoutProgressUseCase>(() => RestoreWorkoutProgressUseCase(getIt()));
-  }
-  if (!getIt.isRegistered<CompleteWorkoutSetUseCase>()) {
-    getIt.registerFactory<CompleteWorkoutSetUseCase>(() => CompleteWorkoutSetUseCase(getIt(), getIt(), getIt(), getIt()));
-  }
-  if (!getIt.isRegistered<WorkoutSetDraftRepository>()) {
-    getIt.registerLazySingleton<WorkoutSetDraftRepository>(() => DriftWorkoutSetDraftRepository(getIt(), getIt()));
-  }
-  if (!getIt.isRegistered<SaveWorkoutSetDraftUseCase>()) {
-    getIt.registerFactory<SaveWorkoutSetDraftUseCase>(() => SaveWorkoutSetDraftUseCase(getIt()));
-  }
-  if (!getIt.isRegistered<WatchSync>()) {
-    getIt.registerFactory<WatchSync>(() => WatchSync(getIt()));
-  }
-  if (!getIt.isRegistered<ChangeWorkoutSetWeightUseCase>()) {
-    getIt.registerFactory<ChangeWorkoutSetWeightUseCase>(
-      ChangeWorkoutSetWeightUseCase.new,
-    );
-  }
-  if (!getIt.isRegistered<ChangeWorkoutSetRepetitionsUseCase>()) {
-    getIt.registerFactory<ChangeWorkoutSetRepetitionsUseCase>(
-      ChangeWorkoutSetRepetitionsUseCase.new,
-    );
-  }
-  if (!getIt.isRegistered<ResolveNextWorkoutExerciseUseCase>()) {
-    getIt.registerFactory<ResolveNextWorkoutExerciseUseCase>(
-      ResolveNextWorkoutExerciseUseCase.new,
-    );
-  }
-  if (!getIt.isRegistered<LogWorkoutSetUseCase>()) {
-    getIt.registerFactory<LogWorkoutSetUseCase>(
-      () => LogWorkoutSetUseCase(getIt()),
-    );
-  }
-  if (!getIt.isRegistered<ResolveWorkoutProgressUseCase>()) {
-    getIt.registerFactory<ResolveWorkoutProgressUseCase>(
-      ResolveWorkoutProgressUseCase.new,
-    );
-  }
-  if (!getIt.isRegistered<OpenExerciseVideoUrlUseCase>()) {
-    getIt.registerFactory<OpenExerciseVideoUrlUseCase>(
-      () => OpenExerciseVideoUrlUseCase(getIt()),
-    );
-  }
-  if (!getIt.isRegistered<GetExerciseByIdUseCase>()) {
-    getIt.registerFactory<GetExerciseByIdUseCase>(
-      () => GetExerciseByIdUseCase(getIt()),
-    );
-  }
-  if (!getIt.isRegistered<ListWorkoutsUseCase>()) {
-    getIt.registerFactory<ListWorkoutsUseCase>(
-      () => ListWorkoutsUseCase(getIt()),
-    );
-  }
-  if (!getIt.isRegistered<GetWorkoutByIdUseCase>()) {
-    getIt.registerFactory<GetWorkoutByIdUseCase>(
-      () => GetWorkoutByIdUseCase(getIt()),
-    );
-  }
-  if (!getIt.isRegistered<CreateWorkoutUseCase>()) {
-    getIt.registerFactory<CreateWorkoutUseCase>(
-      () => CreateWorkoutUseCase(getIt()),
-    );
-  }
-  if (!getIt.isRegistered<StartWorkoutByIdUseCase>()) {
-    getIt.registerFactory<StartWorkoutByIdUseCase>(
-      () => StartWorkoutByIdUseCase(getIt(), getIt()),
-    );
-  }
-  if (!getIt.isRegistered<SelectWorkoutExerciseUseCase>()) {
-    getIt.registerFactory<SelectWorkoutExerciseUseCase>(
-      () => SelectWorkoutExerciseUseCase(getIt()),
-    );
-  }
-  if (!getIt.isRegistered<RecordWorkoutSetUseCase>()) {
-    getIt.registerFactory<RecordWorkoutSetUseCase>(
-      () => RecordWorkoutSetUseCase(getIt()),
-    );
-  }
-  if (!getIt.isRegistered<UpdateWorkoutSetUseCase>()) {
-    getIt.registerFactory<UpdateWorkoutSetUseCase>(
-      () => UpdateWorkoutSetUseCase(getIt()),
-    );
-  }
-  if (!getIt.isRegistered<DeleteWorkoutSetUseCase>()) {
-    getIt.registerFactory<DeleteWorkoutSetUseCase>(
-      () => DeleteWorkoutSetUseCase(getIt()),
-    );
-  }
-  if (!getIt.isRegistered<FinishWorkoutUseCase>()) {
-    getIt.registerFactory<FinishWorkoutUseCase>(
-      () => FinishWorkoutUseCase(getIt()),
-    );
-  }
-  if (!getIt.isRegistered<UpdateWorkoutMetadataUseCase>()) {
-    getIt.registerFactory<UpdateWorkoutMetadataUseCase>(
-      () => UpdateWorkoutMetadataUseCase(getIt()),
-    );
-  }
-  if (!getIt.isRegistered<DeleteWorkoutUseCase>()) {
-    getIt.registerFactory<DeleteWorkoutUseCase>(
-      () => DeleteWorkoutUseCase(getIt()),
-    );
-  }
-  if (!getIt.isRegistered<ReplaceWorkoutPlanUseCase>()) {
-    getIt.registerFactory<ReplaceWorkoutPlanUseCase>(
-      () => ReplaceWorkoutPlanUseCase(getIt()),
-    );
-  }
-  if (!getIt.isRegistered<CorrectWorkoutFinishTimeUseCase>()) {
-    getIt.registerFactory<CorrectWorkoutFinishTimeUseCase>(
-      () => CorrectWorkoutFinishTimeUseCase(getIt()),
-    );
-  }
-  if (!getIt.isRegistered<UpdateWorkoutExecutionNotesUseCase>()) {
-    getIt.registerFactory<UpdateWorkoutExecutionNotesUseCase>(
-      () => UpdateWorkoutExecutionNotesUseCase(getIt()),
-    );
-  }
-  if (!getIt.isRegistered<SkipWorkoutExerciseUseCase>()) {
-    getIt.registerFactory<SkipWorkoutExerciseUseCase>(
-      () => SkipWorkoutExerciseUseCase(getIt()),
-    );
-  }
-  if (!getIt.isRegistered<CorrectSkippedWorkoutExerciseUseCase>()) {
-    getIt.registerFactory<CorrectSkippedWorkoutExerciseUseCase>(
-      () => CorrectSkippedWorkoutExerciseUseCase(getIt()),
-    );
-  }
-  if (!getIt.isRegistered<CancelWorkoutExerciseSelectionUseCase>()) {
-    getIt.registerFactory<CancelWorkoutExerciseSelectionUseCase>(
-      () => CancelWorkoutExerciseSelectionUseCase(getIt()),
-    );
-  }
-  if (!getIt.isRegistered<ChangeSelectedWorkoutExerciseUseCase>()) {
-    getIt.registerFactory<ChangeSelectedWorkoutExerciseUseCase>(
-      () => ChangeSelectedWorkoutExerciseUseCase(getIt()),
-    );
-  }
-  if (!getIt.isRegistered<GetWorkoutCompletionPreviewUseCase>()) {
-    getIt.registerFactory<GetWorkoutCompletionPreviewUseCase>(
-      () => GetWorkoutCompletionPreviewUseCase(getIt()),
-    );
-  }
-  if (!getIt.isRegistered<ReorderWorkoutExercisesUseCase>()) {
-    getIt.registerFactory<ReorderWorkoutExercisesUseCase>(() => ReorderWorkoutExercisesUseCase(getIt()));
-  }
-  if (!getIt.isRegistered<WorkoutReorderNavigator>()) {
-    getIt.registerFactory<WorkoutReorderNavigator>(() => WorkoutReorderNavigator(getIt()));
-  }
-  if (!getIt.isRegistered<WorkoutReorderViewState>()) {
-    getIt.registerFactoryParam<WorkoutReorderViewState, WorkoutReorderInitialParams, dynamic>(
-      (params, _) => WorkoutReorderPresentationViewState.initial(params),
-    );
-  }
-  if (!getIt.isRegistered<WorkoutReorderViewModel>()) {
-    getIt.registerFactoryParam<WorkoutReorderViewModel, WorkoutReorderInitialParams, dynamic>(
-      (params, _) => WorkoutReorderViewModel(getIt(param1: params), params, getIt(), getIt()),
-    );
-  }
-  if (!getIt.isRegistered<WorkoutReplaceExerciseNavigator>()) {
-    getIt.registerFactory<WorkoutReplaceExerciseNavigator>(() => WorkoutReplaceExerciseNavigator(getIt()));
-  }
-  if (!getIt.isRegistered<WorkoutReplaceExerciseViewState>()) {
-    getIt.registerFactoryParam<WorkoutReplaceExerciseViewState, WorkoutReplaceExerciseInitialParams, dynamic>(
-      (params, _) => WorkoutReplaceExercisePresentationViewState.initial(params));
-  }
-  if (!getIt.isRegistered<WorkoutReplaceExerciseViewModel>()) {
-    getIt.registerFactoryParam<WorkoutReplaceExerciseViewModel, WorkoutReplaceExerciseInitialParams, dynamic>(
-      (params, _) => WorkoutReplaceExerciseViewModel(getIt(param1: params), params, getIt(), getIt(), getIt(), getIt(), getIt()));
-  }
-  if (getIt.isRegistered<WorkoutRepository>()) return;
-  getIt
-    ..registerLazySingleton<WorkoutRepository>(
-      () => DioWorkoutRepository(getIt()),
-    )
-    ..registerLazySingleton<ExerciseRepository>(
-      () => DioExerciseRepository(getIt()),
-    )
-    ..registerLazySingleton<ExerciseVideoRepository>(
-      UrlLauncherExerciseVideoRepository.new,
-    )
-    ..registerFactory<LoadWorkoutOverviewUseCase>(
-      () => LoadWorkoutOverviewUseCase(getIt()),
-    )
-    ..registerFactory<StartWorkoutUseCase>(
-      () => StartWorkoutUseCase(getIt(), getIt()),
-    )
-    ..registerFactory<OpenExerciseVideoUseCase>(
-      () => OpenExerciseVideoUseCase(getIt()),
-    )
-    ..registerFactory<WorkoutOverviewNavigator>(
-      () => WorkoutOverviewNavigator(getIt()),
-    )
-    ..registerFactory<WorkoutNavigator>(() => WorkoutNavigator(getIt()))
-    ..registerFactoryParam<WorkoutOverviewViewState, WorkoutOverviewInitialParams, dynamic>(
-      (params, _) => WorkoutOverviewPresentationViewState.initial(params),
-    )
-    ..registerFactoryParam<WorkoutViewState, WorkoutInitialParams, dynamic>(
-      (params, _) => WorkoutPresentationViewState.initial(params),
-    )
-    ..registerFactoryParam<WorkoutOverviewViewModel, WorkoutOverviewInitialParams, dynamic>(
-      (params, _) => WorkoutOverviewViewModel(
-        getIt(param1: params),
-        params,
-        getIt(),
-        getIt(),
-        getIt(),
-        getIt(),
-        getIt(),
-        getIt(),
-        getIt(),
-      ),
-    )
-    ..registerFactoryParam<WorkoutViewModel, WorkoutInitialParams, dynamic>(
-      (params, _) => WorkoutViewModel(
-        getIt(param1: params),
-        getIt(),
-        getIt(),
-        getIt(),
-        getIt(),
-        getIt(),
-        getIt(),
-        getIt(),
-        getIt(),
-        getIt(),
-        getIt(),
-        getIt(),
-        getIt(),
-        getIt(),
-        getIt(),
-        getIt(),
-      ),
-    );
+  getIt.registerLazySingleton<ExerciseVideoCache>(ExerciseVideoCache.new);
+  getIt.registerLazySingleton<ExerciseVideoWarmup>(() => ExerciseVideoWarmup(getIt()));
+  getIt.registerFactory<AddExtraWorkoutSetUseCase>(AddExtraWorkoutSetUseCase.new);
+  getIt.registerFactory<ChangeWorkoutSetInputUseCase>(ChangeWorkoutSetInputUseCase.new);
+  getIt.registerFactory<WatchSync>(() => WatchSync(getIt()));
+  getIt.registerFactory<ChangeWorkoutSetWeightUseCase>(
+    ChangeWorkoutSetWeightUseCase.new,
+  );
+  getIt.registerFactory<ChangeWorkoutSetRepetitionsUseCase>(
+    ChangeWorkoutSetRepetitionsUseCase.new,
+  );
+  getIt.registerFactory<ResolveNextWorkoutExerciseUseCase>(
+    ResolveNextWorkoutExerciseUseCase.new,
+  );
+  getIt.registerFactory<LogWorkoutSetUseCase>(
+    () => LogWorkoutSetUseCase(getIt()),
+  );
+  getIt.registerFactory<ResolveWorkoutProgressUseCase>(
+    ResolveWorkoutProgressUseCase.new,
+  );
+  getIt.registerFactory<OpenExerciseVideoUrlUseCase>(
+    () => OpenExerciseVideoUrlUseCase(getIt()),
+  );
+  getIt.registerFactory<GetExerciseByIdUseCase>(
+    () => GetExerciseByIdUseCase(getIt()),
+  );
+  getIt.registerFactory<ListWorkoutsUseCase>(
+    () => ListWorkoutsUseCase(getIt()),
+  );
+  getIt.registerFactory<GetWorkoutByIdUseCase>(
+    () => GetWorkoutByIdUseCase(getIt()),
+  );
+  getIt.registerFactory<CreateWorkoutUseCase>(
+    () => CreateWorkoutUseCase(getIt()),
+  );
+  getIt.registerFactory<StartWorkoutByIdUseCase>(
+    () => StartWorkoutByIdUseCase(getIt(), getIt()),
+  );
+  getIt.registerFactory<SelectWorkoutExerciseUseCase>(
+    () => SelectWorkoutExerciseUseCase(getIt()),
+  );
+  getIt.registerFactory<UpdateWorkoutSetUseCase>(
+    () => UpdateWorkoutSetUseCase(getIt()),
+  );
+  getIt.registerFactory<DeleteWorkoutSetUseCase>(
+    () => DeleteWorkoutSetUseCase(getIt()),
+  );
+  getIt.registerFactory<FinishWorkoutUseCase>(
+    () => FinishWorkoutUseCase(getIt()),
+  );
+  getIt.registerFactory<UpdateWorkoutMetadataUseCase>(
+    () => UpdateWorkoutMetadataUseCase(getIt()),
+  );
+  getIt.registerFactory<DeleteWorkoutUseCase>(
+    () => DeleteWorkoutUseCase(getIt()),
+  );
+  getIt.registerFactory<ReplaceWorkoutPlanUseCase>(
+    () => ReplaceWorkoutPlanUseCase(getIt()),
+  );
+  getIt.registerFactory<CorrectWorkoutFinishTimeUseCase>(
+    () => CorrectWorkoutFinishTimeUseCase(getIt()),
+  );
+  getIt.registerFactory<UpdateWorkoutExecutionNotesUseCase>(
+    () => UpdateWorkoutExecutionNotesUseCase(getIt()),
+  );
+  getIt.registerFactory<SkipWorkoutExerciseUseCase>(
+    () => SkipWorkoutExerciseUseCase(getIt()),
+  );
+  getIt.registerFactory<CorrectSkippedWorkoutExerciseUseCase>(
+    () => CorrectSkippedWorkoutExerciseUseCase(getIt()),
+  );
+  getIt.registerFactory<CancelWorkoutExerciseSelectionUseCase>(
+    () => CancelWorkoutExerciseSelectionUseCase(getIt()),
+  );
+  getIt.registerFactory<ChangeSelectedWorkoutExerciseUseCase>(
+    () => ChangeSelectedWorkoutExerciseUseCase(getIt()),
+  );
+  getIt.registerFactory<GetWorkoutCompletionPreviewUseCase>(
+    () => GetWorkoutCompletionPreviewUseCase(getIt()),
+  );
+  getIt.registerFactory<ReorderWorkoutExercisesUseCase>(() => ReorderWorkoutExercisesUseCase(getIt()));
+  getIt.registerLazySingleton<WorkoutRepository>(
+    () => DioWorkoutRepository(getIt()),
+  );
+  getIt.registerLazySingleton<ExerciseRepository>(
+    () => DioExerciseRepository(getIt()),
+  );
+  getIt.registerLazySingleton<ExerciseVideoRepository>(
+    UrlLauncherExerciseVideoRepository.new,
+  );
+  getIt.registerFactory<LoadWorkoutOverviewUseCase>(
+    () => LoadWorkoutOverviewUseCase(getIt()),
+  );
+  getIt.registerFactory<StartWorkoutUseCase>(
+    () => StartWorkoutUseCase(getIt(), getIt()),
+  );
+  getIt.registerFactory<OpenExerciseVideoUseCase>(
+    () => OpenExerciseVideoUseCase(getIt()),
+  );
+  getIt.registerFactory<WorkoutReorderNavigator>(() => WorkoutReorderNavigator(getIt()));
+  getIt.registerFactory<WorkoutReplaceExerciseNavigator>(() => WorkoutReplaceExerciseNavigator(getIt()));
+  getIt.registerFactory<WorkoutOverviewNavigator>(
+    () => WorkoutOverviewNavigator(getIt()),
+  );
+  getIt.registerFactory<WorkoutNavigator>(() => WorkoutNavigator(getIt()));
+  getIt.registerFactoryParam<WorkoutReorderViewState, WorkoutReorderInitialParams, dynamic>(
+    (params, _) => WorkoutReorderPresentationViewState.initial(params),
+  );
+  getIt.registerFactoryParam<WorkoutReplaceExerciseViewState, WorkoutReplaceExerciseInitialParams, dynamic>(
+    (params, _) => WorkoutReplaceExercisePresentationViewState.initial(params),
+  );
+  getIt.registerFactoryParam<WorkoutOverviewViewState, WorkoutOverviewInitialParams, dynamic>(
+    (params, _) => WorkoutOverviewPresentationViewState.initial(params),
+  );
+  getIt.registerFactoryParam<WorkoutViewState, WorkoutInitialParams, dynamic>(
+    (params, _) => WorkoutPresentationViewState.initial(params),
+  );
+  getIt.registerFactoryParam<ExerciseSetsViewState, String, WorkoutViewModel>(
+    (exerciseId, workout) => ExerciseSetsPresentationViewState.initial(exerciseId, workout.state),
+  );
+  getIt.registerFactoryParam<WorkoutReorderViewModel, WorkoutReorderInitialParams, dynamic>(
+    (params, _) => WorkoutReorderViewModel(getIt(param1: params), params, getIt(), getIt()),
+  );
+  getIt.registerFactoryParam<WorkoutReplaceExerciseViewModel, WorkoutReplaceExerciseInitialParams, dynamic>(
+    (params, _) =>
+        WorkoutReplaceExerciseViewModel(getIt(param1: params), params, getIt(), getIt(), getIt(), getIt(), getIt()),
+  );
+  getIt.registerFactoryParam<WorkoutOverviewViewModel, WorkoutOverviewInitialParams, dynamic>(
+    (params, _) => WorkoutOverviewViewModel(
+      getIt(param1: params),
+      params,
+      getIt(),
+      getIt(),
+      getIt(),
+      getIt(),
+      getIt(),
+      getIt(),
+      getIt(),
+    ),
+  );
+  getIt.registerFactoryParam<ExerciseSetsViewModel, String, WorkoutViewModel>(
+    (exerciseId, workout) => ExerciseSetsViewModel(
+      getIt(param1: exerciseId, param2: workout),
+      workout,
+      getIt(),
+      getIt(),
+      getIt(),
+    ),
+  );
+  getIt.registerFactoryParam<WorkoutViewModel, WorkoutInitialParams, dynamic>(
+    (params, _) => WorkoutViewModel(
+      getIt(param1: params),
+      getIt(),
+      getIt(),
+      getIt(),
+      getIt(),
+      getIt(),
+      getIt(),
+      getIt(),
+      getIt(),
+    ),
+  );
 }

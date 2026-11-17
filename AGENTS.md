@@ -24,6 +24,15 @@ DI-компонент принадлежит верхнеуровневой фи
 
 Не добавляй в ViewState поля, которые UI не читает. Не дублируй состояние, уже доступное через другой объект; производные значения оформляй геттерами.
 
+Для `StreamSubscription` во ViewModel используй общий `SubscriptionsMixin<S>` из `lib/core/utils/mvp_extensions.dart` и регистрируй подписки через `this << subscription`. Миксин отменяет их в `onClose`; не создавай дублирующие миксины и не переопределяй `AppCubit.close()`, который помечен `@nonVirtual`.
+
+## Вызовы use case во ViewModel
+
+- Называй внедрённые use case с суффиксом `UseCase`, например `_logSetUseCase` для `LogWorkoutSetUseCase`.
+- Для асинхронного use case, возвращающего `Either<Failure, Result>`, обрабатывай успех и ошибку через `doOn(success: ..., fail: ...)` из `lib/core/utils/either_extensions.dart`.
+- Если UI отображает статус асинхронной операции, после `doOn` используй `observeStatusChanges` из `lib/core/utils/bloc_extensions.dart` и обновляй соответствующий `FutureResult` в состоянии через `copyWith`.
+- `observeStatusChanges` отслеживает завершение `Future`: `Either` с `Failure` тоже завершает его успешно, поэтому бизнес-ошибку обрабатывай в `doOn(fail: ...)`. Исключения и жизненный цикл ViewModel обрабатывай согласно контексту операции.
+
 ## GetIt
 
 Зарегистрируй зависимости сабфичи в компоненте её верхнеуровневой фичи. Используй фабрики, поскольку ViewModel и ViewState создаются с параметрами конкретного экрана:
