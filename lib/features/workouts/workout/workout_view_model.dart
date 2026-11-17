@@ -45,7 +45,6 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
   final LoadWorkoutOverviewUseCase _loadOverview;
   final RemovePlannedExerciseUseCase _removePlannedExerciseUseCase;
   Timer? _ticker;
-  bool _isExitMenuOpen = false;
   bool _finishWithSkipped = false;
   bool _isExerciseActionsOpen = false;
   int _workoutLoadVersion = 0;
@@ -246,7 +245,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
   }
 
   void _tick() {
-    if (isClosed || _isExitMenuOpen) return;
+    if (isClosed) return;
     if (_current.phase == WorkoutPhase.rest) {
       if (_current.canRetryFinish) return;
       if (_current.seconds <= 1) {
@@ -620,17 +619,11 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
   void _showFailure(Object? cause, DisplayableError fallback) =>
       _navigator.showError(cause is WorkoutFailure ? cause.displayableError() : fallback);
 
-  void openExitMenu() => _isExitMenuOpen = true;
-
-  void dismissExitMenu() => _isExitMenuOpen = false;
-
   Future<void> finishFromMenu() async {
-    _isExitMenuOpen = false;
     if (!_current.isBusy) await _finishWorkout(allowIncomplete: true);
   }
 
   void returnToWorkoutDetails() {
-    _isExitMenuOpen = false;
     if (!_current.isBusy) _navigator.openWorkoutDetails(_current.params.workoutId);
   }
 

@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-enum UiKitIconButtonVariant { circle, plain, square }
+enum UiKitIconButtonVariant { circle, accentCircle, plain, square }
 
 class UiKitIconButton extends StatelessWidget {
   const UiKitIconButton({
@@ -33,6 +33,9 @@ class UiKitIconButton extends StatelessWidget {
     final (size, radius, background, iconColor) = switch (variant) {
       UiKitIconButtonVariant.circle => (
         32.0, 100.0, theme.overlay, theme.textSecondary,
+      ),
+      UiKitIconButtonVariant.accentCircle => (
+        32.0, 100.0, theme.surfaceSelected, theme.accent,
       ),
       UiKitIconButtonVariant.plain => (
         24.0, 12.0, Colors.transparent, theme.accent,
@@ -90,6 +93,12 @@ Widget uiKitIconButtonPreview() => Material(
         label: 'Закрыть',
         onPressed: () {},
         variant: UiKitIconButtonVariant.circle,
+      ),
+      UiKitIconButton(
+        iconAsset: Assets.uikit.iconMore.path,
+        label: 'Действия с упражнением',
+        onPressed: () {},
+        variant: UiKitIconButtonVariant.accentCircle,
       ),
       UiKitIconButton(
         iconAsset: Assets.uikit.iconMore.path,

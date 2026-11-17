@@ -33,7 +33,20 @@ class WorkoutVideoView extends StatefulWidget {
 
 class _WorkoutVideoViewState extends State<WorkoutVideoView> {
   double? _sheetHeight;
+  late final PageController _pageController;
   WorkoutViewModel get viewModel => widget.viewModel;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController(initialPage: viewModel.state.exerciseIndex);
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
 
   String _time(int seconds) =>
       '${(seconds ~/ 60).toString().padLeft(2, '0')} : ${(seconds % 60).toString().padLeft(2, '0')}';
@@ -70,6 +83,7 @@ class _WorkoutVideoViewState extends State<WorkoutVideoView> {
         actions: [
           BlocBuilder<WorkoutViewModel, WorkoutViewState>(
             bloc: viewModel,
+            buildWhen: (previous, current) => previous.isBusy != current.isBusy,
             builder: (context, state) => UiKitButton(
               label: 'Завершить',
               onPressed: state.isBusy ? null : viewModel.finishFromMenu,
@@ -82,12 +96,17 @@ class _WorkoutVideoViewState extends State<WorkoutVideoView> {
             dimension: 32,
             child: BlocBuilder<WorkoutViewModel, WorkoutViewState>(
               bloc: viewModel,
-              builder: (context, state) => _WorkoutExitMenu(
-                enabled: !state.isBusy,
-                onOpened: viewModel.openExitMenu,
-                onCanceled: viewModel.dismissExitMenu,
-                onFinish: viewModel.finishFromMenu,
-                onDetails: viewModel.returnToWorkoutDetails,
+              buildWhen: (previous, current) =>
+                  previous.isBusy != current.isBusy ||
+                  previous.exerciseIndex != current.exerciseIndex ||
+                  !identical(previous.exercises, current.exercises),
+              builder: (context, state) => UiKitIconButton(
+                iconAsset: Assets.uikit.iconMore.path,
+                label: 'Действия с упражнением',
+                onPressed: state.isBusy || state.exercises.isEmpty
+                    ? null
+                    : () => viewModel.showExerciseActions(state.exerciseIndex),
+                variant: UiKitIconButtonVariant.accentCircle,
               ),
             ),
           ),
@@ -95,6 +114,17 @@ class _WorkoutVideoViewState extends State<WorkoutVideoView> {
       ),
       body: BlocBuilder<WorkoutViewModel, WorkoutViewState>(
         bloc: viewModel,
+        buildWhen: (previous, current) =>
+            !identical(previous.workout, current.workout) ||
+            !identical(previous.exercises, current.exercises) ||
+            previous.exerciseIndex != current.exerciseIndex ||
+            previous.setNumber != current.setNumber ||
+            previous.showsRecordedSet != current.showsRecordedSet ||
+            previous.isBusy != current.isBusy ||
+            previous.canRetryFinish != current.canRetryFinish ||
+            previous.phase != current.phase ||
+            previous.isCollapsed != current.isCollapsed ||
+            previous.isExerciseListOpen != current.isExerciseListOpen,
         builder: (context, state) {
           final theme = UiKitTheme.of(context);
           final resting = state.phase == WorkoutPhase.rest;
@@ -105,31 +135,33 @@ class _WorkoutVideoViewState extends State<WorkoutVideoView> {
               return Stack(
                 fit: StackFit.expand,
                 children: [
-                  GestureDetector(
-                    onHorizontalDragEnd: (details) {
-                      final velocity = details.primaryVelocity ?? 0;
-                      if (velocity.abs() < 200) return;
-                      viewModel.selectExercise(state.exerciseIndex + (velocity < 0 ? 1 : -1));
+                  BlocListener<WorkoutViewModel, WorkoutViewState>(
+                    bloc: viewModel,
+                    listenWhen: (previous, current) => previous.exerciseIndex != current.exerciseIndex,
+                    listener: (context, state) {
+                      if (_pageController.hasClients && _pageController.page?.round() != state.exerciseIndex) {
+                        _pageController.jumpToPage(state.exerciseIndex);
+                      }
                     },
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        for (var index = state.exerciseIndex - 1; index <= state.exerciseIndex + 1; index++)
-                          if (index >= 0 && index < state.exercises.length)
-                            Positioned.fill(
-                              key: ValueKey(index),
-                              child: Offstage(
-                                offstage: index != state.exerciseIndex,
-                                child: ExerciseVideo(
-                                  videoUrl: state.exercises[index].exercise.videoUrl,
-                                  autoplay: true,
-                                  isActive: index == state.exerciseIndex,
-                                  isPlaying: index == state.exerciseIndex && !resting,
-                                  background: true,
-                                ),
-                              ),
-                            ),
-                      ],
+                    child: PageView.builder(
+                      controller: _pageController,
+                      physics: state.isBusy ? const NeverScrollableScrollPhysics() : null,
+                      allowImplicitScrolling: true,
+                      itemCount: state.exercises.length,
+                      onPageChanged: viewModel.selectExercise,
+                      findChildIndexCallback: (key) {
+                        if (key is! ValueKey<String>) return null;
+                        final index = state.exercises.indexWhere((item) => item.planned.id == key.value);
+                        return index < 0 ? null : index;
+                      },
+                      itemBuilder: (context, index) => ExerciseVideo(
+                        key: ValueKey(state.exercises[index].planned.id),
+                        videoUrl: state.exercises[index].exercise.videoUrl,
+                        autoplay: true,
+                        isActive: index == state.exerciseIndex,
+                        isPlaying: index == state.exerciseIndex && !resting,
+                        background: true,
+                      ),
                     ),
                   ),
                   IgnorePointer(
@@ -171,21 +203,26 @@ class _WorkoutVideoViewState extends State<WorkoutVideoView> {
                                 style: theme.text.s20.w400.primary.copyWith(fontWeight: FontWeight.w300),
                               ),
                               const SizedBox(height: 20),
-                              SizedBox(
-                                width: 210,
-                                height: 120,
-                                child: CustomPaint(
-                                  painter: _RestProgressPainter(state.seconds / state.restDuration),
-                                  child: Align(
-                                    alignment: Alignment.bottomCenter,
-                                    child: Text(
-                                      _time(state.seconds),
-                                      style: const TextStyle(
-                                        fontFamily: 'Sora',
-                                        fontSize: 32,
-                                        height: 1.25,
-                                        fontWeight: FontWeight.w700,
-                                        color: UiKitColors.orange300,
+                              BlocBuilder<WorkoutViewModel, WorkoutViewState>(
+                                bloc: viewModel,
+                                buildWhen: (previous, current) =>
+                                    previous.seconds != current.seconds || previous.restDuration != current.restDuration,
+                                builder: (context, timerState) => SizedBox(
+                                  width: 210,
+                                  height: 120,
+                                  child: CustomPaint(
+                                    painter: _RestProgressPainter(timerState.seconds / timerState.restDuration),
+                                    child: Align(
+                                      alignment: Alignment.bottomCenter,
+                                      child: Text(
+                                        _time(timerState.seconds),
+                                        style: const TextStyle(
+                                          fontFamily: 'Sora',
+                                          fontSize: 32,
+                                          height: 1.25,
+                                          fontWeight: FontWeight.w700,
+                                          color: UiKitColors.orange300,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -208,7 +245,7 @@ class _WorkoutVideoViewState extends State<WorkoutVideoView> {
                     top: MediaQuery.viewPaddingOf(context).top + kToolbarHeight + 15,
                     left: 19,
                     right: 19,
-                    child: _WorkoutProgress(state: state, exerciseProgress: _exerciseProgress),
+                    child: _WorkoutProgress(state: state, viewModel: viewModel, exerciseProgress: _exerciseProgress),
                   ),
                   Align(
                     alignment: Alignment.bottomCenter,
@@ -315,21 +352,35 @@ class _WorkoutVideoViewState extends State<WorkoutVideoView> {
             onTap: state.isCollapsed ? viewModel.expandSheet : viewModel.collapseSheet,
             child: _handle(),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(state.exerciseName, style: theme.text.s24Line32.w700.primary),
-                if (summary != null) ...[
-                  const SizedBox(height: 4),
-                  Text(summary, style: theme.text.s14.w400.secondary),
+          AnimatedBuilder(
+            animation: _pageController,
+            builder: (context, child) {
+              final page = _pageController.hasClients ? _pageController.page : null;
+              final blur = page == null ? 0.0 : (page - page.round()).abs() * 16;
+              return ClipRect(
+                child: ImageFiltered(
+                  enabled: blur > 0,
+                  imageFilter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+                  child: child,
+                ),
+              );
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(state.exerciseName, style: theme.text.s24Line32.w700.primary),
+                  if (summary != null) ...[
+                    const SizedBox(height: 4),
+                    Text(summary, style: theme.text.s14.w400.secondary),
+                  ],
+                  const SizedBox(height: 20),
+                  Text('Журнал выполнения', style: theme.text.s16.w700.primary),
+                  const SizedBox(height: 10),
+                  if (exercise != null) ExerciseSetsView(viewModel: widget.setsForExercise(exercise.planned.id)),
                 ],
-                const SizedBox(height: 20),
-                Text('Журнал выполнения', style: theme.text.s16.w700.primary),
-                const SizedBox(height: 10),
-                if (exercise != null) ExerciseSetsView(viewModel: widget.setsForExercise(exercise.planned.id)),
-              ],
+              ),
             ),
           ),
         ],
@@ -373,190 +424,11 @@ class _WorkoutVideoViewState extends State<WorkoutVideoView> {
   }
 }
 
-class _WorkoutExitMenu extends StatefulWidget {
-  const _WorkoutExitMenu({
-    required this.enabled,
-    required this.onOpened,
-    required this.onCanceled,
-    required this.onFinish,
-    required this.onDetails,
-  });
-
-  final bool enabled;
-  final VoidCallback onOpened;
-  final VoidCallback onCanceled;
-  final VoidCallback onFinish;
-  final VoidCallback onDetails;
-
-  @override
-  State<_WorkoutExitMenu> createState() => _WorkoutExitMenuState();
-}
-
-class _WorkoutExitMenuState extends State<_WorkoutExitMenu> with SingleTickerProviderStateMixin {
-  final _portal = OverlayPortalController();
-  final _link = LayerLink();
-  late final _animation = AnimationController(vsync: this, duration: const Duration(milliseconds: 200));
-  bool _closing = false;
-
-  void _open() {
-    if (!widget.enabled || _portal.isShowing) return;
-    widget.onOpened();
-    setState(_portal.show);
-    _animation.forward(from: 0);
-  }
-
-  Future<void> _close({VoidCallback? action}) async {
-    if (_closing || !_portal.isShowing) return;
-    _closing = true;
-    await _animation.reverse();
-    if (!mounted) return;
-    setState(_portal.hide);
-    _closing = false;
-    if (action == null) {
-      widget.onCanceled();
-    } else {
-      action();
-    }
-  }
-
-  @override
-  void dispose() {
-    if (_portal.isShowing) widget.onCanceled();
-    _animation.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = UiKitTheme.of(context);
-    return PopScope(
-      canPop: !_portal.isShowing,
-      onPopInvokedWithResult: (didPop, result) {
-        if (!didPop && _portal.isShowing) _close();
-      },
-      child: OverlayPortal(
-        controller: _portal,
-        overlayChildBuilder: (context) => Stack(
-          children: [
-            Positioned.fill(
-              child: GestureDetector(
-                behavior: HitTestBehavior.translucent,
-                onTap: () => _close(),
-              ),
-            ),
-            Positioned.fill(
-              child: CompositedTransformFollower(
-                link: _link,
-                showWhenUnlinked: false,
-                targetAnchor: Alignment.bottomRight,
-                followerAnchor: Alignment.topRight,
-                offset: const Offset(0, 4),
-                child: Align(
-                  alignment: Alignment.topRight,
-                  child: AnimatedBuilder(
-                    animation: _animation,
-                    builder: (context, child) {
-                      final value = Curves.easeOutCubic.transform(_animation.value);
-                      return Opacity(
-                        opacity: value,
-                        child: Transform.scale(
-                          scale: 0.94 + value * 0.06,
-                          alignment: Alignment.topRight,
-                          child: child,
-                        ),
-                      );
-                    },
-                    child: SizedBox(
-                      width: (MediaQuery.sizeOf(context).width - 24).clamp(0.0, 300.0),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(24),
-                        child: BackdropFilter(
-                          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: theme.surface.withValues(alpha: 0.92),
-                              borderRadius: BorderRadius.circular(24),
-                              border: Border.all(color: theme.textSecondary.withValues(alpha: 0.35)),
-                            ),
-                            child: Material(
-                              color: Colors.transparent,
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    _WorkoutMenuItem(
-                                      icon: Icons.check_circle_outline,
-                                      label: 'Завершить тренировку',
-                                      onTap: () => _close(action: widget.onFinish),
-                                    ),
-                                    Divider(height: 1, thickness: 1, color: theme.overlayBright),
-                                    _WorkoutMenuItem(
-                                      icon: Icons.arrow_back,
-                                      label: 'Вернуться к деталям тренировки',
-                                      onTap: () => _close(action: widget.onDetails),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-        child: Center(
-          child: CompositedTransformTarget(
-            link: _link,
-            child: UiKitIconButton(
-              iconAsset: Assets.uikit.iconMore.path,
-              label: 'Действия с тренировкой',
-              onPressed: widget.enabled ? _open : null,
-              variant: UiKitIconButtonVariant.circle,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _WorkoutMenuItem extends StatelessWidget {
-  const _WorkoutMenuItem({required this.icon, required this.label, required this.onTap});
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = UiKitTheme.of(context);
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
-        child: Row(
-          children: [
-            Icon(icon, size: 24, color: theme.textPrimary),
-            const SizedBox(width: 16),
-            Expanded(child: Text(label, style: theme.text.s16.w400.primary)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _WorkoutProgress extends StatelessWidget {
-  const _WorkoutProgress({required this.state, required this.exerciseProgress});
+  const _WorkoutProgress({required this.state, required this.viewModel, required this.exerciseProgress});
 
   final WorkoutViewState state;
+  final WorkoutViewModel viewModel;
   final double Function(WorkoutViewState state, int index) exerciseProgress;
 
   @override
@@ -575,21 +447,25 @@ class _WorkoutProgress extends StatelessWidget {
                   100 /
                   total)
               .round();
-    final startedAt = state.workout?.startedAt;
-    final seconds = startedAt == null
-        ? state.seconds
-        : DateTime.now().difference(startedAt).inSeconds.clamp(0, 9999999);
-    final time = '${(seconds ~/ 60).toString().padLeft(2, '0')}:${(seconds % 60).toString().padLeft(2, '0')}';
-    return UiKitSegmentedProgress(
-      timeLabel: time,
-      totalPercent: percent,
-      segments: [
-        for (var index = 0; index < completed.length; index++)
-          UiKitProgressSegment(
-            percent: completed[index] * 100,
-            weight: counts[index] > 0 ? counts[index].toDouble() : 1,
-          ),
-      ],
+    final segments = [
+      for (var index = 0; index < completed.length; index++)
+        UiKitProgressSegment(
+          percent: completed[index] * 100,
+          weight: counts[index] > 0 ? counts[index].toDouble() : 1,
+        ),
+    ];
+    return BlocBuilder<WorkoutViewModel, WorkoutViewState>(
+      bloc: viewModel,
+      buildWhen: (previous, current) =>
+          previous.seconds != current.seconds || previous.workout?.startedAt != current.workout?.startedAt,
+      builder: (context, timerState) {
+        final startedAt = timerState.workout?.startedAt;
+        final seconds = startedAt == null
+            ? timerState.seconds
+            : DateTime.now().difference(startedAt).inSeconds.clamp(0, 9999999);
+        final time = '${(seconds ~/ 60).toString().padLeft(2, '0')}:${(seconds % 60).toString().padLeft(2, '0')}';
+        return UiKitSegmentedProgress(timeLabel: time, totalPercent: percent, segments: segments);
+      },
     );
   }
 }
