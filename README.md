@@ -16,9 +16,12 @@ Generated `.g.dart` files and FlutterGen assets in `lib/gen/` are not committed.
 After installing dependencies, generate these files before running or building the app:
 
 ```sh
-fvm dart run build_runner build
-fvm dart run pigeon --input pigeons/watch_sync.dart
+make generate
 ```
+
+`make generate` runs `build_runner` for FlutterGen and Drift, then runs Pigeon
+for the watch sync bindings. Pigeon is a separate generator and is not invoked
+by `build_runner`.
 
 ## Android release APK
 

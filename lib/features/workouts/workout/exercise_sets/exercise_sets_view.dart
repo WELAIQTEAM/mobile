@@ -68,6 +68,19 @@ class ExerciseSetsView extends StatelessWidget {
                   if (planned.targetWeightKg != null) '${planned.targetWeightKg} кг',
                   if (targetReps.isNotEmpty) targetReps,
                 ].join(' × ');
+                if (done) {
+                  return UiKitSetRow.completed(
+                    key: ValueKey('${exercise.id}:${planned.id}'),
+                    number: i + 1,
+                    target: target.isEmpty ? '—' : target,
+                    firstValue: recorded != null
+                        ? recorded.weightKg?.round().toString()
+                        : '${input?.weight ?? workout.weightKg}',
+                    secondValue: recorded != null
+                        ? recorded.repetitions?.toString()
+                        : '${input?.repetitions ?? workout.repetitions}',
+                  );
+                }
                 return _withLoggingIndicator(
                   context,
                   state.isLogging(PlannedWorkoutSetInputTarget(exercise.id, planned.id)),
@@ -82,8 +95,7 @@ class ExerciseSetsView extends StatelessWidget {
                             ? workout.weightKg
                             : recorded?.weightKg?.round() ?? planned.targetWeightKg?.round() ?? 0),
                     target: target.isEmpty ? '—' : target,
-                    isActive: !done,
-                    isDone: done,
+                    isActive: true,
                     isBusy: workout.isBusy,
                     onRepetitionsChanged: (value) => viewModel.changeSetInput(
                       PlannedWorkoutSetInputTarget(exercise.id, planned.id),
@@ -100,17 +112,12 @@ class ExerciseSetsView extends StatelessWidget {
               },
             ),
           for (var i = 0; i < extraSets.length; i++)
-            UiKitSetRow(
+            UiKitSetRow.completed(
               key: ValueKey('extra:${extraSets[i].id}'),
               number: sets.length + i + 1,
-              repetitions: extraSets[i].repetitions ?? 0,
-              weight: extraSets[i].weightKg?.round() ?? 0,
               target: '—',
-              isActive: false,
-              isDone: true,
-              onRepetitionsChanged: (_) {},
-              onWeightChanged: (_) {},
-              onComplete: null,
+              firstValue: extraSets[i].weightKg?.round().toString(),
+              secondValue: extraSets[i].repetitions?.toString(),
             ),
           for (var i = 0; i < extraInputs.length; i++)
             _withLoggingIndicator(
@@ -123,7 +130,6 @@ class ExerciseSetsView extends StatelessWidget {
                 weight: extraInputs[i].weight,
                 target: '—',
                 isActive: true,
-                isDone: false,
                 isBusy: workout.isBusy,
                 onRepetitionsChanged: (value) => viewModel.changeSetInput(
                   ExtraWorkoutSetInputTarget(exercise.id, extraInputs[i].id),

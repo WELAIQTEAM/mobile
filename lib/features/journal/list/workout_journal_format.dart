@@ -38,6 +38,7 @@ String journalMonth(DateTime date) => '${_monthNames[date.month - 1]} ${date.yea
 String journalWeekday(DateTime date) => _weekdays[date.weekday - 1];
 String journalTime(DateTime date) =>
     '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
+String journalShortDate(DateTime date) => '${date.day} ${_months[date.month - 1]}';
 String journalFullDate(DateTime date) =>
     '${date.day} ${_months[date.month - 1]} ${date.year} · ${journalTime(date)}'.toUpperCase();
 String journalNumber(num value) =>

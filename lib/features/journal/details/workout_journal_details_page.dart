@@ -1,14 +1,24 @@
-import 'package:fitai/core/presentation/fit_theme.dart';
-import 'package:fitai/core/presentation/fit_widgets.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:fitai/core/utils/mvp_extensions.dart';
+import 'package:fitai/features/journal/details/workout_journal_details_initial_params.dart';
+import 'package:fitai/features/journal/details/workout_journal_details_presentation_view_state.dart';
+import 'package:fitai/features/journal/details/workout_journal_details_view_model.dart';
+import 'package:fitai/features/journal/list/workout_journal_format.dart';
+import 'package:fitai/features/workouts/domain/model/exercise.dart';
+import 'package:fitai/features/workouts/domain/model/planned_exercise.dart';
+import 'package:fitai/features/workouts/domain/model/planned_set.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:fitai/features/workouts/domain/model/workout_exercise_execution.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_execution.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
-import 'package:fitai/features/journal/list/workout_journal_format.dart';
-import 'package:fitai/features/journal/details/workout_journal_details_initial_params.dart';
-import 'package:fitai/features/journal/details/workout_journal_details_presentation_view_state.dart';
-import 'package:fitai/features/journal/details/workout_journal_details_view_model.dart';
+import 'package:fitai/features/workouts/presentation/superset_label.dart';
+import 'package:fitai/features/workouts/presentation/workout_muscle_images.dart';
+import 'package:fitai/uikit/components/app_bar/ui_kit_app_bar.dart';
+import 'package:fitai/uikit/components/exercise/ui_kit_exercise_item.dart';
+import 'package:fitai/uikit/components/exercise/ui_kit_image_strip.dart';
+import 'package:fitai/uikit/components/exercise/ui_kit_superset.dart';
+import 'package:fitai/uikit/components/workout/ui_kit_set_row.dart';
+import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 
 class WorkoutJournalDetailsPage extends StatefulWidget with HasInitialParams {
@@ -20,132 +30,178 @@ class WorkoutJournalDetailsPage extends StatefulWidget with HasInitialParams {
 }
 
 class _WorkoutJournalDetailsPageState extends State<WorkoutJournalDetailsPage>
-    with
-        ViewModelStateMixinAuto<
-          WorkoutJournalDetailsViewState,
-          WorkoutJournalDetailsViewModel,
-          WorkoutJournalDetailsPage
-        > {
+    with ViewModelStateMixinAuto<WorkoutJournalDetailsViewState, WorkoutJournalDetailsViewModel, WorkoutJournalDetailsPage> {
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: const Text('Тренировка'),
-      leading: IconButton(
-        onPressed: viewModel.navigateBack,
-        icon: const Icon(Icons.arrow_back),
-      ),
-    ),
-    body: SafeArea(
-      child: stateObserver(
-        builder: (context, state) {
-          final workout = state.workout;
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-            children: [
-              if (state.isLoading)
-                const Center(child: CircularProgressIndicator())
-              else if (state.hasError || workout == null)
-                TextButton(onPressed: viewModel.load, child: const Text('Не удалось загрузить тренировку. Повторить'))
-              else
-                ..._content(workout, state),
-            ],
-          );
-        },
-      ),
-    ),
+  Widget build(BuildContext context) => stateObserver(
+    builder: (context, state) {
+      final theme = UiKitTheme.of(context);
+      final workout = state.workout;
+      return Scaffold(
+        backgroundColor: theme.background,
+        appBar: UiKitAppBar(onBack: viewModel.navigateBack, backgroundColor: theme.background),
+        body: SafeArea(
+          child: state.isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : state.hasError || workout == null
+              ? Center(child: TextButton(onPressed: viewModel.load, child: const Text('Не удалось загрузить тренировку. Повторить')))
+              : _content(workout),
+        ),
+      );
+    },
   );
 
-  List<Widget> _content(Workout workout, WorkoutJournalDetailsViewState state) {
+  Widget _content(Workout workout) {
+    final theme = UiKitTheme.of(context);
     final date = journalDate(workout);
-    final executions = [...workout.executions]..sort((a, b) => (a.position ?? 999999).compareTo(b.position ?? 999999));
+    final images = workoutMuscleImages(workout);
+    final exercises = {for (final exercise in workout.exercises) exercise.id: exercise};
+    final plans = {for (final plan in workout.plan) plan.id: plan};
+    final executions = [...workout.executions]
+      ..sort((a, b) => (a.position ?? 999999).compareTo(b.position ?? 999999));
     final visible = executions.where((e) => e.sets.any((s) => s.outcome == WorkoutSetOutcome.performed)).toList();
-    return [
-      if (date != null) Text(journalFullDate(date), style: const TextStyle(color: FitColors.muted, fontSize: 11)),
-      const SizedBox(height: 8),
-      Text(workout.title, style: Theme.of(context).textTheme.headlineMedium),
-      const SizedBox(height: 20),
-      FitCard(
-        padding: const EdgeInsets.all(18),
-        child: Row(
-          children: [
-            _metric(workout.duration == null ? '—' : '${workout.duration!.inMinutes} мин', 'длительность'),
-            _metric('${journalSetCount(workout)}', 'подходов'),
-            _metric(journalNumber(journalVolume(workout)), 'объём, кг'),
+    final children = <Widget>[];
+    var index = 0;
+    var supersetNumber = 0;
+    while (index < visible.length) {
+      final execution = visible[index];
+      Exercise? exerciseFor(WorkoutExerciseExecution item) =>
+          exercises[item.actualExerciseId] ?? exercises[plans[item.plannedExerciseId]?.exerciseId];
+      final supersetId = plans[execution.plannedExerciseId]?.supersetId;
+      if (supersetId == null || supersetId.isEmpty) {
+        children.add(_exercise(execution, plans[execution.plannedExerciseId], exerciseFor(execution)));
+        index++;
+      } else {
+        final group = <WorkoutExerciseExecution>[];
+        while (index < visible.length && plans[visible[index].plannedExerciseId]?.supersetId == supersetId) {
+          group.add(visible[index++]);
+        }
+        final counts = group.map((e) => plans[e.plannedExerciseId]?.workingSets.length ?? 0).toSet();
+        final rounds = counts.length == 1 && counts.first > 0 ? counts.first : null;
+        final label = rounds == null
+            ? 'Суперсет ${++supersetNumber}'
+            : 'Суперсет ${++supersetNumber} · $rounds ${supersetRoundLabel(rounds)}';
+        children.add(UiKitSuperset(
+          label: label,
+          readOnly: true,
+          items: [
+            for (final item in group)
+              UiKitSupersetItemData(
+                title: exerciseFor(item)?.name ?? 'Упражнение',
+                subtitle: '',
+                image: _image(exerciseFor(item)),
+                details: _sets(item, plans[item.plannedExerciseId]),
+              ),
           ],
-        ),
-      ),
-      const SizedBox(height: 20),
-      const Text('Выполненные подходы', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-      const SizedBox(height: 10),
-      if (visible.isEmpty) const Text('Нет выполненных подходов', style: TextStyle(color: FitColors.muted)),
-      for (final execution in visible) ...[
-        _exercise(execution, state.exerciseNames[execution.actualExerciseId] ?? 'Упражнение'),
-        const SizedBox(height: 10),
-      ],
-    ];
-  }
-
-  Widget _metric(String value, String label) => Expanded(
-    child: Column(
+        ));
+      }
+      children.add(const SizedBox(height: 20));
+    }
+    final duration = workout.duration;
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(value, style: const TextStyle(fontSize: 25, fontWeight: FontWeight.bold)),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text.rich(TextSpan(style: theme.text.s24Line32.w700.primary, children: [
+                TextSpan(text: workout.title),
+                if (duration != null) TextSpan(text: ' · ${_duration(duration)}', style: TextStyle(color: theme.success)),
+                TextSpan(text: ' · ${journalNumber(journalVolume(workout))} кг', style: TextStyle(color: theme.success)),
+              ])),
+              if (date != null) ...[
+                const SizedBox(height: 4),
+                Text(journalShortDate(date), style: theme.text.s14Muted),
+              ],
+            ],
+          ),
         ),
-        const SizedBox(height: 4),
-        Text(label, style: const TextStyle(color: FitColors.muted, fontSize: 11)),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.only(left: 16, right: 16, bottom: 24),
+            children: [
+              if (images.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                UiKitImageStrip(images: images, height: 54),
+              ],
+              const SizedBox(height: 28),
+              if (visible.isEmpty) Text('Нет выполненных подходов', style: theme.text.s14.w400.secondary),
+              ...children,
+            ],
+          ),
+        ),
       ],
-    ),
-  );
-
-  Widget _exercise(WorkoutExerciseExecution exercise, String name) {
-    final sets = exercise.sets.where((s) => s.outcome == WorkoutSetOutcome.performed).toList()
-      ..sort((a, b) => (a.position ?? 999999).compareTo(b.position ?? 999999));
-    return FitCard(
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(name, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-          const SizedBox(height: 8),
-          for (var i = 0; i < sets.length; i++) ...[
-            Container(
-              height: 32,
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              decoration: BoxDecoration(
-                color: const Color(0x12FFFFFF),
-                border: Border.all(color: FitColors.border),
-                borderRadius: BorderRadius.circular(7),
-              ),
-              child: Row(
-                children: [
-                  Text('Подход ${i + 1}', style: const TextStyle(color: FitColors.muted, fontSize: 10)),
-                  const Spacer(),
-                  Flexible(
-                    child: Text(
-                      _setValue(sets[i]),
-                      textAlign: TextAlign.end,
-                      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (i < sets.length - 1) const SizedBox(height: 6),
-          ],
-        ],
-      ),
     );
   }
 
-  String _setValue(WorkoutSetExecution set) {
-    final values = <String>[
-      if (set.weightKg != null) '${journalNumber(set.weightKg!)} кг',
-      if (set.repetitions != null) '${set.repetitions} повторений',
-      if (set.durationSec != null) '${set.durationSec} с',
-      if (set.distanceM != null) '${journalNumber(set.distanceM!)} м',
-    ];
-    return values.isEmpty ? 'Выполнен' : values.join(' × ');
+  Widget _exercise(WorkoutExerciseExecution execution, PlannedExercise? plan, Exercise? exercise) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      UiKitExerciseItem(title: exercise?.name ?? 'Упражнение', subtitle: '', image: _image(exercise)),
+      const SizedBox(height: 8),
+      _sets(execution, plan),
+    ],
+  );
+
+  Widget _sets(WorkoutExerciseExecution execution, PlannedExercise? plan) {
+    final plannedSets = {for (final set in plan?.sets ?? <PlannedSet>[]) set.id: set};
+    final sets = execution.sets.where((set) => set.outcome == WorkoutSetOutcome.performed).toList()
+      ..sort((a, b) => (a.position ?? 999999).compareTo(b.position ?? 999999));
+    return Column(children: [
+      for (var i = 0; i < sets.length; i++) ...[
+        if (i > 0) const SizedBox(height: 8),
+        UiKitSetRow.completed(
+          number: i + 1,
+          target: _target(plannedSets[sets[i].plannedSetId]),
+          firstValue: _firstValue(sets[i]),
+          secondValue: _secondValue(sets[i]),
+        ),
+      ],
+    ]);
   }
+}
+
+ImageProvider? _image(Exercise? exercise) {
+  final url = exercise?.imageUrl;
+  return url == null || url.isEmpty ? null : CachedNetworkImageProvider(url);
+}
+
+String _duration(Duration duration) {
+  final seconds = duration.inSeconds;
+  return [
+    if (seconds >= 3600) '${seconds ~/ 3600} ч',
+    if ((seconds % 3600) ~/ 60 > 0) '${(seconds % 3600) ~/ 60} мин',
+    if (seconds % 60 > 0 || seconds < 60) '${seconds % 60} с',
+  ].join(' ');
+}
+
+String _target(PlannedSet? set) {
+  if (set == null) return '—';
+  final reps = set.minReps == null ? set.maxReps?.toString() :
+      set.maxReps != null && set.maxReps != set.minReps ? '${set.minReps}–${set.maxReps}' : '${set.minReps}';
+  final values = [
+    if (set.targetWeightKg != null) '${journalNumber(set.targetWeightKg!)} кг',
+    if (set.targetDurationSec != null) '${set.targetDurationSec} с',
+    if (set.targetDistanceM != null) '${journalNumber(set.targetDistanceM!)} м',
+    if (reps != null) reps,
+  ];
+  return values.isEmpty ? '—' : values.join(' × ');
+}
+
+String? _firstValue(WorkoutSetExecution set) {
+  if (set.weightKg != null) return journalNumber(set.weightKg!);
+  if (set.durationSec != null) return '${set.durationSec} с';
+  if (set.distanceM != null) return '${journalNumber(set.distanceM!)} м';
+  return null;
+}
+
+String? _secondValue(WorkoutSetExecution set) {
+  final values = [
+    if (set.weightKg != null && set.durationSec != null) '${set.durationSec} с',
+    if ((set.weightKg != null || set.durationSec != null) && set.distanceM != null)
+      '${journalNumber(set.distanceM!)} м',
+    if (set.repetitions != null) '${set.repetitions}',
+  ];
+  return values.isEmpty ? null : values.join(' · ');
 }

@@ -16,6 +16,7 @@ class UiKitSupersetItemData {
     this.id,
     this.onTap,
     this.trailing,
+    this.details,
   });
 
   final String title;
@@ -24,6 +25,7 @@ class UiKitSupersetItemData {
   final String? id;
   final VoidCallback? onTap;
   final Widget? trailing;
+  final Widget? details;
 }
 
 class UiKitSuperset extends StatefulWidget {
@@ -33,9 +35,11 @@ class UiKitSuperset extends StatefulWidget {
     required this.items,
     this.onSwap,
     this.handleBuilder,
+    this.readOnly = false,
   });
 
   final String label;
+  final bool readOnly;
   final List<UiKitSupersetItemData> items;
   final ValueChanged<int>? onSwap;
   final Widget Function(BuildContext context, Widget handle)? handleBuilder;
@@ -58,6 +62,35 @@ class _UiKitSupersetState extends State<UiKitSuperset> {
     final theme = UiKitTheme.of(context);
     final items = widget.items;
     final onSwap = widget.onSwap;
+    if (widget.readOnly) {
+      return DecoratedBox(
+        decoration: BoxDecoration(border: Border(left: BorderSide(color: theme.accent, width: 2))),
+        child: Padding(
+          padding: const EdgeInsets.only(left: 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(widget.label.toUpperCase(), style: theme.text.s10.w400.secondary),
+              const SizedBox(height: 8),
+              for (var i = 0; i < items.length; i++) ...[
+                if (i > 0) const SizedBox(height: 20),
+                UiKitExerciseItem(
+                  title: items[i].title,
+                  subtitle: items[i].subtitle,
+                  image: items[i].image,
+                  onTap: items[i].onTap,
+                  trailing: items[i].trailing,
+                ),
+                if (items[i].details != null) ...[
+                  const SizedBox(height: 8),
+                  items[i].details!,
+                ],
+              ],
+            ],
+          ),
+        ),
+      );
+    }
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -160,6 +193,10 @@ class _UiKitSupersetState extends State<UiKitSuperset> {
                               ),
                             ],
                           ),
+                          if (items[i].details != null) ...[
+                            const SizedBox(height: 8),
+                            items[i].details!,
+                          ],
                         ],
                       ],
                     ),
@@ -209,6 +246,24 @@ Widget uiKitSupersetActionsPreview() => ColoredBox(
           trailing: SvgPicture.asset(Assets.uikit.iconMore.path)),
         UiKitSupersetItemData(title: 'Goblet squat', subtitle: '12 reps', image: null,
           trailing: SvgPicture.asset(Assets.uikit.iconMore.path)),
+      ],
+    ),
+  ),
+);
+
+@Preview(name: 'Completed superset')
+Widget uiKitCompletedSupersetPreview() => const ColoredBox(
+  color: UiKitColors.ink950,
+  child: SizedBox(
+    width: 361,
+    child: UiKitSuperset(
+      label: 'Суперсет 1 · 3 круга',
+      readOnly: true,
+      items: [
+        UiKitSupersetItemData(title: 'Romanian deadlift', subtitle: '', image: null,
+          details: Text('3 подхода')),
+        UiKitSupersetItemData(title: 'Goblet squat', subtitle: '', image: null,
+          details: Text('3 подхода')),
       ],
     ),
   ),

@@ -11,32 +11,61 @@ class UiKitSetRow extends StatelessWidget {
   const UiKitSetRow({
     super.key,
     required this.number,
-    required this.repetitions,
-    required this.weight,
+    required int repetitions,
+    required int weight,
     required this.target,
     required this.isActive,
-    required this.isDone,
-    required this.onRepetitionsChanged,
-    required this.onWeightChanged,
+    required ValueChanged<int> onRepetitionsChanged,
+    required ValueChanged<int> onWeightChanged,
     required this.onComplete,
     this.isBusy = false,
-  });
+  }) : isDone = false,
+       repetitions = repetitions,
+       weight = weight,
+       onRepetitionsChanged = onRepetitionsChanged,
+       onWeightChanged = onWeightChanged,
+       firstValue = null,
+       secondValue = null;
+
+  const UiKitSetRow.completed({
+    super.key,
+    required this.number,
+    required this.target,
+    required this.firstValue,
+    required this.secondValue,
+  }) : isDone = true,
+       repetitions = null,
+       weight = null,
+       isActive = false,
+       isBusy = false,
+       onRepetitionsChanged = null,
+       onWeightChanged = null,
+       onComplete = null;
 
   final int number;
-  final int repetitions;
-  final int weight;
+  final int? repetitions;
+  final int? weight;
   final String target;
-  final bool isActive;
   final bool isDone;
+  final String? firstValue;
+  final String? secondValue;
+  final bool isActive;
   final bool isBusy;
-  final ValueChanged<int> onRepetitionsChanged;
-  final ValueChanged<int> onWeightChanged;
+  final ValueChanged<int>? onRepetitionsChanged;
+  final ValueChanged<int>? onWeightChanged;
   final VoidCallback? onComplete;
 
   @override
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
     final enabled = isActive && !isBusy;
+    Widget completedValue(String? text) => Opacity(
+      opacity: text == null ? 0.2 : 1,
+      child: DecoratedBox(
+        decoration: BoxDecoration(color: theme.successSurface, borderRadius: BorderRadius.circular(8)),
+        child: Center(child: Text(text ?? '—', style: theme.successValueText)),
+      ),
+    );
     return _SetColumns(
       height: 28,
       number: Text('$number', textAlign: TextAlign.center, style: theme.text.s14.w400.primary),
@@ -47,36 +76,39 @@ class UiKitSetRow extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: theme.text.s14.w400.primary,
       ),
-      weight: _SetNumberField(
-        value: weight,
+      weight: isDone ? completedValue(firstValue) : _SetNumberField(
+        value: weight!,
         enabled: enabled,
         label: 'Вес подхода $number',
-        onChanged: onWeightChanged,
+        onChanged: onWeightChanged!,
       ),
-      repetitions: _SetNumberField(
-        value: repetitions,
+      repetitions: isDone ? completedValue(secondValue) : _SetNumberField(
+        value: repetitions!,
         enabled: enabled,
         label: 'Повторения подхода $number',
-        onChanged: onRepetitionsChanged,
+        onChanged: onRepetitionsChanged!,
       ),
-      action: isDone
-          ? SizedBox.square(
-              dimension: 28,
-              child: DecoratedBox(
-                decoration: BoxDecoration(color: theme.surface, borderRadius: BorderRadius.circular(8)),
-                child: const Center(child: Icon(Icons.check, size: 20, color: Color(0xFF008000))),
-              ),
-            )
-          : UiKitIconButton(
-              iconAsset: Assets.uikit.iconCheck.path,
-              label: 'Записать подход $number',
-              onPressed: enabled ? onComplete : null,
-              variant: UiKitIconButtonVariant.square,
-              isSelected: isDone,
-            ),
+      action: isDone ? SizedBox.square(
+        dimension: 28,
+        child: DecoratedBox(
+          decoration: BoxDecoration(color: theme.successSurface, borderRadius: BorderRadius.circular(8)),
+          child: Icon(Icons.check, size: 20, color: theme.success),
+        ),
+      ) : UiKitIconButton(
+        iconAsset: Assets.uikit.iconCheck.path,
+        label: 'Записать подход $number',
+        onPressed: enabled ? onComplete : null,
+        variant: UiKitIconButtonVariant.square,
+      ),
     );
   }
 }
+
+@Preview(name: 'Completed workout set')
+Widget uiKitCompletedSetRowPreview() => const SizedBox(
+  width: 350,
+  child: UiKitSetRow.completed(number: 1, target: '72 кг × 10', firstValue: '72', secondValue: '10'),
+);
 
 class UiKitSetRowHeader extends StatelessWidget {
   const UiKitSetRowHeader({super.key});
@@ -138,36 +170,62 @@ class _UiKitSetActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
-    Widget button({required Widget child, required VoidCallback? onTap}) => Material(
-      color: theme.surfaceSelected,
-      borderRadius: BorderRadius.circular(10),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
-        child: Center(child: child),
-      ),
-    );
-    return _SetColumns(
-      height: 32,
-      number: const SizedBox.shrink(),
-      target: showRest ? button(
-        onTap: onRest,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            SvgPicture.asset(Assets.uikit.iconRest.path),
-            const SizedBox(width: 4),
-            Text('Отдых', style: theme.text.s12.w400.accent),
-          ],
-        ),
-      ) : const SizedBox.shrink(),
-      weight: const SizedBox.shrink(),
-      repetitions: const SizedBox.shrink(),
-      action: const SizedBox.shrink(),
-      trailing: button(
-        onTap: onAddSet,
-        child: Text('Добавить подход', style: theme.text.s12.w400.accent),
-      ),
+    Widget button({required Widget child, required VoidCallback? onTap, required double minWidth}) =>
+        ConstrainedBox(
+          constraints: BoxConstraints(minWidth: minWidth, minHeight: 32),
+          child: Material(
+            color: theme.surfaceSelected,
+            borderRadius: BorderRadius.circular(10),
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(10),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                child: child,
+              ),
+            ),
+          ),
+        );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final availableWidth = constraints.hasBoundedWidth
+            ? constraints.maxWidth
+            : MediaQuery.sizeOf(context).width;
+        final width = math.max(availableWidth, 290.0);
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          physics: width == availableWidth ? const NeverScrollableScrollPhysics() : null,
+          child: SizedBox(
+            width: width,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                if (showRest) ...[
+                  button(
+                    minWidth: 80,
+                    onTap: onRest,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        SvgPicture.asset(Assets.uikit.iconRest.path),
+                        const SizedBox(width: 4),
+                        Text('Отдых', style: theme.text.s12.w400.accent),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                button(
+                  minWidth: 112,
+                  onTap: onAddSet,
+                  child: Text('Добавить подход', textAlign: TextAlign.center, style: theme.text.s12.w400.accent),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -180,7 +238,6 @@ class _SetColumns extends StatelessWidget {
     required this.weight,
     required this.repetitions,
     required this.action,
-    this.trailing,
   });
 
   final double height;
@@ -189,7 +246,6 @@ class _SetColumns extends StatelessWidget {
   final Widget weight;
   final Widget repetitions;
   final Widget action;
-  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -212,15 +268,11 @@ class _SetColumns extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(child: target),
                 const SizedBox(width: 12),
-                if (trailing != null)
-                  SizedBox(width: fieldWidth * 2 + 52, child: trailing)
-                else ...[
-                  SizedBox(width: fieldWidth, child: weight),
-                  const SizedBox(width: 12),
-                  SizedBox(width: fieldWidth, child: repetitions),
-                  const SizedBox(width: 12),
-                  SizedBox(width: 28, child: action),
-                ],
+                SizedBox(width: fieldWidth, child: weight),
+                const SizedBox(width: 12),
+                SizedBox(width: fieldWidth, child: repetitions),
+                const SizedBox(width: 12),
+                SizedBox(width: 28, child: action),
               ],
             ),
           ),
@@ -296,17 +348,19 @@ Widget uiKitSetRowPreview() => Builder(
           const SizedBox(height: 4),
           for (var index = 0; index < 3; index++) ...[
             if (index > 0) const SizedBox(height: 8),
-            UiKitSetRow(
-              number: index + 1,
-              repetitions: 12,
-              weight: 20,
-              target: '20 кг × 12',
-              isActive: index == 1,
-              isDone: index == 0,
-              onRepetitionsChanged: (_) {},
-              onWeightChanged: (_) {},
-              onComplete: () {},
-            ),
+            if (index == 0)
+              const UiKitSetRow.completed(number: 1, target: '20 кг × 12', firstValue: '20', secondValue: '12')
+            else
+              UiKitSetRow(
+                number: index + 1,
+                repetitions: 12,
+                weight: 20,
+                target: '20 кг × 12',
+                isActive: index == 1,
+                onRepetitionsChanged: (_) {},
+                onWeightChanged: (_) {},
+                onComplete: () {},
+              ),
           ],
           const SizedBox(height: 8),
           _UiKitSetActions(showRest: true, onRest: () {}, onAddSet: () {}),

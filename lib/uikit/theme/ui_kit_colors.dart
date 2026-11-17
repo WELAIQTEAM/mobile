@@ -6,6 +6,8 @@ abstract final class UiKitColors {
   static const lightGreen50 = Color(0xFFF1F8F6);
   static const blueGray400 = Color(0xFF8A97A2);
   static const blueGray950 = Color(0xFF0F1A1E);
+  static const green700 = Color(0xFF0C7700);
+  static const green950 = Color(0xFF081B05);
   static const teal950 = Color(0xFF072C2E);
   static const black24 = Color(0x3D000000);
   static const black10 = Color(0x1A000000);

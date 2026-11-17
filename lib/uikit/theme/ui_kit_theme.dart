@@ -19,6 +19,8 @@ class UiKitThemeData {
     this.navigationSeparator = UiKitColors.black10,
     this.navigationSelectedLabel = UiKitColors.orange60,
     this.sheetBarrier = UiKitColors.warmBlack88,
+    this.success = UiKitColors.green700,
+    this.successSurface = UiKitColors.green950,
     this.destructive = UiKitColors.red700,
     this.overlay = UiKitColors.black24,
     this.overlayStrong = UiKitColors.black84,
@@ -54,6 +56,9 @@ class UiKitThemeData {
   final Color navigationSeparator;
   final Color navigationSelectedLabel;
   final Color sheetBarrier;
+  final Color success;
+  final Color successSurface;
+  late final TextStyle successValueText = text.s12.w400.primary.copyWith(color: success);
   final Color destructive;
   late final TextStyle destructiveActionText = text.s16.w400.primary.copyWith(color: destructive);
   final Color overlay;

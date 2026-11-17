@@ -1,7 +1,7 @@
 # Watch sync Pigeon contract
 
 Generate the Dart and Android bindings from the project root after changing
-`watch_sync.dart`:
+`watch_sync.dart` (or run `make generate` to regenerate all project bindings):
 
 ```sh
 fvm dart run pigeon --input pigeons/watch_sync.dart

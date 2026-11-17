@@ -3,7 +3,6 @@ import 'package:fitai/features/journal/details/workout_journal_details_initial_p
 
 abstract class WorkoutJournalDetailsViewState {
   Workout? get workout;
-  Map<String, String> get exerciseNames;
   bool get isLoading;
   bool get hasError;
 }
@@ -21,11 +20,6 @@ class WorkoutJournalDetailsPresentationViewState implements WorkoutJournalDetail
 
   @override
   final Workout? workout;
-
-  @override
-  Map<String, String> get exerciseNames => {
-    for (final exercise in workout?.exercises ?? []) exercise.id: exercise.name,
-  };
 
   @override
   final bool isLoading;
