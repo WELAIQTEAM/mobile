@@ -11,10 +11,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ExerciseSetsView extends StatelessWidget {
-  const ExerciseSetsView({super.key, required this.viewModel, this.showRest = false, this.onRest});
+  const ExerciseSetsView({super.key, required this.viewModel, this.showRest = false, this.restLabel = 'Отдых', this.onRest});
 
   final ExerciseSetsViewModel viewModel;
   final bool showRest;
+  final String restLabel;
   final VoidCallback? onRest;
 
   @override
@@ -36,6 +37,7 @@ class ExerciseSetsView extends StatelessWidget {
       final extraInputs = workout.extraSetInputs[exercise.id] ?? const [];
       return UiKitSetLog(
         showRest: showRest,
+        restLabel: restLabel,
         onRest: onRest,
         onAddSet: viewModel.addSet,
         rows: [

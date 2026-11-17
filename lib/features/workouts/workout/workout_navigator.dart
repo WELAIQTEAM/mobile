@@ -10,11 +10,15 @@ import 'package:fitai/core/navigation/app_routes.dart';
 import 'package:fitai/features/home/home/home_initial_params.dart';
 import 'package:fitai/features/journal/details/workout_journal_details_initial_params.dart';
 import 'package:fitai/features/workouts/workout_overview/workout_overview_initial_params.dart';
+import 'package:fitai/features/workouts/rest_duration/rest_duration_initial_params.dart';
 
 class WorkoutNavigator {
   const WorkoutNavigator(this._navigator);
 
   final AppNavigator _navigator;
+
+  Future<Duration?> chooseRestDuration(RestDurationInitialParams params) =>
+      _navigator.push<Duration>(RestDurationRoute.path, extra: params);
 
   Future<WorkoutExerciseAction?> showExerciseActions(WorkoutExercise exercise) =>
       _navigator.showSheet((context) => showWorkoutExerciseActions(

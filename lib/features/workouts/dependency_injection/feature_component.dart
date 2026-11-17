@@ -58,6 +58,10 @@ import 'package:fitai/features/workouts/workout/workout_initial_params.dart';
 import 'package:fitai/features/workouts/workout/workout_navigator.dart';
 import 'package:fitai/features/workouts/workout/workout_presentation_view_state.dart';
 import 'package:fitai/features/workouts/workout/workout_view_model.dart';
+import 'package:fitai/features/workouts/rest_duration/rest_duration_initial_params.dart';
+import 'package:fitai/features/workouts/rest_duration/rest_duration_navigator.dart';
+import 'package:fitai/features/workouts/rest_duration/rest_duration_presentation_view_state.dart';
+import 'package:fitai/features/workouts/rest_duration/rest_duration_view_model.dart';
 
 void configureDependencies() {
   getIt.registerLazySingleton<ExerciseVideoCache>(ExerciseVideoCache.new);
@@ -168,6 +172,7 @@ void configureDependencies() {
     () => WorkoutOverviewNavigator(getIt()),
   );
   getIt.registerFactory<WorkoutNavigator>(() => WorkoutNavigator(getIt()));
+  getIt.registerFactory<RestDurationNavigator>(() => RestDurationNavigator(getIt()));
   getIt.registerFactoryParam<WorkoutReorderViewState, WorkoutReorderInitialParams, dynamic>(
     (params, _) => WorkoutReorderPresentationViewState.initial(params),
   );
@@ -179,6 +184,9 @@ void configureDependencies() {
   );
   getIt.registerFactoryParam<WorkoutViewState, WorkoutInitialParams, dynamic>(
     (params, _) => WorkoutPresentationViewState.initial(params),
+  );
+  getIt.registerFactoryParam<RestDurationViewState, RestDurationInitialParams, dynamic>(
+    (params, _) => RestDurationPresentationViewState.initial(params),
   );
   getIt.registerFactoryParam<ExerciseSetsViewState, String, WorkoutViewModel>(
     (exerciseId, workout) => ExerciseSetsPresentationViewState.initial(exerciseId, workout.state),
@@ -224,5 +232,8 @@ void configureDependencies() {
       getIt(),
       getIt(),
     ),
+  );
+  getIt.registerFactoryParam<RestDurationViewModel, RestDurationInitialParams, dynamic>(
+    (params, _) => RestDurationViewModel(getIt(param1: params), getIt()),
   );
 }

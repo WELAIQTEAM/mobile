@@ -28,6 +28,7 @@ abstract class WorkoutViewState {
   bool get showsList;
   Map<String, ({int? weight, int? repetitions})> get setInputs;
   Map<String, List<({int id, int weight, int repetitions})>> get extraSetInputs;
+  Map<String, Duration> get restDurations;
 }
 
 class WorkoutPresentationViewState implements WorkoutViewState {
@@ -47,6 +48,7 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     this.operationResult = const FutureResult<void>.empty(),
     this.setInputs = const {},
     this.extraSetInputs = const {},
+    this.restDurations = const {},
   });
 
   factory WorkoutPresentationViewState.initial(WorkoutInitialParams params) {
@@ -65,6 +67,8 @@ class WorkoutPresentationViewState implements WorkoutViewState {
   final Map<String, ({int? weight, int? repetitions})> setInputs;
   @override
   final Map<String, List<({int id, int weight, int repetitions})>> extraSetInputs;
+  @override
+  final Map<String, Duration> restDurations;
   final FutureResult<void> operationResult;
   @override
   bool get isBusy => operationResult.isPending;
@@ -133,6 +137,7 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     FutureResult<void>? operationResult,
     Map<String, ({int? weight, int? repetitions})>? setInputs,
     Map<String, List<({int id, int weight, int repetitions})>>? extraSetInputs,
+    Map<String, Duration>? restDurations,
   }) => WorkoutPresentationViewState(
     params: params ?? this.params,
     exerciseIndex: exerciseIndex ?? this.exerciseIndex,
@@ -149,5 +154,6 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     operationResult: operationResult ?? this.operationResult,
     setInputs: setInputs ?? this.setInputs,
     extraSetInputs: extraSetInputs ?? this.extraSetInputs,
+    restDurations: restDurations ?? this.restDurations,
   );
 }

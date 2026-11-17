@@ -21,6 +21,7 @@ import 'package:fitai/features/workouts/presentation/workout_failure_displayable
 import 'package:fitai/features/workouts/presentation/workout_exercise_actions.dart';
 import 'package:fitai/features/workouts/workout/workout_navigator.dart';
 import 'package:fitai/features/workouts/workout/workout_presentation_view_state.dart';
+import 'package:fitai/features/workouts/rest_duration/rest_duration_initial_params.dart';
 
 class WorkoutViewModel extends AppCubit<WorkoutViewState> {
   WorkoutViewModel(
@@ -53,6 +54,18 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
 
   // Exercise set models read and update the shared session state.
   WorkoutPresentationViewState get sessionState => _current;
+  Future<void> chooseRestDuration(int exerciseIndex) async {
+    if (_current.isBusy || exerciseIndex < 0 || exerciseIndex >= _current.exercises.length) return;
+    final exercise = _current.exercises[exerciseIndex];
+    final exerciseId = exercise.planned.id;
+    final duration = await _navigator.chooseRestDuration(RestDurationInitialParams(
+      exerciseName: exercise.exercise.name,
+      initialDuration: _current.restDurations[exerciseId] ?? Duration.zero,
+    ));
+    if (duration == null || isClosed) return;
+    emit(_current.copyWith(restDurations: Map.unmodifiable({..._current.restDurations, exerciseId: duration})));
+  }
+
   void updateSetInputs(Map<String, ({int? weight, int? repetitions})> inputs) {
     if (isClosed) return;
     emit(_current.copyWith(setInputs: Map.unmodifiable(inputs)));

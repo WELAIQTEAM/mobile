@@ -136,12 +136,14 @@ class UiKitSetLog extends StatelessWidget {
     super.key,
     required this.rows,
     this.showRest = false,
+    this.restLabel = 'Отдых',
     this.onRest,
     required this.onAddSet,
   });
 
   final List<Widget> rows;
   final bool showRest;
+  final String restLabel;
   final VoidCallback? onRest;
   final VoidCallback onAddSet;
 
@@ -155,15 +157,16 @@ class UiKitSetLog extends StatelessWidget {
         rows[index],
       ],
       const SizedBox(height: 8),
-      _UiKitSetActions(showRest: showRest, onRest: onRest, onAddSet: onAddSet),
+      _UiKitSetActions(showRest: showRest, restLabel: restLabel, onRest: onRest, onAddSet: onAddSet),
     ],
   );
 }
 
 class _UiKitSetActions extends StatelessWidget {
-  const _UiKitSetActions({this.showRest = false, this.onRest, required this.onAddSet});
+  const _UiKitSetActions({this.showRest = false, this.restLabel = 'Отдых', this.onRest, required this.onAddSet});
 
   final bool showRest;
+  final String restLabel;
   final VoidCallback? onRest;
   final VoidCallback onAddSet;
 
@@ -210,7 +213,7 @@ class _UiKitSetActions extends StatelessWidget {
                       children: [
                         SvgPicture.asset(Assets.uikit.iconRest.path),
                         const SizedBox(width: 4),
-                        Text('Отдых', style: theme.text.s12.w400.accent),
+                        Text(restLabel, style: theme.text.s12.w400.accent),
                       ],
                     ),
                   ),

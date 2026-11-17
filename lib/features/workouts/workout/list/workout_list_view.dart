@@ -5,6 +5,7 @@ import 'package:fitai/core/presentation/fit_widgets.dart';
 import 'package:fitai/features/workouts/presentation/superset_label.dart';
 import 'package:fitai/features/workouts/workout/workout_presentation_view_state.dart';
 import 'package:fitai/features/workouts/workout/workout_view_model.dart';
+import 'package:fitai/features/workouts/presentation/rest_duration_format.dart';
 import 'package:fitai/uikit/components/button/ui_kit_icon_button.dart';
 import 'package:fitai/uikit/components/button/ui_kit_button.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
@@ -143,7 +144,8 @@ class WorkoutListView extends StatelessWidget {
                   child: ExerciseSetsView(
                     viewModel: setsForExercise(item.planned.id),
                     showRest: true,
-                    onRest: () {},
+                    restLabel: 'Отдых: ${formatRestDuration(state.restDurations[item.planned.id] ?? Duration.zero)}',
+                    onRest: () => viewModel.chooseRestDuration(exerciseIndex),
                   ),
                 ),
                 if (selected && state.phase == WorkoutPhase.rest) ...[
