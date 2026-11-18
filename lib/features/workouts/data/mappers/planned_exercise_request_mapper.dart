@@ -8,6 +8,7 @@ class PlannedExerciseRequestMapper {
   static PlannedExerciseRequest map(PlannedExerciseInput input) => PlannedExerciseRequest(
     exerciseId: input.exerciseId,
     notes: input.notes,
+    restSeconds: input.restSeconds,
     sets: input.sets?.map(PlannedSetRequestMapper.map).toList(growable: false),
   );
 }

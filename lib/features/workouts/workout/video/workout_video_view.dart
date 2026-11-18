@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:fitai/core/presentation/fit_widgets.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
 import 'package:fitai/features/workouts/presentation/exercise_video.dart';
+import 'package:fitai/features/workouts/presentation/rest_duration_format.dart';
 import 'package:fitai/features/workouts/workout/workout_presentation_view_state.dart';
 import 'package:fitai/features/workouts/workout/workout_view_model.dart';
 import 'package:fitai/uikit/components/app_bar/ui_kit_app_bar.dart';
@@ -18,6 +19,7 @@ import 'package:fitai/uikit/theme/ui_kit_colors.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:fitai/features/workouts/workout/exercise_sets/exercise_sets_view.dart';
 import 'package:fitai/features/workouts/workout/exercise_sets/exercise_sets_view_model.dart';
 
@@ -33,6 +35,7 @@ class WorkoutVideoView extends StatefulWidget {
 
 class _WorkoutVideoViewState extends State<WorkoutVideoView> {
   double? _sheetHeight;
+  double _downwardOverscroll = 0;
   late final PageController _pageController;
   WorkoutViewModel get viewModel => widget.viewModel;
 
@@ -211,7 +214,7 @@ class _WorkoutVideoViewState extends State<WorkoutVideoView> {
                                   width: 210,
                                   height: 120,
                                   child: CustomPaint(
-                                    painter: _RestProgressPainter(timerState.seconds / timerState.restDuration),
+                                    painter: _RestProgressPainter(timerState.restDuration == 0 ? 0 : timerState.seconds / timerState.restDuration),
                                     child: Align(
                                       alignment: Alignment.bottomCenter,
                                       child: Text(
@@ -332,58 +335,90 @@ class _WorkoutVideoViewState extends State<WorkoutVideoView> {
   Widget _journal(WorkoutViewState state) {
     final theme = UiKitTheme.of(context);
     final exercise = state.exercises.isEmpty ? null : state.exercises[state.exerciseIndex];
-    final sets = exercise?.planned.workingSets ?? [];
-    final firstSet = sets.firstOrNull;
-    final weight = firstSet?.targetWeightKg;
-    final reps = firstSet?.minReps ?? firstSet?.maxReps;
-    final summary = weight != null
-        ? '${sets.length} × $weight кг'
-        : reps != null
-        ? '${sets.length} × $reps повторений'
-        : null;
-    return SingleChildScrollView(
-      physics: state.isCollapsed ? const NeverScrollableScrollPhysics() : null,
-      padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: state.isCollapsed ? viewModel.expandSheet : viewModel.collapseSheet,
-            child: _handle(),
-          ),
-          AnimatedBuilder(
-            animation: _pageController,
-            builder: (context, child) {
-              final page = _pageController.hasClients ? _pageController.page : null;
-              final blur = page == null ? 0.0 : (page - page.round()).abs() * 16;
-              return ClipRect(
-                child: ImageFiltered(
-                  enabled: blur > 0,
-                  imageFilter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-                  child: child,
-                ),
-              );
-            },
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(state.exerciseName, style: theme.text.s24Line32.w700.primary),
-                  if (summary != null) ...[
-                    const SizedBox(height: 4),
-                    Text(summary, style: theme.text.s14.w400.secondary),
+    return NotificationListener<ScrollNotification>(
+      onNotification: (notification) {
+        if (notification.depth != 0) return false;
+        if (notification is ScrollStartNotification || notification is ScrollEndNotification) {
+          _downwardOverscroll = 0;
+        } else if (notification is OverscrollNotification &&
+            notification.dragDetails != null &&
+            notification.overscroll < 0 &&
+            !viewModel.state.isCollapsed) {
+          _downwardOverscroll -= notification.overscroll;
+          if (_downwardOverscroll >= 40) {
+            _downwardOverscroll = 0;
+            viewModel.collapseSheet();
+          }
+        }
+        return false;
+      },
+      child: SingleChildScrollView(
+        physics: state.isCollapsed
+            ? const NeverScrollableScrollPhysics()
+            : const AlwaysScrollableScrollPhysics(parent: ClampingScrollPhysics()),
+        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: state.isCollapsed ? viewModel.expandSheet : viewModel.collapseSheet,
+              child: _handle(),
+            ),
+            AnimatedBuilder(
+              animation: _pageController,
+              builder: (context, child) {
+                final page = _pageController.hasClients ? _pageController.page : null;
+                final blur = page == null ? 0.0 : (page - page.round()).abs() * 16;
+                return ClipRect(
+                  child: ImageFiltered(
+                    enabled: blur > 0,
+                    imageFilter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+                    child: child,
+                  ),
+                );
+              },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(state.exerciseName, style: theme.text.s24Line32.w700.primary),
+                    if (exercise != null) ...[
+                      const SizedBox(height: 8),
+                      Material(
+                        color: theme.surfaceSelected,
+                        borderRadius: BorderRadius.circular(10),
+                        child: InkWell(
+                          onTap: state.isBusy ? null : () => viewModel.chooseRestDuration(state.exerciseIndex),
+                          borderRadius: BorderRadius.circular(10),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                SvgPicture.asset(Assets.uikit.iconRest.path),
+                                const SizedBox(width: 4),
+                                Text(
+                                  'Отдых: ${formatRestDuration(Duration(seconds: exercise.planned.restSeconds))}',
+                                  style: theme.text.s12.w400.accent,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 20),
+                    Text('Журнал выполнения', style: theme.text.s16.w700.primary),
+                    const SizedBox(height: 10),
+                    if (exercise != null) ExerciseSetsView(viewModel: widget.setsForExercise(exercise.planned.id)),
                   ],
-                  const SizedBox(height: 20),
-                  Text('Журнал выполнения', style: theme.text.s16.w700.primary),
-                  const SizedBox(height: 10),
-                  if (exercise != null) ExerciseSetsView(viewModel: widget.setsForExercise(exercise.planned.id)),
-                ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -51,14 +51,16 @@ class SetExecutionRequest implements Jsonable {
 }
 
 class PlannedExerciseRequest implements Jsonable {
-  const PlannedExerciseRequest({required this.exerciseId, this.notes, this.sets});
+  const PlannedExerciseRequest({required this.exerciseId, this.notes, this.sets, this.restSeconds});
   final String exerciseId;
+  final int? restSeconds;
   final String? notes;
   final List<PlannedSetRequest>? sets;
 
   @override
   Map<String, dynamic> toJson() => {
     'exercise_id': exerciseId,
+    if (restSeconds != null) 'rest_seconds': restSeconds,
     if (notes != null) 'notes': notes,
     if (sets != null) 'sets': sets?.map((item) => item.toJson()).toList(growable: false),
   };
@@ -122,16 +124,18 @@ class UpdateExecutionNotesRequest implements Jsonable {
 }
 
 class CreateWorkoutRequest implements Jsonable {
-  const CreateWorkoutRequest({required this.title, this.scheduledDate, this.startNow});
+  const CreateWorkoutRequest({required this.title, this.scheduledDate, this.startNow, this.exercises});
   final String title;
   final String? scheduledDate;
   final bool? startNow;
+  final List<PlannedExerciseRequest>? exercises;
 
   @override
   Map<String, dynamic> toJson() => {
     'title': title,
     if (scheduledDate != null) 'scheduled_date': scheduledDate,
     if (startNow != null) 'start_now': startNow,
+    if (exercises != null) 'exercises': exercises!.map((item) => item.toJson()).toList(growable: false),
   };
 }
 
@@ -229,4 +233,20 @@ class ReorderWorkoutExercisesRequest implements Jsonable {
   final List<String> plannedExerciseIds;
   @override
   Map<String, dynamic> toJson() => {'planned_exercise_ids': plannedExerciseIds};
+}
+
+class UpdateRestSecondsRequest implements Jsonable {
+  const UpdateRestSecondsRequest(this.restSeconds);
+  final int restSeconds;
+
+  @override
+  Map<String, dynamic> toJson() => {'rest_seconds': restSeconds};
+}
+
+class ReplacePlannedExerciseRequest implements Jsonable {
+  const ReplacePlannedExerciseRequest(this.exerciseId);
+  final String exerciseId;
+
+  @override
+  Map<String, dynamic> toJson() => {'exercise_id': exerciseId};
 }

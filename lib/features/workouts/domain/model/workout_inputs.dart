@@ -1,6 +1,7 @@
 class PlannedExerciseInput {
-  const PlannedExerciseInput({required this.exerciseId, this.notes, this.sets});
+  const PlannedExerciseInput({required this.exerciseId, this.notes, this.sets, this.restSeconds});
   final String exerciseId;
+  final int? restSeconds;
   final String? notes;
   final List<PlannedSetInput>? sets;
 }

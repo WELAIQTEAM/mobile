@@ -2,13 +2,13 @@ import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:fitai/features/workouts/domain/model/workout_overview_content.dart';
 import 'package:fitai/features/workouts/workout_reorder/workout_reorder_initial_params.dart';
 import 'package:fitai/features/workouts/workout_replace_exercise/workout_replace_exercise_initial_params.dart';
-import 'package:fitai/features/workouts/domain/model/exercise.dart';
 import 'package:fitai/features/workouts/presentation/workout_exercise_actions.dart';
 import 'package:fitai/core/navigation/app_navigator.dart';
 import 'package:fitai/core/presentation/displayable_error.dart';
 import 'package:fitai/core/navigation/app_routes.dart';
 import 'package:fitai/features/home/home/home_initial_params.dart';
 import 'package:fitai/features/journal/details/workout_journal_details_initial_params.dart';
+import 'package:fitai/features/journal/list/workout_journal_initial_params.dart';
 import 'package:fitai/features/workouts/workout_overview/workout_overview_initial_params.dart';
 import 'package:fitai/features/workouts/rest_duration/rest_duration_initial_params.dart';
 
@@ -25,8 +25,8 @@ class WorkoutNavigator {
         context: context, exercise: exercise,
       ));
 
-  Future<Exercise?> replaceExercise(WorkoutReplaceExerciseInitialParams params) =>
-      _navigator.push<Exercise>(WorkoutReplaceExerciseRoute.path, extra: params);
+  Future<Workout?> replaceExercise(WorkoutReplaceExerciseInitialParams params) =>
+      _navigator.push<Workout>(WorkoutReplaceExerciseRoute.path, extra: params);
 
   Future<Workout?> reorderExercises(String workoutId, List<WorkoutExercise> exercises) => _navigator.push<Workout>(
     WorkoutReorderRoute.path,
@@ -49,10 +49,13 @@ class WorkoutNavigator {
     }
   }
 
-  void openCompletedWorkout(String workoutId) => _navigator.go(
-    WorkoutJournalDetailsRoute.path,
-    extra: WorkoutJournalDetailsInitialParams(workoutId: workoutId),
-  );
+  void openCompletedWorkout(String workoutId) {
+    _navigator.go(WorkoutJournalRoute.path, extra: const WorkoutJournalInitialParams());
+    _navigator.push(
+      WorkoutJournalDetailsRoute.path,
+      extra: WorkoutJournalDetailsInitialParams(workoutId: workoutId),
+    );
+  }
 
   void showError(DisplayableError error) => _navigator.showError(error);
 }

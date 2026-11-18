@@ -22,7 +22,7 @@ class UiKitDragHandleWrapper extends StatelessWidget {
     final handle = Center(
       child: SvgPicture.asset(
         Assets.uikit.dragHandle.path,
-        colorFilter: ColorFilter.mode(theme.textSecondary, BlendMode.srcIn),
+        colorFilter: ColorFilter.mode(theme.accent, BlendMode.srcIn),
       ),
     );
 

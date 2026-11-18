@@ -13,6 +13,7 @@ class PlannedExerciseJsonMapper {
       id: requiredString(json, 'id'),
       exerciseId: requiredString(json, 'exercise_id'),
       position: requiredInt(json, 'position'),
+      restSeconds: json['rest_seconds'] == null ? 0 : requiredInt(json, 'rest_seconds'),
       notes: json['notes'] as String?,
       supersetId: json['superset_id'] as String?,
       sets: PlannedSetJsonMapper.mapList(json['sets']),

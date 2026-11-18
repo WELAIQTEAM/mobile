@@ -42,42 +42,57 @@ class _WorkoutReorderPageState extends State<WorkoutReorderPage>
           body: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Padding(
-                padding: const EdgeInsets.only(left: 16, right: 16, bottom: 12),
-                child: Text('Порядок упражнений', style: theme.text.s24.w700.primary),
+              ColoredBox(
+                color: theme.background,
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 16, right: 16, bottom: 12),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: Text('Порядок упражнений', style: theme.text.s24.w700.primary),
+                  ),
+                ),
               ),
               Expanded(
                 child: ReorderableListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: EdgeInsets.zero,
                   buildDefaultDragHandles: false,
                   itemCount: state.groups.length,
                   onReorder: viewModel.reorder,
                   itemBuilder: (context, index) {
                     final group = state.groups[index];
                     final isSuperset = group.first.planned.supersetId?.isNotEmpty == true;
-                    Widget handle(BuildContext context, Widget child) =>
-                        state.isSaving ? child : ReorderableDragStartListener(index: index, child: child);
                     return Padding(
                       key: ValueKey(isSuperset ? 'superset:${group.first.planned.supersetId}' : 'exercise:${group.first.planned.id}'),
                       padding: const EdgeInsets.only(bottom: 8),
-                      child: isSuperset
-                          ? UiKitSuperset(
-                              label: 'Суперсет',
-                              handleBuilder: handle,
-                              onSwap: state.isSaving ? null : (itemIndex) => viewModel.swapSupersetExercises(index, itemIndex),
-                              items: [
-                                for (final item in group)
-                                  UiKitSupersetItemData(id: item.planned.id, title: item.exercise.name, subtitle: '', image: _image(item)),
-                              ],
-                            )
-                          : UiKitDragHandleWrapper(
-                              handleBuilder: handle,
-                              child: UiKitExerciseItem(
-                                title: group.first.exercise.name,
-                                subtitle: '',
-                                image: _image(group.first),
-                              ),
+                      child: ReorderableDragStartListener(
+                        index: index,
+                        enabled: !state.isSaving,
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: state.isSaving ? null : () {},
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              child: isSuperset
+                                  ? UiKitSuperset(
+                                      label: 'Суперсет',
+                                      onSwap: state.isSaving ? null : (itemIndex) => viewModel.swapSupersetExercises(index, itemIndex),
+                                      items: [
+                                        for (final item in group)
+                                          UiKitSupersetItemData(id: item.planned.id, title: item.exercise.name, subtitle: '', image: _image(item)),
+                                      ],
+                                    )
+                                  : UiKitDragHandleWrapper(
+                                      child: UiKitExerciseItem(
+                                        title: group.first.exercise.name,
+                                        subtitle: '',
+                                        image: _image(group.first),
+                                      ),
+                                    ),
                             ),
+                          ),
+                        ),
+                      ),
                     );
                   },
                 ),

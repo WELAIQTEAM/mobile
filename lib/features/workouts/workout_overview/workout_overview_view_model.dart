@@ -111,12 +111,17 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
     final workout = _current.workout;
     final item = _current.exercises.where((entry) => entry.planned.id == plannedExerciseId).firstOrNull;
     if (item == null || workout == null) return;
-    final execution = workout.executions.where((entry) => entry.plannedExerciseId == plannedExerciseId).firstOrNull;
-    final replacement = await _navigator.replaceExercise(WorkoutReplaceExerciseInitialParams(
-      workoutId: workout.id, exercise: item, execution: execution,
+    final updated = await _navigator.replaceExercise(WorkoutReplaceExerciseInitialParams(
+      workoutId: workout.id, exercise: item,
     ));
-    if (replacement == null || isClosed) return;
-    await load();
+    if (updated == null || isClosed) return;
+    _loadOverview.contentFor(updated).fold(
+      (failure) => _navigator.showError(failure.displayableError()),
+      (content) {
+        _warmVideos(content.exercises);
+        emit(_current.copyWith(loadResult: FutureResult.success(success(content)), clearStartResult: true));
+      },
+    );
   }
 
   Future<void> _removeExercise(String plannedExerciseId) async {

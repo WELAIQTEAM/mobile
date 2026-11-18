@@ -11,7 +11,7 @@ import 'package:fitai/features/workouts/workout_replace_exercise/workout_replace
 import 'package:fitai/features/workouts/workout_replace_exercise/workout_replace_exercise_page.dart';
 import 'package:fitai/features/workouts/rest_duration/rest_duration_initial_params.dart';
 import 'package:fitai/features/workouts/rest_duration/rest_duration_page.dart';
-import 'package:fitai/features/workouts/domain/model/exercise.dart';
+import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:fitai/uikit/components/bottom_sheet/ui_kit_modal_bottom_sheet.dart';
 import 'package:go_router/go_router.dart';
 
@@ -126,7 +126,7 @@ GoRouter createAppRouter() => GoRouter(
     GoRoute(
       path: WorkoutReplaceExerciseRoute.path,
       name: WorkoutReplaceExerciseRoute.name,
-      pageBuilder: (context, state) => UiKitModalBottomSheetPage<Exercise>(
+      pageBuilder: (context, state) => UiKitModalBottomSheetPage<Workout>(
         key: state.pageKey,
         child: WorkoutReplaceExercisePage(initialParams: WorkoutReplaceExerciseInitialParams.fromRouteExtra(state.extra)),
       ),

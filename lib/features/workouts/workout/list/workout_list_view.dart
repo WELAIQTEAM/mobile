@@ -144,7 +144,7 @@ class WorkoutListView extends StatelessWidget {
                   child: ExerciseSetsView(
                     viewModel: setsForExercise(item.planned.id),
                     showRest: true,
-                    restLabel: 'Отдых: ${formatRestDuration(state.restDurations[item.planned.id] ?? Duration.zero)}',
+                    restLabel: 'Отдых: ${formatRestDuration(Duration(seconds: item.planned.restSeconds))}',
                     onRest: () => viewModel.chooseRestDuration(exerciseIndex),
                   ),
                 ),

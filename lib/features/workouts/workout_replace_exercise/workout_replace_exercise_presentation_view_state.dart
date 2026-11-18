@@ -1,3 +1,4 @@
+import 'package:fitai/core/utils/future_result.dart';
 import 'package:fitai/features/catalog/domain/model/catalog.dart';
 import 'package:fitai/features/workouts/domain/model/exercise.dart';
 import 'package:fitai/features/workouts/domain/model/workout_overview_content.dart';
@@ -15,7 +16,8 @@ abstract class WorkoutReplaceExerciseViewState {
 
 class WorkoutReplaceExercisePresentationViewState implements WorkoutReplaceExerciseViewState {
   const WorkoutReplaceExercisePresentationViewState({required this.exercise, this.alternatives = const [],
-    this.details = const {}, this.selectedId, this.isLoading = true, this.hasError = false, this.isSaving = false});
+    this.details = const {}, this.selectedId, this.isLoading = true, this.hasError = false,
+    this.saveResult = const FutureResult<void>.empty()});
 
   factory WorkoutReplaceExercisePresentationViewState.initial(WorkoutReplaceExerciseInitialParams params) =>
       WorkoutReplaceExercisePresentationViewState(exercise: params.exercise);
@@ -32,12 +34,13 @@ class WorkoutReplaceExercisePresentationViewState implements WorkoutReplaceExerc
   final bool isLoading;
   @override
   final bool hasError;
+  final FutureResult<void> saveResult;
   @override
-  final bool isSaving;
+  bool get isSaving => saveResult.isPending;
 
   WorkoutReplaceExercisePresentationViewState copyWith({List<CatalogExerciseAlternative>? alternatives,
-    Map<String, Exercise>? details, String? selectedId, bool? isLoading, bool? hasError, bool? isSaving}) =>
+    Map<String, Exercise>? details, String? selectedId, bool? isLoading, bool? hasError, FutureResult<void>? saveResult}) =>
       WorkoutReplaceExercisePresentationViewState(exercise: exercise, alternatives: alternatives ?? this.alternatives,
         details: details ?? this.details, selectedId: selectedId ?? this.selectedId, isLoading: isLoading ?? this.isLoading,
-        hasError: hasError ?? this.hasError, isSaving: isSaving ?? this.isSaving);
+        hasError: hasError ?? this.hasError, saveResult: saveResult ?? this.saveResult);
 }

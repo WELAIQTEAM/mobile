@@ -7,6 +7,8 @@ import 'package:fitai/features/workouts/domain/model/failures/update_workout_exe
 import 'package:fitai/features/workouts/domain/model/failures/correct_workout_finish_time_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/replace_workout_plan_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/reorder_workout_exercises_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/replace_planned_exercise_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/update_rest_seconds_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/delete_workout_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/remove_planned_exercise_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/update_workout_metadata_failure.dart';
@@ -33,8 +35,14 @@ abstract class WorkoutRepository {
     required String title,
     DateTime? scheduledDate,
     bool startNow = false,
+    List<PlannedExerciseInput>? exercises,
   });
   Future<Either<WorkoutFailure, Workout>> start(String id);
+  Future<Either<UpdateRestSecondsFailure, Workout>> updateRestSeconds({
+    required String workoutId,
+    required String plannedExerciseId,
+    required int restSeconds,
+  });
 
   Future<Either<WorkoutFailure, String>> selectExercise({
     required String workoutId,
@@ -55,6 +63,12 @@ abstract class WorkoutRepository {
     num? distanceM,
     int? startedAtMs,
     int? finishedAtMs,
+  });
+
+  Future<Either<ReplacePlannedExerciseFailure, Workout>> replacePlannedExercise({
+    required String workoutId,
+    required String plannedExerciseId,
+    required String exerciseId,
   });
 
   Future<Either<WorkoutFailure, String>> addPlannedExercise({required String workoutId, required String exerciseId, String? notes});

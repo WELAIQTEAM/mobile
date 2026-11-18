@@ -7,7 +7,6 @@ import 'package:fitai/features/workouts/workout/workout_initial_params.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:fitai/features/workouts/workout_reorder/workout_reorder_initial_params.dart';
 import 'package:fitai/features/workouts/workout_replace_exercise/workout_replace_exercise_initial_params.dart';
-import 'package:fitai/features/workouts/domain/model/exercise.dart';
 import 'package:fitai/features/workouts/presentation/workout_exercise_actions.dart';
 
 class WorkoutOverviewNavigator {
@@ -36,8 +35,8 @@ class WorkoutOverviewNavigator {
     extra: WorkoutReorderInitialParams(workoutId: workout.id, exercises: exercises),
   );
 
-  Future<Exercise?> replaceExercise(WorkoutReplaceExerciseInitialParams params) =>
-      _navigator.push<Exercise>(WorkoutReplaceExerciseRoute.path, extra: params);
+  Future<Workout?> replaceExercise(WorkoutReplaceExerciseInitialParams params) =>
+      _navigator.push<Workout>(WorkoutReplaceExerciseRoute.path, extra: params);
 
   Future<void> openWorkout(
     String id,

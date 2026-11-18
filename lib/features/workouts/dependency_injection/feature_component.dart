@@ -1,6 +1,8 @@
 import 'package:fitai/features/workouts/workout/exercise_sets/exercise_sets_view_model.dart';
 import 'package:fitai/features/workouts/workout/exercise_sets/exercise_sets_presentation_view_state.dart';
 import 'package:fitai/features/workouts/domain/use_cases/reorder_workout_exercises_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/replace_planned_exercise_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/update_rest_seconds_use_case.dart';
 import 'package:fitai/features/workouts/workout_replace_exercise/workout_replace_exercise_initial_params.dart';
 import 'package:fitai/features/workouts/workout_replace_exercise/workout_replace_exercise_navigator.dart';
 import 'package:fitai/features/workouts/workout_replace_exercise/workout_replace_exercise_presentation_view_state.dart';
@@ -148,6 +150,8 @@ void configureDependencies() {
     () => GetWorkoutCompletionPreviewUseCase(getIt()),
   );
   getIt.registerFactory<ReorderWorkoutExercisesUseCase>(() => ReorderWorkoutExercisesUseCase(getIt()));
+  getIt.registerFactory<ReplacePlannedExerciseUseCase>(() => ReplacePlannedExerciseUseCase(getIt()));
+  getIt.registerFactory<UpdateRestSecondsUseCase>(() => UpdateRestSecondsUseCase(getIt()));
   getIt.registerLazySingleton<WorkoutRepository>(
     () => DioWorkoutRepository(getIt()),
   );
@@ -196,7 +200,7 @@ void configureDependencies() {
   );
   getIt.registerFactoryParam<WorkoutReplaceExerciseViewModel, WorkoutReplaceExerciseInitialParams, dynamic>(
     (params, _) =>
-        WorkoutReplaceExerciseViewModel(getIt(param1: params), params, getIt(), getIt(), getIt(), getIt(), getIt()),
+        WorkoutReplaceExerciseViewModel(getIt(param1: params), params, getIt(), getIt(), getIt(), getIt()),
   );
   getIt.registerFactoryParam<WorkoutOverviewViewModel, WorkoutOverviewInitialParams, dynamic>(
     (params, _) => WorkoutOverviewViewModel(
@@ -223,6 +227,7 @@ void configureDependencies() {
   getIt.registerFactoryParam<WorkoutViewModel, WorkoutInitialParams, dynamic>(
     (params, _) => WorkoutViewModel(
       getIt(param1: params),
+      getIt(),
       getIt(),
       getIt(),
       getIt(),

@@ -24,11 +24,14 @@ class _RestDurationPageState extends State<RestDurationPage>
   static const _optionCount = 121;
   static const _itemHeight = 56.0;
   late final ScrollController _scrollController;
+  late final bool _hasCustomDuration;
 
   @override
   void initState() {
     super.initState();
-    final selectedIndex = (widget.initialParams.initialDuration.inSeconds ~/ _stepSeconds).clamp(0, _optionCount - 1);
+    final seconds = widget.initialParams.initialDuration.inSeconds;
+    _hasCustomDuration = seconds % _stepSeconds != 0 || seconds >= _optionCount * _stepSeconds;
+    final selectedIndex = _hasCustomDuration ? _optionCount : seconds ~/ _stepSeconds;
     _scrollController = ScrollController(initialScrollOffset: selectedIndex * _itemHeight);
   }
 
@@ -65,13 +68,15 @@ class _RestDurationPageState extends State<RestDurationPage>
                   child: ListView.separated(
                     controller: _scrollController,
                     padding: EdgeInsets.zero,
-                    itemCount: _optionCount,
+                    itemCount: _optionCount + (_hasCustomDuration ? 1 : 0),
                     separatorBuilder: (_, _) => Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: Divider(height: 0, thickness: 0.4, color: theme.surface),
                     ),
                     itemBuilder: (context, index) {
-                      final duration = Duration(seconds: index * _stepSeconds);
+                      final duration = index == _optionCount
+                          ? widget.initialParams.initialDuration
+                          : Duration(seconds: index * _stepSeconds);
                       final selected = duration == state.selectedDuration;
                       return SizedBox(
                         height: _itemHeight,

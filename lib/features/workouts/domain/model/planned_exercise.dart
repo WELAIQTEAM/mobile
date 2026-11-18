@@ -8,11 +8,13 @@ class PlannedExercise {
     required this.sets,
     this.notes,
     this.supersetId,
+    this.restSeconds = 0,
   });
 
   final String id;
   final String exerciseId;
   final int position;
+  final int restSeconds;
   final String? notes;
   final String? supersetId;
   final List<PlannedSet> sets;
