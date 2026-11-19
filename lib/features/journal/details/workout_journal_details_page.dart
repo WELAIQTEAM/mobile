@@ -13,13 +13,17 @@ import 'package:fitai/features/workouts/domain/model/workout_set_execution.dart'
 import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
 import 'package:fitai/features/workouts/presentation/superset_label.dart';
 import 'package:fitai/features/workouts/presentation/workout_muscle_images.dart';
+import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/app_bar/ui_kit_app_bar.dart';
+import 'package:fitai/uikit/components/chip/ui_kit_chip.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_exercise_item.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_image_strip.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_superset.dart';
+import 'package:fitai/uikit/components/scaffold/ui_kit_scaffold.dart';
 import 'package:fitai/uikit/components/workout/ui_kit_set_row.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 class WorkoutJournalDetailsPage extends StatefulWidget with HasInitialParams {
   const WorkoutJournalDetailsPage({super.key, required this.initialParams});
@@ -41,28 +45,61 @@ class _WorkoutJournalDetailsPageState extends State<WorkoutJournalDetailsPage>
     builder: (context, state) {
       final theme = UiKitTheme.of(context);
       final workout = state.workout;
-      return Scaffold(
+      final date = workout == null ? null : journalDate(workout);
+      return UiKitScaffold(
         backgroundColor: theme.background,
-        appBar: UiKitAppBar(onBack: viewModel.navigateBack, backgroundColor: theme.background),
-        body: SafeArea(
-          child: state.isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : state.hasError || workout == null
-              ? Center(
+        appBar: UiKitAppBar(
+          onBack: viewModel.navigateBack,
+          blur: true,
+          toolbarHeight: 46,
+          bottom: PreferredSize(
+            preferredSize: Size.fromHeight(MediaQuery.textScalerOf(context).scale(24) * 32 / 24),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: SizedBox(
+                width: double.infinity,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        workout?.title ?? 'Тренировка',
+                        style: theme.text.s24Line32.w700.primary,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (date != null)
+                      Text(' • ${journalShortDate(date)}', style: theme.text.s14.w400.primary, maxLines: 1),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        bodyBuilder: (context, insets) => state.isLoading
+            ? Padding(
+                padding: insets,
+                child: const Center(child: CircularProgressIndicator()),
+              )
+            : state.hasError || workout == null
+            ? Padding(
+                padding: insets,
+                child: Center(
                   child: TextButton(
                     onPressed: viewModel.load,
                     child: const Text('Не удалось загрузить тренировку. Повторить'),
                   ),
-                )
-              : _content(workout),
-        ),
+                ),
+              )
+            : _content(workout, insets),
       );
     },
   );
 
-  Widget _content(Workout workout) {
+  Widget _content(Workout workout, EdgeInsets insets) {
     final theme = UiKitTheme.of(context);
-    final date = journalDate(workout);
     final images = workoutMuscleImages(workout);
     final exercises = {for (final exercise in workout.exercises) exercise.id: exercise};
     final plans = {for (final plan in workout.plan) plan.id: plan};
@@ -108,52 +145,48 @@ class _WorkoutJournalDetailsPageState extends State<WorkoutJournalDetailsPage>
       children.add(const SizedBox(height: 20));
     }
     final duration = workout.duration;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return ListView(
+      padding: EdgeInsets.only(
+        left: insets.left + 16,
+        top: insets.top + 8,
+        right: insets.right + 16,
+        bottom: insets.bottom + 24,
+      ),
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text.rich(
-                TextSpan(
-                  style: theme.text.s24Line32.w700.primary,
-                  children: [
-                    TextSpan(text: workout.title),
-                    if (duration != null)
-                      TextSpan(
-                        text: ' · ${_duration(duration)}',
-                        style: TextStyle(color: theme.success),
-                      ),
-                    TextSpan(
-                      text: ' · ${journalNumber(journalVolume(workout))} кг',
-                      style: TextStyle(color: theme.success),
-                    ),
-                  ],
+        Wrap(
+          spacing: 12,
+          runSpacing: 8,
+          children: [
+            if (duration != null)
+              UiKitChip(
+                label: _duration(duration),
+                variant: UiKitChipVariant.success,
+                icon: SvgPicture.asset(
+                  Assets.uikit.journalTime.path,
+                  width: 20,
+                  height: 20,
+                  colorFilter: ColorFilter.mode(theme.textPrimary, BlendMode.srcIn),
                 ),
               ),
-              if (date != null) ...[
-                const SizedBox(height: 4),
-                Text(journalShortDate(date), style: theme.text.s14Muted),
-              ],
-            ],
-          ),
+            UiKitChip(
+              label: '${journalNumber(journalVolume(workout))} кг',
+              variant: UiKitChipVariant.success,
+              icon: SvgPicture.asset(
+                Assets.uikit.journalWeight.path,
+                width: 20,
+                height: 20,
+                colorFilter: ColorFilter.mode(theme.textPrimary, BlendMode.srcIn),
+              ),
+            ),
+          ],
         ),
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.only(left: 16, right: 16, bottom: 24),
-            children: [
-              if (images.isNotEmpty) ...[
-                const SizedBox(height: 16),
-                UiKitImageStrip(images: images, height: 54),
-              ],
-              const SizedBox(height: 28),
-              if (visible.isEmpty) Text('Нет записанных подходов', style: theme.text.s14.w400.secondary),
-              ...children,
-            ],
-          ),
-        ),
+        if (images.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          UiKitImageStrip(images: images, height: 56),
+        ],
+        const SizedBox(height: 24),
+        if (visible.isEmpty) Text('Нет записанных подходов', style: theme.text.s14.w400.secondary),
+        ...children,
       ],
     );
   }

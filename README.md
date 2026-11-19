@@ -58,6 +58,8 @@ environment in `ApiEndpoints`. Staging has no API or Logto values configured yet
 For a physical device, configure reachable API and HTTPS Logto URLs in
 `ApiEndpoints.development`. Keep the redirect URI equal to the URI configured
 for the Logto application.
+Register the same URI as a post-sign-out redirect URI in the Logto application
+for each environment; Android and web use it to finish the Logto sign-out flow.
 
 A new Flutter project.
 

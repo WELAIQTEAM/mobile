@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:fitai/core/utils/mvp_extensions.dart';
+import 'package:fitai/features/home/home/home_collapsing_header.dart';
 import 'package:fitai/features/home/home/home_initial_params.dart';
 import 'package:fitai/features/home/home/home_presentation_view_state.dart';
 import 'package:fitai/features/home/home/home_view_model.dart';
@@ -9,6 +11,7 @@ import 'package:fitai/features/workouts/presentation/workout_muscle_images.dart'
 import 'package:fitai/uikit/components/calendar/calendar_day_item.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_summary_card.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_summary_card_shimmer.dart';
+import 'package:fitai/uikit/components/scaffold/ui_kit_scaffold.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 
@@ -62,87 +65,134 @@ class _HomePageState extends State<HomePage>
   @override
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
-    return Scaffold(
+    return UiKitScaffold(
       backgroundColor: theme.background,
-      body: SafeArea(
-        bottom: false,
-        child: stateObserver(
-          builder: (context, state) => RefreshIndicator(
-            onRefresh: viewModel.load,
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: EdgeInsets.only(top: 24, bottom: MediaQuery.paddingOf(context).bottom + 24),
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: _sectionTitle('Календарь'),
-                ),
-                const SizedBox(height: 8),
-                SizedBox(
-                  height: 62,
-                  child: ListView.builder(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    itemBuilder: (context, index) {
-                      final start = state.calendarStart;
-                      final date = DateTime(start.year, start.month, start.day + index);
-                      return Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: CalendarDayItem(
-                          weekday: _weekday(date),
-                          day: '${date.day}',
-                          isSelected: date == state.selectedDate,
-                          isToday: DateUtils.isSameDay(date, DateTime.now()),
-                          onTap: () => viewModel.selectDate(date),
-                        ),
-                      );
-                    },
+      bodyBuilder: (context, insets) {
+        final header = HomeCollapsingHeader(topInset: insets.top);
+        return stateObserver(
+          builder: (context, state) {
+            final recommended = state.workouts
+                .where((workout) => DateUtils.isSameDay(workout.scheduledDate, state.selectedDate))
+                .toList(growable: false);
+            final others = state.workouts
+                .where((workout) => !DateUtils.isSameDay(workout.scheduledDate, state.selectedDate))
+                .toList(growable: false);
+            return RefreshIndicator(
+              onRefresh: viewModel.load,
+              child: CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: [
+                  SliverPersistentHeader(
+                    pinned: true,
+                    delegate: header,
                   ),
-                ),
-                const SizedBox(height: 24),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: _sectionTitle('Тренировки'),
-                ),
-                const SizedBox(height: 12),
-                if (state.isLoading)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: const Column(
-                      children: [
-                        UiKitSummaryCardShimmer(),
-                        SizedBox(height: 12),
-                        UiKitSummaryCardShimmer(),
-                      ],
-                    ),
-                  )
-                else if (state.canRetryLoad)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                  SliverToBoxAdapter(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Не удалось загрузить тренировки', style: theme.text.s14.w400.secondary),
-                        TextButton(onPressed: viewModel.load, child: const Text('Повторить')),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Text(
+                            'Программа с упражнениями и планом тренировок. Занимайтесь каждую неделю, чтобы двигаться к своей цели.',
+                            style: theme.text.s14.w400.secondary,
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: _sectionTitle('Календарь'),
+                        ),
+                        const SizedBox(height: 8),
+                        SizedBox(
+                          height: 62,
+                          child: ListView.builder(
+                            scrollDirection: Axis.horizontal,
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            itemBuilder: (context, index) {
+                              final start = state.calendarStart;
+                              final date = DateTime(start.year, start.month, start.day + index);
+                              return Padding(
+                                padding: const EdgeInsets.only(right: 8),
+                                child: CalendarDayItem(
+                                  weekday: _weekday(date),
+                                  day: '${date.day}',
+                                  isSelected: date == state.selectedDate,
+                                  isToday: DateUtils.isSameDay(date, DateTime.now()),
+                                  onTap: () => viewModel.selectDate(date),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: _sectionTitle('Выберите тренировку'),
+                        ),
+                        const SizedBox(height: 12),
                       ],
                     ),
-                  )
-                else if (state.selectedWorkouts.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Text('На этот день тренировок нет', style: theme.text.s14.w400.secondary),
-                  )
-                else
-                  for (final workout in state.selectedWorkouts)
-                    Padding(
-                      padding: const EdgeInsets.only(left: 16, right: 16, bottom: 12),
-                      child: _workoutCard(workout, state.selectedDate),
+                  ),
+                  if (state.isLoading)
+                    const SliverPadding(
+                      padding: EdgeInsets.symmetric(horizontal: 16),
+                      sliver: SliverToBoxAdapter(
+                        child: Column(
+                          children: [UiKitSummaryCardShimmer(), SizedBox(height: 12), UiKitSummaryCardShimmer()],
+                        ),
+                      ),
+                    )
+                  else if (state.canRetryLoad)
+                    SliverPadding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      sliver: SliverToBoxAdapter(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Не удалось загрузить тренировки', style: theme.text.s14.w400.secondary),
+                            TextButton(onPressed: viewModel.load, child: const Text('Повторить')),
+                          ],
+                        ),
+                      ),
+                    )
+                  else if (state.workouts.isEmpty)
+                    SliverPadding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      sliver: SliverToBoxAdapter(
+                        child: Text('Нет доступных тренировок', style: theme.text.s14.w400.secondary),
+                      ),
+                    )
+                  else ...[
+                    if (recommended.isNotEmpty) ...[
+                      _workoutSectionLabel('РЕКОМЕНДУЕМ'),
+                      _workoutList(recommended),
+                      if (others.isNotEmpty) const SliverToBoxAdapter(child: SizedBox(height: 12)),
+                    ],
+                    if (others.isNotEmpty) ...[
+                      _workoutSectionLabel('ВСЕ ТРЕНИРОВКИ'),
+                      _workoutList(others),
+                    ],
+                  ],
+                  SliverToBoxAdapter(child: SizedBox(height: insets.bottom + 24)),
+                  SliverLayoutBuilder(
+                    builder: (context, constraints) => SliverToBoxAdapter(
+                      child: SizedBox(
+                        height: math.max(
+                          0,
+                          constraints.viewportMainAxisExtent +
+                              header.maxExtent -
+                              header.minExtent -
+                              constraints.precedingScrollExtent,
+                        ),
+                      ),
                     ),
-              ],
-            ),
-          ),
-        ),
-      ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
     );
   }
 
@@ -151,12 +201,29 @@ class _HomePageState extends State<HomePage>
     style: UiKitTheme.of(context).text.s20.w700.primary,
   );
 
-  Widget _workoutCard(WorkoutSummary workout, DateTime date) {
+  Widget _workoutSectionLabel(String label) => SliverPadding(
+    padding: const EdgeInsets.only(left: 16, right: 16, bottom: 8),
+    sliver: SliverToBoxAdapter(child: Text(label, style: UiKitTheme.of(context).text.s10.w400.secondary)),
+  );
+
+  Widget _workoutList(List<WorkoutSummary> workouts) => SliverPadding(
+    padding: const EdgeInsets.symmetric(horizontal: 16),
+    sliver: SliverList.builder(
+      itemCount: workouts.length,
+      itemBuilder: (context, index) => Padding(
+        key: ValueKey(workouts[index].id),
+        padding: const EdgeInsets.only(bottom: 12),
+        child: _workoutCard(workouts[index]),
+      ),
+    ),
+  );
+
+  Widget _workoutCard(WorkoutSummary workout) {
     final exercises = workout.exercises;
     final remaining = exercises.length - 4;
     return UiKitSummaryCard(
       title: workout.title,
-      subtitle: _weekday(date),
+      subtitle: workout.scheduledDate == null ? 'Без даты' : _weekday(workout.scheduledDate!),
       chips: ['${exercises.length} ${_exerciseLabel(exercises.length)}'],
       images: workoutMuscleImages(workout),
       items: exercises.take(4).map((exercise) => exercise.name).toList(growable: false),
@@ -185,4 +252,3 @@ class _HomePageState extends State<HomePage>
 
   String _weekday(DateTime date) => const ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'][date.weekday - 1];
 }
-

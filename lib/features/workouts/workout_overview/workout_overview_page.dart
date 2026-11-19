@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:fitai/gen/assets.gen.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:fitai/core/presentation/fit_theme.dart';
@@ -23,6 +25,7 @@ import 'package:fitai/uikit/components/exercise/ui_kit_exercise_item.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_image_strip.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_superset.dart';
 import 'package:fitai/uikit/components/progress/ui_kit_segmented_progress.dart';
+import 'package:fitai/uikit/components/scaffold/ui_kit_scaffold.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 
@@ -38,6 +41,35 @@ class WorkoutOverviewPage extends StatefulWidget with HasInitialParams {
 
 class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
     with ViewModelStateMixinAuto<WorkoutOverviewViewState, WorkoutOverviewViewModel, WorkoutOverviewPage> {
+  late final ScrollController _scrollController;
+  final _progressKey = GlobalKey();
+  bool _showToolbarBlur = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController = ScrollController(
+      onAttach: (_) => WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _updateToolbarBlur();
+      }),
+    )..addListener(_updateToolbarBlur);
+  }
+
+  void _updateToolbarBlur() {
+    final progressBox = _progressKey.currentContext?.findRenderObject();
+    final progressHeight = progressBox is RenderBox && progressBox.hasSize ? progressBox.size.height : 28.0;
+    final blurOffset = math.max(0.0, _OverviewHeader.extraHeight - progressHeight);
+    final showBlur = _scrollController.hasClients && _scrollController.offset >= blurOffset;
+    if (showBlur != _showToolbarBlur) setState(() => _showToolbarBlur = showBlur);
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_updateToolbarBlur);
+    _scrollController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) => stateListener(
     listenWhen: (previous, current) => previous.selectedExercise == null && current.selectedExercise != null,
@@ -47,19 +79,38 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
         final workout = state.workout;
         final theme = UiKitTheme.of(context);
         final muscleImages = workout == null ? <ImageProvider>[] : workoutMuscleImages(workout);
-        return Scaffold(
+        final exerciseGroups = _groupExercises(state.exercises);
+        return UiKitScaffold(
           backgroundColor: theme.background,
-          extendBodyBehindAppBar: true,
-          appBar: UiKitAppBar(onBack: viewModel.navigateBack),
+          appBar: UiKitAppBar(
+            onBack: viewModel.navigateBack,
+            blur: _showToolbarBlur && workout != null && !state.isLoading,
+            toolbarHeight: 46,
+            bottom: PreferredSize(
+              preferredSize: Size.fromHeight(MediaQuery.textScalerOf(context).scale(28) * 36 / 28),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Text(
+                    workout?.title ?? 'Тренировка',
+                    style: theme.text.s28.w700.primary,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+            ),
+          ),
           bottomNavigationBar: state.isLoading
               ? const SafeArea(
-                  minimum: EdgeInsets.fromLTRB(16, 12, 16, 16),
+                  minimum: EdgeInsets.only(left: 16, top: 12, right: 16, bottom: 16),
                   child: UiKitShimmer(child: UiKitShimmerBlock(height: 48, radius: 20)),
                 )
               : workout == null
               ? null
               : SafeArea(
-                  minimum: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                  minimum: const EdgeInsets.only(left: 16, top: 12, right: 16, bottom: 16),
                   child: UiKitButton(
                     label: state.isStarting
                         ? 'Начинаем…'
@@ -78,12 +129,12 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
                     trailing: const Icon(Icons.play_arrow),
                   ),
                 ),
-          body: SafeArea(
-            top: false,
-            child: state.isLoading
-                ? const _OverviewLoading()
-                : workout == null
-                ? Center(
+          bodyBuilder: (context, insets) => state.isLoading
+              ? _OverviewLoading(topInset: insets.top)
+              : workout == null
+              ? Padding(
+                  padding: insets,
+                  child: Center(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -91,21 +142,28 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
                         TextButton(onPressed: viewModel.load, child: const Text('Повторить')),
                       ],
                     ),
-                  )
-                : RefreshIndicator(
-                    onRefresh: viewModel.load,
-                    child: ListView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      padding: EdgeInsets.zero,
-                      children: [
-                        _OverviewHeader(workout: workout, exerciseCount: state.exercises.length),
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                  ),
+                )
+              : RefreshIndicator(
+                  onRefresh: viewModel.load,
+                  child: CustomScrollView(
+                    controller: _scrollController,
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    slivers: [
+                      SliverPersistentHeader(
+                        delegate: _OverviewHeader(
+                          topInset: insets.top,
+                          workout: workout,
+                          exerciseCount: state.exercises.length,
+                          progressKey: _progressKey,
+                        ),
+                      ),
+                      SliverPadding(
+                        padding: const EdgeInsets.only(left: 16, top: _OverviewHeader.contentSpacing, right: 16),
+                        sliver: SliverToBoxAdapter(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _OverviewProgress(workout: workout),
-                              const SizedBox(height: 36),
                               Text('Упражнения', style: theme.text.s20.w700.primary),
                               if (workout.notes?.isNotEmpty == true) ...[
                                 const SizedBox(height: 4),
@@ -114,39 +172,80 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
                             ],
                           ),
                         ),
-                        if (muscleImages.isNotEmpty) ...[
-                          SizedBox(height: workout.notes?.isNotEmpty == true ? 8 : 24),
-                          UiKitImageStrip(
-                            images: muscleImages,
-                            height: 56,
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                          ),
-                        ],
-                        Padding(
-                          padding: const EdgeInsets.only(left: 16, top: 32, right: 16, bottom: 24),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              if (state.exercises.isEmpty)
-                                Text('В плане пока нет упражнений', style: theme.text.s14.w400.secondary)
-                              else
-                                _OverviewExerciseList(
-                                  exercises: state.exercises,
-                                  onTap: viewModel.showExercise,
-                                  onSwap: workout.status == 'finished' || state.isStarting
-                                      ? null
-                                      : viewModel.swapSupersetExercises,
-                                  onActions: state.isStarting
-                                      ? null
-                                      : viewModel.showExerciseActions,
-                                ),
-                            ],
+                      ),
+                      if (muscleImages.isNotEmpty)
+                        SliverPadding(
+                          padding: EdgeInsets.only(top: workout.notes?.isNotEmpty == true ? 8 : 24),
+                          sliver: SliverToBoxAdapter(
+                            child: UiKitImageStrip(
+                              images: muscleImages,
+                              height: 56,
+                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                            ),
                           ),
                         ),
-                      ],
-                    ),
+                      SliverPadding(
+                        padding: const EdgeInsets.only(left: 16, top: 32, right: 16, bottom: 24),
+                        sliver: exerciseGroups.isEmpty
+                            ? SliverToBoxAdapter(
+                                child: Text('В плане пока нет упражнений', style: theme.text.s14.w400.secondary),
+                              )
+                            : SliverList.builder(
+                                itemCount: exerciseGroups.length,
+                                itemBuilder: (context, index) {
+                                  final group = exerciseGroups[index];
+                                  final item = group.exercises.first;
+                                  return Padding(
+                                    key: ValueKey(
+                                      group.number == null
+                                          ? 'exercise:${item.planned.id}'
+                                          : 'superset:${item.planned.supersetId}',
+                                    ),
+                                    padding: const EdgeInsets.only(bottom: 12),
+                                    child: group.number == null
+                                        ? UiKitExerciseItem(
+                                            title: item.exercise.name,
+                                            subtitle: _setSummary(item.planned),
+                                            image: _exerciseImage(item),
+                                            onTap: () => viewModel.showExercise(item),
+                                            trailing: state.isStarting
+                                                ? null
+                                                : _ExerciseActionsButton(
+                                                    onPressed: () => viewModel.showExerciseActions(item),
+                                                  ),
+                                          )
+                                        : _OverviewSuperset(
+                                            exercises: group.exercises,
+                                            number: group.number!,
+                                            onTap: viewModel.showExercise,
+                                            onSwap: workout.status == 'finished' || state.isStarting
+                                                ? null
+                                                : (itemIndex) => viewModel.swapSupersetExercises(
+                                                    item.planned.supersetId!,
+                                                    itemIndex,
+                                                  ),
+                                            onActions: state.isStarting ? null : viewModel.showExerciseActions,
+                                          ),
+                                  );
+                                },
+                              ),
+                      ),
+                      SliverLayoutBuilder(
+                        builder: (context, constraints) => SliverToBoxAdapter(
+                          child: SizedBox(
+                            height: math.max(
+                              0.0,
+                              constraints.viewportMainAxisExtent +
+                                  _OverviewHeader.extraHeight +
+                                  _OverviewHeader.contentSpacing -
+                                  constraints.precedingScrollExtent,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-          ),
+                ),
         );
       },
     ),
@@ -170,7 +269,7 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
               if (item == null) return const SizedBox.shrink();
               final theme = UiKitTheme.of(context);
               return ListView(
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+                padding: const EdgeInsets.only(left: 20, top: 4, right: 20, bottom: 24),
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(18),
@@ -253,13 +352,15 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
 }
 
 class _OverviewLoading extends StatelessWidget {
-  const _OverviewLoading();
+  const _OverviewLoading({required this.topInset});
+
+  final double topInset;
 
   @override
   Widget build(BuildContext context) => UiKitShimmer(
     child: ListView(
       physics: const NeverScrollableScrollPhysics(),
-      padding: EdgeInsets.only(left: 16, top: MediaQuery.viewPaddingOf(context).top + 60, right: 16, bottom: 24),
+      padding: EdgeInsets.only(left: 16, top: topInset + 16, right: 16, bottom: 24),
       children: [
         const UiKitShimmerBlock(width: double.infinity, height: 36),
         const SizedBox(height: 8),
@@ -301,37 +402,63 @@ class _OverviewLoading extends StatelessWidget {
   );
 }
 
-class _OverviewHeader extends StatelessWidget {
-  const _OverviewHeader({required this.workout, required this.exerciseCount});
+class _OverviewHeader extends SliverPersistentHeaderDelegate {
+  _OverviewHeader({
+    required this.topInset,
+    required this.workout,
+    required this.exerciseCount,
+    required this.progressKey,
+  });
+
+  static const double extraHeight = 184;
+  static const double contentSpacing = 28;
+
+  final double topInset;
   final Workout workout;
   final int exerciseCount;
+  final GlobalKey progressKey;
 
   @override
-  Widget build(BuildContext context) {
+  double get minExtent => 0;
+
+  @override
+  double get maxExtent => topInset + extraHeight;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
     final theme = UiKitTheme.of(context);
-    return SizedBox(
-      height: MediaQuery.viewPaddingOf(context).top + 214,
+    final imageOpacity = 1 - (shrinkOffset / extraHeight).clamp(0.0, 1.0);
+    return ClipRect(
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Positioned(
-            top: MediaQuery.viewPaddingOf(context).top + 17,
-            left: 0,
-            right: 0,
-            height: 197,
-            child: Image.asset('assets/workout/overview_header.png', fit: BoxFit.cover),
-          ),
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: 16,
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Colors.transparent, theme.background],
+          Positioned.fill(
+            child: Opacity(
+              opacity: imageOpacity,
+              child: LayoutBuilder(
+                builder: (context, constraints) => Stack(
+                  clipBehavior: Clip.hardEdge,
+                  children: [
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      height: constraints.maxWidth * 406 / 393,
+                      child: Assets.workout.overviewFigma.image(fit: BoxFit.cover),
+                    ),
+                    Positioned.fill(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Colors.transparent, theme.background],
+                            stops: const [0.55, 1],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -339,40 +466,35 @@ class _OverviewHeader extends StatelessWidget {
           Positioned(
             left: 16,
             right: 16,
-            top: MediaQuery.viewPaddingOf(context).top + 60,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            top: topInset + 4,
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
               children: [
-                Text(
-                  workout.title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.text.s28.w700.primary,
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    UiKitChip(
-                      label: '$exerciseCount ${_exerciseLabel(exerciseCount)}',
-                      variant: UiKitChipVariant.dark,
-                    ),
-                    if (workout.workingSetCount > 0)
-                      UiKitChip(label: '${workout.workingSetCount} подходов', variant: UiKitChipVariant.dark),
-                  ],
-                ),
+                UiKitChip(label: '$exerciseCount ${_exerciseLabel(exerciseCount)}', variant: UiKitChipVariant.dark),
+                if (workout.workingSetCount > 0)
+                  UiKitChip(label: '${workout.workingSetCount} подходов', variant: UiKitChipVariant.dark),
               ],
             ),
+          ),
+          Positioned(
+            left: 16,
+            right: 16,
+            bottom: 0,
+            child: _OverviewProgress(key: progressKey, workout: workout),
           ),
         ],
       ),
     );
   }
+
+  @override
+  bool shouldRebuild(covariant _OverviewHeader oldDelegate) =>
+      topInset != oldDelegate.topInset || workout != oldDelegate.workout || exerciseCount != oldDelegate.exerciseCount;
 }
 
 class _OverviewProgress extends StatelessWidget {
-  const _OverviewProgress({required this.workout});
+  const _OverviewProgress({super.key, required this.workout});
   final Workout workout;
 
   @override
@@ -416,52 +538,36 @@ class _OverviewProgress extends StatelessWidget {
   }
 }
 
-class _OverviewExerciseList extends StatelessWidget {
-  const _OverviewExerciseList({required this.exercises, required this.onTap, this.onSwap, this.onActions});
-  final List<WorkoutExercise> exercises;
-  final ValueChanged<WorkoutExercise> onTap;
-  final void Function(String supersetId, int index)? onSwap;
-  final ValueChanged<WorkoutExercise>? onActions;
-
-  @override
-  Widget build(BuildContext context) {
-    final widgets = <Widget>[];
-    var index = 0;
-    var supersetNumber = 0;
-    while (index < exercises.length) {
-      final item = exercises[index];
-      final supersetId = item.planned.supersetId;
-      if (supersetId == null || supersetId.isEmpty) {
-        widgets.add(
-          UiKitExerciseItem(
-            title: item.exercise.name,
-            subtitle: _setSummary(item.planned),
-            image: _exerciseImage(item),
-            onTap: () => onTap(item),
-            trailing: onActions == null ? null : _ExerciseActionsButton(onPressed: () => onActions!(item)),
-          ),
-        );
-        index++;
-      } else {
-        final group = <WorkoutExercise>[];
-        while (index < exercises.length && exercises[index].planned.supersetId == supersetId) {
-          group.add(exercises[index++]);
-        }
-        final number = ++supersetNumber;
-        widgets.add(_OverviewSuperset(
-          key: ValueKey(supersetId), exercises: group, number: number, onTap: onTap,
-          onSwap: onSwap == null ? null : (itemIndex) => onSwap!(supersetId, itemIndex),
-          onActions: onActions,
-        ));
+List<({List<WorkoutExercise> exercises, int? number})> _groupExercises(List<WorkoutExercise> exercises) {
+  final groups = <({List<WorkoutExercise> exercises, int? number})>[];
+  var index = 0;
+  var supersetNumber = 0;
+  while (index < exercises.length) {
+    final item = exercises[index];
+    final supersetId = item.planned.supersetId;
+    if (supersetId == null || supersetId.isEmpty) {
+      groups.add((exercises: [item], number: null));
+      index++;
+    } else {
+      final group = <WorkoutExercise>[];
+      while (index < exercises.length && exercises[index].planned.supersetId == supersetId) {
+        group.add(exercises[index++]);
       }
-      widgets.add(const SizedBox(height: 12));
+      groups.add((exercises: group, number: ++supersetNumber));
     }
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: widgets);
   }
+  return groups;
 }
 
 class _OverviewSuperset extends StatelessWidget {
-  const _OverviewSuperset({super.key, required this.exercises, required this.number, required this.onTap, this.onSwap, this.onActions});
+  const _OverviewSuperset({
+    super.key,
+    required this.exercises,
+    required this.number,
+    required this.onTap,
+    this.onSwap,
+    this.onActions,
+  });
 
   final List<WorkoutExercise> exercises;
   final int number;

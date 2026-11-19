@@ -5,7 +5,7 @@ import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
 
-enum UiKitChipVariant { card, dark }
+enum UiKitChipVariant { card, dark, success }
 
 class UiKitChip extends StatelessWidget {
   const UiKitChip({
@@ -25,6 +25,7 @@ class UiKitChip extends StatelessWidget {
     final color = switch (variant) {
       UiKitChipVariant.card => theme.overlay,
       UiKitChipVariant.dark => theme.overlayStrong,
+      UiKitChipVariant.success => theme.successSurface,
     };
 
     return ClipRRect(
@@ -34,14 +35,18 @@ class UiKitChip extends StatelessWidget {
         child: ColoredBox(
           color: color,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            padding: EdgeInsets.symmetric(horizontal: variant == UiKitChipVariant.success ? 12 : 10, vertical: 6),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (icon != null) ...[icon!, const SizedBox(width: 4)],
                 Text(
                   label,
-                  style: icon == null ? theme.text.s12Muted : theme.text.s12.w400.primary,
+                  style: variant == UiKitChipVariant.success
+                      ? theme.text.s16.w400.primary.copyWith(color: theme.success)
+                      : icon == null
+                      ? theme.text.s12Muted
+                      : theme.text.s12.w400.primary,
                   textAlign: TextAlign.center,
                   maxLines: 1,
                 ),

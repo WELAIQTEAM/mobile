@@ -11,7 +11,7 @@ import 'package:fitai/features/workouts/domain/model/workout_summary.dart';
 abstract class HomeViewState {
   DateTime get calendarStart;
   DateTime get selectedDate;
-  List<WorkoutSummary> get selectedWorkouts;
+  List<WorkoutSummary> get workouts;
   bool get isLoading;
   bool get canRetryLoad;
 }
@@ -43,14 +43,7 @@ class HomePresentationViewState implements HomeViewState {
   final DateTime selectedDate;
 
   @override
-  List<WorkoutSummary> get selectedWorkouts =>
-      (loadResult.result?.getSuccess()?.workouts ?? const <WorkoutSummary>[]).where((workout) {
-        final date = workout.scheduledDate;
-        return date != null &&
-            date.year == selectedDate.year &&
-            date.month == selectedDate.month &&
-            date.day == selectedDate.day;
-      }).toList(growable: false);
+  List<WorkoutSummary> get workouts => loadResult.result?.getSuccess()?.workouts ?? const <WorkoutSummary>[];
   @override
   bool get isLoading => loadResult.isNotStarted || loadResult.isPending;
   bool get isCreating => createResult.isPending;

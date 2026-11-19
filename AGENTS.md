@@ -58,6 +58,34 @@ getIt
 
 Вызовы `go`, `push` и `pop` из ViewModel/Page запрещены: добавь метод в feature navigator и используй внедрённый `AppNavigator`. Переходы должны передавать типизированные `InitialParams` через `extra`.
 
+## Edge-to-edge, scaffold и app bar
+
+- При создании или переработке экрана используй `UiKitScaffold` из `lib/uikit/components/scaffold/ui_kit_scaffold.dart`. Он размещает body за app bar и передаёт в `bodyBuilder` отступы `insets`; применяй их к тем элементам, которые должны оставаться видимыми, а не обязательно ко всему body. Например, добавь `insets.top` и `insets.bottom` в padding прокручиваемого списка, чтобы контент проходил под панелями, но первый и последний элементы можно было прочитать.
+- `insets.top` включает верхний системный отступ и полную `preferredSize.height` app bar, включая его `bottom`. `insets.left` и `insets.right` учитывают боковые системные области. `insets.bottom` содержит нижний отступ, полученный от родительской области, в том числе от общей оболочки с нижней навигацией. Не добавляй эти же отступы повторно через `SafeArea` или `MediaQuery`.
+- Если экран передаёт собственный `bottomNavigationBar` в `UiKitScaffold`, scaffold располагает body над этой панелью и передаёт `insets.bottom == 0`. Сама панель отвечает за защиту от системной области, например через `SafeArea`. Если контент намеренно должен рисоваться под локальной нижней панелью, сначала расширь общий scaffold под этот сценарий.
+- Для тулбара используй `UiKitAppBar` из `lib/uikit/components/app_bar/ui_kit_app_bar.dart`. `blur: true` включает общую полупрозрачную поверхность `UiKitBlurredSurface`, которая используется и нижним меню; `blur: false` оставляет тулбар без блюра. При прозрачном тулбаре сохраняй `backgroundColor` прозрачным. Для экранов с изображением или видео за тулбаром выбирай вариант по дизайну.
+- Для составного тулбара передавай дополнительную часть через `bottom: PreferredSize(...)` с корректной высотой, учитывающей масштаб текста. При необходимости задай `toolbarHeight`; полная высота автоматически попадёт в `insets.top`. Для экрана без кнопки назад передай `showBack: false` и `onBack: null`; остальные действия навигации направляй через ViewModel.
+- Не создавай отдельные настройки блюра и подложки для тулбара и нижнего меню. Общий вид меняй в `lib/uikit/components/blur/ui_kit_blurred_surface.dart`.
+
+```dart
+UiKitScaffold(
+  appBar: UiKitAppBar(
+    onBack: viewModel.navigateBack,
+    blur: true,
+    title: const Text('Заголовок'),
+  ),
+  bodyBuilder: (context, insets) => ListView(
+    padding: EdgeInsets.only(
+      left: insets.left + 16,
+      top: insets.top + 16,
+      right: insets.right + 16,
+      bottom: insets.bottom + 16,
+    ),
+    children: const [/* Содержимое экрана. */],
+  ),
+)
+```
+
 ## Границы и зависимости
 
 - Для каждого use case, который может завершиться ошибкой, создавай отдельный тип Failure в собственном файле; не переиспользуй общий Failure фичи. Соглашение и место файла описаны в `README.md`.
@@ -68,6 +96,7 @@ getIt
 - Сохраняй существующие соглашения импорта и форматирования в соседних файлах.
 - Для локальных ресурсов используй сгенерированные ссылки FlutterGen из `lib/gen/assets.gen.dart` (например, `Assets.uikit.iconRest.path`), а не строковые пути в Dart-коде. Новые ресурсы объявляй в `pubspec.yaml`; сгенерированные файлы вручную не редактируй.
 - Для отступов не используй `EdgeInsets.fromLTRB`: используй `EdgeInsets.only` с именованными сторонами или `EdgeInsets.symmetric` для одинаковых отступов по оси.
+- Для нажатий на элементы внутри панелей обеспечивай видимый splash-эффект по всей ширине элемента и обрезай его по внешним границам и скруглениям панели. Размещай `InkWell` над подходящим `Material`/`Ink`, чтобы фон панели не перекрывал эффект; внутренние отступы контента не должны ограничивать область нажатия.
 
 Для backend-конфигурации используй `ApiEndpoints` из `lib/core/data/api_endpoints.dart`. Выбор стенда передаётся через `APP_ENV` (`development`, `staging`, `production`); API URL задаётся compile-time defines `API_ENDPOINT_DEVELOPMENT`, `API_ENDPOINT_STAGING` и `API_ENDPOINT_PRODUCTION`. Не хардкодь URL в репозиториях или экранах. Регистрируй один экземпляр `ApiEndpoints` в app DI и внедряй его в HTTP-клиент/репозиторий. Не создавай второй источник конфигурации.
 

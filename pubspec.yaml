@@ -117,8 +117,11 @@ flutter:
         - asset: assets/fonts/Manrope-Bold.ttf
           weight: 700
   assets:
+    - assets/home/coach.png
+    - assets/profile/
     - assets/workout/bench_press.jpg
     - assets/workout/overview_header.png
+    - assets/workout/overview_figma.png
     - assets/uikit/chevron_right.svg
     - assets/uikit/drag_handle.svg
     - assets/uikit/icon_check.svg
@@ -138,6 +141,8 @@ flutter:
     - assets/uikit/swap_vertical.svg
     - assets/uikit/navigation/workouts.png
     - assets/uikit/navigation/fitness_icons.png
+    - assets/uikit/navigation/journal_selected.png
+    - assets/uikit/navigation/profile_selected.png
 
 
   uses-material-design: true

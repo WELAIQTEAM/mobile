@@ -5,6 +5,7 @@ import 'package:fitai/core/data/api_endpoints.dart';
 import 'package:fitai/core/data/repository_result.dart';
 import 'package:fitai/core/utils/either_extensions.dart';
 import 'package:fitai/features/auth/domain/model/auth_failure.dart';
+import 'package:fitai/features/auth/domain/model/failures/sign_out_failure.dart';
 import 'package:fitai/features/auth/domain/repositories/auth_repository.dart';
 
 /// Logto owns its refresh token in secure SDK storage.
@@ -60,6 +61,14 @@ class LogtoAuthService implements AuthRepository {
       return unit;
     }, (error) => AuthFailure(AuthFailureType.signIn, error));
   }
+
+  @override
+  Future<Either<SignOutFailure, Unit>> signOut() => captureRepository<SignOutFailure, Unit>(() async {
+    if (await _configuredClient.isAuthenticated) {
+      await _configuredClient.signOut(_endpoints.logtoRedirectUri);
+    }
+    return unit;
+  }, SignOutFailure.new);
 
   @override
   Future<Either<AuthFailure, String?>> getAccessToken() async {

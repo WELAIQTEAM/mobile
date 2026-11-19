@@ -8,6 +8,7 @@ import 'package:fitai/features/auth/data/logto_auth_service.dart';
 import 'package:fitai/features/auth/domain/repositories/auth_repository.dart';
 import 'package:fitai/features/auth/domain/use_cases/resolve_auth_destination_use_case.dart';
 import 'package:fitai/features/auth/domain/use_cases/sign_in_use_case.dart';
+import 'package:fitai/features/auth/domain/use_cases/sign_out_use_case.dart';
 import 'package:fitai/features/auth/auth_entry/auth_entry_initial_params.dart';
 import 'package:fitai/features/auth/auth_entry/auth_entry_navigator.dart';
 import 'package:fitai/features/auth/auth_entry/auth_entry_presentation_view_state.dart';
@@ -30,6 +31,7 @@ void configureDependencies() {
       () => GetAccessTokenUseCase(getIt()),
     );
   }
+  getIt.registerFactory<SignOutUseCase>(() => SignOutUseCase(getIt()));
   if (getIt.isRegistered<AuthRepository>()) return;
   getIt
     ..registerLazySingleton<AuthRepository>(() => LogtoAuthService(getIt()))

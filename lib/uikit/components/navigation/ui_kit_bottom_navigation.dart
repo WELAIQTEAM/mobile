@@ -1,5 +1,5 @@
-import 'dart:ui';
-
+import 'package:fitai/gen/assets.gen.dart';
+import 'package:fitai/uikit/components/blur/ui_kit_blurred_surface.dart';
 import 'package:fitai/uikit/theme/ui_kit_colors.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
@@ -30,29 +30,26 @@ class UiKitBottomNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 30, sigmaY: 30),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: theme.navigationSurface,
-            border: Border(top: BorderSide(color: theme.navigationSeparator, width: 0.5)),
-          ),
-          child: SafeArea(
-            top: false,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (var index = 0; index < destinations.length; index++)
-                  Expanded(
-                    child: _NavigationItem(
-                      destination: destinations[index],
-                      selected: index == selectedIndex,
-                      onTap: destinations[index].enabled ? () => onSelected(index) : null,
-                    ),
+    return UiKitBlurredSurface(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: theme.navigationSurface,
+          border: Border(top: BorderSide(color: theme.navigationSeparator, width: 0.5)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var index = 0; index < destinations.length; index++)
+                Expanded(
+                  child: _NavigationItem(
+                    destination: destinations[index],
+                    selected: index == selectedIndex,
+                    onTap: destinations[index].enabled ? () => onSelected(index) : null,
                   ),
-              ],
-            ),
+                ),
+            ],
           ),
         ),
       ),
@@ -84,7 +81,7 @@ class _NavigationItem extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _NavigationIcon(icon: destination.icon),
+                _NavigationIcon(icon: destination.icon, selected: selected),
                 const SizedBox(height: 2),
                 ExcludeSemantics(
                   child: Text(
@@ -105,25 +102,32 @@ class _NavigationItem extends StatelessWidget {
 }
 
 class _NavigationIcon extends StatelessWidget {
-  const _NavigationIcon({required this.icon});
+  const _NavigationIcon({required this.icon, required this.selected});
   final UiKitNavigationIcon icon;
+  final bool selected;
 
   @override
   Widget build(BuildContext context) {
-    if (icon == UiKitNavigationIcon.workouts) {
-      return Image.asset(
-        'assets/uikit/navigation/workouts.png',
+    if (icon == UiKitNavigationIcon.workouts && selected) {
+      return Assets.uikit.navigation.workouts.image(
         width: 24,
         height: 24,
         fit: BoxFit.cover,
         excludeFromSemantics: true,
       );
     }
-    final (width, height, left, top) = switch (icon) {
-      UiKitNavigationIcon.journal => (3.969, 2.6667, -2.2868, -0.2474),
-      UiKitNavigationIcon.progress => (3.8496, 2.5664, -0.6692, -1.4035),
-      UiKitNavigationIcon.profile => (3.9385, 2.6256, -2.2333, -1.4205),
-      UiKitNavigationIcon.workouts => (1.0, 1.0, 0.0, 0.0),
+    final image = switch ((icon, selected)) {
+      (UiKitNavigationIcon.journal, true) => Assets.uikit.navigation.journalSelected,
+      (UiKitNavigationIcon.profile, true) => Assets.uikit.navigation.profileSelected,
+      _ => Assets.uikit.navigation.fitnessIcons,
+    };
+    final (width, height, left, top) = switch ((icon, selected)) {
+      (UiKitNavigationIcon.journal, true) => (1.5238, 1.3926, -0.2578, -0.1951),
+      (UiKitNavigationIcon.profile, true) => (2.2069, 1.4713, -0.5934, -0.1652),
+      (UiKitNavigationIcon.journal, _) => (3.969, 2.6667, -2.2868, -0.2474),
+      (UiKitNavigationIcon.progress, _) => (3.8496, 2.5664, -0.6692, -1.4035),
+      (UiKitNavigationIcon.profile, _) => (3.9385, 2.6256, -2.2333, -1.4205),
+      (UiKitNavigationIcon.workouts, _) => (3.0236, 2.0157, -0.4429, -0.1063),
     };
     return ClipRect(
       child: SizedBox.square(
@@ -135,8 +139,7 @@ class _NavigationIcon extends StatelessWidget {
               top: top * 24,
               width: width * 24,
               height: height * 24,
-              child: Image.asset(
-                'assets/uikit/navigation/fitness_icons.png',
+              child: image.image(
                 fit: BoxFit.fill,
                 excludeFromSemantics: true,
               ),
@@ -149,10 +152,18 @@ class _NavigationIcon extends StatelessWidget {
 }
 
 @Preview(name: 'Bottom navigation')
-Widget uiKitBottomNavigationPreview() => ColoredBox(
+Widget uiKitBottomNavigationPreview() => _navigationPreview(0);
+
+@Preview(name: 'Bottom navigation - journal')
+Widget uiKitBottomNavigationJournalPreview() => _navigationPreview(1);
+
+@Preview(name: 'Bottom navigation - profile')
+Widget uiKitBottomNavigationProfilePreview() => _navigationPreview(3);
+
+Widget _navigationPreview(int selectedIndex) => ColoredBox(
   color: UiKitColors.charcoal900,
   child: UiKitBottomNavigation(
-    selectedIndex: 0,
+    selectedIndex: selectedIndex,
     onSelected: (_) {},
     destinations: const [
       UiKitNavigationDestination(

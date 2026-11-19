@@ -1,4 +1,5 @@
 import 'package:fitai/gen/assets.gen.dart';
+import 'package:fitai/uikit/components/blur/ui_kit_blurred_surface.dart';
 import 'package:fitai/uikit/components/button/ui_kit_icon_button.dart';
 import 'package:flutter/material.dart';
 
@@ -7,46 +8,61 @@ class UiKitAppBar extends StatelessWidget implements PreferredSizeWidget {
   const UiKitAppBar({
     super.key,
     required this.onBack,
+    this.showBack = true,
     this.backLabel = 'Назад',
     this.title,
     this.actions = const [],
+    this.bottom,
+    this.toolbarHeight = kToolbarHeight,
     this.backgroundColor = Colors.transparent,
+    this.blur = false,
   });
 
   final VoidCallback? onBack;
+  final bool showBack;
   final String backLabel;
   final Widget? title;
   final List<Widget> actions;
+  final PreferredSizeWidget? bottom;
+  final double toolbarHeight;
   final Color backgroundColor;
+  final bool blur;
 
   @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+  Size get preferredSize => Size.fromHeight(toolbarHeight + (bottom?.preferredSize.height ?? 0));
 
   @override
-  Widget build(BuildContext context) => AppBar(
-    backgroundColor: backgroundColor,
-    surfaceTintColor: Colors.transparent,
-    elevation: 0,
-    scrolledUnderElevation: 0,
-    automaticallyImplyLeading: false,
-    title: title,
-    leading: Padding(
-      padding: const EdgeInsets.only(left: 0),
-      child: Center(
-        child: UiKitIconButton(
-          iconAsset: Assets.uikit.chevronRight.path,
-          label: backLabel,
-          onPressed: onBack,
-          variant: UiKitIconButtonVariant.circle,
-          iconOffset: const Offset(-1, 0),
-        ),
-      ),
-    ),
-    actions: actions.isEmpty
-        ? null
-        : [
-            ...actions,
-            const SizedBox(width: 16),
-          ],
-  );
+  Widget build(BuildContext context) {
+    final appBar = AppBar(
+      backgroundColor: backgroundColor,
+      toolbarHeight: toolbarHeight,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      automaticallyImplyLeading: false,
+      titleSpacing: showBack ? null : 16,
+      title: title,
+      bottom: bottom,
+      leading: showBack
+          ? Center(
+              child: UiKitIconButton(
+                iconAsset: Assets.uikit.chevronRight.path,
+                label: backLabel,
+                onPressed: onBack,
+                variant: UiKitIconButtonVariant.circle,
+                iconOffset: const Offset(-1, 0),
+              ),
+            )
+          : null,
+      actions: actions.isEmpty
+          ? null
+          : [
+              ...actions,
+              const SizedBox(width: 16),
+            ],
+    );
+
+    if (!blur) return appBar;
+    return UiKitBlurredSurface(child: appBar);
+  }
 }

@@ -62,7 +62,7 @@ class UiKitThemeData {
   final Color sheetBarrier;
   final Color success;
   final Color successSurface;
-  late final TextStyle successValueText = text.s12.w400.primary.copyWith(color: success);
+  late final TextStyle successValueText = text.s16.w400.primary.copyWith(color: success, height: 1);
   final Color destructive;
   late final TextStyle destructiveActionText = text.s16.w400.primary.copyWith(color: destructive);
   final Color overlay;

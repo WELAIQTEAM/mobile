@@ -14,11 +14,9 @@ class LoadHomeUseCase {
   Future<Either<HomeFailure, HomeContent>> execute() async {
     const pageSize = 100;
     final workouts = <WorkoutSummary>[];
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
     while (true) {
       final result = await _workouts.list(
-        scheduledFrom: today,
+        status: const ['scheduled', 'in_progress'],
         limit: pageSize,
         offset: workouts.length,
       );

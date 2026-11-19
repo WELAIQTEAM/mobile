@@ -8,9 +8,11 @@ import 'package:fitai/features/journal/list/workout_journal_presentation_view_st
 import 'package:fitai/features/journal/list/workout_journal_statistics.dart';
 import 'package:fitai/features/journal/list/workout_journal_view_model.dart';
 import 'package:fitai/features/workouts/presentation/workout_muscle_images.dart';
+import 'package:fitai/uikit/components/app_bar/ui_kit_app_bar.dart';
 import 'package:fitai/uikit/components/chip/ui_kit_chip.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_summary_card.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_summary_card_shimmer.dart';
+import 'package:fitai/uikit/components/scaffold/ui_kit_scaffold.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -33,22 +35,19 @@ class _WorkoutJournalPageState extends State<WorkoutJournalPage>
     final otherWorkouts = state.workouts.where((workout) => workout.startedAt.toLocal().day != selected.day).toList();
     final today = DateTime.now();
     final isToday = selected.year == today.year && selected.month == today.month && selected.day == today.day;
-    return Scaffold(
+    return UiKitScaffold(
       backgroundColor: theme.background,
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        backgroundColor: theme.background,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        titleSpacing: 16,
+      appBar: UiKitAppBar(
+        onBack: null,
+        showBack: false,
+        blur: true,
         title: Text('Журнал тренировок', style: theme.text.s28.w700.primary),
       ),
-      body: SafeArea(bottom: false, child: RefreshIndicator(
+      bodyBuilder: (context, insets) => RefreshIndicator(
         onRefresh: viewModel.load,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsets.only(left: 16, right: 16, top: 8, bottom: MediaQuery.paddingOf(context).bottom + 100),
+          padding: EdgeInsets.only(left: insets.left + 16, right: insets.right + 16, top: insets.top + 8, bottom: insets.bottom + 24),
           children: [
             WorkoutJournalStatistics(
               workouts: state.workouts,
@@ -97,7 +96,7 @@ class _WorkoutJournalPageState extends State<WorkoutJournalPage>
             ],
           ],
         ),
-      )),
+      ),
     );
   });
 

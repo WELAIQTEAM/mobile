@@ -82,7 +82,9 @@ class UiKitSetRow extends StatelessWidget {
       opacity: text == null ? 0.2 : 1,
       child: DecoratedBox(
         decoration: BoxDecoration(color: theme.successSurface, borderRadius: BorderRadius.circular(8)),
-        child: Center(child: Text(text ?? '—', style: theme.successValueText)),
+        child: Center(
+          child: Text(text ?? '—', style: theme.successValueText, maxLines: 1, overflow: TextOverflow.ellipsis),
+        ),
       ),
     );
     Widget skippedValue(String? text) => DecoratedBox(
@@ -92,7 +94,12 @@ class UiKitSetRow extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
       ),
       child: Center(
-        child: Text(text ?? '—', style: theme.text.s12Muted, maxLines: 1, overflow: TextOverflow.ellipsis),
+        child: Text(
+          text ?? '—',
+          style: theme.text.s16.w400.primary.copyWith(color: theme.textMuted, height: 1),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
       ),
     );
     return Semantics(
@@ -374,7 +381,7 @@ class _SetNumberField extends StatelessWidget {
             maxLines: null,
             textAlign: TextAlign.center,
             textAlignVertical: TextAlignVertical.center,
-            style: enabled ? theme.text.s12.w400.primary : theme.text.s12.w400.secondary,
+            style: (enabled ? theme.text.s16.w400.primary : theme.text.s16.w400.secondary).copyWith(height: 1),
             scrollPadding: const EdgeInsets.only(bottom: 100),
             decoration: InputDecoration(
               isCollapsed: true,
