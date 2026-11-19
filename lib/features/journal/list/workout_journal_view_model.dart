@@ -1,17 +1,16 @@
 import 'package:fitai/core/presentation/app_cubit.dart';
+import 'package:fitai/core/utils/bloc_extensions.dart';
 import 'package:fitai/core/utils/either_extensions.dart';
-import 'package:fitai/features/workouts/domain/model/workout.dart';
-import 'package:fitai/features/workouts/domain/model/workout_summary.dart';
-import 'package:fitai/features/workouts/domain/use_cases/get_workout_by_id_use_case.dart';
-import 'package:fitai/features/workouts/domain/use_cases/list_workouts_use_case.dart';
+import 'package:fitai/core/utils/future_result.dart';
+import 'package:fitai/features/journal/domain/use_cases/load_workout_history_use_case.dart';
 import 'package:fitai/features/journal/list/workout_journal_navigator.dart';
 import 'package:fitai/features/journal/list/workout_journal_presentation_view_state.dart';
 
 class WorkoutJournalViewModel extends AppCubit<WorkoutJournalViewState> {
-  WorkoutJournalViewModel(super.initialState, this._navigator, this._list, this._getWorkout);
+  WorkoutJournalViewModel(super.initialState, this._navigator, this._loadWorkoutHistoryUseCase);
+
   final WorkoutJournalNavigator _navigator;
-  final ListWorkoutsUseCase _list;
-  final GetWorkoutByIdUseCase _getWorkout;
+  final LoadWorkoutHistoryUseCase _loadWorkoutHistoryUseCase;
   int _loadVersion = 0;
   WorkoutJournalPresentationViewState get _current => state as WorkoutJournalPresentationViewState;
 
@@ -20,34 +19,51 @@ class WorkoutJournalViewModel extends AppCubit<WorkoutJournalViewState> {
 
   Future<void> load() async {
     final version = ++_loadVersion;
-    emit(_current.copyWith(isLoading: true, hasError: false));
-    final workouts = <WorkoutSummary>[];
-    while (true) {
-      final result = await _list.execute(status: const ['finished'], limit: 100, offset: workouts.length);
-      if (isClosed || version != _loadVersion) return;
-      if (result.getFailure() != null) {
-        emit(_current.copyWith(isLoading: false, hasError: true));
-        return;
-      }
-      final page = result.getSuccess()!;
-      workouts.addAll(page);
-      if (page.length < 100) break;
-    }
-    workouts.sort((a, b) => (b.finishedAt ?? DateTime.utc(1970)).compareTo(a.finishedAt ?? DateTime.utc(1970)));
-    emit(_current.copyWith(workouts: List.unmodifiable(workouts), details: const {}, isLoading: false));
-    final details = <String, Workout>{};
-    for (final workout in workouts) {
-      final result = await _getWorkout.execute(workout.id);
-      if (isClosed || version != _loadVersion) return;
-      final value = result.getSuccess();
-      if (value != null) {
-        details[workout.id] = value;
-        emit(_current.copyWith(details: Map.unmodifiable(details)));
-      }
-    }
+    final date = state.selectedDate;
+    final fromDate = DateTime(date.year, date.month);
+    final toDate = DateTime(date.year, date.month + 1, 0);
+    emit(_current.copyWith(hasError: false));
+    await _loadWorkoutHistoryUseCase
+        .execute(fromDate: fromDate, toDate: toDate)
+        .doOn(
+          success: (workouts) {
+            if (!isClosed && version == _loadVersion) {
+              emit(_current.copyWith(workouts: workouts));
+            }
+          },
+          fail: (_) {
+            if (!isClosed && version == _loadVersion) {
+              emit(_current.copyWith(hasError: true));
+            }
+          },
+        )
+        .observeStatusChanges(
+          (status) {
+            if (!isClosed && version == _loadVersion) {
+              emit(_current.copyWith(loadStatus: status.mapResult<void>((_) => null)));
+            }
+          },
+        );
   }
 
-  Future<void> openDetails(String id) async {
-    _navigator.openDetails(id);
+  void openDetails(String id) => _navigator.openDetails(id);
+
+  void selectDate(DateTime date) {
+    final previous = state.selectedDate;
+    final changedMonth = date.year != previous.year || date.month != previous.month;
+    emit(
+      _current.copyWith(
+        selectedDate: date,
+        workouts: changedMonth ? const [] : null,
+        loadStatus: changedMonth ? const FutureResult.empty() : null,
+        hasError: changedMonth ? false : null,
+      ),
+    );
+    if (changedMonth) load();
+  }
+
+  void changeMonth(int offset) {
+    final date = state.selectedDate;
+    selectDate(DateTime(date.year, date.month + offset));
   }
 }

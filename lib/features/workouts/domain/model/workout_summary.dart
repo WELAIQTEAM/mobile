@@ -1,4 +1,5 @@
 import 'package:fitai/features/workouts/domain/model/exercise.dart';
+import 'package:fitai/features/workouts/domain/model/muscle_engagement.dart' as engagement;
 
 class WorkoutSummary {
   const WorkoutSummary({
@@ -21,24 +22,8 @@ class WorkoutSummary {
   final String? notes;
   final List<Exercise> exercises;
 
-  List<int> get muscleIdsByEngagement {
-    final totals = <int, num>{};
-    for (final exercise in exercises) {
-      for (final muscle in exercise.muscles) {
-        totals.update(
-          muscle.muscleId,
-          (value) => value + muscle.displayPercentage,
-          ifAbsent: () => muscle.displayPercentage,
-        );
-      }
-    }
-    final ids = totals.keys.toList()
-      ..sort((a, b) {
-        final byTotal = totals[b]!.compareTo(totals[a]!);
-        return byTotal != 0 ? byTotal : a.compareTo(b);
-      });
-    return List.unmodifiable(ids);
-  }
+  List<int> get muscleIdsByEngagement =>
+      engagement.muscleIdsByEngagement(exercises.expand((exercise) => exercise.muscles));
 
   Duration? get duration => startedAt == null || finishedAt == null ? null : finishedAt!.difference(startedAt!);
 }

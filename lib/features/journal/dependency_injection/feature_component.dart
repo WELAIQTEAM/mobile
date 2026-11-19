@@ -1,4 +1,7 @@
 import 'package:fitai/core/dependency_injection/get_it.dart';
+import 'package:fitai/features/journal/data/dio_workout_history_repository.dart';
+import 'package:fitai/features/journal/domain/repositories/workout_history_repository.dart';
+import 'package:fitai/features/journal/domain/use_cases/load_workout_history_use_case.dart';
 import 'package:fitai/features/journal/details/workout_journal_details_initial_params.dart';
 import 'package:fitai/features/journal/details/workout_journal_details_navigator.dart';
 import 'package:fitai/features/journal/details/workout_journal_details_presentation_view_state.dart';
@@ -10,6 +13,8 @@ import 'package:fitai/features/journal/list/workout_journal_view_model.dart';
 
 void configureDependencies() {
   getIt
+    ..registerLazySingleton<WorkoutHistoryRepository>(() => DioWorkoutHistoryRepository(getIt()))
+    ..registerFactory<LoadWorkoutHistoryUseCase>(() => LoadWorkoutHistoryUseCase(getIt()))
     ..registerFactory<WorkoutJournalNavigator>(() => WorkoutJournalNavigator(getIt()))
     ..registerFactory<WorkoutJournalDetailsNavigator>(() => WorkoutJournalDetailsNavigator(getIt()))
     ..registerFactoryParam<WorkoutJournalViewState, WorkoutJournalInitialParams, dynamic>(
@@ -19,7 +24,7 @@ void configureDependencies() {
       (params, _) => WorkoutJournalDetailsPresentationViewState.initial(params),
     )
     ..registerFactoryParam<WorkoutJournalViewModel, WorkoutJournalInitialParams, dynamic>(
-      (params, _) => WorkoutJournalViewModel(getIt(param1: params), getIt(), getIt(), getIt()),
+      (params, _) => WorkoutJournalViewModel(getIt(param1: params), getIt(), getIt()),
     )
     ..registerFactoryParam<WorkoutJournalDetailsViewModel, WorkoutJournalDetailsInitialParams, dynamic>(
       (params, _) => WorkoutJournalDetailsViewModel(getIt(param1: params), params, getIt(), getIt()),

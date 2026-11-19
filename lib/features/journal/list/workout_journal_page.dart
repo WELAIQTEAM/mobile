@@ -1,11 +1,19 @@
-import 'package:fitai/core/presentation/fit_theme.dart';
 import 'package:fitai/core/utils/mvp_extensions.dart';
-import 'package:fitai/features/workouts/domain/model/workout_summary.dart';
+import 'package:fitai/gen/assets.gen.dart';
+import 'package:fitai/features/journal/domain/model/workout_history.dart';
+import 'package:fitai/features/journal/list/workout_journal_calendar.dart';
 import 'package:fitai/features/journal/list/workout_journal_format.dart';
 import 'package:fitai/features/journal/list/workout_journal_initial_params.dart';
 import 'package:fitai/features/journal/list/workout_journal_presentation_view_state.dart';
+import 'package:fitai/features/journal/list/workout_journal_statistics.dart';
 import 'package:fitai/features/journal/list/workout_journal_view_model.dart';
+import 'package:fitai/features/workouts/presentation/workout_muscle_images.dart';
+import 'package:fitai/uikit/components/chip/ui_kit_chip.dart';
+import 'package:fitai/uikit/components/exercise/ui_kit_summary_card.dart';
+import 'package:fitai/uikit/components/exercise/ui_kit_summary_card_shimmer.dart';
+import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 class WorkoutJournalPage extends StatefulWidget with HasInitialParams {
   const WorkoutJournalPage({super.key, required this.initialParams});
@@ -18,125 +26,104 @@ class WorkoutJournalPage extends StatefulWidget with HasInitialParams {
 class _WorkoutJournalPageState extends State<WorkoutJournalPage>
     with ViewModelStateMixinAuto<WorkoutJournalViewState, WorkoutJournalViewModel, WorkoutJournalPage> {
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      bottom: false,
-      child: stateObserver(
-        builder: (context, state) {
-          if (state.isLoading && state.workouts.isEmpty) return const Center(child: CircularProgressIndicator());
-          if (state.hasError && state.workouts.isEmpty) {
-            return Center(
-              child: TextButton(onPressed: viewModel.load, child: const Text('Не удалось загрузить журнал. Повторить')),
-            );
-          }
-          final groups = <String, List<WorkoutSummary>>{};
-          for (final workout in state.workouts) {
-            final date = journalDate(workout);
-            groups.putIfAbsent(date == null ? 'Без даты' : journalMonth(date), () => []).add(workout);
-          }
-          return RefreshIndicator(
-            onRefresh: viewModel.load,
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: EdgeInsets.only(left: 20, top: 8, right: 20, bottom: MediaQuery.paddingOf(context).bottom + 24),
-              children: [
-                Text('Журнал', style: Theme.of(context).textTheme.headlineMedium),
-                const SizedBox(height: 8),
-                const Text(
-                  'Ваш прогресс, тренировка за тренировкой.',
-                  style: TextStyle(color: FitColors.muted, fontSize: 15),
-                ),
-                const SizedBox(height: 20),
-                if (state.workouts.isEmpty)
-                  const Text('Завершённых тренировок пока нет.', style: TextStyle(color: FitColors.muted)),
-                for (final group in groups.entries) ...[
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(group.key, style: const TextStyle(fontSize: 17)),
-                      Text(
-                        journalCount(group.value.length),
-                        style: const TextStyle(color: FitColors.muted, fontSize: 12),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  for (final workout in group.value) ...[
-                    _workoutCard(workout, state),
-                    const SizedBox(height: 10),
+  Widget build(BuildContext context) => stateObserver(builder: (context, state) {
+    final theme = UiKitTheme.of(context);
+    final selected = state.selectedDate;
+    final selectedWorkouts = state.workouts.where((workout) => workout.startedAt.toLocal().day == selected.day).toList();
+    final otherWorkouts = state.workouts.where((workout) => workout.startedAt.toLocal().day != selected.day).toList();
+    final today = DateTime.now();
+    final isToday = selected.year == today.year && selected.month == today.month && selected.day == today.day;
+    return Scaffold(
+      backgroundColor: theme.background,
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        backgroundColor: theme.background,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        titleSpacing: 16,
+        title: Text('Журнал тренировок', style: theme.text.s28.w700.primary),
+      ),
+      body: SafeArea(bottom: false, child: RefreshIndicator(
+        onRefresh: viewModel.load,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.only(left: 16, right: 16, top: 8, bottom: MediaQuery.paddingOf(context).bottom + 100),
+          children: [
+            WorkoutJournalStatistics(
+              workouts: state.workouts,
+              isAvailable: state.loadStatus.isFulfilled && !state.hasError,
+              isLoading: state.loadStatus.isPending || state.loadStatus.isNotStarted,
+            ),
+            const SizedBox(height: 16),
+            WorkoutJournalCalendar(
+              selectedDate: selected,
+              workoutDays: state.workouts.map((workout) => workout.startedAt.toLocal().day).toSet(),
+              onDateSelected: viewModel.selectDate,
+              onMonthChanged: viewModel.changeMonth,
+            ),
+            const SizedBox(height: 24),
+            Text('История', style: theme.text.s20.w700.primary),
+            const SizedBox(height: 12),
+            if (state.loadStatus.isPending && state.workouts.isEmpty)
+              const Column(children: [
+                UiKitSummaryCardShimmer(),
+                SizedBox(height: 8),
+                UiKitSummaryCardShimmer(),
+              ])
+            else ...[
+              if (state.hasError || state.loadStatus.isRejected)
+                TextButton(onPressed: viewModel.load, child: const Text('Не удалось загрузить журнал. Повторить')),
+              if (!state.hasError && !state.loadStatus.isRejected) ...[
+                Text(isToday ? 'СЕГОДНЯ' : journalShortDate(selected).toUpperCase(), style: theme.text.s12Muted),
+                const SizedBox(height: 4),
+                if (selectedWorkouts.isEmpty)
+                  Text('Нет завершённых тренировок', style: theme.text.s14.w400.primary)
+                else
+                  for (final workout in selectedWorkouts) ...[
+                    _workoutCard(workout),
+                    const SizedBox(height: 8),
                   ],
-                  const SizedBox(height: 10),
+                if (otherWorkouts.isNotEmpty) ...[
+                  const SizedBox(height: 24),
+                  Text('ДРУГИЕ ДНИ', style: theme.text.s12Muted),
+                  const SizedBox(height: 8),
+                  for (final workout in otherWorkouts) ...[
+                    _workoutCard(workout),
+                    const SizedBox(height: 8),
+                  ],
                 ],
               ],
-            ),
-          );
-        },
-      ),
-    ),
-  );
-
-  Widget _workoutCard(WorkoutSummary workout, WorkoutJournalViewState state) {
-    final date = journalDate(workout);
-    final detail = state.details[workout.id];
-    final metrics = <String>[
-      if (workout.duration != null) '${workout.duration!.inMinutes} мин',
-      if (detail != null) '${journalSetCount(detail)} подходов',
-      if (detail != null && journalVolume(detail) > 0) '${journalNumber(journalVolume(detail))} кг',
-    ];
-    return Material(
-      color: FitColors.surface,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: () => viewModel.openDetails(workout.id),
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: FitColors.border),
-          ),
-          child: Row(
-            children: [
-              SizedBox(
-                width: 36,
-                child: Column(
-                  children: [
-                    Text(
-                      date == null ? '—' : '${date.day}',
-                      style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
-                    ),
-                    Text(
-                      date == null ? '' : journalWeekday(date),
-                      style: const TextStyle(color: FitColors.muted, fontSize: 10),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(child: Text(workout.title, style: const TextStyle(fontSize: 14))),
-                        if (date != null)
-                          Text(journalTime(date), style: const TextStyle(color: FitColors.muted, fontSize: 11)),
-                      ],
-                    ),
-                    if (metrics.isNotEmpty) ...[
-                      const SizedBox(height: 5),
-                      Text(metrics.join(' · '), style: const TextStyle(color: FitColors.muted, fontSize: 11)),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              const Icon(Icons.chevron_right, color: FitColors.muted, size: 18),
             ],
-          ),
+          ],
         ),
-      ),
+      )),
+    );
+  });
+
+  Widget _workoutCard(WorkoutHistory workout) {
+    final date = workout.startedAt.toLocal();
+    final exercises = [...workout.exercises]
+      ..sort((a, b) => (a.position ?? 0x7fffffff).compareTo(b.position ?? 0x7fffffff));
+    final duration = workout.duration;
+    final volume = workout.volumeKg;
+    return UiKitSummaryCard(
+      title: workout.title,
+      subtitle: '${journalWeekday(date)}, ${date.day}',
+      chips: const [],
+      chipWidgets: [
+        UiKitChip(label: _duration(duration), icon: SvgPicture.asset(Assets.uikit.journalTime.path)),
+        if (volume != null) UiKitChip(label: '${journalNumber(volume)} кг', icon: SvgPicture.asset(Assets.uikit.journalWeight.path)),
+      ],
+      images: muscleImagesForIds(workout.muscleIdsByEngagement),
+      items: exercises.take(4).map((exercise) => exercise.name ?? 'Упражнение').toList(growable: false),
+      footer: exercises.length > 4 ? 'Ещё ${exercises.length - 4}' : (exercises.isEmpty ? 'Упражнений пока нет' : null),
+      onTap: () => viewModel.openDetails(workout.id),
     );
   }
+
+  String _duration(Duration duration) => [
+    if (duration.inHours > 0) '${duration.inHours} ч',
+    '${duration.inMinutes % 60} мин',
+  ].join(' ');
 }

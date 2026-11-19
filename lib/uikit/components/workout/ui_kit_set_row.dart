@@ -20,6 +20,7 @@ class UiKitSetRow extends StatelessWidget {
     required this.onComplete,
     this.isBusy = false,
   }) : isDone = false,
+       isSkipped = false,
        repetitions = repetitions,
        weight = weight,
        onRepetitionsChanged = onRepetitionsChanged,
@@ -34,6 +35,23 @@ class UiKitSetRow extends StatelessWidget {
     required this.firstValue,
     required this.secondValue,
   }) : isDone = true,
+       isSkipped = false,
+       repetitions = null,
+       weight = null,
+       isActive = false,
+       isBusy = false,
+       onRepetitionsChanged = null,
+       onWeightChanged = null,
+       onComplete = null;
+
+  const UiKitSetRow.skipped({
+    super.key,
+    required this.number,
+    required this.target,
+    this.firstValue,
+    this.secondValue,
+  }) : isDone = false,
+       isSkipped = true,
        repetitions = null,
        weight = null,
        isActive = false,
@@ -47,6 +65,7 @@ class UiKitSetRow extends StatelessWidget {
   final int? weight;
   final String target;
   final bool isDone;
+  final bool isSkipped;
   final String? firstValue;
   final String? secondValue;
   final bool isActive;
@@ -66,39 +85,80 @@ class UiKitSetRow extends StatelessWidget {
         child: Center(child: Text(text ?? '—', style: theme.successValueText)),
       ),
     );
-    return _SetColumns(
-      height: 28,
-      number: Text('$number', textAlign: TextAlign.center, style: theme.text.s14.w400.primary),
-      target: Text(
-        target,
-        textAlign: TextAlign.center,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: theme.text.s14.w400.primary,
+    Widget skippedValue(String? text) => DecoratedBox(
+      decoration: BoxDecoration(
+        color: theme.surface,
+        border: Border.all(color: theme.destructive),
+        borderRadius: BorderRadius.circular(8),
       ),
-      weight: isDone ? completedValue(firstValue) : _SetNumberField(
-        value: weight!,
-        enabled: enabled,
-        label: 'Вес подхода $number',
-        onChanged: onWeightChanged!,
+      child: Center(
+        child: Text(text ?? '—', style: theme.text.s12Muted, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
-      repetitions: isDone ? completedValue(secondValue) : _SetNumberField(
-        value: repetitions!,
-        enabled: enabled,
-        label: 'Повторения подхода $number',
-        onChanged: onRepetitionsChanged!,
-      ),
-      action: isDone ? SizedBox.square(
-        dimension: 28,
-        child: DecoratedBox(
-          decoration: BoxDecoration(color: theme.successSurface, borderRadius: BorderRadius.circular(8)),
-          child: Icon(Icons.check, size: 20, color: theme.success),
+    );
+    return Semantics(
+      label: isSkipped ? 'Подход $number пропущен' : null,
+      child: _SetColumns(
+        height: 28,
+        number: Text(
+          '$number',
+          textAlign: TextAlign.center,
+          style: isSkipped ? theme.text.s14Muted : theme.text.s14.w400.primary,
         ),
-      ) : UiKitIconButton(
-        iconAsset: Assets.uikit.iconCheck.path,
-        label: 'Записать подход $number',
-        onPressed: enabled ? onComplete : null,
-        variant: UiKitIconButtonVariant.square,
+        target: Text(
+          target,
+          textAlign: TextAlign.center,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: isSkipped ? theme.text.s14Muted : theme.text.s14.w400.primary,
+        ),
+        weight: isSkipped
+            ? skippedValue(firstValue)
+            : isDone
+            ? completedValue(firstValue)
+            : _SetNumberField(
+                value: weight!,
+                enabled: enabled,
+                label: 'Вес подхода $number',
+                onChanged: onWeightChanged!,
+              ),
+        repetitions: isSkipped
+            ? skippedValue(secondValue)
+            : isDone
+            ? completedValue(secondValue)
+            : _SetNumberField(
+                value: repetitions!,
+                enabled: enabled,
+                label: 'Повторения подхода $number',
+                onChanged: onRepetitionsChanged!,
+              ),
+        action: isSkipped
+            ? SizedBox.square(
+                dimension: 28,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(color: theme.surface, borderRadius: BorderRadius.circular(8)),
+                  child: Center(
+                    child: SvgPicture.asset(
+                      Assets.uikit.iconSkippedSet.path,
+                      colorFilter: ColorFilter.mode(theme.textMuted, BlendMode.srcIn),
+                      excludeFromSemantics: true,
+                    ),
+                  ),
+                ),
+              )
+            : isDone
+            ? SizedBox.square(
+                dimension: 28,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(color: theme.successSurface, borderRadius: BorderRadius.circular(8)),
+                  child: Icon(Icons.check, size: 20, color: theme.success),
+                ),
+              )
+            : UiKitIconButton(
+                iconAsset: Assets.uikit.iconCheck.path,
+                label: 'Записать подход $number',
+                onPressed: enabled ? onComplete : null,
+                variant: UiKitIconButtonVariant.square,
+              ),
       ),
     );
   }
@@ -108,6 +168,12 @@ class UiKitSetRow extends StatelessWidget {
 Widget uiKitCompletedSetRowPreview() => const SizedBox(
   width: 350,
   child: UiKitSetRow.completed(number: 1, target: '72 кг × 10', firstValue: '72', secondValue: '10'),
+);
+
+@Preview(name: 'Skipped workout set')
+Widget uiKitSkippedSetRowPreview() => const SizedBox(
+  width: 350,
+  child: UiKitSetRow.skipped(number: 3, target: '72 кг × 10', firstValue: '72', secondValue: '10'),
 );
 
 class UiKitSetRowHeader extends StatelessWidget {
@@ -173,27 +239,24 @@ class _UiKitSetActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
-    Widget button({required Widget child, required VoidCallback? onTap, required double minWidth}) =>
-        ConstrainedBox(
-          constraints: BoxConstraints(minWidth: minWidth, minHeight: 32),
-          child: Material(
-            color: theme.surfaceSelected,
-            borderRadius: BorderRadius.circular(10),
-            child: InkWell(
-              onTap: onTap,
-              borderRadius: BorderRadius.circular(10),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                child: child,
-              ),
-            ),
+    Widget button({required Widget child, required VoidCallback? onTap, required double minWidth}) => ConstrainedBox(
+      constraints: BoxConstraints(minWidth: minWidth, minHeight: 32),
+      child: Material(
+        color: theme.surfaceSelected,
+        borderRadius: BorderRadius.circular(10),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(10),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            child: child,
           ),
-        );
+        ),
+      ),
+    );
     return LayoutBuilder(
       builder: (context, constraints) {
-        final availableWidth = constraints.hasBoundedWidth
-            ? constraints.maxWidth
-            : MediaQuery.sizeOf(context).width;
+        final availableWidth = constraints.hasBoundedWidth ? constraints.maxWidth : MediaQuery.sizeOf(context).width;
         final width = math.max(availableWidth, 290.0);
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -253,9 +316,7 @@ class _SetColumns extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      final availableWidth = constraints.hasBoundedWidth
-          ? constraints.maxWidth
-          : MediaQuery.sizeOf(context).width;
+      final availableWidth = constraints.hasBoundedWidth ? constraints.maxWidth : MediaQuery.sizeOf(context).width;
       final width = math.max(availableWidth, 290.0);
       final fieldWidth = math.max(72.0, (width - 96) * 72 / 255);
       return SizedBox(
@@ -305,32 +366,32 @@ class _SetNumberField extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
           ),
           child: TextFormField(
-          key: ValueKey('$label-$enabled'),
-          initialValue: '$value',
-          enabled: enabled,
-          keyboardType: TextInputType.number,
-          expands: true,
-          maxLines: null,
-          textAlign: TextAlign.center,
-          textAlignVertical: TextAlignVertical.center,
-          style: enabled ? theme.text.s12.w400.primary : theme.text.s12.w400.secondary,
-          scrollPadding: const EdgeInsets.only(bottom: 100),
-          decoration: InputDecoration(
-            isCollapsed: true,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-            filled: false,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
-            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: BorderSide(color: theme.accent),
+            key: ValueKey('$label-$enabled'),
+            initialValue: '$value',
+            enabled: enabled,
+            keyboardType: TextInputType.number,
+            expands: true,
+            maxLines: null,
+            textAlign: TextAlign.center,
+            textAlignVertical: TextAlignVertical.center,
+            style: enabled ? theme.text.s12.w400.primary : theme.text.s12.w400.secondary,
+            scrollPadding: const EdgeInsets.only(bottom: 100),
+            decoration: InputDecoration(
+              isCollapsed: true,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+              filled: false,
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
+              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(color: theme.accent),
+              ),
+              disabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
             ),
-            disabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
-          ),
-          onChanged: (text) {
-            final number = int.tryParse(text);
-            if (number != null) onChanged(number);
-          },
+            onChanged: (text) {
+              final number = int.tryParse(text);
+              if (number != null) onChanged(number);
+            },
           ),
         ),
       ),

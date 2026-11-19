@@ -24,6 +24,8 @@ abstract final class UiKitColors {
   static const warmBlack88 = Color(0xE013120F);
   static const ink72 = Color(0xB8060A0D);
   static const charcoal900 = Color(0xFF151A1C);
+  static const charcoal700 = Color(0xFF363B3D);
+  static const charcoal500 = Color(0xFF606769);
   static const brown950 = Color(0xFF29221A);
   static const orange300 = Color(0xFFF4A057);
   static const orange20 = Color(0x33F4A057);

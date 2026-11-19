@@ -12,10 +12,12 @@ class UiKitChip extends StatelessWidget {
     super.key,
     required this.label,
     this.variant = UiKitChipVariant.card,
+    this.icon,
   });
 
   final String label;
   final UiKitChipVariant variant;
+  final Widget? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -33,11 +35,17 @@ class UiKitChip extends StatelessWidget {
           color: color,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            child: Text(
-              label,
-              style: theme.text.s12Muted,
-              textAlign: TextAlign.center,
-              maxLines: 1,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (icon != null) ...[icon!, const SizedBox(width: 4)],
+                Text(
+                  label,
+                  style: icon == null ? theme.text.s12Muted : theme.text.s12.w400.primary,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                ),
+              ],
             ),
           ),
         ),

@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:fitai/core/utils/mvp_extensions.dart';
-import 'package:fitai/core/presentation/fit_shimmer.dart';
 import 'package:fitai/features/home/home/home_initial_params.dart';
 import 'package:fitai/features/home/home/home_presentation_view_state.dart';
 import 'package:fitai/features/home/home/home_view_model.dart';
@@ -9,6 +8,7 @@ import 'package:fitai/features/workouts/domain/model/workout_summary.dart';
 import 'package:fitai/features/workouts/presentation/workout_muscle_images.dart';
 import 'package:fitai/uikit/components/calendar/calendar_day_item.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_summary_card.dart';
+import 'package:fitai/uikit/components/exercise/ui_kit_summary_card_shimmer.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 
@@ -108,14 +108,12 @@ class _HomePageState extends State<HomePage>
                 if (state.isLoading)
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: FitShimmer(
-                      child: Column(
-                        children: [
-                          _workoutSkeleton(),
-                          const SizedBox(height: 12),
-                          _workoutSkeleton(),
-                        ],
-                      ),
+                    child: const Column(
+                      children: [
+                        UiKitSummaryCardShimmer(),
+                        SizedBox(height: 12),
+                        UiKitSummaryCardShimmer(),
+                      ],
                     ),
                   )
                 else if (state.canRetryLoad)
@@ -137,7 +135,7 @@ class _HomePageState extends State<HomePage>
                 else
                   for (final workout in state.selectedWorkouts)
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                      padding: const EdgeInsets.only(left: 16, right: 16, bottom: 12),
                       child: _workoutCard(workout, state.selectedDate),
                     ),
               ],
@@ -166,37 +164,6 @@ class _HomePageState extends State<HomePage>
       onTap: () => _openWorkout(workout),
     );
   }
-
-  Widget _workoutSkeleton() => Container(
-    width: double.infinity,
-    padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(
-      color: UiKitTheme.of(context).overlay,
-      borderRadius: BorderRadius.circular(12),
-    ),
-    child: const Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        FitShimmerBlock(width: 180, height: 20),
-        SizedBox(height: 12),
-        FitShimmerBlock(width: 100, height: 28, radius: 100),
-        SizedBox(height: 8),
-        Row(
-          children: [
-            FitShimmerBlock(width: 56, height: 56, radius: 12),
-            SizedBox(width: 8),
-            FitShimmerBlock(width: 56, height: 56, radius: 12),
-            SizedBox(width: 8),
-            FitShimmerBlock(width: 56, height: 56, radius: 12),
-          ],
-        ),
-        SizedBox(height: 24),
-        FitShimmerBlock(width: 190, height: 14),
-        SizedBox(height: 10),
-        FitShimmerBlock(width: 145, height: 14),
-      ],
-    ),
-  );
 
   void _openWorkout(WorkoutSummary workout) {
     if (workout.status == 'finished') {

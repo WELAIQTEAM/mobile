@@ -30,7 +30,12 @@ class WorkoutJournalDetailsPage extends StatefulWidget with HasInitialParams {
 }
 
 class _WorkoutJournalDetailsPageState extends State<WorkoutJournalDetailsPage>
-    with ViewModelStateMixinAuto<WorkoutJournalDetailsViewState, WorkoutJournalDetailsViewModel, WorkoutJournalDetailsPage> {
+    with
+        ViewModelStateMixinAuto<
+          WorkoutJournalDetailsViewState,
+          WorkoutJournalDetailsViewModel,
+          WorkoutJournalDetailsPage
+        > {
   @override
   Widget build(BuildContext context) => stateObserver(
     builder: (context, state) {
@@ -43,7 +48,12 @@ class _WorkoutJournalDetailsPageState extends State<WorkoutJournalDetailsPage>
           child: state.isLoading
               ? const Center(child: CircularProgressIndicator())
               : state.hasError || workout == null
-              ? Center(child: TextButton(onPressed: viewModel.load, child: const Text('Не удалось загрузить тренировку. Повторить')))
+              ? Center(
+                  child: TextButton(
+                    onPressed: viewModel.load,
+                    child: const Text('Не удалось загрузить тренировку. Повторить'),
+                  ),
+                )
               : _content(workout),
         ),
       );
@@ -56,9 +66,8 @@ class _WorkoutJournalDetailsPageState extends State<WorkoutJournalDetailsPage>
     final images = workoutMuscleImages(workout);
     final exercises = {for (final exercise in workout.exercises) exercise.id: exercise};
     final plans = {for (final plan in workout.plan) plan.id: plan};
-    final executions = [...workout.executions]
-      ..sort((a, b) => (a.position ?? 999999).compareTo(b.position ?? 999999));
-    final visible = executions.where((e) => e.sets.any((s) => s.outcome == WorkoutSetOutcome.performed)).toList();
+    final executions = [...workout.executions]..sort((a, b) => (a.position ?? 999999).compareTo(b.position ?? 999999));
+    final visible = executions.where((execution) => execution.sets.isNotEmpty).toList();
     final children = <Widget>[];
     var index = 0;
     var supersetNumber = 0;
@@ -80,19 +89,21 @@ class _WorkoutJournalDetailsPageState extends State<WorkoutJournalDetailsPage>
         final label = rounds == null
             ? 'Суперсет ${++supersetNumber}'
             : 'Суперсет ${++supersetNumber} · $rounds ${supersetRoundLabel(rounds)}';
-        children.add(UiKitSuperset(
-          label: label,
-          readOnly: true,
-          items: [
-            for (final item in group)
-              UiKitSupersetItemData(
-                title: exerciseFor(item)?.name ?? 'Упражнение',
-                subtitle: '',
-                image: _image(exerciseFor(item)),
-                details: _sets(item, plans[item.plannedExerciseId]),
-              ),
-          ],
-        ));
+        children.add(
+          UiKitSuperset(
+            label: label,
+            readOnly: true,
+            items: [
+              for (final item in group)
+                UiKitSupersetItemData(
+                  title: exerciseFor(item)?.name ?? 'Упражнение',
+                  subtitle: '',
+                  image: _image(exerciseFor(item)),
+                  details: _sets(item, plans[item.plannedExerciseId]),
+                ),
+            ],
+          ),
+        );
       }
       children.add(const SizedBox(height: 20));
     }
@@ -105,11 +116,23 @@ class _WorkoutJournalDetailsPageState extends State<WorkoutJournalDetailsPage>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text.rich(TextSpan(style: theme.text.s24Line32.w700.primary, children: [
-                TextSpan(text: workout.title),
-                if (duration != null) TextSpan(text: ' · ${_duration(duration)}', style: TextStyle(color: theme.success)),
-                TextSpan(text: ' · ${journalNumber(journalVolume(workout))} кг', style: TextStyle(color: theme.success)),
-              ])),
+              Text.rich(
+                TextSpan(
+                  style: theme.text.s24Line32.w700.primary,
+                  children: [
+                    TextSpan(text: workout.title),
+                    if (duration != null)
+                      TextSpan(
+                        text: ' · ${_duration(duration)}',
+                        style: TextStyle(color: theme.success),
+                      ),
+                    TextSpan(
+                      text: ' · ${journalNumber(journalVolume(workout))} кг',
+                      style: TextStyle(color: theme.success),
+                    ),
+                  ],
+                ),
+              ),
               if (date != null) ...[
                 const SizedBox(height: 4),
                 Text(journalShortDate(date), style: theme.text.s14Muted),
@@ -126,7 +149,7 @@ class _WorkoutJournalDetailsPageState extends State<WorkoutJournalDetailsPage>
                 UiKitImageStrip(images: images, height: 54),
               ],
               const SizedBox(height: 28),
-              if (visible.isEmpty) Text('Нет выполненных подходов', style: theme.text.s14.w400.secondary),
+              if (visible.isEmpty) Text('Нет записанных подходов', style: theme.text.s14.w400.secondary),
               ...children,
             ],
           ),
@@ -146,19 +169,28 @@ class _WorkoutJournalDetailsPageState extends State<WorkoutJournalDetailsPage>
 
   Widget _sets(WorkoutExerciseExecution execution, PlannedExercise? plan) {
     final plannedSets = {for (final set in plan?.sets ?? <PlannedSet>[]) set.id: set};
-    final sets = execution.sets.where((set) => set.outcome == WorkoutSetOutcome.performed).toList()
-      ..sort((a, b) => (a.position ?? 999999).compareTo(b.position ?? 999999));
-    return Column(children: [
-      for (var i = 0; i < sets.length; i++) ...[
-        if (i > 0) const SizedBox(height: 8),
-        UiKitSetRow.completed(
-          number: i + 1,
-          target: _target(plannedSets[sets[i].plannedSetId]),
-          firstValue: _firstValue(sets[i]),
-          secondValue: _secondValue(sets[i]),
-        ),
+    final sets = [...execution.sets]..sort((a, b) => (a.position ?? 999999).compareTo(b.position ?? 999999));
+    return Column(
+      children: [
+        for (var i = 0; i < sets.length; i++) ...[
+          if (i > 0) const SizedBox(height: 8),
+          if (sets[i].outcome == WorkoutSetOutcome.skipped)
+            UiKitSetRow.skipped(
+              number: i + 1,
+              target: _target(plannedSets[sets[i].plannedSetId]),
+              firstValue: _firstValue(sets[i]),
+              secondValue: _secondValue(sets[i]),
+            )
+          else
+            UiKitSetRow.completed(
+              number: i + 1,
+              target: _target(plannedSets[sets[i].plannedSetId]),
+              firstValue: _firstValue(sets[i]),
+              secondValue: _secondValue(sets[i]),
+            ),
+        ],
       ],
-    ]);
+    );
   }
 }
 
@@ -178,8 +210,11 @@ String _duration(Duration duration) {
 
 String _target(PlannedSet? set) {
   if (set == null) return '—';
-  final reps = set.minReps == null ? set.maxReps?.toString() :
-      set.maxReps != null && set.maxReps != set.minReps ? '${set.minReps}–${set.maxReps}' : '${set.minReps}';
+  final reps = set.minReps == null
+      ? set.maxReps?.toString()
+      : set.maxReps != null && set.maxReps != set.minReps
+      ? '${set.minReps}–${set.maxReps}'
+      : '${set.minReps}';
   final values = [
     if (set.targetWeightKg != null) '${journalNumber(set.targetWeightKg!)} кг',
     if (set.targetDurationSec != null) '${set.targetDurationSec} с',

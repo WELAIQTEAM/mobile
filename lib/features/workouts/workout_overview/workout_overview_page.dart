@@ -1,7 +1,7 @@
 import 'package:fitai/gen/assets.gen.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:fitai/core/presentation/fit_theme.dart';
-import 'package:fitai/core/presentation/fit_shimmer.dart';
+import 'package:fitai/uikit/components/shimmer/ui_kit_shimmer.dart';
 import 'package:fitai/features/workouts/presentation/superset_label.dart';
 import 'package:fitai/features/workouts/presentation/exercise_video.dart';
 import 'package:fitai/features/workouts/presentation/workout_muscle_images.dart';
@@ -54,7 +54,7 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
           bottomNavigationBar: state.isLoading
               ? const SafeArea(
                   minimum: EdgeInsets.fromLTRB(16, 12, 16, 16),
-                  child: FitShimmer(child: FitShimmerBlock(height: 48, radius: 20)),
+                  child: UiKitShimmer(child: UiKitShimmerBlock(height: 48, radius: 20)),
                 )
               : workout == null
               ? null
@@ -256,39 +256,39 @@ class _OverviewLoading extends StatelessWidget {
   const _OverviewLoading();
 
   @override
-  Widget build(BuildContext context) => FitShimmer(
+  Widget build(BuildContext context) => UiKitShimmer(
     child: ListView(
       physics: const NeverScrollableScrollPhysics(),
       padding: EdgeInsets.only(left: 16, top: MediaQuery.viewPaddingOf(context).top + 60, right: 16, bottom: 24),
       children: [
-        const FitShimmerBlock(width: double.infinity, height: 36),
+        const UiKitShimmerBlock(width: double.infinity, height: 36),
         const SizedBox(height: 8),
         const Row(
           children: [
-            FitShimmerBlock(width: 100, height: 32, radius: 100),
+            UiKitShimmerBlock(width: 100, height: 32, radius: 100),
             SizedBox(width: 8),
-            FitShimmerBlock(width: 100, height: 32, radius: 100),
+            UiKitShimmerBlock(width: 100, height: 32, radius: 100),
           ],
         ),
         const SizedBox(height: 94),
-        const FitShimmerBlock(width: 100, height: 20),
+        const UiKitShimmerBlock(width: 100, height: 20),
         const SizedBox(height: 8),
-        const FitShimmerBlock(height: 8),
+        const UiKitShimmerBlock(height: 8),
         const SizedBox(height: 28),
-        const Align(alignment: Alignment.centerLeft, child: FitShimmerBlock(width: 150, height: 28)),
+        const Align(alignment: Alignment.centerLeft, child: UiKitShimmerBlock(width: 150, height: 28)),
         const SizedBox(height: 24),
         for (var index = 0; index < 4; index++) ...[
           const Row(
             children: [
-              FitShimmerBlock(width: 60, height: 60),
+              UiKitShimmerBlock(width: 60, height: 60),
               SizedBox(width: 8),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    FitShimmerBlock(width: 180, height: 20),
+                    UiKitShimmerBlock(width: 180, height: 20),
                     SizedBox(height: 8),
-                    FitShimmerBlock(width: 110, height: 14),
+                    UiKitShimmerBlock(width: 110, height: 14),
                   ],
                 ),
               ),

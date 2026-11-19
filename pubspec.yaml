@@ -73,6 +73,7 @@ dependencies:
   # UI
   cupertino_icons: ^1.0.8
   flutter_svg: ^2.2.0
+  shimmer: ^3.0.0
 
 dev_dependencies:
   flutter_test:
@@ -121,6 +122,7 @@ flutter:
     - assets/uikit/chevron_right.svg
     - assets/uikit/drag_handle.svg
     - assets/uikit/icon_check.svg
+    - assets/uikit/icon_skipped_set.svg
     - assets/uikit/icon_close.svg
     - assets/uikit/icon_more.svg
     - assets/uikit/icon_reorder.svg
@@ -128,6 +130,9 @@ flutter:
     - assets/uikit/icon_delete_exercise.svg
     - assets/uikit/icon_note.svg
     - assets/uikit/icon_rest.svg
+    - assets/uikit/journal_statistics.png
+    - assets/uikit/journal_time.svg
+    - assets/uikit/journal_weight.svg
     - assets/uikit/play.svg
     - assets/uikit/progress_fill.svg
     - assets/uikit/swap_vertical.svg

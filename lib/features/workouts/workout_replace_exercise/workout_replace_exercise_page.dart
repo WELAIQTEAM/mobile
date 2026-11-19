@@ -1,5 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:fitai/core/presentation/fit_shimmer.dart';
+import 'package:fitai/uikit/components/shimmer/ui_kit_shimmer.dart';
 import 'package:fitai/core/utils/mvp_extensions.dart';
 import 'package:fitai/features/workouts/domain/model/workout_overview_content.dart';
 import 'package:fitai/features/workouts/workout_replace_exercise/workout_replace_exercise_initial_params.dart';
@@ -156,7 +156,7 @@ class _AlternativesSkeleton extends StatelessWidget {
   const _AlternativesSkeleton();
 
   @override
-  Widget build(BuildContext context) => FitShimmer(
+  Widget build(BuildContext context) => UiKitShimmer(
     child: ListView.separated(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       shrinkWrap: true,
@@ -165,18 +165,18 @@ class _AlternativesSkeleton extends StatelessWidget {
       separatorBuilder: (_, _) => const SizedBox(height: 8),
       itemBuilder: (context, index) => const Row(
         children: [
-          FitShimmerBlock(width: 60, height: 60),
+          UiKitShimmerBlock(width: 60, height: 60),
           SizedBox(width: 8),
           Expanded(child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              FitShimmerBlock(width: 160, height: 14),
+              UiKitShimmerBlock(width: 160, height: 14),
               SizedBox(height: 6),
-              FitShimmerBlock(width: 100, height: 12),
+              UiKitShimmerBlock(width: 100, height: 12),
             ],
           )),
           SizedBox(width: 8),
-          FitShimmerBlock(width: 20, height: 20, radius: 10),
+          UiKitShimmerBlock(width: 20, height: 20, radius: 10),
         ],
       ),
     ),

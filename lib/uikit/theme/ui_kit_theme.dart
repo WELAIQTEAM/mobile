@@ -12,6 +12,8 @@ class UiKitThemeData {
     this.dragHandle = UiKitColors.lightGreen50,
     this.background = UiKitColors.ink950,
     this.surface = UiKitColors.charcoal900,
+    this.shimmerBase = UiKitColors.charcoal700,
+    this.shimmerHighlight = UiKitColors.charcoal500,
     this.surfaceSelected = UiKitColors.brown950,
     this.sheetSurface = UiKitColors.ink72,
     this.menuSheetSurface = UiKitColors.ink88,
@@ -49,6 +51,8 @@ class UiKitThemeData {
   final Color dragHandle;
   final Color background;
   final Color surface;
+  final Color shimmerBase;
+  final Color shimmerHighlight;
   final Color surfaceSelected;
   final Color sheetSurface;
   final Color menuSheetSurface;
