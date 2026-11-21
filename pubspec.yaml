@@ -134,6 +134,7 @@ flutter:
     - assets/uikit/icon_note.svg
     - assets/uikit/icon_rest.svg
     - assets/uikit/journal_statistics.png
+    - assets/uikit/progress_statistics.png
     - assets/uikit/journal_time.svg
     - assets/uikit/journal_weight.svg
     - assets/uikit/play.svg

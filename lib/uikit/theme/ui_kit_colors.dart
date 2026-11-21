@@ -32,4 +32,7 @@ abstract final class UiKitColors {
   static const orange40 = Color(0x66F4A057);
   static const orange60 = Color(0x99F4A057);
   static const orange27 = Color(0x44F4A057);
+  static const orange12 = Color(0x1FF4A057);
+  static const white4 = Color(0x0AFFFFFF);
+  static const green20 = Color(0x330C7700);
 }

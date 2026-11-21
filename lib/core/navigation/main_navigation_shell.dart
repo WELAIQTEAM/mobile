@@ -12,12 +12,12 @@ class MainNavigationShell extends StatelessWidget {
     extendBody: true,
     body: navigationShell,
     bottomNavigationBar: UiKitBottomNavigation(
-      selectedIndex: navigationShell.currentIndex == 2 ? 3 : navigationShell.currentIndex,
-      onSelected: (index) => navigationShell.goBranch(index == 3 ? 2 : index),
+      selectedIndex: navigationShell.currentIndex,
+      onSelected: navigationShell.goBranch,
       destinations: const [
         UiKitNavigationDestination(label: 'Тренировки', icon: UiKitNavigationIcon.workouts),
         UiKitNavigationDestination(label: 'Журнал', icon: UiKitNavigationIcon.journal),
-        UiKitNavigationDestination(label: 'Прогресс', icon: UiKitNavigationIcon.progress, enabled: false),
+        UiKitNavigationDestination(label: 'Прогресс', icon: UiKitNavigationIcon.progress),
         UiKitNavigationDestination(label: 'Профиль', icon: UiKitNavigationIcon.profile),
       ],
     ),

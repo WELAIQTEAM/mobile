@@ -13,6 +13,16 @@ abstract final class ProfileRoute {
   static const name = 'profile';
 }
 
+abstract final class ProgressRoute {
+  static const path = '/progress';
+  static const name = 'progress';
+}
+
+abstract final class ExerciseProgressRoute {
+  static const path = '/progress/exercise';
+  static const name = 'exercise-progress';
+}
+
 abstract final class OnboardingRoute {
   static const path = '/onboarding';
   static const name = 'onboarding';

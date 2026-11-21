@@ -1,4 +1,8 @@
 import 'package:fitai/core/navigation/main_navigation_shell.dart';
+import 'package:fitai/features/progress/progress/progress_initial_params.dart';
+import 'package:fitai/features/progress/progress/progress_page.dart';
+import 'package:fitai/features/progress/exercise_progress/exercise_progress_initial_params.dart';
+import 'package:fitai/features/progress/exercise_progress/exercise_progress_page.dart';
 import 'package:fitai/features/profile/profile/profile_initial_params.dart';
 import 'package:fitai/features/profile/profile/profile_page.dart';
 import 'package:fitai/features/journal/list/workout_journal_initial_params.dart';
@@ -92,6 +96,17 @@ GoRouter createAppRouter() => GoRouter(
         StatefulShellBranch(
           routes: [
             GoRoute(
+              path: ProgressRoute.path,
+              name: ProgressRoute.name,
+              builder: (context, state) => ProgressPage(
+                initialParams: ProgressInitialParams.fromRouteExtra(state.extra),
+              ),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
               path: ProfileRoute.path,
               name: ProfileRoute.name,
               builder: (context, state) => ProfilePage(
@@ -101,6 +116,13 @@ GoRouter createAppRouter() => GoRouter(
           ],
         ),
       ],
+    ),
+    GoRoute(
+      path: ExerciseProgressRoute.path,
+      name: ExerciseProgressRoute.name,
+      builder: (context, state) => ExerciseProgressPage(
+        initialParams: ExerciseProgressInitialParams.fromRouteExtra(state.extra),
+      ),
     ),
     GoRoute(
       path: WorkoutJournalDetailsRoute.path,

@@ -29,6 +29,10 @@ class UiKitThemeData {
     this.overlayBright = UiKitColors.white8,
     this.accent = UiKitColors.orange300,
     this.accentBorder = UiKitColors.orange40,
+    this.chartBorder = UiKitColors.orange12,
+    this.chartLine = UiKitColors.peach200,
+    this.tabSurface = UiKitColors.white4,
+    this.progressSuccessSurface = UiKitColors.green20,
     this.textOnAccent = UiKitColors.gray800,
     this.textOnGradient = UiKitColors.gray700,
     this.primaryGradient = const LinearGradient(
@@ -43,7 +47,15 @@ class UiKitThemeData {
       colors: [UiKitColors.peach200, UiKitColors.orange300],
       stops: [0.055543, 0.98374],
     ),
-  }) : text = UiKitTypography(primary: textPrimary, secondary: textSecondary, muted: textMuted, onAccent: textOnAccent, accent: accent, onGradient: textOnGradient, navigationSelected: navigationSelectedLabel);
+  }) : text = UiKitTypography(
+         primary: textPrimary,
+         secondary: textSecondary,
+         muted: textMuted,
+         onAccent: textOnAccent,
+         accent: accent,
+         onGradient: textOnGradient,
+         navigationSelected: navigationSelectedLabel,
+       );
 
   final Color textPrimary;
   final Color textSecondary;
@@ -70,6 +82,14 @@ class UiKitThemeData {
   final Color overlayBright;
   final Color accent;
   final Color accentBorder;
+  final Color chartBorder;
+  final Color chartLine;
+  final Color tabSurface;
+  final Color progressSuccessSurface;
+  late final TextStyle progressNegativeText = text.s12.w400.primary.copyWith(color: destructive);
+  late final TextStyle progressChangeText = text.s12.w400.primary.copyWith(color: success);
+  late final TextStyle chartLabelText = text.s10.w400.primary.copyWith(color: textMuted, height: 1.2);
+  late final TextStyle historyBadgeText = text.s10.w400.primary.copyWith(color: surface, height: 1.2);
   final Color textOnAccent;
   final Color textOnGradient;
   final Gradient primaryGradient;
@@ -85,8 +105,7 @@ class UiKitTheme extends InheritedWidget {
   static final UiKitThemeData _defaultData = UiKitThemeData();
 
   static UiKitThemeData of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<UiKitTheme>()?.data ??
-      _defaultData;
+      context.dependOnInheritedWidgetOfExactType<UiKitTheme>()?.data ?? _defaultData;
 
   @override
   bool updateShouldNotify(UiKitTheme oldWidget) => data != oldWidget.data;
