@@ -3,12 +3,14 @@ import 'package:fitai/core/config/app_environment.dart';
 import 'package:fitai/core/data/api_endpoints.dart';
 import 'package:fitai/dependency_injection/app_component.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await LiquidGlassWidgets.initialize();
   if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
     await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   }
@@ -20,5 +22,10 @@ Future<void> main() async {
     apiEndpoints: endpoints,
     sharedPreferences: sharedPreferences,
   );
-  runApp(const FitAiApp());
+  runApp(
+    LiquidGlassWidgets.wrap(
+      child: const FitAiApp(),
+      brightnessResolver: Theme.maybeBrightnessOf,
+    ),
+  );
 }

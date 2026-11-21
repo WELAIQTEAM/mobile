@@ -1,9 +1,9 @@
 import 'package:fitai/gen/assets.gen.dart';
-import 'package:fitai/uikit/components/blur/ui_kit_blurred_surface.dart';
 import 'package:fitai/uikit/theme/ui_kit_colors.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 enum UiKitNavigationIcon { workouts, journal, progress, profile }
 
@@ -29,73 +29,24 @@ class UiKitBottomNavigation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = UiKitTheme.of(context);
-    return UiKitBlurredSurface(
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: theme.navigationSurface,
-          border: Border(top: BorderSide(color: theme.navigationSeparator, width: 0.5)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (var index = 0; index < destinations.length; index++)
-                Expanded(
-                  child: _NavigationItem(
-                    destination: destinations[index],
-                    selected: index == selectedIndex,
-                    onTap: destinations[index].enabled ? () => onSelected(index) : null,
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _NavigationItem extends StatelessWidget {
-  const _NavigationItem({required this.destination, required this.selected, required this.onTap});
-
-  final UiKitNavigationDestination destination;
-  final bool selected;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
     final text = UiKitTheme.of(context).text;
-    return Semantics(
-      button: true,
-      selected: selected,
-      enabled: onTap != null,
-      label: destination.label,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.only(left: 8, top: 5, right: 8, bottom: 2),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _NavigationIcon(icon: destination.icon, selected: selected),
-                const SizedBox(height: 2),
-                ExcludeSemantics(
-                  child: Text(
-                    destination.label,
-                    style: selected ? text.navigationSelectedLabel : text.navigationLabel,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-              ],
+    return SafeArea(
+      top: false,
+      child: GlassTabBar.bottom(
+        selectedIndex: selectedIndex,
+        onTabSelected: (index) {
+          if (destinations[index].enabled) onSelected(index);
+        },
+        selectedLabelStyle: text.navigationSelectedLabel,
+        unselectedLabelStyle: text.navigationLabel,
+        tabs: [
+          for (final destination in destinations)
+            GlassTab(
+              label: destination.label,
+              icon: _NavigationIcon(icon: destination.icon, selected: false),
+              activeIcon: _NavigationIcon(icon: destination.icon, selected: true),
             ),
-          ),
-        ),
+        ],
       ),
     );
   }
