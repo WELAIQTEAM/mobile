@@ -3,6 +3,7 @@ import 'package:dartz/dartz.dart';
 import 'package:fitai/core/utils/either_extensions.dart';
 import 'package:fitai/core/utils/future_result.dart';
 import 'package:fitai/features/home/domain/model/home_content.dart';
+import 'package:fitai/features/home/domain/model/failures/create_workout_failure.dart';
 import 'package:fitai/features/home/domain/model/home_failure.dart';
 import 'package:fitai/features/home/home/home_initial_params.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
@@ -29,14 +30,14 @@ class HomePresentationViewState implements HomeViewState {
     final today = DateTime(now.year, now.month, now.day);
     return HomePresentationViewState(
       loadResult: const FutureResult<Either<HomeFailure, HomeContent>>.empty(),
-      createResult: const FutureResult<Either<HomeFailure, Workout>>.empty(),
+      createResult: const FutureResult<Either<CreateWorkoutFailure, Workout>>.empty(),
       calendarStart: today,
       selectedDate: today,
     );
   }
 
   final FutureResult<Either<HomeFailure, HomeContent>> loadResult;
-  final FutureResult<Either<HomeFailure, Workout>> createResult;
+  final FutureResult<Either<CreateWorkoutFailure, Workout>> createResult;
   @override
   final DateTime calendarStart;
   @override
@@ -52,7 +53,7 @@ class HomePresentationViewState implements HomeViewState {
 
   HomePresentationViewState copyWith({
     FutureResult<Either<HomeFailure, HomeContent>>? loadResult,
-    FutureResult<Either<HomeFailure, Workout>>? createResult,
+    FutureResult<Either<CreateWorkoutFailure, Workout>>? createResult,
     DateTime? selectedDate,
   }) => HomePresentationViewState(
     loadResult: loadResult ?? this.loadResult,

@@ -1,4 +1,4 @@
-enum HomeFailureType { profile, workouts, createWorkout }
+enum HomeFailureType { profile, workouts }
 
 class HomeFailure {
   const HomeFailure(this.type, [this.cause]);

@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:fitai/core/data/api_services.dart';
 import 'package:fitai/core/data/jsonable.dart';
 import 'package:fitai/core/data/rest_api_error_response.dart';
+import 'package:fitai/core/data/rest_api_transport_failure.dart';
 import 'package:fitai/core/utils/either_extensions.dart';
 
 typedef MappingFunc<R> = R Function(dynamic);
@@ -157,7 +158,11 @@ class DioService {
         options: options,
       );
       if (_isSuccess(response.statusCode)) {
-        return success(mappingFunc(response.data));
+        try {
+          return success(mappingFunc(response.data));
+        } catch (_) {
+          return failure(errorMappingFunc(const RestApiTransportFailure(RestApiTransportFailureType.responseParsing)));
+        }
       }
       return failure(
         httpErrorMappingFunc(
@@ -190,7 +195,15 @@ class DioService {
         ),
       );
     }
-    return failure(errorMappingFunc(error));
+    final type = switch (error.type) {
+      DioExceptionType.connectionTimeout ||
+      DioExceptionType.sendTimeout ||
+      DioExceptionType.receiveTimeout => RestApiTransportFailureType.timeout,
+      DioExceptionType.connectionError => RestApiTransportFailureType.offline,
+      DioExceptionType.cancel => RestApiTransportFailureType.cancelled,
+      _ => RestApiTransportFailureType.unknown,
+    };
+    return failure(errorMappingFunc(RestApiTransportFailure(type)));
   }
 
   bool _isSuccess(int? statusCode) => statusCode != null && statusCode >= 200 && statusCode < 300;

@@ -20,7 +20,7 @@ class DioProfileRepository implements ProfileRepository {
     mappingFunc: ProfileJsonMapper.profile,
     errorMappingFunc: (error) => ProfileFailure(ProfileFailureType.load, error),
     httpErrorMappingFunc: (error) => ProfileFailure(
-      error.statusCode == 404 ? ProfileFailureType.notFound : ProfileFailureType.load,
+      error.code == 'profile.not_found' ? ProfileFailureType.notFound : ProfileFailureType.load,
       error,
     ),
   );

@@ -8,7 +8,6 @@ extension HomeFailureDisplayableError on HomeFailure {
     message: switch (type) {
       HomeFailureType.profile => 'Не удалось загрузить профиль.',
       HomeFailureType.workouts => 'Не удалось загрузить тренировки.',
-      HomeFailureType.createWorkout => 'Не удалось создать тренировку.',
     },
   );
 }

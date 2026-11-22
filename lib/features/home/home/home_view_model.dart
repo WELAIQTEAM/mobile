@@ -1,4 +1,6 @@
 import 'package:fitai/core/presentation/app_cubit.dart';
+import 'package:fitai/core/domain/model/api_error.dart';
+import 'package:fitai/features/home/presentation/create_workout_failure_displayable_error.dart';
 import 'package:fitai/core/utils/bloc_extensions.dart';
 import 'package:fitai/core/utils/either_extensions.dart';
 import 'package:fitai/features/home/domain/use_cases/create_workout_use_case.dart';
@@ -48,7 +50,9 @@ class HomeViewModel extends AppCubit<HomeViewState> {
             if (!isClosed) _navigator.openWorkout(workout.id);
           },
           fail: (failure) {
-            if (!isClosed) _navigator.showError(failure.displayableError());
+            if (!isClosed && failure.error.type != ApiErrorType.cancelled) {
+              _navigator.showError(failure.displayableError());
+            }
           },
         )
         .observeStatusChanges((result) {
@@ -62,4 +66,3 @@ class HomeViewModel extends AppCubit<HomeViewState> {
 
   void selectDate(DateTime date) => emit(_current.copyWith(selectedDate: date));
 }
-

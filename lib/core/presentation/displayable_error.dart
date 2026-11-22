@@ -11,12 +11,11 @@ class DisplayableError extends Equatable implements Exception {
     String title = '',
   }) {
     final response = cause is RestApiErrorResponse ? cause : null;
-    final detail = response?.detail;
     final code = response?.code;
     return DisplayableError(
       title: title,
-      message: detail is String && detail.trim().isNotEmpty ? detail : message,
-      code: code is String && code.trim().isNotEmpty ? code : null,
+      message: message,
+      code: code != null && code.trim().isNotEmpty ? code : null,
     );
   }
 
