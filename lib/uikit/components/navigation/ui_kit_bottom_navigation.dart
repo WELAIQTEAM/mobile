@@ -29,7 +29,8 @@ class UiKitBottomNavigation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = UiKitTheme.of(context).text;
+    final theme = UiKitTheme.of(context);
+    final text = theme.text;
     return SafeArea(
       top: false,
       child: GlassTabBar.bottom(
@@ -37,8 +38,14 @@ class UiKitBottomNavigation extends StatelessWidget {
         onTabSelected: (index) {
           if (destinations[index].enabled) onSelected(index);
         },
-        selectedLabelStyle: text.navigationSelectedLabel,
-        unselectedLabelStyle: text.navigationLabel,
+        horizontalPadding: 16,
+        verticalPadding: 8,
+        barHeight: 64,
+        barBorderRadius: 32,
+        iconLabelSpacing: 2,
+        iconSize: 26,
+        selectedLabelStyle: text.navigationSelectedLabel.copyWith(color: theme.accent, fontWeight: FontWeight.w600),
+        unselectedLabelStyle: text.navigationLabel.copyWith(color: const Color(0xBFFFFFFF), fontWeight: FontWeight.w600),
         tabs: [
           for (final destination in destinations)
             GlassTab(
@@ -59,47 +66,19 @@ class _NavigationIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (icon == UiKitNavigationIcon.workouts && selected) {
-      return Assets.uikit.navigation.workouts.image(
-        width: 24,
-        height: 24,
-        fit: BoxFit.cover,
-        excludeFromSemantics: true,
-      );
-    }
-    final image = switch ((icon, selected)) {
-      (UiKitNavigationIcon.journal, true) => Assets.uikit.navigation.journalSelected,
-      (UiKitNavigationIcon.profile, true) => Assets.uikit.navigation.profileSelected,
-      _ => Assets.uikit.navigation.fitnessIcons,
+    final color = selected ? UiKitTheme.of(context).accent : const Color(0xBFFFFFFF);
+    final asset = switch (icon) {
+      UiKitNavigationIcon.workouts => Assets.uikit.navigation.workout,
+      UiKitNavigationIcon.journal => Assets.uikit.navigation.journal,
+      UiKitNavigationIcon.progress => Assets.uikit.navigation.progress,
+      UiKitNavigationIcon.profile => Assets.uikit.navigation.profile,
     };
-    final (width, height, left, top) = switch ((icon, selected)) {
-      (UiKitNavigationIcon.journal, true) => (1.5238, 1.3926, -0.2578, -0.1951),
-      (UiKitNavigationIcon.profile, true) => (2.2069, 1.4713, -0.5934, -0.1652),
-      (UiKitNavigationIcon.journal, _) => (3.969, 2.6667, -2.2868, -0.2474),
-      (UiKitNavigationIcon.progress, _) => (3.8496, 2.5664, -0.6692, -1.4035),
-      (UiKitNavigationIcon.profile, _) => (3.9385, 2.6256, -2.2333, -1.4205),
-      (UiKitNavigationIcon.workouts, _) => (3.0236, 2.0157, -0.4429, -0.1063),
-    };
-    return ClipRect(
-      child: SizedBox.square(
-        dimension: 24,
-        child: Stack(
-          children: [
-            Positioned(
-              left: left * 24,
-              top: top * 24,
-              width: width * 24,
-              height: height * 24,
-              child: image.image(
-                fit: BoxFit.fill,
-                excludeFromSemantics: true,
-              ),
-            ),
-          ],
-        ),
-      ),
+    return asset.svg(
+      colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+      excludeFromSemantics: true,
     );
   }
+
 }
 
 @Preview(name: 'Bottom navigation')

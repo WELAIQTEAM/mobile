@@ -24,6 +24,9 @@ class UiKitButton extends StatelessWidget {
     this.width = UiKitButtonWidth.expanded,
     this.variant = UiKitButtonVariant.primary,
     this.loading = false,
+    this.borderRadius,
+    this.height,
+    this.labelStyle,
   });
 
   final String label;
@@ -34,16 +37,21 @@ class UiKitButton extends StatelessWidget {
   final UiKitButtonWidth width;
   final UiKitButtonVariant variant;
   final bool loading;
+  final double? borderRadius;
+  final double? height;
+  final TextStyle? labelStyle;
 
   @override
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
-    final height = switch (size) {
-      UiKitButtonSize.standard => 48.0,
-      UiKitButtonSize.compact => 36.0,
-      UiKitButtonSize.small => 32.0,
-      UiKitButtonSize.extraSmall => 28.0,
-    };
+    final buttonHeight =
+        height ??
+        switch (size) {
+          UiKitButtonSize.standard => 48.0,
+          UiKitButtonSize.compact => 36.0,
+          UiKitButtonSize.small => 32.0,
+          UiKitButtonSize.extraSmall => 28.0,
+        };
     final (background, textStyle) = switch (variant) {
       UiKitButtonVariant.primary => (
         Colors.transparent,
@@ -53,7 +61,12 @@ class UiKitButton extends StatelessWidget {
       UiKitButtonVariant.text => (Colors.transparent, theme.text.s14.w400.accent),
     };
     final radius = BorderRadius.circular(
-      variant == UiKitButtonVariant.secondary ? 100 : size == UiKitButtonSize.standard ? 20 : 12,
+      borderRadius ??
+          (variant == UiKitButtonVariant.secondary
+              ? 100
+              : size == UiKitButtonSize.standard
+              ? 20
+              : 12),
     );
 
     final button = Ink(
@@ -68,11 +81,13 @@ class UiKitButton extends StatelessWidget {
         onTap: loading ? null : onPressed,
         borderRadius: radius,
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: switch (variant) {
-            UiKitButtonVariant.primary => 16,
-            UiKitButtonVariant.secondary => 10,
-            UiKitButtonVariant.text => 0,
-          }),
+          padding: EdgeInsets.symmetric(
+            horizontal: switch (variant) {
+              UiKitButtonVariant.primary => 16,
+              UiKitButtonVariant.secondary => 10,
+              UiKitButtonVariant.text => 0,
+            },
+          ),
           child: Stack(
             alignment: Alignment.center,
             children: [
@@ -92,7 +107,7 @@ class UiKitButton extends StatelessWidget {
                     Flexible(
                       child: Text(
                         label,
-                        style: textStyle,
+                        style: labelStyle ?? textStyle,
                         textAlign: TextAlign.center,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -121,7 +136,7 @@ class UiKitButton extends StatelessWidget {
     );
 
     return SizedBox(
-      height: height,
+      height: buttonHeight,
       width: width == UiKitButtonWidth.expanded ? double.infinity : null,
       child: ConstrainedBox(
         constraints: BoxConstraints(

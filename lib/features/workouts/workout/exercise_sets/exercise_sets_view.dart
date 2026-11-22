@@ -11,8 +11,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ExerciseSetsView extends StatelessWidget {
-  const ExerciseSetsView({super.key, required this.viewModel, this.showRest = false, this.restLabel = 'Отдых', this.onRest});
+  const ExerciseSetsView({
+    super.key,
+    required this.viewModel,
+    this.showRest = false,
+    this.restLabel = 'Отдых',
+    this.onRest,
+    this.listStyle = false,
+  });
 
+  final bool listStyle;
   final ExerciseSetsViewModel viewModel;
   final bool showRest;
   final String restLabel;
@@ -36,6 +44,7 @@ class ExerciseSetsView extends StatelessWidget {
       ];
       final extraInputs = workout.extraSetInputs[exercise.id] ?? const [];
       return UiKitSetLog(
+        listStyle: listStyle,
         showRest: showRest,
         restLabel: restLabel,
         onRest: onRest,
@@ -72,6 +81,7 @@ class ExerciseSetsView extends StatelessWidget {
                 ].join(' × ');
                 if (done) {
                   return UiKitSetRow.completed(
+                    listStyle: listStyle,
                     key: ValueKey('${exercise.id}:${planned.id}'),
                     number: i + 1,
                     target: target.isEmpty ? '—' : target,
@@ -98,6 +108,9 @@ class ExerciseSetsView extends StatelessWidget {
                             : recorded?.weightKg?.round() ?? planned.targetWeightKg?.round() ?? 0),
                     target: target.isEmpty ? '—' : target,
                     isActive: true,
+                    listStyle: listStyle,
+                    isCurrent: current,
+                    wasSkipped: recorded?.outcome == WorkoutSetOutcome.skipped,
                     isBusy: workout.isBusy,
                     onRepetitionsChanged: (value) => viewModel.changeSetInput(
                       PlannedWorkoutSetInputTarget(exercise.id, planned.id),
@@ -115,6 +128,7 @@ class ExerciseSetsView extends StatelessWidget {
             ),
           for (var i = 0; i < extraSets.length; i++)
             UiKitSetRow.completed(
+              listStyle: listStyle,
               key: ValueKey('extra:${extraSets[i].id}'),
               number: sets.length + i + 1,
               target: '—',
@@ -132,6 +146,7 @@ class ExerciseSetsView extends StatelessWidget {
                 weight: extraInputs[i].weight,
                 target: '—',
                 isActive: true,
+                listStyle: listStyle,
                 isBusy: workout.isBusy,
                 onRepetitionsChanged: (value) => viewModel.changeSetInput(
                   ExtraWorkoutSetInputTarget(exercise.id, extraInputs[i].id),

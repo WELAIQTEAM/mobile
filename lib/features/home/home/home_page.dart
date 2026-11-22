@@ -7,11 +7,10 @@ import 'package:fitai/features/home/home/home_initial_params.dart';
 import 'package:fitai/features/home/home/home_presentation_view_state.dart';
 import 'package:fitai/features/home/home/home_view_model.dart';
 import 'package:fitai/features/workouts/domain/model/workout_summary.dart';
-import 'package:fitai/features/workouts/presentation/workout_muscle_images.dart';
-import 'package:fitai/uikit/components/calendar/calendar_day_item.dart';
-import 'package:fitai/uikit/components/exercise/ui_kit_summary_card.dart';
+import 'package:fitai/uikit/components/button/ui_kit_button.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_summary_card_shimmer.dart';
 import 'package:fitai/uikit/components/scaffold/ui_kit_scaffold.dart';
+import 'package:fitai/uikit/components/glass/ui_kit_glass_panel.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 
@@ -93,43 +92,33 @@ class _HomePageState extends State<HomePage>
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           child: Text(
-                            'Программа с упражнениями и планом тренировок. Занимайтесь каждую неделю, чтобы двигаться к своей цели.',
+                            'A structured program with exercises and a plan. Follow it weekly and we will tailor it to your progress.',
                             style: theme.text.s14.w400.secondary,
                           ),
                         ),
                         const SizedBox(height: 24),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: _sectionTitle('Календарь'),
+                          child: _sectionTitle('THIS WEEK'),
                         ),
                         const SizedBox(height: 8),
                         SizedBox(
-                          height: 62,
+                          height: 76,
                           child: ListView.builder(
                             scrollDirection: Axis.horizontal,
+                            clipBehavior: Clip.none,
                             padding: const EdgeInsets.symmetric(horizontal: 16),
                             itemBuilder: (context, index) {
                               final start = state.calendarStart;
                               final date = DateTime(start.year, start.month, start.day + index);
                               return Padding(
                                 padding: const EdgeInsets.only(right: 8),
-                                child: CalendarDayItem(
-                                  weekday: _weekday(date),
-                                  day: '${date.day}',
-                                  isSelected: date == state.selectedDate,
-                                  isToday: DateUtils.isSameDay(date, DateTime.now()),
-                                  onTap: () => viewModel.selectDate(date),
-                                ),
+                                child: _calendarDay(date, state.selectedDate, state.workouts),
                               );
                             },
                           ),
                         ),
                         const SizedBox(height: 24),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: _sectionTitle('Выберите тренировку'),
-                        ),
-                        const SizedBox(height: 12),
                       ],
                     ),
                   ),
@@ -149,8 +138,8 @@ class _HomePageState extends State<HomePage>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Не удалось загрузить тренировки', style: theme.text.s14.w400.secondary),
-                            TextButton(onPressed: viewModel.load, child: const Text('Повторить')),
+                            Text('Could not load workouts', style: theme.text.s14.w400.secondary),
+                            TextButton(onPressed: viewModel.load, child: const Text('Retry')),
                           ],
                         ),
                       ),
@@ -159,17 +148,17 @@ class _HomePageState extends State<HomePage>
                     SliverPadding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       sliver: SliverToBoxAdapter(
-                        child: Text('Нет доступных тренировок', style: theme.text.s14.w400.secondary),
+                        child: Text('No workouts available', style: theme.text.s14.w400.secondary),
                       ),
                     )
                   else ...[
                     if (recommended.isNotEmpty) ...[
-                      _workoutSectionLabel('РЕКОМЕНДУЕМ'),
-                      _workoutList(recommended),
+                      _workoutSectionLabel('TODAY'),
+                      _workoutList(recommended, featured: true),
                       if (others.isNotEmpty) const SliverToBoxAdapter(child: SizedBox(height: 12)),
                     ],
                     if (others.isNotEmpty) ...[
-                      _workoutSectionLabel('ВСЕ ТРЕНИРОВКИ'),
+                      _workoutSectionLabel('ALSO AVAILABLE'),
                       _workoutList(others),
                     ],
                   ],
@@ -198,37 +187,236 @@ class _HomePageState extends State<HomePage>
 
   Widget _sectionTitle(String title) => Text(
     title,
-    style: UiKitTheme.of(context).text.s20.w700.primary,
+    style: UiKitTheme.of(context).text.s20.w700.primary.copyWith(
+      fontFamily: 'BarlowCondensed',
+      fontFamilyFallback: const ['RobotoCondensed', 'Sora', 'Manrope'],
+      fontWeight: FontWeight.w800,
+      fontSize: 30,
+      height: 1.1,
+    ),
   );
 
   Widget _workoutSectionLabel(String label) => SliverPadding(
     padding: const EdgeInsets.only(left: 16, right: 16, bottom: 8),
-    sliver: SliverToBoxAdapter(child: Text(label, style: UiKitTheme.of(context).text.s10.w400.secondary)),
+    sliver: SliverToBoxAdapter(
+      child: Text(
+        label,
+        style: UiKitTheme.of(context).text.s20.w700.primary.copyWith(
+          fontFamily: 'BarlowCondensed',
+          fontFamilyFallback: const ['RobotoCondensed', 'Sora', 'Manrope'],
+          fontWeight: FontWeight.w800,
+          fontSize: 30,
+          height: 1.1,
+        ),
+      ),
+    ),
   );
 
-  Widget _workoutList(List<WorkoutSummary> workouts) => SliverPadding(
+  Widget _workoutList(List<WorkoutSummary> workouts, {bool featured = false}) => SliverPadding(
     padding: const EdgeInsets.symmetric(horizontal: 16),
     sliver: SliverList.builder(
       itemCount: workouts.length,
       itemBuilder: (context, index) => Padding(
         key: ValueKey(workouts[index].id),
         padding: const EdgeInsets.only(bottom: 12),
-        child: _workoutCard(workouts[index]),
+        child: _workoutCard(workouts[index], featured: featured),
       ),
     ),
   );
 
-  Widget _workoutCard(WorkoutSummary workout) {
-    final exercises = workout.exercises;
-    final remaining = exercises.length - 4;
-    return UiKitSummaryCard(
-      title: workout.title,
-      subtitle: workout.scheduledDate == null ? 'Без даты' : _weekday(workout.scheduledDate!),
-      chips: ['${exercises.length} ${_exerciseLabel(exercises.length)}'],
-      images: workoutMuscleImages(workout),
-      items: exercises.take(4).map((exercise) => exercise.name).toList(growable: false),
-      footer: remaining > 0 ? 'Ещё $remaining' : (exercises.isEmpty ? 'Упражнений пока нет' : null),
-      onTap: () => _openWorkout(workout),
+  Widget _calendarDay(DateTime date, DateTime selected, List<WorkoutSummary> workouts) {
+    final theme = UiKitTheme.of(context);
+    final active = DateUtils.isSameDay(date, selected);
+    final hasWorkout = workouts.any((item) => DateUtils.isSameDay(item.scheduledDate, date));
+    return Semantics(
+      button: true,
+      selected: active,
+      hint: DateUtils.isSameDay(date, DateTime.now()) ? 'Today' : null,
+      child: Container(
+        width: 44,
+        decoration: BoxDecoration(
+          color: active ? theme.accent : const Color(0xFF0D171D),
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: active ? [BoxShadow(color: theme.accent.withValues(alpha: .4), blurRadius: 16)] : null,
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(24),
+            onTap: () => viewModel.selectDate(date),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  _weekday(date).toUpperCase(),
+                  style: theme.text.s10.w400.primary.copyWith(color: active ? Colors.black : theme.textSecondary),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${date.day}',
+                  style: theme.text.s20.w700.primary.copyWith(
+                    fontFamily: 'BarlowCondensed',
+                    fontFamilyFallback: const ['RobotoCondensed', 'Sora', 'Manrope'],
+                    fontWeight: FontWeight.w800,
+                    fontSize: 24,
+                    height: 1,
+                    color: active ? Colors.black : Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Container(
+                  width: 5,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: hasWorkout ? (active ? Colors.black : theme.accent) : Colors.transparent,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _workoutCard(WorkoutSummary workout, {required bool featured}) {
+    final theme = UiKitTheme.of(context);
+    if (featured) return _featuredWorkoutCard(workout);
+    return UiKitGlassPanel(
+      tint: const Color(0x66000000),
+      borderColor: const Color(0x80FFFFFF),
+      child: InkWell(
+        onTap: () => _openWorkout(workout),
+        child: Padding(
+          padding: const EdgeInsets.only(left: 18, top: 14, right: 12, bottom: 14),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      workout.scheduledDate == null ? 'UNSCHEDULED' : _weekday(workout.scheduledDate!).toUpperCase(),
+                      style: theme.text.s10.w400.accent,
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      workout.title.toUpperCase(),
+                      style: theme.text.s20.w700.primary.copyWith(
+                        fontFamily: 'BarlowCondensed',
+                        fontFamilyFallback: const ['RobotoCondensed', 'Sora', 'Manrope'],
+                        fontWeight: FontWeight.w800,
+                        fontSize: 22,
+                        height: 1,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      '${workout.exercises.length} ${_exerciseLabel(workout.exercises.length)}',
+                      style: theme.text.s12.w400.secondary,
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right, color: theme.textSecondary),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _featuredWorkoutCard(WorkoutSummary workout) {
+    final theme = UiKitTheme.of(context);
+    final weekday = workout.scheduledDate == null ? 'UNSCHEDULED' : _weekday(workout.scheduledDate!).toUpperCase();
+    return UiKitGlassPanel(
+      radius: 28,
+      tint: const Color(0x66000000),
+      borderColor: const Color(0x80FFFFFF),
+      child: InkWell(
+        onTap: () => _openWorkout(workout),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: theme.accent.withValues(alpha: .16),
+                  borderRadius: BorderRadius.circular(100),
+                ),
+                child: Text(
+                  '$weekday · RECOMMENDED',
+                  style: theme.text.s10.w600.accent.copyWith(letterSpacing: .6, height: 1.2),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                workout.title.toUpperCase(),
+                style: theme.text.s28.w700.primary.copyWith(
+                  fontFamily: 'BarlowCondensed',
+                  fontFamilyFallback: const ['RobotoCondensed', 'Sora', 'Manrope'],
+                  fontWeight: FontWeight.w800,
+                  fontSize: 44,
+                  height: 1,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '${workout.exercises.length} ${_exerciseLabel(workout.exercises.length)}',
+                style: theme.text.s12.w400.secondary,
+              ),
+              if (workout.exercises.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                for (var index = 0; index < workout.exercises.length; index++)
+                  Container(
+                    decoration: BoxDecoration(
+                      border: index == 0 ? null : const Border(top: BorderSide(color: Color(0x14FFFFFF))),
+                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 11),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(
+                          width: 30,
+                          child: Text(
+                            '${index + 1}'.padLeft(2, '0'),
+                            style: theme.text.s10.w600.accent.copyWith(fontSize: 11),
+                          ),
+                        ),
+                        Expanded(child: Text(workout.exercises[index].name, style: theme.text.s14.w600.primary)),
+                      ],
+                    ),
+                  ),
+              ],
+              const SizedBox(height: 20),
+              Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(100),
+                  boxShadow: [BoxShadow(color: theme.accent.withValues(alpha: .45), blurRadius: 12)],
+                ),
+                child: UiKitButton(
+                  label: 'VIEW WORKOUT',
+                  onPressed: () => _openWorkout(workout),
+                  leading: const Icon(Icons.play_arrow),
+                  height: 56,
+                  borderRadius: 100,
+                  labelStyle: const TextStyle(
+                    fontFamily: 'BarlowCondensed',
+                    fontFamilyFallback: ['Sora', 'Manrope'],
+                    fontWeight: FontWeight.w800,
+                    fontSize: 20,
+                    letterSpacing: .4,
+                    color: Colors.black,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -240,15 +428,7 @@ class _HomePageState extends State<HomePage>
     }
   }
 
-  String _exerciseLabel(int count) {
-    final lastTwo = count % 100;
-    if (lastTwo >= 11 && lastTwo <= 14) return 'упражнений';
-    return switch (count % 10) {
-      1 => 'упражнение',
-      2 || 3 || 4 => 'упражнения',
-      _ => 'упражнений',
-    };
-  }
+  String _exerciseLabel(int count) => count == 1 ? 'exercise' : 'exercises';
 
-  String _weekday(DateTime date) => const ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'][date.weekday - 1];
+  String _weekday(DateTime date) => const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][date.weekday - 1];
 }

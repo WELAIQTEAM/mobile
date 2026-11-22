@@ -1,5 +1,5 @@
 import 'package:fitai/gen/assets.gen.dart';
-import 'package:fitai/uikit/components/blur/ui_kit_blurred_surface.dart';
+import 'package:fitai/uikit/components/glass/ui_kit_glass_panel.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 
@@ -50,27 +50,33 @@ class HomeCollapsingHeader extends SliverPersistentHeaderDelegate {
                 ],
               ),
             ),
-          if (collapsed) const UiKitBlurredSurface(child: SizedBox.expand()),
+          if (collapsed) const UiKitGlassPanel(radius: 0, child: SizedBox.expand()),
           if (!collapsed)
             Positioned(
               left: 16,
-              bottom: kToolbarHeight,
+              bottom: collapsed ? kToolbarHeight : 120,
               child: Opacity(
                 opacity: 1 - progress,
-                child: Text('ВАША ПРОГРАММА', style: theme.text.s12Muted),
+                child: Text('YOUR PROGRAM', style: theme.text.s12.w600.accent),
               ),
             ),
           Positioned(
             left: 16,
             right: 16,
             bottom: 0,
-            height: kToolbarHeight,
+            height: collapsed ? kToolbarHeight : 120,
             child: Align(
               alignment: Alignment.centerLeft,
               child: Text(
-                'Full Body Strength',
-                style: theme.text.s28.w700.primary,
-                maxLines: 1,
+                collapsed ? 'FULL BODY STRENGTH' : 'FULL BODY\nSTRENGTH',
+                style: theme.text.s28.w700.primary.copyWith(
+                  fontFamily: 'BarlowCondensed',
+                  fontFamilyFallback: const ['Sora', 'Manrope'],
+                  fontWeight: FontWeight.w800,
+                  fontSize: collapsed ? 28 : 60,
+                  height: 1,
+                ),
+                maxLines: collapsed ? 1 : 2,
                 overflow: TextOverflow.ellipsis,
               ),
             ),

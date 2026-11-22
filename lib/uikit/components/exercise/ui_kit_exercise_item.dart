@@ -10,6 +10,8 @@ class UiKitExerciseItem extends StatelessWidget {
     required this.subtitle,
     this.image,
     this.imageSize = 60,
+    this.imageRadius = 8,
+    this.imageSpacing = 8,
     this.onTap,
     this.trailing,
     this.titleStyle,
@@ -23,6 +25,8 @@ class UiKitExerciseItem extends StatelessWidget {
   final String subtitle;
   final ImageProvider? image;
   final double imageSize;
+  final double imageRadius;
+  final double imageSpacing;
   final VoidCallback? onTap;
   final Widget? trailing;
   final TextStyle? titleStyle;
@@ -50,7 +54,7 @@ class UiKitExerciseItem extends StatelessWidget {
           crossAxisAlignment: crossAxisAlignment,
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(imageRadius),
               child: image == null
                   ? fallback()
                   : Image(
@@ -61,14 +65,18 @@ class UiKitExerciseItem extends StatelessWidget {
                       errorBuilder: (_, _, _) => fallback(),
                     ),
             ),
-            const SizedBox(width: 8),
+            SizedBox(width: imageSpacing),
             Expanded(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: titleStyle ?? text.s16.w600.primary, maxLines: titleMaxLines,
-                    overflow: titleMaxLines == null ? null : TextOverflow.ellipsis),
+                  Text(
+                    title,
+                    style: titleStyle ?? text.s16.w600.primary,
+                    maxLines: titleMaxLines,
+                    overflow: titleMaxLines == null ? null : TextOverflow.ellipsis,
+                  ),
                   if (subtitle.isNotEmpty) ...[
                     if (subtitleSpacing > 0) SizedBox(height: subtitleSpacing),
                     Text(subtitle, style: subtitleStyle ?? text.s14.w400.secondary),

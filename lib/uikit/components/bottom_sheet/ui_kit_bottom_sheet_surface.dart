@@ -1,4 +1,4 @@
-import 'package:fitai/uikit/theme/ui_kit_theme.dart';
+import 'package:fitai/uikit/components/glass/ui_kit_glass_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
@@ -9,9 +9,11 @@ class UiKitBottomSheetSurface extends StatelessWidget {
   final Color? color;
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-    child: ColoredBox(color: color ?? UiKitTheme.of(context).sheetSurface, child: child),
+  Widget build(BuildContext context) => UiKitGlassPanel(
+    radius: 36,
+    tint: (color ?? const Color(0xFF0F1417)).withValues(alpha: .65),
+    borderColor: const Color(0x59FFFFFF),
+    child: child,
   );
 }
 
@@ -21,10 +23,10 @@ class UiKitBottomSheetHandle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Center(
     child: Container(
-      margin: const EdgeInsets.only(top: 8, bottom: 15),
-      width: 32,
-      height: 3,
-      decoration: BoxDecoration(color: UiKitTheme.of(context).dragHandle, borderRadius: BorderRadius.circular(100)),
+      margin: const EdgeInsets.only(top: 10, bottom: 20),
+      width: 40,
+      height: 5,
+      decoration: BoxDecoration(color: const Color(0x4DFFFFFF), borderRadius: BorderRadius.circular(100)),
     ),
   );
 }
@@ -32,8 +34,13 @@ class UiKitBottomSheetHandle extends StatelessWidget {
 @Preview(name: 'Bottom sheet surface')
 Widget uiKitBottomSheetSurfacePreview() => const SizedBox(
   width: 377,
-  child: UiKitBottomSheetSurface(child: Column(mainAxisSize: MainAxisSize.min, children: [
-    UiKitBottomSheetHandle(),
-    SizedBox(height: 100),
-  ])),
+  child: UiKitBottomSheetSurface(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        UiKitBottomSheetHandle(),
+        SizedBox(height: 100),
+      ],
+    ),
+  ),
 );

@@ -33,8 +33,8 @@ class UiKitThemeData {
     this.chartLine = UiKitColors.peach200,
     this.tabSurface = UiKitColors.white4,
     this.progressSuccessSurface = UiKitColors.green20,
-    this.textOnAccent = UiKitColors.gray800,
-    this.textOnGradient = UiKitColors.gray700,
+    this.textOnAccent = UiKitColors.ink950,
+    this.textOnGradient = UiKitColors.ink950,
     this.primaryGradient = const LinearGradient(
       begin: Alignment(-1, -1),
       end: Alignment(1, 1),

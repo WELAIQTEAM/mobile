@@ -23,7 +23,7 @@ ThemeData fitTheme() => ThemeData(
   scaffoldBackgroundColor: FitColors.background,
   colorScheme: const ColorScheme.dark(
     primary: FitColors.primary,
-    onPrimary: UiKitColors.gray800,
+    onPrimary: UiKitColors.ink950,
     surface: FitColors.surface,
     onSurface: FitColors.text,
   ),
@@ -40,7 +40,7 @@ ThemeData fitTheme() => ThemeData(
   filledButtonTheme: FilledButtonThemeData(
     style: FilledButton.styleFrom(
       backgroundColor: FitColors.primary,
-      foregroundColor: UiKitColors.gray800,
+      foregroundColor: UiKitColors.ink950,
       minimumSize: const Size.fromHeight(58),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
