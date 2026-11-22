@@ -1,3 +1,4 @@
+import 'package:fitai/core/data/api_error_mapper.dart';
 import 'package:dartz/dartz.dart';
 import 'package:fitai/core/data/api_services.dart';
 import 'package:fitai/core/data/dio_service.dart';
@@ -34,8 +35,8 @@ class DioProgressRepository implements ProgressRepository {
     method: '/summary',
     query: _ProgressQuery(period),
     mappingFunc: ProgressJsonMapper.summary,
-    errorMappingFunc: LoadProgressSummaryFailure.new,
-    httpErrorMappingFunc: LoadProgressSummaryFailure.new,
+    errorMappingFunc: (error) => LoadProgressSummaryFailure.unknown(mapApiError(error)),
+    httpErrorMappingFunc: (error) => LoadProgressSummaryFailure.unknown(mapApiError(error)),
   );
   @override
   Future<Either<ListProgressExercisesFailure, ProgressPageData<ExerciseProgress>>> exercises(
@@ -46,8 +47,8 @@ class DioProgressRepository implements ProgressRepository {
     method: '/exercises',
     query: _ProgressQuery(period, cursor: cursor, paged: true),
     mappingFunc: ProgressJsonMapper.exercises,
-    errorMappingFunc: ListProgressExercisesFailure.new,
-    httpErrorMappingFunc: ListProgressExercisesFailure.new,
+    errorMappingFunc: (error) => ListProgressExercisesFailure.unknown(mapApiError(error)),
+    httpErrorMappingFunc: (error) => ListProgressExercisesFailure.unknown(mapApiError(error)),
   );
   @override
   Future<Either<LoadExerciseProgressFailure, ExerciseProgressDetails>> details(
@@ -58,8 +59,8 @@ class DioProgressRepository implements ProgressRepository {
     method: '/exercises/${Uri.encodeComponent(exerciseId)}',
     query: _ProgressQuery(period),
     mappingFunc: ProgressJsonMapper.details,
-    errorMappingFunc: LoadExerciseProgressFailure.new,
-    httpErrorMappingFunc: LoadExerciseProgressFailure.new,
+    errorMappingFunc: (error) => LoadExerciseProgressFailure.unknown(mapApiError(error)),
+    httpErrorMappingFunc: (error) => LoadExerciseProgressFailure.unknown(mapApiError(error)),
   );
   @override
   Future<Either<ListExerciseProgressSetsFailure, ProgressPageData<ProgressSet>>> sets(
@@ -71,7 +72,7 @@ class DioProgressRepository implements ProgressRepository {
     method: '/exercises/${Uri.encodeComponent(exerciseId)}/sets',
     query: _ProgressQuery(period, cursor: cursor, paged: true),
     mappingFunc: ProgressJsonMapper.sets,
-    errorMappingFunc: ListExerciseProgressSetsFailure.new,
-    httpErrorMappingFunc: ListExerciseProgressSetsFailure.new,
+    errorMappingFunc: (error) => ListExerciseProgressSetsFailure.unknown(mapApiError(error)),
+    httpErrorMappingFunc: (error) => ListExerciseProgressSetsFailure.unknown(mapApiError(error)),
   );
 }

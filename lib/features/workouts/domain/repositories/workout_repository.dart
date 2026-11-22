@@ -19,10 +19,10 @@ import 'package:fitai/features/workouts/domain/model/workout_summary.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
 import 'package:fitai/features/workouts/domain/model/completion_preview.dart';
-import 'package:fitai/features/workouts/domain/model/workout_failure.dart';
+import 'package:fitai/core/domain/model/api_error.dart';
 
 abstract class WorkoutRepository {
-  Future<Either<WorkoutFailure, List<WorkoutSummary>>> list({
+  Future<Either<ApiError, List<WorkoutSummary>>> list({
     List<String>? status,
     DateTime? scheduledFrom,
     DateTime? scheduledTo,
@@ -30,27 +30,27 @@ abstract class WorkoutRepository {
     int offset = 0,
   });
 
-  Future<Either<WorkoutFailure, Workout>> getById(String id);
-  Future<Either<WorkoutFailure, Workout>> create({
+  Future<Either<ApiError, Workout>> getById(String id);
+  Future<Either<ApiError, Workout>> create({
     required String title,
     DateTime? scheduledDate,
     bool startNow = false,
     List<PlannedExerciseInput>? exercises,
   });
-  Future<Either<WorkoutFailure, Workout>> start(String id);
+  Future<Either<ApiError, Workout>> start(String id);
   Future<Either<UpdateRestSecondsFailure, Workout>> updateRestSeconds({
     required String workoutId,
     required String plannedExerciseId,
     required int restSeconds,
   });
 
-  Future<Either<WorkoutFailure, String>> selectExercise({
+  Future<Either<ApiError, String>> selectExercise({
     required String workoutId,
     String? plannedExerciseId,
     required String actualExerciseId,
   });
 
-  Future<Either<WorkoutFailure, String>> recordSet({
+  Future<Either<ApiError, String>> recordSet({
     required String workoutId,
     required String plannedExerciseId,
     String? actualExerciseId,
@@ -71,17 +71,31 @@ abstract class WorkoutRepository {
     required String exerciseId,
   });
 
-  Future<Either<WorkoutFailure, String>> addPlannedExercise({required String workoutId, required String exerciseId, String? notes});
+  Future<Either<ApiError, String>> addPlannedExercise({
+    required String workoutId,
+    required String exerciseId,
+    String? notes,
+  });
   Future<Either<RemovePlannedExerciseFailure, Unit>> removePlannedExercise({
     required String workoutId,
     required String plannedExerciseId,
   });
-  Future<Either<ReorderWorkoutExercisesFailure, Workout>> reorderExercises({required String workoutId, required List<String> plannedExerciseIds});
-  Future<Either<WorkoutFailure, Workout>> createSuperset({required String workoutId, required List<String> plannedExerciseIds});
-  Future<Either<WorkoutFailure, Workout>> updateSuperset({required String workoutId, required String supersetId, required List<String> plannedExerciseIds});
-  Future<Either<WorkoutFailure, Workout>> deleteSuperset({required String workoutId, required String supersetId});
+  Future<Either<ReorderWorkoutExercisesFailure, Workout>> reorderExercises({
+    required String workoutId,
+    required List<String> plannedExerciseIds,
+  });
+  Future<Either<ApiError, Workout>> createSuperset({
+    required String workoutId,
+    required List<String> plannedExerciseIds,
+  });
+  Future<Either<ApiError, Workout>> updateSuperset({
+    required String workoutId,
+    required String supersetId,
+    required List<String> plannedExerciseIds,
+  });
+  Future<Either<ApiError, Workout>> deleteSuperset({required String workoutId, required String supersetId});
 
-  Future<Either<WorkoutFailure, String>> updateSet({
+  Future<Either<ApiError, String>> updateSet({
     required String workoutId,
     required String setId,
     required WorkoutSetOutcome outcome,
@@ -95,12 +109,12 @@ abstract class WorkoutRepository {
     int? finishedAtMs,
   });
 
-  Future<Either<WorkoutFailure, Unit>> deleteSet({
+  Future<Either<ApiError, Unit>> deleteSet({
     required String workoutId,
     required String setId,
   });
 
-  Future<Either<WorkoutFailure, Workout>> finish({
+  Future<Either<ApiError, Workout>> finish({
     required String workoutId,
     required List<String> skippedPlannedExerciseIds,
     required List<String> skippedPlannedSetIds,

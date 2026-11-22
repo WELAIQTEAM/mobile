@@ -1,8 +1,10 @@
-import 'package:fitai/core/presentation/displayable_error.dart';
+import 'package:fitai/core/domain/model/api_error.dart';
+
+enum LoadExerciseProgressFailureType { unknown }
 
 class LoadExerciseProgressFailure {
-  const LoadExerciseProgressFailure(this.cause);
-  final Object? cause;
-  DisplayableError displayableError() =>
-      const DisplayableError(message: 'Не удалось загрузить прогресс. Попробуйте ещё раз.');
+  const LoadExerciseProgressFailure.unknown(this.error) : type = LoadExerciseProgressFailureType.unknown;
+
+  final LoadExerciseProgressFailureType type;
+  final ApiError error;
 }

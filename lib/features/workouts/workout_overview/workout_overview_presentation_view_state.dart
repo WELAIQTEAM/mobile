@@ -3,7 +3,8 @@ import 'package:dartz/dartz.dart';
 import 'package:fitai/core/utils/either_extensions.dart';
 import 'package:fitai/core/utils/future_result.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
-import 'package:fitai/features/workouts/domain/model/workout_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/load_workout_overview_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/start_workout_failure.dart';
 import 'package:fitai/features/workouts/domain/model/workout_overview_content.dart';
 import 'package:fitai/features/workouts/workout_overview/workout_overview_initial_params.dart';
 
@@ -27,12 +28,12 @@ class WorkoutOverviewPresentationViewState implements WorkoutOverviewViewState {
   factory WorkoutOverviewPresentationViewState.initial(
     WorkoutOverviewInitialParams params,
   ) => const WorkoutOverviewPresentationViewState(
-    loadResult: FutureResult<Either<WorkoutFailure, WorkoutOverviewContent>>.empty(),
-    startResult: FutureResult<Either<WorkoutFailure, Workout>>.empty(),
+    loadResult: FutureResult<Either<LoadWorkoutOverviewFailure, WorkoutOverviewContent>>.empty(),
+    startResult: FutureResult<Either<StartWorkoutFailure, Workout>>.empty(),
   );
 
-  final FutureResult<Either<WorkoutFailure, WorkoutOverviewContent>> loadResult;
-  final FutureResult<Either<WorkoutFailure, Workout>> startResult;
+  final FutureResult<Either<LoadWorkoutOverviewFailure, WorkoutOverviewContent>> loadResult;
+  final FutureResult<Either<StartWorkoutFailure, Workout>> startResult;
   @override
   final WorkoutExercise? selectedExercise;
   @override
@@ -47,8 +48,8 @@ class WorkoutOverviewPresentationViewState implements WorkoutOverviewViewState {
   @override
   bool get isStarting => startResult.isPending;
   WorkoutOverviewPresentationViewState copyWith({
-    FutureResult<Either<WorkoutFailure, WorkoutOverviewContent>>? loadResult,
-    FutureResult<Either<WorkoutFailure, Workout>>? startResult,
+    FutureResult<Either<LoadWorkoutOverviewFailure, WorkoutOverviewContent>>? loadResult,
+    FutureResult<Either<StartWorkoutFailure, Workout>>? startResult,
     WorkoutExercise? selectedExercise,
     bool clearSelection = false,
     bool clearStartResult = false,

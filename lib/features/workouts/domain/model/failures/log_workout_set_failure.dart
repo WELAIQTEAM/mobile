@@ -1,7 +1,9 @@
-import 'package:fitai/features/workouts/domain/model/workout_failure.dart';
+import 'package:fitai/core/domain/model/api_error.dart';
+
+enum LogWorkoutSetFailureType { unknown }
 
 class LogWorkoutSetFailure {
-  const LogWorkoutSetFailure(this.cause);
-
-  final WorkoutFailure cause;
+  const LogWorkoutSetFailure.unknown(this.error) : type = LogWorkoutSetFailureType.unknown;
+  final LogWorkoutSetFailureType type;
+  final ApiError error;
 }

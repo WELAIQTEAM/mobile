@@ -1,3 +1,5 @@
+import 'package:fitai/features/workouts/presentation/replace_planned_exercise_failure_displayable_error.dart';
+import 'package:fitai/core/domain/model/api_error.dart';
 import 'package:fitai/core/presentation/app_cubit.dart';
 import 'package:fitai/core/presentation/displayable_error.dart';
 import 'package:fitai/core/utils/bloc_extensions.dart';
@@ -12,8 +14,14 @@ import 'package:fitai/features/workouts/workout_replace_exercise/workout_replace
 import 'package:fitai/features/workouts/workout_replace_exercise/workout_replace_exercise_presentation_view_state.dart';
 
 class WorkoutReplaceExerciseViewModel extends AppCubit<WorkoutReplaceExerciseViewState> {
-  WorkoutReplaceExerciseViewModel(super.initialState, this._params, this._navigator, this._alternatives,
-      this._getExercise, this._replacePlannedExerciseUseCase);
+  WorkoutReplaceExerciseViewModel(
+    super.initialState,
+    this._params,
+    this._navigator,
+    this._alternatives,
+    this._getExercise,
+    this._replacePlannedExerciseUseCase,
+  );
 
   final WorkoutReplaceExerciseInitialParams _params;
   final WorkoutReplaceExerciseNavigator _navigator;
@@ -23,7 +31,9 @@ class WorkoutReplaceExerciseViewModel extends AppCubit<WorkoutReplaceExerciseVie
   WorkoutReplaceExercisePresentationViewState get _current => state as WorkoutReplaceExercisePresentationViewState;
 
   @override
-  void onInit() { load(); }
+  void onInit() {
+    load();
+  }
 
   Future<void> load() async {
     final exercise = _params.exercise;
@@ -34,42 +44,56 @@ class WorkoutReplaceExerciseViewModel extends AppCubit<WorkoutReplaceExerciseVie
     emit(_current.copyWith(isLoading: true, hasError: false));
     final result = await _alternatives.execute(exercise.exercise.id);
     if (isClosed) return;
-    await result.fold((failure) async {
-      emit(_current.copyWith(isLoading: false, hasError: true));
-    }, (items) async {
-      final results = await Future.wait(items.map((item) => _getExercise.execute(item.id)));
-      if (isClosed) return;
-      final details = <String, Exercise>{};
-      for (final result in results) {
-        result.fold((_) {}, (exercise) => details[exercise.id] = exercise);
-      }
-      emit(_current.copyWith(alternatives: List.unmodifiable(items), details: Map.unmodifiable(details), isLoading: false));
-    });
+    await result.fold(
+      (failure) async {
+        emit(_current.copyWith(isLoading: false, hasError: failure.error.type != ApiErrorType.cancelled));
+      },
+      (items) async {
+        final results = await Future.wait(items.map((item) => _getExercise.execute(item.id)));
+        if (isClosed) return;
+        final details = <String, Exercise>{};
+        for (final result in results) {
+          result.fold((_) {}, (exercise) => details[exercise.id] = exercise);
+        }
+        emit(
+          _current.copyWith(
+            alternatives: List.unmodifiable(items),
+            details: Map.unmodifiable(details),
+            isLoading: false,
+          ),
+        );
+      },
+    );
   }
 
-  void select(String id) { if (!_current.isSaving) emit(_current.copyWith(selectedId: id)); }
+  void select(String id) {
+    if (!_current.isSaving) emit(_current.copyWith(selectedId: id));
+  }
 
   Future<void> save() async {
     final id = _current.selectedId;
     final exercise = _params.exercise;
     if (id == null || exercise == null || _current.isSaving) return;
     try {
-      await _replacePlannedExerciseUseCase.execute(
-        workoutId: _params.workoutId,
-        plannedExerciseId: exercise.planned.id,
-        exerciseId: id,
-      ).doOn(
-        fail: (failure) {
-          if (!isClosed) _navigator.showError(failure.displayableError());
-        },
-        success: (workout) {
-          if (isClosed) return;
-          emit(_current.copyWith(saveResult: const FutureResult<void>.empty()));
-          _navigator.close(workout);
-        },
-      ).observeStatusChanges((result) {
-        if (!isClosed) emit(_current.copyWith(saveResult: result.mapResult<void>((_) => null)));
-      });
+      await _replacePlannedExerciseUseCase
+          .execute(
+            workoutId: _params.workoutId,
+            plannedExerciseId: exercise.planned.id,
+            exerciseId: id,
+          )
+          .doOn(
+            fail: (failure) {
+              if (!isClosed) _navigator.showError(failure.displayableError());
+            },
+            success: (workout) {
+              if (isClosed) return;
+              emit(_current.copyWith(saveResult: const FutureResult<void>.empty()));
+              _navigator.close(workout);
+            },
+          )
+          .observeStatusChanges((result) {
+            if (!isClosed) emit(_current.copyWith(saveResult: result.mapResult<void>((_) => null)));
+          });
     } catch (_) {
       if (!isClosed) {
         _navigator.showError(const DisplayableError(message: 'Не удалось заменить упражнение.'));
@@ -77,5 +101,7 @@ class WorkoutReplaceExerciseViewModel extends AppCubit<WorkoutReplaceExerciseVie
     }
   }
 
-  void onTapClose() { if (!_current.isSaving) _navigator.close(); }
+  void onTapClose() {
+    if (!_current.isSaving) _navigator.close();
+  }
 }

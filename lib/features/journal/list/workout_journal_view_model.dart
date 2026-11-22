@@ -1,3 +1,4 @@
+import 'package:fitai/core/domain/model/api_error.dart';
 import 'package:fitai/core/presentation/app_cubit.dart';
 import 'package:fitai/core/utils/bloc_extensions.dart';
 import 'package:fitai/core/utils/either_extensions.dart';
@@ -31,8 +32,8 @@ class WorkoutJournalViewModel extends AppCubit<WorkoutJournalViewState> {
               emit(_current.copyWith(workouts: workouts));
             }
           },
-          fail: (_) {
-            if (!isClosed && version == _loadVersion) {
+          fail: (failure) {
+            if (!isClosed && version == _loadVersion && failure.error.type != ApiErrorType.cancelled) {
               emit(_current.copyWith(hasError: true));
             }
           },

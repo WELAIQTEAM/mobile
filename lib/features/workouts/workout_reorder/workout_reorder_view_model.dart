@@ -1,3 +1,4 @@
+import 'package:fitai/features/workouts/presentation/reorder_workout_exercises_failure_displayable_error.dart';
 import 'package:fitai/core/presentation/app_cubit.dart';
 import 'package:fitai/core/utils/bloc_extensions.dart';
 import 'package:fitai/features/workouts/domain/use_cases/reorder_workout_exercises_use_case.dart';
@@ -36,7 +37,8 @@ class WorkoutReorderViewModel extends AppCubit<WorkoutReorderViewState> {
 
   Future<void> save() async {
     if (!_current.canSave || _params.workoutId.isEmpty) return;
-    final result = await _reorder.execute(workoutId: _params.workoutId, plannedExerciseIds: _current.orderedIds)
+    final result = await _reorder
+        .execute(workoutId: _params.workoutId, plannedExerciseIds: _current.orderedIds)
         .observeStatusChanges((result) {
           if (!isClosed) emit(_current.copyWith(saveResult: result));
         });
@@ -50,5 +52,4 @@ class WorkoutReorderViewModel extends AppCubit<WorkoutReorderViewState> {
   void onTapClose() {
     if (!_current.isSaving) _navigator.close();
   }
-
 }

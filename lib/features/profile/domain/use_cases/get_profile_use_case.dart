@@ -10,5 +10,5 @@ class GetProfileUseCase {
   final ProfileRepository _repository;
 
   Future<Either<GetProfileFailure, UserProfile>> execute() =>
-      _repository.getProfile().mapFailure(GetProfileFailure.unknown);
+      _repository.getProfile().mapFailure((failure) => GetProfileFailure.unknown(failure.cause));
 }

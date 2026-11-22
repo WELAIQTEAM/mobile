@@ -1,3 +1,4 @@
+import 'package:fitai/core/domain/model/api_error.dart';
 import 'dart:async';
 import 'package:fitai/core/presentation/app_cubit.dart';
 import 'package:fitai/core/utils/bloc_extensions.dart';
@@ -69,8 +70,8 @@ class ExerciseProgressViewModel extends AppCubit<ExerciseProgressViewState> {
             success: (data) {
               if (valid()) emit(_current.copyWith(details: data));
             },
-            fail: (_) {
-              if (valid()) emit(_current.copyWith(detailsError: true));
+            fail: (failure) {
+              if (valid() && failure.error.type != ApiErrorType.cancelled) emit(_current.copyWith(detailsError: true));
             },
           )
           .observeStatusChanges((status) {
@@ -103,8 +104,8 @@ class ExerciseProgressViewModel extends AppCubit<ExerciseProgressViewState> {
               _cursor = page.nextCursor;
               emit(_current.copyWith(sets: List.unmodifiable(items), hasMore: _cursor != null));
             },
-            fail: (_) {
-              if (valid()) emit(_current.copyWith(setsError: true));
+            fail: (failure) {
+              if (valid() && failure.error.type != ApiErrorType.cancelled) emit(_current.copyWith(setsError: true));
             },
           )
           .observeStatusChanges((status) {

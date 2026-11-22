@@ -1,8 +1,9 @@
+import 'package:fitai/features/workouts/presentation/remove_planned_exercise_failure_displayable_error.dart';
+import 'package:fitai/features/workouts/presentation/update_rest_seconds_failure_displayable_error.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_input_target.dart';
 import 'package:fitai/features/workouts/domain/use_cases/load_workout_overview_use_case.dart';
 import 'package:fitai/features/workouts/workout/workout_initial_params.dart';
 import 'package:fitai/features/workouts/workout_replace_exercise/workout_replace_exercise_initial_params.dart';
-import 'package:fitai/features/workouts/domain/model/workout_overview_content.dart';
 import 'dart:async';
 
 import 'package:fitai/core/presentation/app_cubit.dart';
@@ -12,7 +13,6 @@ import 'package:fitai/core/utils/bloc_extensions.dart';
 import 'package:fitai/features/workouts/domain/use_cases/update_rest_seconds_use_case.dart';
 import 'package:fitai/core/utils/future_result.dart';
 import 'package:fitai/features/workouts/data/exercise_video_cache.dart';
-import 'package:fitai/features/workouts/domain/model/workout_failure.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:fitai/features/workouts/domain/model/workout_progress.dart';
 import 'package:fitai/features/workouts/domain/use_cases/remove_planned_exercise_use_case.dart';
@@ -20,7 +20,9 @@ import 'package:fitai/features/workouts/domain/use_cases/finish_workout_use_case
 import 'package:fitai/features/workouts/domain/use_cases/get_workout_by_id_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/resolve_next_workout_exercise_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/resolve_workout_progress_use_case.dart';
-import 'package:fitai/features/workouts/presentation/workout_failure_displayable_error.dart';
+import 'package:fitai/features/workouts/presentation/get_workout_by_id_failure_displayable_error.dart';
+import 'package:fitai/features/workouts/presentation/finish_workout_failure_displayable_error.dart';
+import 'package:fitai/features/workouts/presentation/load_workout_overview_failure_displayable_error.dart';
 import 'package:fitai/features/workouts/presentation/workout_exercise_actions.dart';
 import 'package:fitai/features/workouts/workout/workout_navigator.dart';
 import 'package:fitai/features/workouts/workout/workout_presentation_view_state.dart';
@@ -63,30 +65,35 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     if (_current.isBusy || exerciseIndex < 0 || exerciseIndex >= _current.exercises.length) return;
     final exercise = _current.exercises[exerciseIndex];
     final exerciseId = exercise.planned.id;
-    final duration = await _navigator.chooseRestDuration(RestDurationInitialParams(
-      exerciseName: exercise.exercise.name,
-      initialDuration: Duration(seconds: exercise.planned.restSeconds),
-    ));
+    final duration = await _navigator.chooseRestDuration(
+      RestDurationInitialParams(
+        exerciseName: exercise.exercise.name,
+        initialDuration: Duration(seconds: exercise.planned.restSeconds),
+      ),
+    );
     if (duration == null || isClosed || _current.isBusy || duration.inSeconds == exercise.planned.restSeconds) return;
     try {
-      await _updateRestSecondsUseCase.execute(
-        workoutId: _current.params.workoutId,
-        plannedExerciseId: exerciseId,
-        restSeconds: duration.inSeconds,
-      ).doOn(
-        fail: (failure) {
-          if (!isClosed) _navigator.showError(failure.displayableError());
-        },
-        success: (workout) {
-          if (isClosed) return;
-          _workoutLoadVersion++;
-          _applyWorkout(workout);
-        },
-      ).observeStatusChanges((result) {
-        if (!isClosed) {
-          emit(_current.copyWith(operationResult: result.mapResult<void>((_) => null)));
-        }
-      });
+      await _updateRestSecondsUseCase
+          .execute(
+            workoutId: _current.params.workoutId,
+            plannedExerciseId: exerciseId,
+            restSeconds: duration.inSeconds,
+          )
+          .doOn(
+            fail: (failure) {
+              if (!isClosed) _navigator.showError(failure.displayableError());
+            },
+            success: (workout) {
+              if (isClosed) return;
+              _workoutLoadVersion++;
+              _applyWorkout(workout);
+            },
+          )
+          .observeStatusChanges((result) {
+            if (!isClosed) {
+              emit(_current.copyWith(operationResult: result.mapResult<void>((_) => null)));
+            }
+          });
     } catch (_) {
       if (!isClosed) _navigator.showError(const DisplayableError(message: 'Не удалось сохранить длительность отдыха.'));
     }
@@ -181,7 +188,9 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     }
   }
 
-  void showSetFailure(Object? cause, DisplayableError fallback) => _showFailure(cause, fallback);
+  void showSetFailure(DisplayableError error) {
+    if (!isClosed) _navigator.showError(error);
+  }
 
   void _setOperationPending() {
     if (!isClosed) emit(_current.copyWith(operationResult: const FutureResult<void>.pending()));
@@ -237,7 +246,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
         .doOn(
           fail: (failure) {
             if (!isClosed && loadVersion == _workoutLoadVersion && showFailure) {
-              _showFailure(failure.cause, failure.displayableError());
+              _navigator.showError(failure.displayableError());
             }
           },
           success: (workout) {
@@ -266,17 +275,21 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
   }
 
   void _applyWorkout(Workout workout) {
-    _loadOverview.contentFor(workout).fold(
-      (_) => emit(_current.copyWith(workout: workout)),
-      (content) => emit(_current.copyWith(
-        workout: workout,
-        params: WorkoutInitialParams(
-          workoutId: workout.id,
-          workoutTitle: workout.title,
-          exercises: content.exercises,
-        ),
-      )),
-    );
+    _loadOverview
+        .contentFor(workout)
+        .fold(
+          (_) => emit(_current.copyWith(workout: workout)),
+          (content) => emit(
+            _current.copyWith(
+              workout: workout,
+              params: WorkoutInitialParams(
+                workoutId: workout.id,
+                workoutTitle: workout.title,
+                exercises: content.exercises,
+              ),
+            ),
+          ),
+        );
   }
 
   void _tick() {
@@ -353,12 +366,16 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     if (_current.isBusy || _current.params.workoutId.isEmpty) return;
     _setOperationPending();
     try {
-      final result = await _removePlannedExerciseUseCase.execute(
-        workoutId: _current.params.workoutId,
-        plannedExerciseId: plannedExerciseId,
-      ).doOn(fail: (failure) {
-        if (!isClosed) _navigator.showError(failure.displayableError());
-      });
+      final result = await _removePlannedExerciseUseCase
+          .execute(
+            workoutId: _current.params.workoutId,
+            plannedExerciseId: plannedExerciseId,
+          )
+          .doOn(
+            fail: (failure) {
+              if (!isClosed) _navigator.showError(failure.displayableError());
+            },
+          );
       if (isClosed || !result.isSuccess) return;
       final currentId = _current.exercises[_current.exerciseIndex].planned.id;
       final exercises = _current.exercises.where((item) => item.planned.id != plannedExerciseId).toList();
@@ -368,18 +385,20 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
       }
       final index = exercises.indexWhere((item) => item.planned.id == currentId);
       final nextIndex = index < 0 ? 0 : index;
-      emit(_current.copyWith(
-        params: WorkoutInitialParams(
-          workoutId: _current.params.workoutId,
-          workoutTitle: _current.params.workoutTitle,
-          exercises: exercises,
+      emit(
+        _current.copyWith(
+          params: WorkoutInitialParams(
+            workoutId: _current.params.workoutId,
+            workoutTitle: _current.params.workoutTitle,
+            exercises: exercises,
+          ),
+          exerciseIndex: nextIndex,
+          setIndex: index < 0 ? 0 : _current.setIndex,
+          phase: index < 0 ? WorkoutPhase.set : _current.phase,
+          seconds: index < 0 ? 0 : _current.seconds,
+          showsRecordedSet: index < 0 ? false : _current.showsRecordedSet,
         ),
-        exerciseIndex: nextIndex,
-        setIndex: index < 0 ? 0 : _current.setIndex,
-        phase: index < 0 ? WorkoutPhase.set : _current.phase,
-        seconds: index < 0 ? 0 : _current.seconds,
-        showsRecordedSet: index < 0 ? false : _current.showsRecordedSet,
-      ));
+      );
       await _loadWorkout();
       if (!isClosed) _prefetchNextVideo();
     } finally {
@@ -578,11 +597,15 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
       final workoutResult = await _getWorkout
           .execute(_current.params.workoutId)
           .doOn(
-            fail: (failure) => _showFailure(failure.cause, failure.displayableError()),
-            success: (workout) => emit(_current.copyWith(workout: workout)),
+            fail: (failure) {
+              if (!isClosed) _navigator.showError(failure.displayableError());
+            },
+            success: (workout) {
+              if (!isClosed) emit(_current.copyWith(workout: workout));
+            },
           );
       final workout = workoutResult.getSuccess();
-      if (workout == null) return;
+      if (isClosed || workout == null) return;
       if (workout.status == 'finished') {
         completed = true;
         _navigator.openCompletedWorkout(workout.id);
@@ -597,14 +620,17 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
       await _finishWorkoutUseCase
           .execute(workout: workout)
           .doOn(
-            fail: (failure) => _showFailure(failure.cause, failure.displayableError()),
+            fail: (failure) {
+              if (!isClosed) _navigator.showError(failure.displayableError());
+            },
             success: (workout) {
+              if (isClosed) return;
               completed = true;
               _navigator.openCompletedWorkout(workout.id);
             },
           );
     } catch (_) {
-      _navigator.showError(const DisplayableError(message: 'Не удалось завершить тренировку.'));
+      if (!isClosed) _navigator.showError(const DisplayableError(message: 'Не удалось завершить тренировку.'));
     } finally {
       if (!completed && !isClosed) emit(_current.copyWith(canRetryFinish: true));
       _finishOperation();
@@ -628,9 +654,6 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     exerciseIndex: _current.exerciseIndex,
     setIndex: _current.setIndex,
   );
-
-  void _showFailure(Object? cause, DisplayableError fallback) =>
-      _navigator.showError(cause is WorkoutFailure ? cause.displayableError() : fallback);
 
   Future<void> finishFromMenu() async {
     if (!_current.isBusy) await _finishWorkout(allowIncomplete: true);

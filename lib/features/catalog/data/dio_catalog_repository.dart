@@ -1,3 +1,4 @@
+import 'package:fitai/core/data/api_error_mapper.dart';
 import 'package:fitai/features/catalog/domain/model/failures/get_catalog_exercise_alternatives_failure.dart';
 import 'package:fitai/features/catalog/domain/model/failures/get_catalog_exercises_failure.dart';
 import 'package:fitai/features/catalog/domain/model/failures/get_catalog_categories_failure.dart';
@@ -27,8 +28,8 @@ class DioCatalogRepository implements CatalogRepository {
     services: ApiServices.exercises,
     method: '/${Uri.encodeComponent(exerciseId)}',
     mappingFunc: ExerciseJsonMapper.exercise,
-    errorMappingFunc: GetCatalogExerciseFailure.unknown,
-    httpErrorMappingFunc: GetCatalogExerciseFailure.unknown,
+    errorMappingFunc: (error) => GetCatalogExerciseFailure.unknown(mapApiError(error)),
+    httpErrorMappingFunc: (error) => GetCatalogExerciseFailure.unknown(mapApiError(error)),
   );
 
   @override
@@ -36,8 +37,8 @@ class DioCatalogRepository implements CatalogRepository {
     services: ApiServices.catalog,
     method: '/muscles',
     mappingFunc: CatalogMuscleJsonMapper.mapList,
-    errorMappingFunc: GetCatalogMusclesFailure.unknown,
-    httpErrorMappingFunc: GetCatalogMusclesFailure.unknown,
+    errorMappingFunc: (error) => GetCatalogMusclesFailure.unknown(mapApiError(error)),
+    httpErrorMappingFunc: (error) => GetCatalogMusclesFailure.unknown(mapApiError(error)),
   );
 
   @override
@@ -45,8 +46,8 @@ class DioCatalogRepository implements CatalogRepository {
     services: ApiServices.catalog,
     method: '/exercise-categories',
     mappingFunc: CatalogCategoryJsonMapper.mapList,
-    errorMappingFunc: GetCatalogCategoriesFailure.unknown,
-    httpErrorMappingFunc: GetCatalogCategoriesFailure.unknown,
+    errorMappingFunc: (error) => GetCatalogCategoriesFailure.unknown(mapApiError(error)),
+    httpErrorMappingFunc: (error) => GetCatalogCategoriesFailure.unknown(mapApiError(error)),
   );
 
   @override
@@ -69,8 +70,8 @@ class DioCatalogRepository implements CatalogRepository {
       offset: offset,
     ),
     mappingFunc: CatalogExerciseSummaryJsonMapper.mapList,
-    errorMappingFunc: GetCatalogExercisesFailure.unknown,
-    httpErrorMappingFunc: GetCatalogExercisesFailure.unknown,
+    errorMappingFunc: (error) => GetCatalogExercisesFailure.unknown(mapApiError(error)),
+    httpErrorMappingFunc: (error) => GetCatalogExercisesFailure.unknown(mapApiError(error)),
   );
 
   @override
@@ -80,7 +81,7 @@ class DioCatalogRepository implements CatalogRepository {
     services: ApiServices.exercises,
     method: '/${Uri.encodeComponent(exerciseId)}/alternatives',
     mappingFunc: CatalogExerciseAlternativeJsonMapper.mapList,
-    errorMappingFunc: GetCatalogExerciseAlternativesFailure.unknown,
-    httpErrorMappingFunc: GetCatalogExerciseAlternativesFailure.unknown,
+    errorMappingFunc: (error) => GetCatalogExerciseAlternativesFailure.unknown(mapApiError(error)),
+    httpErrorMappingFunc: (error) => GetCatalogExerciseAlternativesFailure.unknown(mapApiError(error)),
   );
 }

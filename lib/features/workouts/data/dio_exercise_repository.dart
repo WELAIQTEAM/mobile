@@ -1,10 +1,11 @@
+import 'package:fitai/core/data/api_error_mapper.dart';
 import 'package:dartz/dartz.dart';
 
 import 'package:fitai/core/data/api_services.dart';
 import 'package:fitai/core/data/dio_service.dart';
 import 'package:fitai/features/workouts/data/mappers/exercise_json_mapper.dart';
 import 'package:fitai/features/workouts/domain/model/exercise.dart';
-import 'package:fitai/features/workouts/domain/model/workout_failure.dart';
+import 'package:fitai/core/domain/model/api_error.dart';
 import 'package:fitai/features/workouts/domain/repositories/exercise_repository.dart';
 
 class DioExerciseRepository implements ExerciseRepository {
@@ -13,11 +14,11 @@ class DioExerciseRepository implements ExerciseRepository {
   final DioService _api;
 
   @override
-  Future<Either<WorkoutFailure, Exercise>> getById(String id) => _api.get(
+  Future<Either<ApiError, Exercise>> getById(String id) => _api.get(
     services: ApiServices.exercises,
     method: '/${Uri.encodeComponent(id)}',
     mappingFunc: ExerciseJsonMapper.exercise,
-    errorMappingFunc: (error) => WorkoutFailure(WorkoutFailureType.loadExercise, error),
-    httpErrorMappingFunc: (error) => WorkoutFailure(WorkoutFailureType.loadExercise, error),
+    errorMappingFunc: (error) => mapApiError(error),
+    httpErrorMappingFunc: (error) => mapApiError(error),
   );
 }

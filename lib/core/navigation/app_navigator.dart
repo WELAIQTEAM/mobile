@@ -15,7 +15,7 @@ class AppNavigator {
 
   Future<void> showError(DisplayableError error) async {
     final context = rootNavigatorKey.currentContext;
-    if (context == null || _isErrorVisible) return;
+    if (error.cancelled || context == null || _isErrorVisible) return;
     _isErrorVisible = true;
     try {
       await showErrorBottomSheet(context, error);

@@ -1,3 +1,4 @@
+import 'package:fitai/core/data/api_error_mapper.dart';
 import 'package:dartz/dartz.dart';
 import 'package:fitai/core/data/api_services.dart';
 import 'package:fitai/core/data/dio_service.dart';
@@ -28,9 +29,9 @@ class DioWorkoutHistoryRepository implements WorkoutHistoryRepository {
       offset: offset,
     ),
     mappingFunc: WorkoutHistoryJsonMapper.mapList,
-    errorMappingFunc: LoadWorkoutHistoryFailure.unknown,
+    errorMappingFunc: (error) => LoadWorkoutHistoryFailure.unknown(mapApiError(error)),
     httpErrorMappingFunc: (error) => error.statusCode == 422
-        ? LoadWorkoutHistoryFailure.invalidQuery(error)
-        : LoadWorkoutHistoryFailure.unknown(error),
+        ? LoadWorkoutHistoryFailure.invalidQuery(mapApiError(error))
+        : LoadWorkoutHistoryFailure.unknown(mapApiError(error)),
   );
 }

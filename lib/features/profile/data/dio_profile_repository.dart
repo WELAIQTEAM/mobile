@@ -1,3 +1,4 @@
+import 'package:fitai/core/data/api_error_mapper.dart';
 import 'package:fitai/features/profile/data/models/profile_requests.dart';
 import 'package:fitai/features/profile/data/mappers/profile_json_mapper.dart';
 import 'package:fitai/features/profile/data/mappers/saved_profile_id_json_mapper.dart';
@@ -18,10 +19,10 @@ class DioProfileRepository implements ProfileRepository {
     services: ApiServices.profiles,
     method: '/me',
     mappingFunc: ProfileJsonMapper.profile,
-    errorMappingFunc: (error) => ProfileFailure(ProfileFailureType.load, error),
+    errorMappingFunc: (error) => ProfileFailure(ProfileFailureType.load, mapApiError(error)),
     httpErrorMappingFunc: (error) => ProfileFailure(
       error.code == 'profile.not_found' ? ProfileFailureType.notFound : ProfileFailureType.load,
-      error,
+      mapApiError(error),
     ),
   );
 
@@ -43,7 +44,7 @@ class DioProfileRepository implements ProfileRepository {
       squatKg: squatKg,
     ),
     mappingFunc: SavedProfileIdJsonMapper.map,
-    errorMappingFunc: (error) => ProfileFailure(ProfileFailureType.save, error),
-    httpErrorMappingFunc: (error) => ProfileFailure(ProfileFailureType.save, error),
+    errorMappingFunc: (error) => ProfileFailure(ProfileFailureType.save, mapApiError(error)),
+    httpErrorMappingFunc: (error) => ProfileFailure(ProfileFailureType.save, mapApiError(error)),
   );
 }

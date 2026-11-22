@@ -1,17 +1,10 @@
-import 'package:fitai/core/presentation/displayable_error.dart';
+import 'package:fitai/core/domain/model/api_error.dart';
 
 enum GetWorkoutByIdFailureType { unknown }
 
 class GetWorkoutByIdFailure {
-  const GetWorkoutByIdFailure.unknown([this.cause]) : type = GetWorkoutByIdFailureType.unknown;
+  const GetWorkoutByIdFailure.unknown(this.error) : type = GetWorkoutByIdFailureType.unknown;
 
   final GetWorkoutByIdFailureType type;
-  final Object? cause;
-
-  DisplayableError displayableError() => const DisplayableError(
-    message: 'Не удалось выполнить операцию. Попробуйте ещё раз.',
-  );
-
-  @override
-  String toString() => 'GetWorkoutByIdFailure{type: $type, cause: $cause}';
+  final ApiError error;
 }

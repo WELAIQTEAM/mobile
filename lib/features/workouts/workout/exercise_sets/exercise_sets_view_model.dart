@@ -1,3 +1,4 @@
+import 'package:fitai/features/workouts/presentation/log_workout_set_failure_displayable_error.dart';
 import 'package:fitai/core/core.dart';
 import 'package:fitai/features/workouts/domain/model/change_workout_set_input_result.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_input_target.dart';
@@ -116,13 +117,15 @@ class ExerciseSetsViewModel extends AppCubit<ExerciseSetsViewState> with Subscri
           isCurrentSetRunning: workout.phase == WorkoutPhase.set,
         )
         .doOn(
-          success: (_) => _workout.onSetRecorded(target, plannedInputs: plannedInputs, extraInputs: extraInputs),
-          fail: (failure) => _workout.showSetFailure(
-            failure.cause,
-            const DisplayableError(message: 'Не удалось записать подход.'),
-          ),
+          success: (_) {
+            if (!isClosed) _workout.onSetRecorded(target, plannedInputs: plannedInputs, extraInputs: extraInputs);
+          },
+          fail: (failure) {
+            if (!isClosed) _workout.showSetFailure(failure.displayableError());
+          },
         )
         .observeStatusChanges((status) {
+          if (isClosed) return;
           emit(
             _presentation.copyWith(
               logResults: Map.unmodifiable({..._presentation.logResults, target.statusKey: status}),

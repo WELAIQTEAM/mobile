@@ -22,5 +22,5 @@ class SaveProfileUseCase {
         benchPressKg: benchPressKg,
         squatKg: squatKg,
       )
-      .mapFailure(SaveProfileFailure.unknown);
+      .mapFailure((failure) => SaveProfileFailure.unknown(failure.cause));
 }

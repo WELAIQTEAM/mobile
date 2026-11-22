@@ -1,3 +1,5 @@
+import 'package:fitai/core/domain/model/api_error.dart';
+import 'package:fitai/features/profile/presentation/profile_failure_displayable_error.dart';
 import 'package:fitai/core/presentation/app_cubit.dart';
 import 'package:fitai/core/presentation/displayable_error.dart';
 import 'package:fitai/core/utils/bloc_extensions.dart';
@@ -45,8 +47,9 @@ class ProfileViewModel extends AppCubit<ProfileViewState> {
     if (isClosed) return;
     final error = result.getFailure();
     if (error != null) {
-      emit(_current.copyWith(isLoading: false, hasError: true));
-      _navigator.showError(error.displayableError());
+      final cancelled = error.error.type == ApiErrorType.cancelled;
+      emit(_current.copyWith(isLoading: false, hasError: !cancelled));
+      if (!cancelled) _navigator.showError(error.displayableError());
       return;
     }
     emit(_current.copyWith(profile: result.getSuccess(), isLoading: false));
