@@ -3,14 +3,14 @@ import 'dart:math' as math;
 
 import 'package:fitai/core/utils/mvp_extensions.dart';
 import 'package:fitai/features/home/home/home_collapsing_header.dart';
+import 'package:fitai/features/home/home/home_featured_workout_card.dart';
 import 'package:fitai/features/home/home/home_initial_params.dart';
 import 'package:fitai/features/home/home/home_presentation_view_state.dart';
 import 'package:fitai/features/home/home/home_view_model.dart';
 import 'package:fitai/features/workouts/domain/model/workout_summary.dart';
-import 'package:fitai/uikit/components/button/ui_kit_button.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_summary_card_shimmer.dart';
 import 'package:fitai/uikit/components/scaffold/ui_kit_scaffold.dart';
-import 'package:fitai/uikit/components/glass/ui_kit_glass_panel.dart';
+import 'package:fitai/uikit/components/workout/ui_kit_workout_card.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 
@@ -281,142 +281,31 @@ class _HomePageState extends State<HomePage>
   }
 
   Widget _workoutCard(WorkoutSummary workout, {required bool featured}) {
-    final theme = UiKitTheme.of(context);
     if (featured) return _featuredWorkoutCard(workout);
-    return UiKitGlassPanel(
-      tint: const Color(0x66000000),
-      borderColor: const Color(0x80FFFFFF),
-      child: InkWell(
-        onTap: () => _openWorkout(workout),
-        child: Padding(
-          padding: const EdgeInsets.only(left: 18, top: 14, right: 12, bottom: 14),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      workout.scheduledDate == null ? 'UNSCHEDULED' : _weekday(workout.scheduledDate!).toUpperCase(),
-                      style: theme.text.s10.w400.accent,
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      workout.title.toUpperCase(),
-                      style: theme.text.s20.w700.primary.copyWith(
-                        fontFamily: 'BarlowCondensed',
-                        fontFamilyFallback: const ['RobotoCondensed', 'Sora', 'Manrope'],
-                        fontWeight: FontWeight.w800,
-                        fontSize: 22,
-                        height: 1,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      '${workout.exercises.length} ${_exerciseLabel(workout.exercises.length)}',
-                      style: theme.text.s12.w400.secondary,
-                    ),
-                  ],
-                ),
-              ),
-              Icon(Icons.chevron_right, color: theme.textSecondary),
-            ],
-          ),
-        ),
-      ),
+    final date = workout.scheduledDate;
+    final duration = workout.duration;
+    return UiKitWorkoutCard(
+      day: date == null ? 'Unscheduled' : _weekday(date),
+      title: workout.title,
+      summary: [
+        if (duration != null && duration.inMinutes > 0) '${duration.inMinutes} min',
+        '${workout.exercises.length} ${_exerciseLabel(workout.exercises.length)}',
+      ].join(' · '),
+      onTap: () => _openWorkout(workout),
     );
   }
 
   Widget _featuredWorkoutCard(WorkoutSummary workout) {
-    final theme = UiKitTheme.of(context);
     final weekday = workout.scheduledDate == null ? 'UNSCHEDULED' : _weekday(workout.scheduledDate!).toUpperCase();
-    return UiKitGlassPanel(
-      radius: 28,
-      tint: const Color(0x66000000),
-      borderColor: const Color(0x80FFFFFF),
-      child: InkWell(
-        onTap: () => _openWorkout(workout),
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: theme.accent.withValues(alpha: .16),
-                  borderRadius: BorderRadius.circular(100),
-                ),
-                child: Text(
-                  '$weekday · RECOMMENDED',
-                  style: theme.text.s10.w600.accent.copyWith(letterSpacing: .6, height: 1.2),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                workout.title.toUpperCase(),
-                style: theme.text.s28.w700.primary.copyWith(
-                  fontFamily: 'BarlowCondensed',
-                  fontFamilyFallback: const ['RobotoCondensed', 'Sora', 'Manrope'],
-                  fontWeight: FontWeight.w800,
-                  fontSize: 44,
-                  height: 1,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                '${workout.exercises.length} ${_exerciseLabel(workout.exercises.length)}',
-                style: theme.text.s12.w400.secondary,
-              ),
-              if (workout.exercises.isNotEmpty) ...[
-                const SizedBox(height: 10),
-                for (var index = 0; index < workout.exercises.length; index++)
-                  Container(
-                    decoration: BoxDecoration(
-                      border: index == 0 ? null : const Border(top: BorderSide(color: Color(0x14FFFFFF))),
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 11),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SizedBox(
-                          width: 30,
-                          child: Text(
-                            '${index + 1}'.padLeft(2, '0'),
-                            style: theme.text.s10.w600.accent.copyWith(fontSize: 11),
-                          ),
-                        ),
-                        Expanded(child: Text(workout.exercises[index].name, style: theme.text.s14.w600.primary)),
-                      ],
-                    ),
-                  ),
-              ],
-              const SizedBox(height: 20),
-              Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(100),
-                  boxShadow: [BoxShadow(color: theme.accent.withValues(alpha: .45), blurRadius: 12)],
-                ),
-                child: UiKitButton(
-                  label: 'VIEW WORKOUT',
-                  onPressed: () => _openWorkout(workout),
-                  leading: const Icon(Icons.play_arrow),
-                  height: 56,
-                  borderRadius: 100,
-                  labelStyle: const TextStyle(
-                    fontFamily: 'BarlowCondensed',
-                    fontFamilyFallback: ['Sora', 'Manrope'],
-                    fontWeight: FontWeight.w800,
-                    fontSize: 20,
-                    letterSpacing: .4,
-                    color: Colors.black,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    return HomeFeaturedWorkoutCard(
+      tag: '$weekday · RECOMMENDED',
+      title: workout.title.toUpperCase(),
+      summary: '${workout.exercises.length} ${_exerciseLabel(workout.exercises.length)}',
+      exercises: [
+        for (final exercise in workout.exercises) (name: exercise.name, detail: null),
+      ],
+      actionLabel: 'VIEW WORKOUT',
+      onPressed: () => _openWorkout(workout),
     );
   }
 

@@ -17,7 +17,9 @@ import 'package:fitai/features/workouts/workout_overview/workout_overview_view_m
 import 'package:fitai/uikit/components/app_bar/ui_kit_app_bar.dart';
 import 'package:fitai/uikit/components/button/ui_kit_button.dart';
 import 'package:fitai/uikit/components/bottom_sheet/ui_kit_modal_bottom_sheet.dart';
-import 'package:fitai/uikit/components/exercise/ui_kit_exercise_item.dart';
+import 'package:fitai/uikit/components/chip/ui_kit_chip.dart';
+import 'package:fitai/uikit/components/exercise/ui_kit_exercise_card.dart';
+import 'package:fitai/uikit/components/exercise/ui_kit_overview_superset.dart';
 import 'package:fitai/uikit/components/progress/ui_kit_segmented_progress.dart';
 import 'package:fitai/uikit/components/scaffold/ui_kit_scaffold.dart';
 import 'package:fitai/uikit/components/glass/ui_kit_glass_panel.dart';
@@ -90,40 +92,22 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
               ? null
               : SafeArea(
                   minimum: const EdgeInsets.only(left: 16, top: 12, right: 16, bottom: 16),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(100),
-                      boxShadow: [
-                        BoxShadow(color: theme.accent.withValues(alpha: .45), blurRadius: 22, spreadRadius: 1),
-                      ],
-                    ),
-                    child: UiKitButton(
-                      height: 56,
-                      labelStyle: const TextStyle(
-                        fontFamily: 'BarlowCondensed',
-                        fontFamilyFallback: ['Sora', 'Manrope'],
-                        fontWeight: FontWeight.w800,
-                        fontSize: 21,
-                        color: Colors.black,
-                        letterSpacing: .42,
-                      ),
-                      borderRadius: 100,
-                      label: state.isStarting
-                          ? 'Starting…'
-                          : workout.status == 'in_progress'
-                          ? 'Continue workout'
-                          : workout.status == 'finished'
-                          ? 'Workout completed'
-                          : 'Start workout',
-                      onPressed: state.isStarting || state.isSavingOrder
-                          ? null
-                          : workout.status == 'scheduled'
-                          ? viewModel.start
-                          : workout.status == 'in_progress'
-                          ? viewModel.openActiveWorkout
-                          : null,
-                      leading: const Icon(Icons.play_arrow),
-                    ),
+                  child: UiKitButton.glowing(
+                    label: state.isStarting
+                        ? 'Starting…'
+                        : workout.status == 'in_progress'
+                        ? 'Continue workout'
+                        : workout.status == 'finished'
+                        ? 'Workout completed'
+                        : 'Start workout',
+                    onPressed: state.isStarting || state.isSavingOrder
+                        ? null
+                        : workout.status == 'scheduled'
+                        ? viewModel.start
+                        : workout.status == 'in_progress'
+                        ? viewModel.openActiveWorkout
+                        : null,
+                    leading: Assets.uikit.playTriangle.svg(width: 16, height: 16),
                   ),
                 ),
           bodyBuilder: (context, insets) => state.isLoading
@@ -207,33 +191,12 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
                                     ),
                                     padding: const EdgeInsets.only(bottom: 12),
                                     child: group.number == null
-                                        ? UiKitGlassPanel(
-                                            tint: const Color(0x66000000),
-                                            borderColor: const Color(0x73FFFFFF),
-                                            child: InkWell(
-                                              onTap: () => viewModel.showExercise(item),
-                                              child: Padding(
-                                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                                                child: UiKitExerciseItem(
-                                                  imageSize: 56,
-                                                  imageRadius: 14,
-                                                  imageSpacing: 14,
-                                                  titleStyle: theme.text.s16.w600.primary.copyWith(
-                                                    fontSize: 15,
-                                                    height: 1.25,
-                                                  ),
-                                                  subtitleStyle: theme.text.s13.w400.secondary.copyWith(height: 1.25),
-                                                  subtitleSpacing: 3,
-                                                  title: item.exercise.name,
-                                                  subtitle: _setSummary(item.planned),
-                                                  image: _exerciseImage(item),
-                                                  trailing: state.isStarting
-                                                      ? null
-                                                      : _ExerciseActionsButton(
-                                                          onPressed: () => viewModel.showExerciseActions(item),
-                                                        ),
-                                                ),
-                                              ),
+                                        ? UiKitExerciseCard(
+                                            row: _exerciseRow(
+                                              item,
+                                              badge: 'A${index + 1}',
+                                              onTap: viewModel.showExercise,
+                                              onActions: state.isStarting ? null : viewModel.showExerciseActions,
                                             ),
                                           )
                                         : _OverviewSuperset(
@@ -491,9 +454,12 @@ class _OverviewHeader extends SliverPersistentHeaderDelegate {
               spacing: 8,
               runSpacing: 8,
               children: [
-                _OverviewChip(label: '$exerciseCount ${_exerciseLabel(exerciseCount)}'),
+                UiKitChip(variant: UiKitChipVariant.glass, label: '$exerciseCount ${_exerciseLabel(exerciseCount)}'),
                 if (workout.workingSetCount > 0)
-                  _OverviewChip(label: '${workout.workingSetCount} ${workout.workingSetCount == 1 ? 'set' : 'sets'}'),
+                  UiKitChip(
+                    variant: UiKitChipVariant.glass,
+                    label: '${workout.workingSetCount} ${workout.workingSetCount == 1 ? 'set' : 'sets'}',
+                  ),
               ],
             ),
           ),
@@ -505,18 +471,6 @@ class _OverviewHeader extends SliverPersistentHeaderDelegate {
   @override
   bool shouldRebuild(covariant _OverviewHeader oldDelegate) =>
       topInset != oldDelegate.topInset || workout != oldDelegate.workout || exerciseCount != oldDelegate.exerciseCount;
-}
-
-class _OverviewChip extends StatelessWidget {
-  const _OverviewChip({required this.label});
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => UiKitGlassPanel(
-    radius: 100,
-    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-    child: Text(label, style: UiKitTheme.of(context).text.s12.w600.primary),
-  );
 }
 
 class _OverviewComposition extends StatelessWidget {
@@ -672,95 +626,33 @@ class _OverviewSuperset extends StatelessWidget {
   Widget build(BuildContext context) {
     final counts = exercises.map((item) => item.planned.workingSets.length).toSet();
     final rounds = counts.length == 1 && counts.first > 0 ? counts.first : null;
-    final theme = UiKitTheme.of(context);
     final label = rounds == null
         ? 'Superset $number'
         : 'Superset $number · $rounds ${rounds == 1 ? 'round' : 'rounds'}';
-    final swapIcon = Icon(Icons.repeat, size: 18, color: theme.accent);
-    return UiKitGlassPanel(
-      tint: const Color(0x66000000),
-      borderColor: const Color(0x73FFFFFF),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 14, top: 12, right: 14, bottom: 4),
-            child: Row(
-              children: [
-                if (onSwap == null || exercises.length < 2)
-                  swapIcon
-                else if (exercises.length == 2)
-                  InkWell(
-                    onTap: () => onSwap!(0),
-                    child: Semantics(button: true, label: 'Swap exercises', child: swapIcon),
-                  )
-                else
-                  PopupMenuButton<int>(
-                    tooltip: 'Swap exercises',
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                    onSelected: onSwap,
-                    itemBuilder: (context) => [
-                      for (var i = 0; i < exercises.length - 1; i++)
-                        PopupMenuItem(
-                          value: i,
-                          child: Text('${exercises[i].exercise.name} ↔ ${exercises[i + 1].exercise.name}'),
-                        ),
-                    ],
-                    child: swapIcon,
-                  ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    label.toUpperCase(),
-                    style: theme.text.s10.w600.accent.copyWith(fontSize: 11, letterSpacing: .88, height: 1.2),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          for (var index = 0; index < exercises.length; index++) ...[
-            if (index > 0) const Divider(height: 1, thickness: 1, color: Color(0x14FFFFFF)),
-            InkWell(
-              onTap: () => onTap(exercises[index]),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                child: UiKitExerciseItem(
-                  imageSize: 56,
-                  imageRadius: 14,
-                  imageSpacing: 14,
-                  titleStyle: theme.text.s16.w600.primary.copyWith(fontSize: 15, height: 1.25),
-                  subtitleStyle: theme.text.s13.w400.secondary.copyWith(height: 1.25),
-                  subtitleSpacing: 3,
-                  title: exercises[index].exercise.name,
-                  subtitle: _setSummary(exercises[index].planned),
-                  image: _exerciseImage(exercises[index]),
-                  trailing: onActions == null
-                      ? null
-                      : _ExerciseActionsButton(onPressed: () => onActions!(exercises[index])),
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
+    return UiKitOverviewSuperset(
+      label: label,
+      rows: [
+        for (var index = 0; index < exercises.length; index++)
+          _exerciseRow(exercises[index], badge: 'A${index + 1}', onTap: onTap, onActions: onActions),
+      ],
+      onSwap: onSwap,
     );
   }
 }
 
-class _ExerciseActionsButton extends StatelessWidget {
-  const _ExerciseActionsButton({required this.onPressed});
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) => IconButton(
-    tooltip: 'Exercise actions',
-    onPressed: onPressed,
-    padding: EdgeInsets.zero,
-    constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-    icon: Icon(Icons.more_horiz, size: 20, color: UiKitTheme.of(context).textSecondary),
-  );
-}
+UiKitOverviewExerciseRow _exerciseRow(
+  WorkoutExercise exercise, {
+  required String badge,
+  required ValueChanged<WorkoutExercise> onTap,
+  required ValueChanged<WorkoutExercise>? onActions,
+}) => UiKitOverviewExerciseRow(
+  title: exercise.exercise.name,
+  subtitle: _setSummary(exercise.planned),
+  image: _exerciseImage(exercise),
+  badge: badge,
+  onTap: () => onTap(exercise),
+  onActions: onActions == null ? null : () => onActions(exercise),
+);
 
 class _ExerciseSetRow extends StatelessWidget {
   const _ExerciseSetRow({required this.number, required this.set});

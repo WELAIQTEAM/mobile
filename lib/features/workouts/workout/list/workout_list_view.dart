@@ -1,10 +1,12 @@
-import 'package:fitai/core/presentation/fit_widgets.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
 import 'package:fitai/features/workouts/workout/exercise_sets/exercise_sets_view.dart';
 import 'package:fitai/features/workouts/workout/exercise_sets/exercise_sets_view_model.dart';
 import 'package:fitai/features/workouts/workout/workout_presentation_view_state.dart';
 import 'package:fitai/features/workouts/workout/workout_view_model.dart';
+import 'package:fitai/uikit/components/exercise/ui_kit_active_exercise_card.dart';
 import 'package:fitai/uikit/components/glass/ui_kit_glass_panel.dart';
+import 'package:fitai/uikit/components/progress/ui_kit_workout_progress.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 
@@ -55,6 +57,13 @@ class WorkoutListView extends StatelessWidget {
         if (itemIndex == 0) return _WorkoutListHeader(state: state);
         final group = groups[itemIndex - 1];
         final selected = state.exerciseIndex >= group.start && state.exerciseIndex < group.end;
+        if (group.number == null) {
+          return Padding(
+            key: ValueKey(state.exercises[group.start].planned.id),
+            padding: const EdgeInsets.only(bottom: 12),
+            child: _exercise(group.start),
+          );
+        }
         final counts = {for (var i = group.start; i < group.end; i++) state.exercises[i].planned.workingSets.length};
         final rounds = counts.length == 1 && counts.first > 0 ? counts.first : null;
         final outcomes = <String, WorkoutSetOutcome>{};
@@ -123,7 +132,7 @@ class WorkoutListView extends StatelessWidget {
                     const Divider(height: 1, color: Color(0x14FFFFFF)),
                     const SizedBox(height: 16),
                   ],
-                  _exercise(context, i),
+                  _exercise(i, insideGroup: true),
                 ],
               ],
             ),
@@ -133,61 +142,27 @@ class WorkoutListView extends StatelessWidget {
     );
   }
 
-  Widget _exercise(BuildContext context, int index) {
+  Widget _exercise(int index, {bool insideGroup = false}) {
     final item = state.exercises[index];
-    final theme = UiKitTheme.of(context);
     final selected = index == state.exerciseIndex;
     final seconds = item.planned.restSeconds;
-    return Column(
-      children: [
-        InkWell(
-          onTap: state.isBusy ? null : () => onOpenExercise(index),
-          child: Row(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: FitImage(url: item.exercise.imageUrl, width: 48, height: 48),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(item.exercise.name, style: theme.text.s16.w600.primary),
-                    Row(
-                      children: [
-                        Icon(Icons.edit_outlined, size: 12, color: theme.textSecondary),
-                        const SizedBox(width: 5),
-                        Flexible(child: Text('Add a note', style: theme.text.s12.w400.secondary)),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              IconButton(
-                tooltip: 'Exercise actions',
-                onPressed: state.isBusy ? null : () => viewModel.showExerciseActions(index),
-                icon: Icon(Icons.more_horiz, size: 20, color: theme.textSecondary),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 10),
-        ExerciseSetsView(
-          viewModel: setsForExercise(item.planned.id),
-          listStyle: true,
-          showRest: true,
-          restLabel: seconds == 0 ? 'Rest off' : 'Rest ${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}',
-          onRest: () => viewModel.chooseRestDuration(index),
-        ),
-        if (selected && state.phase == WorkoutPhase.rest) ...[
-          const SizedBox(height: 8),
-          TextButton(
-            onPressed: state.isBusy ? null : viewModel.startNextSet,
-            child: Text('Continue · ${state.seconds} s'),
-          ),
-        ],
-      ],
+    final imageUrl = item.exercise.imageUrl;
+
+    return UiKitActiveExerciseCard(
+      title: item.exercise.name,
+      image: imageUrl == null || imageUrl.isEmpty ? null : CachedNetworkImageProvider(imageUrl),
+      selected: selected,
+      insideGroup: insideGroup,
+      onTap: state.isBusy ? null : () => onOpenExercise(index),
+      onActions: state.isBusy ? null : () => viewModel.showExerciseActions(index),
+      log: ExerciseSetsView(
+        viewModel: setsForExercise(item.planned.id),
+        listStyle: true,
+        showRest: true,
+        restEnabled: seconds > 0,
+        restLabel: seconds == 0 ? 'Rest off' : 'Rest ${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}',
+        onRest: () => viewModel.chooseRestDuration(index),
+      ),
     );
   }
 }
@@ -212,7 +187,10 @@ class _WorkoutListHeader extends StatelessWidget {
         }
       }
     }
-    final done = {for (final entry in outcomes.entries) if (entry.value == WorkoutSetOutcome.performed) entry.key};
+    final done = {
+      for (final entry in outcomes.entries)
+        if (entry.value == WorkoutSetOutcome.performed) entry.key,
+    };
     final draftCount = state.extraSetInputs.values.fold<int>(0, (sum, sets) => sum + sets.length);
     final totalSets = planned.length + extraDone.length + draftCount;
     return Padding(
@@ -220,8 +198,6 @@ class _WorkoutListHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(state.workoutTitle.toUpperCase(), style: theme.text.s12.w600.accent.copyWith(letterSpacing: .96)),
-          const SizedBox(height: 2),
           StreamBuilder<int>(
             stream: Stream.periodic(const Duration(seconds: 1), (tick) => tick),
             builder: (context, _) {
@@ -229,46 +205,11 @@ class _WorkoutListHeader extends StatelessWidget {
               final elapsed = start == null ? Duration.zero : DateTime.now().difference(start);
               final seconds = elapsed.isNegative ? 0 : elapsed.inSeconds;
               final time = '${(seconds ~/ 60).toString().padLeft(2, '0')}:${(seconds % 60).toString().padLeft(2, '0')}';
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    time,
-                    style: theme.text.s40.w700.primary.copyWith(
-                      fontFamily: 'BarlowCondensed',
-                      fontWeight: FontWeight.w800,
-                      fontSize: 64,
-                      height: 1,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: Text('elapsed', style: theme.text.s13.w400.secondary),
-                  ),
-                  const Spacer(),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text.rich(
-                        TextSpan(
-                          children: [
-                            TextSpan(
-                              text: '${done.length + extraDone.length}',
-                              style: TextStyle(color: theme.accent, fontSize: 28),
-                            ),
-                            TextSpan(
-                              text: ' / $totalSets',
-                              style: TextStyle(color: theme.textSecondary, fontSize: 20),
-                            ),
-                          ],
-                        ),
-                        style: const TextStyle(fontFamily: 'BarlowCondensed', fontWeight: FontWeight.w800),
-                      ),
-                      Text('sets done', style: theme.text.s12.w400.secondary),
-                    ],
-                  ),
-                ],
+              return UiKitWorkoutProgress(
+                title: state.workoutTitle,
+                elapsed: time,
+                completedSets: done.length + extraDone.length,
+                totalSets: totalSets,
               );
             },
           ),

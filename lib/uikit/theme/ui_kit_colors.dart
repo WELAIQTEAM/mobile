@@ -2,6 +2,7 @@ import 'package:flutter/painting.dart';
 
 abstract final class UiKitColors {
   static const transparent = Color(0x00000000);
+  static const white = Color(0xFFFFFFFF);
   static const blueGray50 = Color(0xFFEEF2F5);
   static const lightGreen50 = Color(0xFFF1F8F6);
   static const blueGray400 = Color(0xFF8C919C);
@@ -14,6 +15,9 @@ abstract final class UiKitColors {
   static const black84 = Color(0xD6000000);
   static const white8 = Color(0x14FFFFFF);
   static const cyan400 = Color(0xFF00E5FF);
+  static const gold400 = Color(0xFFC9A46A);
+  static const coral500 = Color(0xFFFF5C5E);
+  static const charcoal950 = Color(0xFF0F1417);
   static const gray800 = Color(0xFF313131);
   static const gray700 = Color(0xFF4A4A4A);
   static const gray500 = Color(0xFF706E6B);

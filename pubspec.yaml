@@ -147,6 +147,20 @@ flutter:
     - assets/uikit/journal_time.svg
     - assets/uikit/journal_weight.svg
     - assets/uikit/play.svg
+    - assets/uikit/icon_workout_chevron.svg
+    - assets/uikit/icon_exercise_more.svg
+    - assets/uikit/icon_loop.svg
+    - assets/uikit/icon_action_reorder.svg
+    - assets/uikit/icon_action_replace.svg
+    - assets/uikit/icon_action_delete.svg
+    - assets/uikit/icon_action_chevron.svg
+    - assets/uikit/icon_active_plus.svg
+    - assets/uikit/icon_active_pen.svg
+    - assets/uikit/icon_active_check.svg
+    - assets/uikit/icon_active_skip.svg
+    - assets/uikit/icon_active_rest.svg
+    - assets/uikit/icon_active_add_set.svg
+    - assets/uikit/play_triangle.svg
     - assets/uikit/progress_fill.svg
     - assets/uikit/swap_vertical.svg
     - assets/uikit/navigation/workout.svg

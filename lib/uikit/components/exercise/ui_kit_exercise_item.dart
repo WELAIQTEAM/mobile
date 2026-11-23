@@ -19,6 +19,8 @@ class UiKitExerciseItem extends StatelessWidget {
     this.subtitleSpacing = 0,
     this.crossAxisAlignment = CrossAxisAlignment.center,
     this.titleMaxLines,
+    this.titlePrefix,
+    this.subtitleLeading,
   });
 
   final String title;
@@ -34,6 +36,8 @@ class UiKitExerciseItem extends StatelessWidget {
   final double subtitleSpacing;
   final CrossAxisAlignment crossAxisAlignment;
   final int? titleMaxLines;
+  final Widget? titlePrefix;
+  final Widget? subtitleLeading;
 
   @override
   Widget build(BuildContext context) {
@@ -71,6 +75,7 @@ class UiKitExerciseItem extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  ?titlePrefix,
                   Text(
                     title,
                     style: titleStyle ?? text.s16.w600.primary,
@@ -79,7 +84,16 @@ class UiKitExerciseItem extends StatelessWidget {
                   ),
                   if (subtitle.isNotEmpty) ...[
                     if (subtitleSpacing > 0) SizedBox(height: subtitleSpacing),
-                    Text(subtitle, style: subtitleStyle ?? text.s14.w400.secondary),
+                    if (subtitleLeading case final leading?)
+                      Row(
+                        children: [
+                          leading,
+                          const SizedBox(width: 5),
+                          Flexible(child: Text(subtitle, style: subtitleStyle ?? text.s14.w400.secondary)),
+                        ],
+                      )
+                    else
+                      Text(subtitle, style: subtitleStyle ?? text.s14.w400.secondary),
                   ],
                 ],
               ),

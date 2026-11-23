@@ -41,14 +41,19 @@ class _WorkoutReorderPageState extends State<WorkoutReorderPage>
                 padding: const EdgeInsets.only(left: 16, right: 16, bottom: 12),
                 child: SizedBox(
                   width: double.infinity,
-                  child: Text('Порядок упражнений', style: theme.text.s24Line32.w700.primary, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  child: Text(
+                    'Порядок упражнений',
+                    style: theme.text.s24Line32.w700.primary,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ),
             ),
           ),
           bottomNavigationBar: SafeArea(
-            minimum: const EdgeInsets.only(left: 28, top: 12, right: 28, bottom: 16),
-            child: UiKitButton(
+            minimum: const EdgeInsets.only(left: 16, top: 12, right: 16, bottom: 16),
+            child: UiKitButton.glowing(
               label: 'Сохранить изменения',
               onPressed: state.canSave ? viewModel.save : null,
               loading: state.isSaving,
@@ -63,7 +68,9 @@ class _WorkoutReorderPageState extends State<WorkoutReorderPage>
               final group = state.groups[index];
               final isSuperset = group.first.planned.supersetId?.isNotEmpty == true;
               return Padding(
-                key: ValueKey(isSuperset ? 'superset:${group.first.planned.supersetId}' : 'exercise:${group.first.planned.id}'),
+                key: ValueKey(
+                  isSuperset ? 'superset:${group.first.planned.supersetId}' : 'exercise:${group.first.planned.id}',
+                ),
                 padding: const EdgeInsets.only(bottom: 8),
                 child: ReorderableDragStartListener(
                   index: index,
@@ -77,10 +84,17 @@ class _WorkoutReorderPageState extends State<WorkoutReorderPage>
                         child: isSuperset
                             ? UiKitSuperset(
                                 label: 'Суперсет',
-                                onSwap: state.isSaving ? null : (itemIndex) => viewModel.swapSupersetExercises(index, itemIndex),
+                                onSwap: state.isSaving
+                                    ? null
+                                    : (itemIndex) => viewModel.swapSupersetExercises(index, itemIndex),
                                 items: [
                                   for (final item in group)
-                                    UiKitSupersetItemData(id: item.planned.id, title: item.exercise.name, subtitle: '', image: _image(item)),
+                                    UiKitSupersetItemData(
+                                      id: item.planned.id,
+                                      title: item.exercise.name,
+                                      subtitle: '',
+                                      image: _image(item),
+                                    ),
                                 ],
                               )
                             : UiKitDragHandleWrapper(

@@ -18,8 +18,14 @@ class UiKitTextStyle {
 
 @immutable
 class UiKitWeightedTextStyle {
-  UiKitWeightedTextStyle(TextStyle style, Color primary, Color secondary, Color onAccent, Color accent, Color onGradient)
-    : w400 = UiKitTextStyle(
+  UiKitWeightedTextStyle(
+    TextStyle style,
+    Color primary,
+    Color secondary,
+    Color onAccent,
+    Color accent,
+    Color onGradient,
+  ) : w400 = UiKitTextStyle(
         style.copyWith(fontWeight: FontWeight.w400),
         primary,
         secondary,
@@ -51,112 +57,159 @@ class UiKitWeightedTextStyle {
 
 @immutable
 class UiKitTypography {
-  UiKitTypography({required Color primary, required Color secondary, required Color muted, required Color onAccent, required Color accent, required Color onGradient, required Color navigationSelected})
-    : navigationLabel = TextStyle(fontFamily: 'Sora', fontFamilyFallback: const ['Manrope'], fontSize: 10, height: 1.3, fontWeight: FontWeight.w400, color: secondary),
-      navigationSelectedLabel = TextStyle(fontFamily: 'Sora', fontFamilyFallback: const ['Manrope'], fontSize: 10, height: 1.3, fontWeight: FontWeight.w400, color: navigationSelected),
-      s12Muted = TextStyle(fontFamily: 'Sora', fontFamilyFallback: const ['Manrope'], fontSize: 12, height: 16 / 12, fontWeight: FontWeight.w400, color: muted),
-      s12Line20Muted = TextStyle(fontFamily: 'Sora', fontFamilyFallback: const ['Manrope'], fontSize: 12, height: 20 / 12, fontWeight: FontWeight.w400, color: muted),
-      s14Muted = TextStyle(fontFamily: 'Sora', fontFamilyFallback: const ['Manrope'], fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w400, color: muted),
-      s10 = UiKitWeightedTextStyle(
-        const TextStyle(fontFamily: 'Sora', fontFamilyFallback: ['Manrope'], fontSize: 10, height: 16 / 10),
-        primary,
-        secondary,
-        onAccent,
-        accent,
-        onGradient,
-      ),
-      s12 = UiKitWeightedTextStyle(
-        const TextStyle(fontFamily: 'Sora', fontFamilyFallback: ['Manrope'], fontSize: 12, height: 16 / 12),
-        primary,
-        secondary,
-        onAccent,
-        accent,
-        onGradient,
-      ),
-      s12Line20 = UiKitWeightedTextStyle(
-        const TextStyle(fontFamily: 'Sora', fontFamilyFallback: ['Manrope'], fontSize: 12, height: 20 / 12),
-        primary,
-        secondary,
-        onAccent,
-        accent,
-        onGradient,
-      ),
-      s13 = UiKitWeightedTextStyle(
-        const TextStyle(fontFamily: 'Sora', fontFamilyFallback: ['Manrope'], fontSize: 13, height: 20 / 13),
-        primary,
-        secondary,
-        onAccent,
-        accent,
-        onGradient,
-      ),
-      s14 = UiKitWeightedTextStyle(
-        const TextStyle(fontFamily: 'Sora', fontFamilyFallback: ['Manrope'], fontSize: 14, height: 20 / 14),
-        primary,
-        secondary,
-        onAccent,
-        accent,
-        onGradient,
-      ),
-      s14Line24 = UiKitWeightedTextStyle(
-        const TextStyle(fontFamily: 'Sora', fontFamilyFallback: ['Manrope'], fontSize: 14, height: 24 / 14),
-        primary,
-        secondary,
-        onAccent,
-        accent,
-        onGradient,
-      ),
-      s16 = UiKitWeightedTextStyle(
-        const TextStyle(fontFamily: 'Sora', fontFamilyFallback: ['Manrope'], fontSize: 16, height: 24 / 16),
-        primary,
-        secondary,
-        onAccent,
-        accent,
-        onGradient,
-      ),
-      s20 = UiKitWeightedTextStyle(
-        const TextStyle(fontFamily: 'Sora', fontFamilyFallback: ['Manrope'], fontSize: 20, height: 28 / 20),
-        primary,
-        secondary,
-        onAccent,
-        accent,
-        onGradient,
-      ),
-      s24 = UiKitWeightedTextStyle(
-        const TextStyle(fontFamily: 'Sora', fontFamilyFallback: ['Manrope'], fontSize: 24, height: 29 / 24),
-        primary,
-        secondary,
-        onAccent,
-        accent,
-        onGradient,
-      ),
-      s24Line32 = UiKitWeightedTextStyle(
-        const TextStyle(fontFamily: 'Sora', fontFamilyFallback: ['Manrope'], fontSize: 24, height: 32 / 24),
-        primary,
-        secondary,
-        onAccent,
-        accent,
-        onGradient,
-      ),
-      s28 = UiKitWeightedTextStyle(
-        const TextStyle(fontFamily: 'Sora', fontFamilyFallback: ['Manrope'], fontSize: 28, height: 36 / 28),
-        primary,
-        secondary,
-        onAccent,
-        accent,
-        onGradient,
-      ),
-      s40 = UiKitWeightedTextStyle(
-        const TextStyle(fontFamily: 'Sora', fontFamilyFallback: ['Manrope'], fontSize: 40, height: 48 / 40),
-        primary, secondary, onAccent, accent, onGradient,
-      ),
-      s48 = UiKitWeightedTextStyle(
-        const TextStyle(fontFamily: 'Sora', fontFamilyFallback: ['Manrope'], fontSize: 48, height: 56 / 48),
-        primary,
-        secondary,
-        onAccent,
-        accent,
-        onGradient,
-      );
+  UiKitTypography({
+    required Color primary,
+    required this.glassText,
+    required Color secondary,
+    required Color muted,
+    required Color onAccent,
+    required Color accent,
+    required Color onGradient,
+    required Color navigationSelected,
+  }) : navigationLabel = TextStyle(
+         fontFamily: 'Sora',
+         fontFamilyFallback: const ['Manrope'],
+         fontSize: 10,
+         height: 1.3,
+         fontWeight: FontWeight.w400,
+         color: secondary,
+       ),
+       navigationSelectedLabel = TextStyle(
+         fontFamily: 'Sora',
+         fontFamilyFallback: const ['Manrope'],
+         fontSize: 10,
+         height: 1.3,
+         fontWeight: FontWeight.w400,
+         color: navigationSelected,
+       ),
+       s12Muted = TextStyle(
+         fontFamily: 'Sora',
+         fontFamilyFallback: const ['Manrope'],
+         fontSize: 12,
+         height: 16 / 12,
+         fontWeight: FontWeight.w400,
+         color: muted,
+       ),
+       s12Line20Muted = TextStyle(
+         fontFamily: 'Sora',
+         fontFamilyFallback: const ['Manrope'],
+         fontSize: 12,
+         height: 20 / 12,
+         fontWeight: FontWeight.w400,
+         color: muted,
+       ),
+       s14Muted = TextStyle(
+         fontFamily: 'Sora',
+         fontFamilyFallback: const ['Manrope'],
+         fontSize: 14,
+         height: 20 / 14,
+         fontWeight: FontWeight.w400,
+         color: muted,
+       ),
+       s10 = UiKitWeightedTextStyle(
+         const TextStyle(fontFamily: 'Sora', fontFamilyFallback: ['Manrope'], fontSize: 10, height: 16 / 10),
+         primary,
+         secondary,
+         onAccent,
+         accent,
+         onGradient,
+       ),
+       s12 = UiKitWeightedTextStyle(
+         const TextStyle(fontFamily: 'Sora', fontFamilyFallback: ['Manrope'], fontSize: 12, height: 16 / 12),
+         primary,
+         secondary,
+         onAccent,
+         accent,
+         onGradient,
+       ),
+       s12Line20 = UiKitWeightedTextStyle(
+         const TextStyle(fontFamily: 'Sora', fontFamilyFallback: ['Manrope'], fontSize: 12, height: 20 / 12),
+         primary,
+         secondary,
+         onAccent,
+         accent,
+         onGradient,
+       ),
+       s13 = UiKitWeightedTextStyle(
+         const TextStyle(fontFamily: 'Sora', fontFamilyFallback: ['Manrope'], fontSize: 13, height: 20 / 13),
+         primary,
+         secondary,
+         onAccent,
+         accent,
+         onGradient,
+       ),
+       s14 = UiKitWeightedTextStyle(
+         const TextStyle(fontFamily: 'Sora', fontFamilyFallback: ['Manrope'], fontSize: 14, height: 20 / 14),
+         primary,
+         secondary,
+         onAccent,
+         accent,
+         onGradient,
+       ),
+       s14Line24 = UiKitWeightedTextStyle(
+         const TextStyle(fontFamily: 'Sora', fontFamilyFallback: ['Manrope'], fontSize: 14, height: 24 / 14),
+         primary,
+         secondary,
+         onAccent,
+         accent,
+         onGradient,
+       ),
+       s16 = UiKitWeightedTextStyle(
+         const TextStyle(fontFamily: 'Sora', fontFamilyFallback: ['Manrope'], fontSize: 16, height: 24 / 16),
+         primary,
+         secondary,
+         onAccent,
+         accent,
+         onGradient,
+       ),
+       s20 = UiKitWeightedTextStyle(
+         const TextStyle(fontFamily: 'Sora', fontFamilyFallback: ['Manrope'], fontSize: 20, height: 28 / 20),
+         primary,
+         secondary,
+         onAccent,
+         accent,
+         onGradient,
+       ),
+       s24 = UiKitWeightedTextStyle(
+         const TextStyle(fontFamily: 'Sora', fontFamilyFallback: ['Manrope'], fontSize: 24, height: 29 / 24),
+         primary,
+         secondary,
+         onAccent,
+         accent,
+         onGradient,
+       ),
+       s24Line32 = UiKitWeightedTextStyle(
+         const TextStyle(fontFamily: 'Sora', fontFamilyFallback: ['Manrope'], fontSize: 24, height: 32 / 24),
+         primary,
+         secondary,
+         onAccent,
+         accent,
+         onGradient,
+       ),
+       s28 = UiKitWeightedTextStyle(
+         const TextStyle(fontFamily: 'Sora', fontFamilyFallback: ['Manrope'], fontSize: 28, height: 36 / 28),
+         primary,
+         secondary,
+         onAccent,
+         accent,
+         onGradient,
+       ),
+       s40 = UiKitWeightedTextStyle(
+         const TextStyle(fontFamily: 'Sora', fontFamilyFallback: ['Manrope'], fontSize: 40, height: 48 / 40),
+         primary,
+         secondary,
+         onAccent,
+         accent,
+         onGradient,
+       ),
+       s48 = UiKitWeightedTextStyle(
+         const TextStyle(fontFamily: 'Sora', fontFamilyFallback: ['Manrope'], fontSize: 48, height: 56 / 48),
+         primary,
+         secondary,
+         onAccent,
+         accent,
+         onGradient,
+       );
 
   final TextStyle navigationLabel;
   final TextStyle navigationSelectedLabel;
@@ -176,4 +229,36 @@ class UiKitTypography {
   final UiKitWeightedTextStyle s28;
   final UiKitWeightedTextStyle s40;
   final UiKitWeightedTextStyle s48;
+
+  TextStyle get caption => s12.w400.secondary.copyWith(height: 15 / 12, letterSpacing: 0);
+  TextStyle get compactBody => s13.w400.secondary.copyWith(height: 16 / 13, letterSpacing: 0);
+  final Color glassText;
+
+  TextStyle get compactTitle =>
+      s16.w600.primary.copyWith(fontSize: 15, height: 19 / 15, letterSpacing: 0, color: glassText);
+  TextStyle get pillLabel => s12.w600.primary.copyWith(height: 15 / 12, letterSpacing: 0, color: glassText);
+  TextStyle get accentLabel => s10.w600.accent.copyWith(fontSize: 11, height: 14 / 11, letterSpacing: .66);
+  TextStyle get groupLabel => accentLabel.copyWith(letterSpacing: .88);
+
+  TextStyle get rowDisplay => _display(s28.w700.primary, 22, 24, .22).copyWith(color: glassText);
+  TextStyle get sheetDisplay => _display(s28.w700.primary, 30, 30, .3).copyWith(color: glassText);
+  TextStyle get glassButtonLabel => _display(s20.w700.primary, 20, 24, .4).copyWith(color: glassText);
+  TextStyle get workoutProgressTitle => s12.w600.accent.copyWith(height: 15 / 12, letterSpacing: .96);
+  TextStyle get workoutElapsed => _display(s40.w700.primary, 64, 62, 0).copyWith(color: glassText);
+  TextStyle get workoutSetsDone => _display(s28.w700.accent, 28, 34, 0);
+  TextStyle get workoutSetsTotal => _display(s20.w700.secondary, 20, 24, .2);
+  TextStyle get workoutExerciseTitle => s16.w600.primary.copyWith(height: 20 / 16, letterSpacing: 0, color: glassText);
+  TextStyle get workoutSetNumber => s13.w600.secondary.copyWith(height: 16 / 13, letterSpacing: 0);
+  TextStyle get workoutSetColumn => s10.w600.secondary.copyWith(height: 13 / 10, letterSpacing: .6);
+  TextStyle get glowingButtonLabel =>
+      _display(s20.w700.onGradient, 21, 24, .42).copyWith(color: const Color(0xFF000000));
+
+  TextStyle _display(TextStyle base, double size, double lineHeight, double tracking) => base.copyWith(
+    fontFamily: 'BarlowCondensed',
+    fontFamilyFallback: const ['Sora', 'Manrope'],
+    fontWeight: FontWeight.w800,
+    fontSize: size,
+    height: lineHeight / size,
+    letterSpacing: tracking,
+  );
 }

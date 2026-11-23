@@ -1,4 +1,7 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/widget_previews.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 /// A refractive surface for the redesigned workout screens.
@@ -10,30 +13,169 @@ class UiKitGlassPanel extends StatelessWidget {
     this.padding = EdgeInsets.zero,
     this.tint,
     this.borderColor,
-  });
+  }) : _frosted = false,
+       _blurSigma = 0,
+       _gradientOpacity = 1,
+       _innerShadow = null,
+       _shadows = const [];
+
+  const UiKitGlassPanel.frosted({
+    super.key,
+    required this.child,
+    this.radius = 20,
+    this.padding = EdgeInsets.zero,
+    this.tint,
+    this.borderColor,
+    double blurSigma = 14,
+    double gradientOpacity = 1,
+    List<BoxShadow> shadows = const [],
+    BoxShadow? innerShadow,
+  }) : _frosted = true,
+       _blurSigma = blurSigma,
+       _gradientOpacity = gradientOpacity,
+       _innerShadow = innerShadow,
+       _shadows = shadows;
 
   final Widget child;
   final double radius;
   final EdgeInsetsGeometry padding;
   final Color? tint;
   final Color? borderColor;
+  final bool _frosted;
+  final double _blurSigma;
+  final double _gradientOpacity;
+  final BoxShadow? _innerShadow;
+  final List<BoxShadow> _shadows;
+
+  static const _surfaceGradient = LinearGradient(
+    colors: [
+      Color.from(alpha: .19, red: 1, green: 1, blue: 1),
+      Color.from(alpha: .04, red: 1, green: 1, blue: 1),
+      Color.from(alpha: .12, red: 1, green: 1, blue: 1),
+    ],
+    stops: [0, .5, 1],
+    transform: _GlassGradientTransform(),
+  );
+
+  static const _frostedRim = LinearGradient(
+    colors: [
+      Color.from(alpha: .5, red: 1, green: 1, blue: 1),
+      Color.from(alpha: .07, red: 1, green: 1, blue: 1),
+      Color.from(alpha: .25, red: 1, green: 1, blue: 1),
+    ],
+    stops: [0, .45, 1],
+    transform: _GlassGradientTransform(),
+  );
 
   @override
-  Widget build(BuildContext context) => GlassContainer(
-    shape: LiquidRoundedSuperellipse(borderRadius: radius),
-    child: ClipRRect(
-      borderRadius: BorderRadius.circular(radius),
-      child: DecoratedBox(
-        position: DecorationPosition.foreground,
+  Widget build(BuildContext context) {
+    final surface = Material(
+      type: _frosted && tint == null ? MaterialType.transparency : MaterialType.canvas,
+      color: tint ?? Colors.transparent,
+      child: Ink(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(radius),
-          border: borderColor == null ? null : Border.all(color: borderColor!),
+          gradient: _gradientOpacity == 1 ? _surfaceGradient : _surfaceGradient.scale(_gradientOpacity),
         ),
-        child: Material(
-          color: tint ?? Colors.transparent,
-          child: Padding(padding: padding, child: child),
+        child: Padding(padding: padding, child: child),
+      ),
+    );
+
+    if (_frosted) {
+      final corners = BorderRadius.circular(radius);
+      return DecoratedBox(
+        decoration: BoxDecoration(borderRadius: corners, boxShadow: _shadows),
+        child: ClipRRect(
+          borderRadius: corners,
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: _blurSigma, sigmaY: _blurSigma),
+            child: CustomPaint(
+              foregroundPainter: _GlassRimPainter(_frostedRim, corners, _innerShadow, borderColor),
+              child: surface,
+            ),
+          ),
+        ),
+      );
+    }
+    return GlassContainer(
+      shape: LiquidRoundedSuperellipse(borderRadius: radius),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(radius),
+        child: DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(radius),
+            border: borderColor == null ? null : Border.all(color: borderColor!),
+          ),
+          child: surface,
         ),
       ),
-    ),
-  );
+    );
+  }
+}
+
+class _GlassRimPainter extends CustomPainter {
+  const _GlassRimPainter(this.gradient, this.corners, this.innerShadow, this.color);
+
+  final Gradient gradient;
+  final BorderRadius corners;
+  final BoxShadow? innerShadow;
+  final Color? color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final bounds = Offset.zero & size;
+    final outline = corners.toRRect(bounds);
+    final shadow = innerShadow;
+    if (shadow != null) {
+      final extent = 3 * shadow.blurSigma + shadow.offset.distance;
+      canvas.save();
+      canvas.clipRRect(outline);
+      canvas.drawDRRect(
+        RRect.fromRectAndRadius(bounds.inflate(extent), Radius.zero),
+        outline.shift(shadow.offset),
+        shadow.toPaint(),
+      );
+      canvas.restore();
+    }
+    final border = color;
+    final paint = border == null ? (Paint()..shader = gradient.createShader(bounds)) : (Paint()..color = border);
+    canvas.drawDRRect(outline, outline.deflate(1), paint);
+  }
+
+  @override
+  bool shouldRepaint(_GlassRimPainter oldDelegate) =>
+      gradient != oldDelegate.gradient ||
+      corners != oldDelegate.corners ||
+      innerShadow != oldDelegate.innerShadow ||
+      color != oldDelegate.color;
+}
+
+@Preview(name: 'Frosted glass panel')
+Widget uiKitFrostedGlassPanelPreview() => const ColoredBox(
+  color: Color(0xFF060A0D),
+  child: Padding(
+    padding: EdgeInsets.all(16),
+    child: UiKitGlassPanel.frosted(child: SizedBox(width: 240, height: 96)),
+  ),
+);
+
+class _GlassGradientTransform extends GradientTransform {
+  const _GlassGradientTransform();
+
+  @override
+  Matrix4? transform(Rect bounds, {TextDirection? textDirection}) {
+    if (bounds.isEmpty) return null;
+
+    // Figma measures the gradient as 0.7 * x + 0.7 * y in normalized card coordinates.
+    final normal = Offset(.7 / bounds.width, .7 / bounds.height);
+    final axis = normal / (normal.distanceSquared * bounds.width);
+    final origin = bounds.centerLeft;
+    return Matrix4.identity()
+      ..setEntry(0, 0, axis.dx)
+      ..setEntry(0, 1, -axis.dy)
+      ..setEntry(1, 0, axis.dy)
+      ..setEntry(1, 1, axis.dx)
+      ..setEntry(0, 3, bounds.left - axis.dx * origin.dx + axis.dy * origin.dy)
+      ..setEntry(1, 3, bounds.top - axis.dy * origin.dx - axis.dx * origin.dy);
+  }
 }

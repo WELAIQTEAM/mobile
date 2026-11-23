@@ -2,6 +2,7 @@ import 'package:fitai/gen/assets.gen.dart';
 import 'dart:ui';
 
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
+import 'package:fitai/uikit/components/glass/ui_kit_glass_panel.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
@@ -11,7 +12,7 @@ enum UiKitButtonSize { standard, compact, small, extraSmall }
 
 enum UiKitButtonWidth { content, expanded }
 
-enum UiKitButtonVariant { primary, secondary, text }
+enum UiKitButtonVariant { primary, secondary, text, glass }
 
 class UiKitButton extends StatelessWidget {
   const UiKitButton({
@@ -27,7 +28,39 @@ class UiKitButton extends StatelessWidget {
     this.borderRadius,
     this.height,
     this.labelStyle,
+    this.leadingSpacing = 4,
+    this.glow = false,
   });
+
+  const UiKitButton.glowing({
+    Key? key,
+    required String label,
+    required VoidCallback? onPressed,
+    Widget? leading,
+    bool loading = false,
+  }) : this(
+         key: key,
+         label: label,
+         onPressed: onPressed,
+         leading: leading,
+         leadingSpacing: 8,
+         loading: loading,
+         height: 56,
+         borderRadius: 100,
+         glow: true,
+       );
+
+  const UiKitButton.glass({Key? key, required String label, required VoidCallback? onPressed, Widget? leading})
+    : this(
+        key: key,
+        label: label,
+        onPressed: onPressed,
+        leading: leading,
+        leadingSpacing: 8,
+        height: 52,
+        borderRadius: 100,
+        variant: UiKitButtonVariant.glass,
+      );
 
   final String label;
   final VoidCallback? onPressed;
@@ -40,6 +73,8 @@ class UiKitButton extends StatelessWidget {
   final double? borderRadius;
   final double? height;
   final TextStyle? labelStyle;
+  final double leadingSpacing;
+  final bool glow;
 
   @override
   Widget build(BuildContext context) {
@@ -59,6 +94,7 @@ class UiKitButton extends StatelessWidget {
       ),
       UiKitButtonVariant.secondary => (theme.surfaceSelected, theme.text.s12.w400.accent),
       UiKitButtonVariant.text => (Colors.transparent, theme.text.s14.w400.accent),
+      UiKitButtonVariant.glass => (Colors.transparent, theme.text.glassButtonLabel),
     };
     final radius = BorderRadius.circular(
       borderRadius ??
@@ -86,6 +122,7 @@ class UiKitButton extends StatelessWidget {
               UiKitButtonVariant.primary => 16,
               UiKitButtonVariant.secondary => 10,
               UiKitButtonVariant.text => 0,
+              UiKitButtonVariant.glass => 16,
             },
           ),
           child: Stack(
@@ -102,12 +139,12 @@ class UiKitButton extends StatelessWidget {
                         data: IconThemeData(color: textStyle.color, size: 16),
                         child: leading!,
                       ),
-                      const SizedBox(width: 4),
+                      SizedBox(width: leadingSpacing),
                     ],
                     Flexible(
                       child: Text(
-                        label,
-                        style: labelStyle ?? textStyle,
+                        glow || variant == UiKitButtonVariant.glass ? label.toUpperCase() : label,
+                        style: labelStyle ?? (glow ? theme.text.glowingButtonLabel : textStyle),
                         textAlign: TextAlign.center,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -135,7 +172,7 @@ class UiKitButton extends StatelessWidget {
       ),
     );
 
-    return SizedBox(
+    final content = SizedBox(
       height: buttonHeight,
       width: width == UiKitButtonWidth.expanded ? double.infinity : null,
       child: ConstrainedBox(
@@ -156,6 +193,24 @@ class UiKitButton extends StatelessWidget {
         ),
       ),
     );
+    if (variant == UiKitButtonVariant.glass) {
+      return UiKitGlassPanel.frosted(
+        radius: 100,
+        blurSigma: 12,
+        gradientOpacity: .72,
+        innerShadow: UiKitThemeData.glassInnerHighlight,
+        child: content,
+      );
+    }
+    return glow && onPressed != null
+        ? DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              boxShadow: [BoxShadow(color: theme.accent.withValues(alpha: .45), blurRadius: 20)],
+            ),
+            child: content,
+          )
+        : content;
   }
 }
 
@@ -173,6 +228,22 @@ Widget uiKitButtonPreview() => SizedBox(
 Widget uiKitDisabledButtonPreview() => const SizedBox(
   width: 337,
   child: UiKitButton(label: 'Заменить упражнение', onPressed: null),
+);
+
+@Preview(name: 'Glowing button')
+Widget uiKitGlowingButtonPreview() => SizedBox(
+  width: 361,
+  child: UiKitButton.glowing(label: 'Save changes', onPressed: () {}),
+);
+
+@Preview(name: 'Glass button')
+Widget uiKitGlassButtonPreview() => SizedBox(
+  width: 361,
+  child: UiKitButton.glass(
+    label: 'Add exercise',
+    leading: Assets.uikit.iconActivePlus.svg(width: 16, height: 16),
+    onPressed: () {},
+  ),
 );
 
 @Preview(name: 'Compact secondary button')

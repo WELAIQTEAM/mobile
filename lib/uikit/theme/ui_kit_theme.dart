@@ -5,8 +5,11 @@ import 'package:fitai/uikit/theme/ui_kit_typography.dart';
 
 @immutable
 class UiKitThemeData {
+  static const glassInnerHighlight = BoxShadow(color: Color(0x2EFFFFFF), offset: Offset(0, 1), blurRadius: 1);
+
   UiKitThemeData({
     this.textPrimary = UiKitColors.blueGray50,
+    this.glassText = UiKitColors.white,
     this.textSecondary = UiKitColors.blueGray400,
     this.textMuted = UiKitColors.gray500,
     this.dragHandle = UiKitColors.lightGreen50,
@@ -17,6 +20,10 @@ class UiKitThemeData {
     this.surfaceSelected = UiKitColors.brown950,
     this.sheetSurface = UiKitColors.ink72,
     this.menuSheetSurface = UiKitColors.ink88,
+    this.controlSheetSurface = UiKitColors.charcoal950,
+    this.mutedGold = UiKitColors.gold400,
+    this.actionDestructive = UiKitColors.coral500,
+    this.glassDivider = UiKitColors.white8,
     this.navigationSurface = UiKitColors.transparent,
     this.navigationSeparator = UiKitColors.black10,
     this.navigationSelectedLabel = UiKitColors.orange60,
@@ -49,6 +56,7 @@ class UiKitThemeData {
     ),
   }) : text = UiKitTypography(
          primary: textPrimary,
+         glassText: glassText,
          secondary: textSecondary,
          muted: textMuted,
          onAccent: textOnAccent,
@@ -58,6 +66,7 @@ class UiKitThemeData {
        );
 
   final Color textPrimary;
+  final Color glassText;
   final Color textSecondary;
   final Color textMuted;
   final Color dragHandle;
@@ -68,6 +77,12 @@ class UiKitThemeData {
   final Color surfaceSelected;
   final Color sheetSurface;
   final Color menuSheetSurface;
+  final Color controlSheetSurface;
+  final Color mutedGold;
+  final Color actionDestructive;
+  final Color glassDivider;
+  late final TextStyle exerciseBadgeText = text.pillLabel.copyWith(color: mutedGold);
+  late final TextStyle destructiveTileText = text.compactTitle.copyWith(color: actionDestructive);
   final Color navigationSurface;
   final Color navigationSeparator;
   final Color navigationSelectedLabel;

@@ -23,11 +23,50 @@ make generate
 for the watch sync bindings. Pigeon is a separate generator and is not invoked
 by `build_runner`.
 
+## Local UIKit screenshot tests
+
+Use the Flutter SDK pinned in `.fvmrc` through FVM. From the project root, capture
+or compare the Today card with these commands.
+
+```sh
+make uikit-capture UIKIT_TEST=test/uikit/today_card_golden_test.dart
+make uikit-compare UIKIT_TEST=test/uikit/today_card_golden_test.dart
+```
+
+Keep the PNGs together in `test/uikit/.goldens/`. For Today, save the 393 × 623
+Figma export as `today_card_figma.png`. Capture writes `today_card_flutter.png`.
+Comparison writes `today_card_comparison.png` with Figma on the left and
+Flutter on the right, including when the images match.
+On a pixel mismatch, comparison writes the Flutter image, `today_card_diff.png`,
+and `today_card_diff_overlay.png` in the same directory and reports the mismatch
+percentage. The glass panel pilot follows the same naming with `glass_panel`
+and a 320 × 160 scene. Match the backdrop and crop when exporting a reference.
+
+Git ignores `.goldens/`. Ordinary test runs skip these tests.
+
+The host test verifies the Flutter test renderer. For GPU-dependent glass
+effects, verify the target mobile renderer separately.
+
+## Launcher icons
+
+The source images for the iOS, Android and Wear OS launcher icons are in
+`assets/icon/`. To regenerate the platform icon resources after changing them,
+install Pillow (`python3 -m pip install Pillow`) and run:
+
+```sh
+python3 tool/generate_app_icons.py
+```
+
+The generated platform resources are checked in; Pillow is not needed to build
+the app. Android uses separate adaptive foreground and themed monochrome layers;
+iOS includes the default, dark and tinted appearances.
+
 ## Android release APK
 
-Run `make release` to build a release APK using the Flutter version from FVM.
-The APK is written to `build/app/outputs/flutter-apk/app-release.apk`. Release
-builds use the production environment.
+Run `make release` to generate the required Dart bindings and build a release APK
+using the Flutter version from FVM. The APK is written to
+`build/app/outputs/flutter-apk/app-release.apk`. Release builds use the production
+environment.
 
 The current Android release configuration signs the APK with the debug key.
 

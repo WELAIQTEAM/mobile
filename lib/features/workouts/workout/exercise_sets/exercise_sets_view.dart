@@ -5,8 +5,6 @@ import 'package:fitai/features/workouts/workout/exercise_sets/exercise_sets_pres
 import 'package:fitai/features/workouts/workout/exercise_sets/exercise_sets_view_model.dart';
 import 'package:fitai/features/workouts/workout/workout_presentation_view_state.dart';
 import 'package:fitai/uikit/components/workout/ui_kit_set_row.dart';
-import 'package:fitai/uikit/theme/ui_kit_theme.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -18,9 +16,11 @@ class ExerciseSetsView extends StatelessWidget {
     this.restLabel = 'Отдых',
     this.onRest,
     this.listStyle = false,
+    this.restEnabled = true,
   });
 
   final bool listStyle;
+  final bool restEnabled;
   final ExerciseSetsViewModel viewModel;
   final bool showRest;
   final String restLabel;
@@ -43,9 +43,17 @@ class ExerciseSetsView extends StatelessWidget {
               if (set.plannedSetId == null && set.outcome == WorkoutSetOutcome.performed) set,
       ];
       final extraInputs = workout.extraSetInputs[exercise.id] ?? const [];
+      final timed = listStyle && sets.any((set) => set.targetDurationSec != null && set.targetWeightKg == null);
+      final mixed =
+          timed &&
+          (sets.any((set) => set.targetDurationSec == null || set.targetWeightKg != null) ||
+              extraSets.isNotEmpty ||
+              extraInputs.isNotEmpty);
       return UiKitSetLog(
         listStyle: listStyle,
         showRest: showRest,
+        restEnabled: restEnabled,
+        firstColumnLabel: timed ? (mixed ? 'KG / SEC' : 'SEC') : 'KG',
         restLabel: restLabel,
         onRest: onRest,
         onAddSet: viewModel.addSet,
@@ -75,17 +83,26 @@ class ExerciseSetsView extends StatelessWidget {
                 final targetReps = minReps != null && maxReps != null && minReps != maxReps
                     ? '$minReps–$maxReps'
                     : '${minReps ?? maxReps ?? ''}';
+                final showDuration = listStyle && planned.targetDurationSec != null && planned.targetWeightKg == null;
+                final targetLoad = showDuration
+                    ? '${planned.targetDurationSec} sec'
+                    : planned.targetWeightKg == null
+                    ? null
+                    : '${planned.targetWeightKg} ${listStyle ? 'kg' : 'кг'}';
                 final target = [
-                  if (planned.targetWeightKg != null) '${planned.targetWeightKg} кг',
-                  if (targetReps.isNotEmpty) targetReps,
+                  ?targetLoad,
+                  if (targetReps.isNotEmpty) listStyle && targetLoad == null ? '$targetReps reps' : targetReps,
                 ].join(' × ');
+                final seconds = recorded == null ? null : _recordedSeconds(recorded);
                 if (done) {
                   return UiKitSetRow.completed(
                     listStyle: listStyle,
                     key: ValueKey('${exercise.id}:${planned.id}'),
                     number: i + 1,
                     target: target.isEmpty ? '—' : target,
-                    firstValue: recorded != null
+                    firstValue: showDuration
+                        ? seconds?.toString()
+                        : recorded != null
                         ? recorded.weightKg?.round().toString()
                         : '${input?.weight ?? workout.weightKg}',
                     secondValue: recorded != null
@@ -93,36 +110,47 @@ class ExerciseSetsView extends StatelessWidget {
                         : '${input?.repetitions ?? workout.repetitions}',
                   );
                 }
-                return _withLoggingIndicator(
-                  context,
-                  state.isLogging(PlannedWorkoutSetInputTarget(exercise.id, planned.id)),
-                  UiKitSetRow(
+                if (listStyle && recorded?.outcome == WorkoutSetOutcome.skipped) {
+                  return UiKitSetRow.skipped(
                     key: ValueKey('${exercise.id}:${planned.id}'),
+                    listStyle: true,
                     number: i + 1,
-                    repetitions:
-                        input?.repetitions ?? (current ? workout.repetitions : recorded?.repetitions ?? minReps ?? 0),
-                    weight:
-                        input?.weight ??
-                        (current
-                            ? workout.weightKg
-                            : recorded?.weightKg?.round() ?? planned.targetWeightKg?.round() ?? 0),
                     target: target.isEmpty ? '—' : target,
-                    isActive: true,
-                    listStyle: listStyle,
-                    isCurrent: current,
-                    wasSkipped: recorded?.outcome == WorkoutSetOutcome.skipped,
-                    isBusy: workout.isBusy,
-                    onRepetitionsChanged: (value) => viewModel.changeSetInput(
-                      PlannedWorkoutSetInputTarget(exercise.id, planned.id),
-                      repetitions: value,
-                    ),
-                    onWeightChanged: (value) =>
-                        viewModel.changeSetInput(PlannedWorkoutSetInputTarget(exercise.id, planned.id), weight: value),
-                    onComplete: () {
-                      FocusScope.of(context).unfocus();
-                      viewModel.logSet(i);
-                    },
+                    firstValue: showDuration
+                        ? (seconds ?? planned.targetDurationSec)?.toString()
+                        : (recorded?.weightKg ?? planned.targetWeightKg)?.round().toString(),
+                    secondValue: (recorded?.repetitions ?? minReps)?.toString(),
+                  );
+                }
+                return UiKitSetRow(
+                  key: ValueKey('${exercise.id}:${planned.id}'),
+                  number: i + 1,
+                  repetitions:
+                      input?.repetitions ?? (current ? workout.repetitions : recorded?.repetitions ?? minReps ?? 0),
+                  weight:
+                      input?.weight ??
+                      (current
+                          ? workout.weightKg
+                          : recorded?.weightKg?.round() ?? planned.targetWeightKg?.round() ?? 0),
+                  target: target.isEmpty ? '—' : target,
+                  isActive: true,
+                  listStyle: listStyle,
+                  isCurrent: current,
+                  showDuration: showDuration,
+                  durationSeconds: planned.targetDurationSec,
+                  wasSkipped: recorded?.outcome == WorkoutSetOutcome.skipped,
+                  isBusy: workout.isBusy,
+                  isLogging: state.isLogging(PlannedWorkoutSetInputTarget(exercise.id, planned.id)),
+                  onRepetitionsChanged: (value) => viewModel.changeSetInput(
+                    PlannedWorkoutSetInputTarget(exercise.id, planned.id),
+                    repetitions: value,
                   ),
+                  onWeightChanged: (value) =>
+                      viewModel.changeSetInput(PlannedWorkoutSetInputTarget(exercise.id, planned.id), weight: value),
+                  onComplete: () {
+                    FocusScope.of(context).unfocus();
+                    viewModel.logSet(i);
+                  },
                 );
               },
             ),
@@ -136,54 +164,35 @@ class ExerciseSetsView extends StatelessWidget {
               secondValue: extraSets[i].repetitions?.toString(),
             ),
           for (var i = 0; i < extraInputs.length; i++)
-            _withLoggingIndicator(
-              context,
-              state.isLogging(ExtraWorkoutSetInputTarget(exercise.id, extraInputs[i].id)),
-              UiKitSetRow(
-                key: ValueKey('extra-draft:${exercise.id}:${extraInputs[i].id}'),
-                number: sets.length + extraSets.length + i + 1,
-                repetitions: extraInputs[i].repetitions,
-                weight: extraInputs[i].weight,
-                target: '—',
-                isActive: true,
-                listStyle: listStyle,
-                isBusy: workout.isBusy,
-                onRepetitionsChanged: (value) => viewModel.changeSetInput(
-                  ExtraWorkoutSetInputTarget(exercise.id, extraInputs[i].id),
-                  repetitions: value,
-                ),
-                onWeightChanged: (value) =>
-                    viewModel.changeSetInput(ExtraWorkoutSetInputTarget(exercise.id, extraInputs[i].id), weight: value),
-                onComplete: () {
-                  FocusScope.of(context).unfocus();
-                  viewModel.logExtra(extraInputs[i].id);
-                },
+            UiKitSetRow(
+              key: ValueKey('extra-draft:${exercise.id}:${extraInputs[i].id}'),
+              number: sets.length + extraSets.length + i + 1,
+              repetitions: extraInputs[i].repetitions,
+              weight: extraInputs[i].weight,
+              target: '—',
+              isActive: true,
+              listStyle: listStyle,
+              isBusy: workout.isBusy,
+              isLogging: state.isLogging(ExtraWorkoutSetInputTarget(exercise.id, extraInputs[i].id)),
+              onRepetitionsChanged: (value) => viewModel.changeSetInput(
+                ExtraWorkoutSetInputTarget(exercise.id, extraInputs[i].id),
+                repetitions: value,
               ),
+              onWeightChanged: (value) =>
+                  viewModel.changeSetInput(ExtraWorkoutSetInputTarget(exercise.id, extraInputs[i].id), weight: value),
+              onComplete: () {
+                FocusScope.of(context).unfocus();
+                viewModel.logExtra(extraInputs[i].id);
+              },
             ),
         ],
       );
     },
   );
+}
 
-  Widget _withLoggingIndicator(BuildContext context, bool isLogging, Widget child) {
-    final theme = UiKitTheme.of(context);
-    return Stack(
-      children: [
-        child,
-        if (isLogging)
-          Positioned(
-            right: 0,
-            top: 0,
-            width: 28,
-            height: 28,
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(color: theme.surface, borderRadius: BorderRadius.circular(8)),
-                child: Center(child: CupertinoActivityIndicator(radius: 8, color: theme.textSecondary)),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
+int? _recordedSeconds(WorkoutSetExecution set) {
+  final start = set.startedAtMs;
+  final end = set.finishedAtMs;
+  return set.durationSec ?? (start != null && end != null && end >= start ? (end - start) ~/ 1000 : null);
 }

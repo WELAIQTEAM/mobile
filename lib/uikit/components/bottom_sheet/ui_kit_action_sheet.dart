@@ -48,110 +48,53 @@ class UiKitActionSheet<T> extends StatelessWidget {
   final ValueChanged<T> onSelected;
 
   @override
+  Widget build(BuildContext context) => UiKitBottomSheet(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        header,
+        if (actions.isNotEmpty) ...[
+          const SizedBox(height: 20),
+          UiKitSheetActions(actions: actions, onSelected: onSelected),
+        ],
+      ],
+    ),
+  );
+}
+
+class UiKitSheetActions<T> extends StatelessWidget {
+  const UiKitSheetActions({super.key, required this.actions, required this.onSelected});
+
+  final List<UiKitSheetAction<T>> actions;
+  final ValueChanged<T> onSelected;
+
+  @override
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      child: UiKitBottomSheetSurface(
-        color: theme.menuSheetSurface,
-        child: SafeArea(
-          top: false,
-          minimum: const EdgeInsets.only(bottom: 34),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const UiKitBottomSheetHandle(),
-                Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: header),
-                const SizedBox(height: 20),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(22),
-                    child: Material(
-                      color: const Color(0x0DFFFFFF),
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          border: Border.all(color: const Color(0x12FFFFFF)),
-                          borderRadius: BorderRadius.circular(22),
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            for (var i = 0; i < actions.length; i++) ...[
-                              if (i > 0) const Divider(height: 1, thickness: 1, color: Color(0x12FFFFFF)),
-                              Opacity(
-                                opacity: actions[i].enabled ? 1 : .45,
-                                child: InkWell(
-                                  onTap: actions[i].enabled ? () => onSelected(actions[i].value) : null,
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                                    child: Row(
-                                      children: [
-                                        Container(
-                                          width: 40,
-                                          height: 40,
-                                          decoration: BoxDecoration(
-                                            color: (actions[i].destructive ? const Color(0xFFFF5C5E) : theme.accent)
-                                                .withValues(alpha: .12),
-                                            borderRadius: BorderRadius.circular(12),
-                                          ),
-                                          child: Center(
-                                            child: SvgPicture.asset(
-                                              actions[i].iconAsset,
-                                              width: 20,
-                                              height: 20,
-                                              colorFilter: ColorFilter.mode(
-                                                actions[i].destructive ? const Color(0xFFFF5C5E) : theme.accent,
-                                                BlendMode.srcIn,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 14),
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Text(
-                                                actions[i].label,
-                                                style: theme.text.s16.w600.primary.copyWith(
-                                                  fontSize: 15,
-                                                  height: 1.25,
-                                                  color: actions[i].destructive
-                                                      ? const Color(0xFFFF5C5E)
-                                                      : theme.textPrimary,
-                                                ),
-                                              ),
-                                              if (actions[i].description != null) ...[
-                                                const SizedBox(height: 2),
-                                                Text(
-                                                  actions[i].description!,
-                                                  style: theme.text.s12.w400.secondary.copyWith(height: 1.25),
-                                                ),
-                                              ],
-                                            ],
-                                          ),
-                                        ),
-                                        if (!actions[i].destructive) ...[
-                                          const SizedBox(width: 8),
-                                          Icon(Icons.chevron_right, size: 18, color: theme.textSecondary),
-                                        ],
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
+    if (actions.isEmpty) return const SizedBox.shrink();
+
+    final radius = BorderRadius.circular(22);
+    return Material(
+      color: theme.glassDivider.withValues(alpha: .05),
+      borderRadius: radius,
+      clipBehavior: Clip.antiAlias,
+      child: DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          border: Border.all(color: theme.glassDivider.withValues(alpha: .07)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(1),
+          child: Column(
+            children: [
+              for (var index = 0; index < actions.length; index++)
+                UiKitSheetActionTile(
+                  action: actions[index],
+                  showDivider: index < actions.length - 1,
+                  onSelected: onSelected,
                 ),
-              ],
-            ),
+            ],
           ),
         ),
       ),
@@ -159,9 +102,105 @@ class UiKitActionSheet<T> extends StatelessWidget {
   }
 }
 
+class UiKitSheetActionTile<T> extends StatelessWidget {
+  const UiKitSheetActionTile({
+    super.key,
+    required this.action,
+    required this.onSelected,
+    this.showDivider = false,
+  });
+
+  final UiKitSheetAction<T> action;
+  final ValueChanged<T> onSelected;
+  final bool showDivider;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = UiKitTheme.of(context);
+    final iconColor = action.destructive ? theme.actionDestructive : theme.accent;
+    final description = action.description;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        InkWell(
+          onTap: action.enabled ? () => onSelected(action.value) : null,
+          child: Opacity(
+            opacity: action.enabled ? 1 : .45,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              child: Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: iconColor.withValues(alpha: .12),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: SvgPicture.asset(
+                      action.iconAsset,
+                      width: 20,
+                      height: 20,
+                      colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          action.label,
+                          style: action.destructive ? theme.destructiveTileText : theme.text.compactTitle,
+                        ),
+                        if (description != null) ...[
+                          const SizedBox(height: 2),
+                          Text(description, style: theme.text.caption),
+                        ],
+                      ],
+                    ),
+                  ),
+                  if (!action.destructive) ...[
+                    const SizedBox(width: 14),
+                    Assets.uikit.iconActionChevron.svg(width: 18, height: 18),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+        if (showDivider) Divider(height: 1, thickness: 1, color: theme.glassDivider.withValues(alpha: .07)),
+      ],
+    );
+  }
+}
+
 @Preview(name: 'Action bottom sheet')
 Widget uiKitActionSheetPreview() => UiKitActionSheet<int>(
   header: const Text('Упражнение'),
-  actions: [UiKitSheetAction(value: 1, label: 'Изменить порядок', iconAsset: Assets.uikit.iconReorder.path)],
+  actions: [UiKitSheetAction(value: 1, label: 'Изменить порядок', iconAsset: Assets.uikit.iconActionReorder.path)],
+  onSelected: (_) {},
+);
+
+@Preview(name: 'Bottom sheet action row')
+Widget uiKitSheetActionTilePreview() => Material(
+  child: UiKitSheetActionTile(
+    action: UiKitSheetAction(value: 1, label: 'Replace exercise', iconAsset: Assets.uikit.iconActionReplace.path),
+    onSelected: (_) {},
+  ),
+);
+
+@Preview(name: 'Bottom sheet action group')
+Widget uiKitSheetActionsPreview() => UiKitSheetActions<int>(
+  actions: [
+    UiKitSheetAction(value: 1, label: 'Replace exercise', iconAsset: Assets.uikit.iconActionReplace.path),
+    UiKitSheetAction(
+      value: 2,
+      label: 'Delete exercise',
+      iconAsset: Assets.uikit.iconActionDelete.path,
+      destructive: true,
+    ),
+  ],
   onSelected: (_) {},
 );

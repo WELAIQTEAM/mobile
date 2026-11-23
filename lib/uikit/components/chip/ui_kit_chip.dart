@@ -1,11 +1,12 @@
 import 'dart:ui';
 
+import 'package:fitai/uikit/components/glass/ui_kit_glass_panel.dart';
 import 'package:fitai/uikit/theme/ui_kit_colors.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
 
-enum UiKitChipVariant { card, dark, success }
+enum UiKitChipVariant { card, dark, success, glass }
 
 class UiKitChip extends StatelessWidget {
   const UiKitChip({
@@ -22,10 +23,27 @@ class UiKitChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
+    if (variant == UiKitChipVariant.glass) {
+      return UiKitGlassPanel.frosted(
+        radius: 100,
+        blurSigma: 12,
+        gradientOpacity: .68,
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+        innerShadow: UiKitThemeData.glassInnerHighlight,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[icon!, const SizedBox(width: 4)],
+            Text(label, style: theme.text.pillLabel, maxLines: 1),
+          ],
+        ),
+      );
+    }
     final color = switch (variant) {
       UiKitChipVariant.card => theme.overlay,
       UiKitChipVariant.dark => theme.overlayStrong,
       UiKitChipVariant.success => theme.successSurface,
+      UiKitChipVariant.glass => theme.overlay,
     };
 
     return ClipRRect(
@@ -71,6 +89,8 @@ Widget uiKitChipPreview() {
           UiKitChip(label: '8 exercises'),
           SizedBox(width: 8),
           UiKitChip(label: '50 min', variant: UiKitChipVariant.dark),
+          SizedBox(width: 8),
+          UiKitChip(label: '50 min', variant: UiKitChipVariant.glass),
         ],
       ),
     ),
