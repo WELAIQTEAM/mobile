@@ -230,6 +230,34 @@ class UiKitTypography {
   final UiKitWeightedTextStyle s40;
   final UiKitWeightedTextStyle s48;
 
+  TextStyle get programTitle => _display(s48.w700.primary, 64, 64, 0);
+  TextStyle get collapsedProgramTitle => _display(s28.w700.primary, 28, 32, 0);
+  TextStyle get programEyebrow => s12.w600.accent.copyWith(height: 16 / 12, letterSpacing: .96);
+  TextStyle get programDescription =>
+      s16.w400.primary.copyWith(height: 1.5, letterSpacing: 0, color: glassText.withValues(alpha: .72));
+  TextStyle get sectionTitle => _display(s28.w700.primary, 32, 38, .32);
+  TextStyle get featuredTitle => _display(s40.w700.primary, 40, 40, 0);
+  TextStyle get featuredTag => s10.w600.accent.copyWith(height: 1.3, letterSpacing: .6);
+  TextStyle get featuredAction => _display(s20.w700.onAccent, 20, 24, .4).copyWith(color: const Color(0xFF000000));
+  TextStyle get workoutDay => s12.w600.accent.copyWith(height: 15 / 12, letterSpacing: .72);
+  TextStyle get workoutRowTitle => _display(s24.w700.primary, 24, 28, .24);
+  TextStyle get exerciseNumber =>
+      s12.w600.accent.copyWith(height: 15 / 12, letterSpacing: 0, color: s12.w600.accent.color!.withValues(alpha: .9));
+  TextStyle get sectionAction => s12.w600.accent.copyWith(height: 15 / 12, letterSpacing: 0);
+  TextStyle calendarWeekday(bool selected) => s12.w600.secondary.copyWith(
+    height: 15 / 12,
+    letterSpacing: .48,
+    color: selected ? const Color(0xB3000000) : null,
+  );
+  TextStyle calendarNumber({required bool selected, required bool past}) => _display(
+    past ? s24.w700.secondary : s24.w700.primary,
+    24,
+    29,
+    0,
+  ).copyWith(color: selected ? const Color(0xFF000000) : null);
+  TextStyle navigationTab(bool selected) =>
+      s10.w600.accent.copyWith(height: 1.3, letterSpacing: 0, color: selected ? null : const Color(0xBFFFFFFF));
+
   TextStyle get caption => s12.w400.secondary.copyWith(height: 15 / 12, letterSpacing: 0);
   TextStyle get compactBody => s13.w400.secondary.copyWith(height: 16 / 13, letterSpacing: 0);
   final Color glassText;

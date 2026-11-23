@@ -1,6 +1,11 @@
 import 'package:flutter/painting.dart';
 
 abstract final class UiKitColors {
+  static const espresso = Color(0xFF0C0A07);
+  static const umber = Color(0xFF181510);
+  static const darkOlive = Color(0xFF18150F);
+  static const taupe = Color(0xFF9E978C);
+  static const bronze28 = Color(0x472A251A);
   static const transparent = Color(0x00000000);
   static const white = Color(0xFFFFFFFF);
   static const blueGray50 = Color(0xFFEEF2F5);
@@ -32,11 +37,11 @@ abstract final class UiKitColors {
   static const charcoal500 = Color(0xFF606769);
   static const brown950 = Color(0xFF10252B);
   static const orange300 = Color(0xFF00E5FF);
-  static const orange20 = Color(0x3300E5FF);
-  static const orange40 = Color(0x6600E5FF);
-  static const orange60 = Color(0x9900E5FF);
-  static const orange27 = Color(0x4400E5FF);
-  static const orange12 = Color(0x1F00E5FF);
+  static const gold20 = Color(0x33C9A46A);
+  static const gold40 = Color(0x66C9A46A);
+  static const gold60 = Color(0x99C9A46A);
+  static const gold27 = Color(0x44C9A46A);
+  static const gold12 = Color(0x1FC9A46A);
   static const white4 = Color(0x0AFFFFFF);
   static const green20 = Color(0x330C7700);
 }

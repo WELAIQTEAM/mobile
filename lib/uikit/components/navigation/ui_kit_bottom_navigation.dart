@@ -3,7 +3,7 @@ import 'package:fitai/uikit/theme/ui_kit_colors.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import 'package:fitai/uikit/components/blur/ui_kit_blurred_surface.dart';
 
 enum UiKitNavigationIcon { workouts, journal, progress, profile }
 
@@ -31,29 +31,90 @@ class UiKitBottomNavigation extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
     final text = theme.text;
+    final radius = BorderRadius.circular(32);
     return SafeArea(
       top: false,
-      child: GlassTabBar.bottom(
-        selectedIndex: selectedIndex,
-        onTabSelected: (index) {
-          if (destinations[index].enabled) onSelected(index);
-        },
-        horizontalPadding: 16,
-        verticalPadding: 8,
-        barHeight: 64,
-        barBorderRadius: 32,
-        iconLabelSpacing: 2,
-        iconSize: 26,
-        selectedLabelStyle: text.navigationSelectedLabel.copyWith(color: theme.accent, fontWeight: FontWeight.w600),
-        unselectedLabelStyle: text.navigationLabel.copyWith(color: const Color(0xBFFFFFFF), fontWeight: FontWeight.w600),
-        tabs: [
-          for (final destination in destinations)
-            GlassTab(
-              label: destination.label,
-              icon: _NavigationIcon(icon: destination.icon, selected: false),
-              activeIcon: _NavigationIcon(icon: destination.icon, selected: true),
+      minimum: const EdgeInsets.only(bottom: 15),
+      child: Padding(
+        padding: const EdgeInsets.only(left: 16, right: 16, top: 8),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            boxShadow: const [BoxShadow(color: Color(0x59000000), offset: Offset(0, 10), blurRadius: 18)],
+          ),
+          child: ClipRRect(
+            borderRadius: radius,
+            child: UiKitBlurredSurface(
+              child: Container(
+                height: 64,
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  borderRadius: radius,
+                  border: Border.all(color: const Color(0x82FFFFFF)),
+                ),
+                child: Row(
+                  children: [
+                    for (var i = 0; i < destinations.length; i++)
+                      Expanded(
+                        child: Semantics(
+                          button: true,
+                          selected: i == selectedIndex,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(27),
+                              boxShadow: i == selectedIndex
+                                  ? const [BoxShadow(color: Color(0x40000000), offset: Offset(0, 4), blurRadius: 10)]
+                                  : null,
+                            ),
+                            child: Material(
+                              clipBehavior: Clip.antiAlias,
+                              borderRadius: BorderRadius.circular(27),
+                              color: Colors.transparent,
+                              child: Ink(
+                                decoration: i == selectedIndex
+                                    ? BoxDecoration(
+                                        borderRadius: BorderRadius.circular(27),
+                                        border: Border.all(color: const Color(0x65FFFFFF)),
+                                        gradient: const LinearGradient(
+                                          begin: Alignment.topCenter,
+                                          end: Alignment.bottomCenter,
+                                          colors: [Color(0x43FFFFFF), Color(0x1FFFFFFF)],
+                                        ),
+                                      )
+                                    : null,
+                                child: InkWell(
+                                  onTap: destinations[i].enabled ? () => onSelected(i) : null,
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      SizedBox.square(
+                                        dimension: 26,
+                                        child: _NavigationIcon(
+                                          icon: destinations[i].icon,
+                                          selected: i == selectedIndex,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        destinations[i].label,
+                                        style: text.navigationTab(i == selectedIndex),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             ),
-        ],
+          ),
+        ),
       ),
     );
   }
@@ -66,7 +127,14 @@ class _NavigationIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? UiKitTheme.of(context).accent : const Color(0xBFFFFFFF);
+    final ColorFilter? tint;
+    if (selected) {
+      tint = ColorFilter.mode(UiKitTheme.of(context).accent, BlendMode.srcIn);
+    } else if (icon == UiKitNavigationIcon.workouts) {
+      tint = const ColorFilter.mode(Color(0xC3FFFFFF), BlendMode.srcIn);
+    } else {
+      tint = null;
+    }
     final asset = switch (icon) {
       UiKitNavigationIcon.workouts => Assets.uikit.navigation.workout,
       UiKitNavigationIcon.journal => Assets.uikit.navigation.journal,
@@ -74,11 +142,10 @@ class _NavigationIcon extends StatelessWidget {
       UiKitNavigationIcon.profile => Assets.uikit.navigation.profile,
     };
     return asset.svg(
-      colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+      colorFilter: tint,
       excludeFromSemantics: true,
     );
   }
-
 }
 
 @Preview(name: 'Bottom navigation')

@@ -6,7 +6,7 @@ import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
 
-enum UiKitChipVariant { card, dark, success, glass }
+enum UiKitChipVariant { card, dark, success, glass, outlined }
 
 class UiKitChip extends StatelessWidget {
   const UiKitChip({
@@ -23,6 +23,25 @@ class UiKitChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
+    if (variant == UiKitChipVariant.outlined) {
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: theme.textPrimary.withValues(alpha: .1),
+          border: Border.all(color: theme.textPrimary.withValues(alpha: .16)),
+          borderRadius: BorderRadius.circular(100),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[icon!, const SizedBox(width: 4)],
+              Text(label, style: theme.text.pillLabel),
+            ],
+          ),
+        ),
+      );
+    }
     if (variant == UiKitChipVariant.glass) {
       return UiKitGlassPanel.frosted(
         radius: 100,
@@ -43,7 +62,7 @@ class UiKitChip extends StatelessWidget {
       UiKitChipVariant.card => theme.overlay,
       UiKitChipVariant.dark => theme.overlayStrong,
       UiKitChipVariant.success => theme.successSurface,
-      UiKitChipVariant.glass => theme.overlay,
+      UiKitChipVariant.glass || UiKitChipVariant.outlined => theme.overlay,
     };
 
     return ClipRRect(
@@ -86,7 +105,7 @@ Widget uiKitChipPreview() {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          UiKitChip(label: '8 exercises'),
+          UiKitChip(label: 'Gym', variant: UiKitChipVariant.outlined),
           SizedBox(width: 8),
           UiKitChip(label: '50 min', variant: UiKitChipVariant.dark),
           SizedBox(width: 8),

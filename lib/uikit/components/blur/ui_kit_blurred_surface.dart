@@ -11,10 +11,20 @@ class UiKitBlurredSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ClipRect(
     child: BackdropFilter(
-      filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+      filter: ImageFilter.blur(sigmaX: 9, sigmaY: 9),
       child: ColoredBox(
-        color: UiKitTheme.of(context).background.withValues(alpha: 0.35),
-        child: child,
+        color: UiKitTheme.of(context).navigationSurface,
+        child: DecoratedBox(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0x29FFFFFF), Color(0x0AFFFFFF), Color(0x12FFFFFF)],
+              stops: [0, .45, 1],
+            ),
+          ),
+          child: child,
+        ),
       ),
     ),
   );

@@ -1,5 +1,4 @@
 import 'package:fitai/gen/assets.gen.dart';
-import 'package:fitai/uikit/components/glass/ui_kit_glass_panel.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
@@ -21,29 +20,37 @@ class UiKitWorkoutCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
-    return UiKitGlassPanel.frosted(
-      gradientOpacity: .75,
-      innerShadow: UiKitThemeData.glassInnerHighlight,
+    return Material(
+      color: theme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: theme.textPrimary.withValues(alpha: .05)),
+      ),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.only(left: 19, top: 15, right: 13, bottom: 15),
+          padding: const EdgeInsets.only(left: 17, top: 13, right: 13, bottom: 13),
           child: Row(
             children: [
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(day.toUpperCase(), style: theme.text.accentLabel),
+                    Text(day.toUpperCase(), style: theme.text.workoutDay),
                     const SizedBox(height: 2),
-                    Text(title.toUpperCase(), style: theme.text.rowDisplay),
+                    Text(title.toUpperCase(), style: theme.text.workoutRowTitle),
                     const SizedBox(height: 2),
                     Text(summary, style: theme.text.caption),
                   ],
                 ),
               ),
-              const SizedBox(width: 14),
-              Assets.uikit.iconWorkoutChevron.svg(width: 20, height: 20),
+              const SizedBox(width: 12),
+              Assets.uikit.iconWorkoutChevron.svg(
+                width: 20,
+                height: 20,
+                colorFilter: ColorFilter.mode(theme.textSecondary, BlendMode.srcIn),
+              ),
             ],
           ),
         ),

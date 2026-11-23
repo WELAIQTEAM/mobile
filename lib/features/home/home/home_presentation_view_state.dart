@@ -31,7 +31,7 @@ class HomePresentationViewState implements HomeViewState {
     return HomePresentationViewState(
       loadResult: const FutureResult<Either<HomeFailure, HomeContent>>.empty(),
       createResult: const FutureResult<Either<CreateWorkoutFailure, Workout>>.empty(),
-      calendarStart: today,
+      calendarStart: DateTime(today.year, today.month, today.day - today.weekday + 1),
       selectedDate: today,
     );
   }

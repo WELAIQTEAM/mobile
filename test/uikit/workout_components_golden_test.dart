@@ -76,17 +76,6 @@ void main() {
   }, skip: !_enabled);
 
   _golden(
-    'up_next',
-    '477:2187',
-    const Size(361, 87),
-    () => UiKitWorkoutCard(
-      day: 'Thu',
-      title: 'Upper body push',
-      summary: '45 min · 7 exercises',
-      onTap: () {},
-    ),
-  );
-  _golden(
     'overview_exercise',
     '479:2042',
     const Size(361, 78),

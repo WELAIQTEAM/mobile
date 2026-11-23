@@ -64,5 +64,15 @@ class HomeViewModel extends AppCubit<HomeViewState> {
 
   void openWorkout(String id) => _navigator.openWorkout(id);
 
+  Future<void> showAllWorkouts() async {
+    final workout = await _navigator.chooseWorkout(state.workouts);
+    if (isClosed || workout == null) return;
+    if (workout.status == 'finished') {
+      openCompletedWorkout(workout.id);
+    } else {
+      openWorkout(workout.id);
+    }
+  }
+
   void selectDate(DateTime date) => emit(_current.copyWith(selectedDate: date));
 }

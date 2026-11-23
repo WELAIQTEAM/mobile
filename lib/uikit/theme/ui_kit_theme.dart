@@ -8,13 +8,13 @@ class UiKitThemeData {
   static const glassInnerHighlight = BoxShadow(color: Color(0x2EFFFFFF), offset: Offset(0, 1), blurRadius: 1);
 
   UiKitThemeData({
-    this.textPrimary = UiKitColors.blueGray50,
+    this.textPrimary = UiKitColors.white,
     this.glassText = UiKitColors.white,
-    this.textSecondary = UiKitColors.blueGray400,
+    this.textSecondary = UiKitColors.taupe,
     this.textMuted = UiKitColors.gray500,
     this.dragHandle = UiKitColors.lightGreen50,
-    this.background = UiKitColors.ink950,
-    this.surface = UiKitColors.charcoal900,
+    this.background = UiKitColors.espresso,
+    this.surface = UiKitColors.umber,
     this.shimmerBase = UiKitColors.charcoal700,
     this.shimmerHighlight = UiKitColors.charcoal500,
     this.surfaceSelected = UiKitColors.brown950,
@@ -24,9 +24,10 @@ class UiKitThemeData {
     this.mutedGold = UiKitColors.gold400,
     this.actionDestructive = UiKitColors.coral500,
     this.glassDivider = UiKitColors.white8,
-    this.navigationSurface = UiKitColors.transparent,
+    this.calendarSurface = UiKitColors.darkOlive,
+    this.navigationSurface = UiKitColors.bronze28,
     this.navigationSeparator = UiKitColors.black10,
-    this.navigationSelectedLabel = UiKitColors.orange60,
+    this.navigationSelectedLabel = UiKitColors.gold60,
     this.sheetBarrier = UiKitColors.warmBlack88,
     this.success = UiKitColors.green700,
     this.successSurface = UiKitColors.green950,
@@ -34,10 +35,10 @@ class UiKitThemeData {
     this.overlay = UiKitColors.black24,
     this.overlayStrong = UiKitColors.black84,
     this.overlayBright = UiKitColors.white8,
-    this.accent = UiKitColors.orange300,
-    this.accentBorder = UiKitColors.orange40,
-    this.chartBorder = UiKitColors.orange12,
-    this.chartLine = UiKitColors.peach200,
+    this.accent = UiKitColors.gold400,
+    this.accentBorder = UiKitColors.gold40,
+    this.chartBorder = UiKitColors.gold12,
+    this.chartLine = UiKitColors.gold400,
     this.tabSurface = UiKitColors.white4,
     this.progressSuccessSurface = UiKitColors.green20,
     this.textOnAccent = UiKitColors.ink950,
@@ -45,13 +46,13 @@ class UiKitThemeData {
     this.primaryGradient = const LinearGradient(
       begin: Alignment(-1, -1),
       end: Alignment(1, 1),
-      colors: [UiKitColors.peach200, UiKitColors.orange300],
+      colors: [UiKitColors.gold400, UiKitColors.gold400],
       stops: [0.055543, 0.98374],
     ),
     this.compactPrimaryGradient = const LinearGradient(
       begin: Alignment(-1, -0.16),
       end: Alignment(1, 0.16),
-      colors: [UiKitColors.peach200, UiKitColors.orange300],
+      colors: [UiKitColors.gold400, UiKitColors.gold400],
       stops: [0.055543, 0.98374],
     ),
   }) : text = UiKitTypography(
@@ -83,6 +84,7 @@ class UiKitThemeData {
   final Color glassDivider;
   late final TextStyle exerciseBadgeText = text.pillLabel.copyWith(color: mutedGold);
   late final TextStyle destructiveTileText = text.compactTitle.copyWith(color: actionDestructive);
+  final Color calendarSurface;
   final Color navigationSurface;
   final Color navigationSeparator;
   final Color navigationSelectedLabel;

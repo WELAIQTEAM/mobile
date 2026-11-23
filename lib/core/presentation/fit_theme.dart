@@ -2,17 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:fitai/uikit/theme/ui_kit_colors.dart';
 
 abstract final class FitColors {
-  static const background = UiKitColors.ink950;
-  static const surface = UiKitColors.charcoal900;
+  static const background = UiKitColors.espresso;
+  static const surface = UiKitColors.umber;
   static const surfaceSoft = UiKitColors.brown950;
-  static const primary = UiKitColors.orange300;
-  static const accent = UiKitColors.orange300;
-  static const text = UiKitColors.blueGray50;
-  static const muted = UiKitColors.blueGray400;
+  static const primary = UiKitColors.gold400;
+  static const accent = UiKitColors.gold400;
+  static const text = UiKitColors.white;
+  static const muted = UiKitColors.taupe;
   static const border = Color(0x22FFFFFF);
-  static const accent20 = UiKitColors.orange20;
-  static const accent27 = UiKitColors.orange27;
-  static const accent40 = UiKitColors.orange40;
+  static const accent20 = UiKitColors.gold20;
+  static const accent27 = UiKitColors.gold27;
+  static const accent40 = UiKitColors.gold40;
 }
 
 ThemeData fitTheme() => ThemeData(
