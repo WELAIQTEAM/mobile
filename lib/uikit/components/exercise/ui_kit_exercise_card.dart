@@ -1,6 +1,5 @@
 import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_exercise_item.dart';
-import 'package:fitai/uikit/components/glass/ui_kit_glass_panel.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
@@ -11,12 +10,26 @@ class UiKitExerciseCard extends StatelessWidget {
   final UiKitOverviewExerciseRow row;
 
   @override
-  Widget build(BuildContext context) => UiKitGlassPanel.frosted(
-    blurSigma: 12,
-    gradientOpacity: .72,
-    innerShadow: UiKitThemeData.glassInnerHighlight,
-    child: Padding(padding: const EdgeInsets.all(1), child: row),
-  );
+  Widget build(BuildContext context) => OverviewCardSurface(child: row);
+}
+
+class OverviewCardSurface extends StatelessWidget {
+  const OverviewCardSurface({super.key, required this.child, this.radius = 20});
+  final Widget child;
+  final double radius;
+  @override
+  Widget build(BuildContext context) {
+    final theme = UiKitTheme.of(context);
+    return Material(
+      color: theme.surface,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(radius),
+        side: BorderSide(color: theme.textPrimary.withValues(alpha: .05)),
+      ),
+      child: Padding(padding: const EdgeInsets.all(1), child: child),
+    );
+  }
 }
 
 class UiKitOverviewExerciseRow extends StatelessWidget {
@@ -44,27 +57,12 @@ class UiKitOverviewExerciseRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         child: Row(
           children: [
             if (badgeLabel != null) ...[
-              Container(
-                constraints: const BoxConstraints(minWidth: 32, minHeight: 24),
-                decoration: BoxDecoration(
-                  color: theme.mutedGold.withValues(alpha: .16),
-                  border: Border.all(color: theme.mutedGold.withValues(alpha: .4)),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Align(
-                  widthFactor: 1,
-                  heightFactor: 1,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: Text(badgeLabel, style: theme.exerciseBadgeText),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 14),
+              UiKitExerciseBadge(label: badgeLabel),
+              const SizedBox(width: 12),
             ],
             Expanded(
               child: UiKitExerciseItem(
@@ -72,11 +70,11 @@ class UiKitOverviewExerciseRow extends StatelessWidget {
                 subtitle: subtitle,
                 image: image,
                 imageSize: 56,
-                imageRadius: 14,
-                imageSpacing: 14,
-                titleStyle: theme.text.compactTitle,
-                subtitleStyle: theme.text.compactBody,
-                subtitleSpacing: 3,
+                imageRadius: 16,
+                imageSpacing: 12,
+                titleStyle: theme.text.workoutExerciseTitle,
+                subtitleStyle: theme.text.caption,
+                subtitleSpacing: 4,
                 titleMaxLines: 1,
                 trailing: onActions == null
                     ? null
@@ -86,11 +84,40 @@ class UiKitOverviewExerciseRow extends StatelessWidget {
                         constraints: const BoxConstraints(minWidth: 40, minHeight: 44),
                         padding: EdgeInsets.zero,
                         alignment: Alignment.centerRight,
-                        icon: Assets.uikit.iconExerciseMore.svg(width: 20, height: 20),
+                        icon: Assets.uikit.iconExerciseMore.svg(
+                          width: 20,
+                          height: 20,
+                          colorFilter: ColorFilter.mode(theme.textSecondary, BlendMode.srcIn),
+                        ),
                       ),
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class UiKitExerciseBadge extends StatelessWidget {
+  const UiKitExerciseBadge({super.key, required this.label});
+  final String label;
+  @override
+  Widget build(BuildContext context) {
+    final theme = UiKitTheme.of(context);
+    return Container(
+      constraints: const BoxConstraints(minWidth: 32, minHeight: 24),
+      decoration: BoxDecoration(
+        color: theme.mutedGold.withValues(alpha: .16),
+        border: Border.all(color: theme.mutedGold.withValues(alpha: .4)),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Align(
+        widthFactor: 1,
+        heightFactor: 1,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Text(label, style: theme.exerciseBadgeText),
         ),
       ),
     );

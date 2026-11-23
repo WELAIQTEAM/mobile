@@ -156,6 +156,7 @@ flutter:
     - assets/uikit/icon_action_chevron.svg
     - assets/uikit/icon_active_plus.svg
     - assets/uikit/icon_active_pen.svg
+    - assets/uikit/icon_active_back.svg
     - assets/uikit/icon_active_check.svg
     - assets/uikit/icon_active_skip.svg
     - assets/uikit/icon_active_rest.svg

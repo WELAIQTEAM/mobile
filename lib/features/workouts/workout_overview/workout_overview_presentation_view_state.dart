@@ -14,6 +14,7 @@ abstract class WorkoutOverviewViewState {
   WorkoutExercise? get selectedExercise;
   bool get isLoading;
   bool get isStarting;
+  bool get isAdding;
   bool get isSavingOrder;
 }
 
@@ -23,6 +24,7 @@ class WorkoutOverviewPresentationViewState implements WorkoutOverviewViewState {
     required this.startResult,
     this.selectedExercise,
     this.isSavingOrder = false,
+    this.addResult = const FutureResult<void>.empty(),
   });
 
   factory WorkoutOverviewPresentationViewState.initial(
@@ -34,6 +36,9 @@ class WorkoutOverviewPresentationViewState implements WorkoutOverviewViewState {
 
   final FutureResult<Either<LoadWorkoutOverviewFailure, WorkoutOverviewContent>> loadResult;
   final FutureResult<Either<StartWorkoutFailure, Workout>> startResult;
+  final FutureResult<void> addResult;
+  @override
+  bool get isAdding => addResult.isPending;
   @override
   final WorkoutExercise? selectedExercise;
   @override
@@ -54,10 +59,12 @@ class WorkoutOverviewPresentationViewState implements WorkoutOverviewViewState {
     bool clearSelection = false,
     bool clearStartResult = false,
     bool? isSavingOrder,
+    FutureResult<void>? addResult,
   }) => WorkoutOverviewPresentationViewState(
     loadResult: loadResult ?? this.loadResult,
     startResult: clearStartResult ? const FutureResult.empty() : startResult ?? this.startResult,
     selectedExercise: clearSelection ? null : selectedExercise ?? this.selectedExercise,
     isSavingOrder: isSavingOrder ?? this.isSavingOrder,
+    addResult: addResult ?? this.addResult,
   );
 }

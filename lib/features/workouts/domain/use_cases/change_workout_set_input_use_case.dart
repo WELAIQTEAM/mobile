@@ -19,7 +19,7 @@ class ChangeWorkoutSetInputUseCase {
     switch (target) {
       case PlannedWorkoutSetInputTarget():
         final exercise = exercises.where((item) => item.planned.id == target.exerciseId).firstOrNull;
-        if (exercise == null || !exercise.planned.workingSets.any((set) => set.id == target.setId)) return null;
+        if (exercise == null || !exercise.planned.sessionSets.any((set) => set.id == target.setId)) return null;
         final previous = plannedInputs[target.setId];
         return ChangedPlannedWorkoutSetInput(
           inputs: Map.unmodifiable({

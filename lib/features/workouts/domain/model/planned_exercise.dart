@@ -20,4 +20,10 @@ class PlannedExercise {
   final List<PlannedSet> sets;
 
   List<PlannedSet> get workingSets => sets.where((set) => set.isWorking).toList(growable: false);
+
+  /// Warm-up and cool-down exercises can consist entirely of phase-specific sets.
+  List<PlannedSet> get sessionSets {
+    if (sets.every((set) => set.kind == 'warmup') || sets.every((set) => set.kind == 'cooldown')) return sets;
+    return workingSets;
+  }
 }

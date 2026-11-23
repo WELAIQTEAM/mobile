@@ -37,7 +37,7 @@ class ResolveWorkoutProgressUseCase {
       final exercise = exercises[i].planned;
       final execution = executionFor(exercise.id);
       if (execution?.outcome == 'skipped') continue;
-      final sets = exercise.workingSets;
+      final sets = exercise.sessionSets;
       for (var j = 0; j < sets.length; j++) {
         final set = sets[j];
         if (recordedSet(execution, set.id) != null) continue;
@@ -52,15 +52,15 @@ class ResolveWorkoutProgressUseCase {
         resume = WorkoutResumeProgress(
           exerciseIndex: i,
           setIndex: j,
-          weightKg: previous?.weightKg?.round() ?? set.targetWeightKg?.round() ?? 80,
-          repetitions: previous?.repetitions ?? set.minReps ?? 7,
+          weightKg: previous?.weightKg?.round() ?? set.targetWeightKg?.round() ?? 0,
+          repetitions: previous?.repetitions ?? set.minReps ?? set.maxReps ?? 0,
         );
         break;
       }
     }
 
     final exercise = exercises.isEmpty ? null : exercises[exerciseIndex].planned;
-    final sets = exercise?.workingSets ?? <PlannedSet>[];
+    final sets = exercise?.sessionSets ?? <PlannedSet>[];
     final set = sets.isEmpty ? null : sets[setIndex.clamp(0, sets.length - 1)];
     final execution = exercise == null ? null : executionFor(exercise.id);
     return WorkoutProgress(

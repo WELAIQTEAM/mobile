@@ -266,20 +266,29 @@ class UiKitTypography {
       s16.w600.primary.copyWith(fontSize: 15, height: 19 / 15, letterSpacing: 0, color: glassText);
   TextStyle get pillLabel => s12.w600.primary.copyWith(height: 15 / 12, letterSpacing: 0, color: glassText);
   TextStyle get accentLabel => s10.w600.accent.copyWith(fontSize: 11, height: 14 / 11, letterSpacing: .66);
+  TextStyle get supersetTitle => s12.w600.accent.copyWith(height: 15 / 12, letterSpacing: .48);
+  TextStyle get phaseLabel => s12.w600.secondary.copyWith(height: 15 / 12, letterSpacing: .96);
+  TextStyle get stageTitle => _display(s20.w700.primary, 20, 24, .2);
+  TextStyle get stageNumber => s10.w600.secondary.copyWith(height: 1.3, letterSpacing: .4);
+  TextStyle get overviewEyebrow => s12.w600.accent.copyWith(height: 15 / 12, letterSpacing: .96);
   TextStyle get groupLabel => accentLabel.copyWith(letterSpacing: .88);
 
   TextStyle get rowDisplay => _display(s28.w700.primary, 22, 24, .22).copyWith(color: glassText);
-  TextStyle get sheetDisplay => _display(s28.w700.primary, 30, 30, .3).copyWith(color: glassText);
+  TextStyle get sheetDisplay => _display(s28.w700.primary, 32, 32, .32).copyWith(color: glassText);
   TextStyle get glassButtonLabel => _display(s20.w700.primary, 20, 24, .4).copyWith(color: glassText);
-  TextStyle get workoutProgressTitle => s12.w600.accent.copyWith(height: 15 / 12, letterSpacing: .96);
-  TextStyle get workoutElapsed => _display(s40.w700.primary, 64, 62, 0).copyWith(color: glassText);
+  TextStyle get workoutProgressTitle => overviewEyebrow.copyWith(color: glassText.withValues(alpha: .7));
+  TextStyle get workoutElapsed => _display(s40.w700.primary, 64, 64, 0).copyWith(color: glassText);
   TextStyle get workoutSetsDone => _display(s28.w700.accent, 28, 34, 0);
   TextStyle get workoutSetsTotal => _display(s20.w700.secondary, 20, 24, .2);
   TextStyle get workoutExerciseTitle => s16.w600.primary.copyWith(height: 20 / 16, letterSpacing: 0, color: glassText);
-  TextStyle get workoutSetNumber => s13.w600.secondary.copyWith(height: 16 / 13, letterSpacing: 0);
+  TextStyle get workoutSection => phaseLabel.copyWith(letterSpacing: 1.2);
+  TextStyle get roundCount =>
+      s10.w600.primary.copyWith(height: 1.3, letterSpacing: 0, color: glassText.withValues(alpha: .85));
+  TextStyle get skippedRounds => s10.w400.secondary.copyWith(height: 1.3, letterSpacing: 0);
+  TextStyle get workoutSetNumber => s12.w600.secondary.copyWith(height: 15 / 12, letterSpacing: 0);
   TextStyle get workoutSetColumn => s10.w600.secondary.copyWith(height: 13 / 10, letterSpacing: .6);
   TextStyle get glowingButtonLabel =>
-      _display(s20.w700.onGradient, 21, 24, .42).copyWith(color: const Color(0xFF000000));
+      _display(s20.w700.onGradient, 20, 24, .4).copyWith(color: const Color(0xFF000000));
 
   TextStyle _display(TextStyle base, double size, double lineHeight, double tracking) => base.copyWith(
     fontFamily: 'BarlowCondensed',

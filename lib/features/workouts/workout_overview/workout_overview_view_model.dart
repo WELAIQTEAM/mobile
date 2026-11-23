@@ -1,3 +1,8 @@
+import 'package:fitai/features/catalog/domain/model/catalog.dart';
+import 'package:fitai/features/catalog/domain/use_cases/get_catalog_exercises_use_case.dart';
+import 'package:fitai/features/catalog/presentation/catalog_failure_displayable_error.dart';
+import 'package:fitai/features/workouts/domain/use_cases/add_planned_exercise_use_case.dart';
+import 'package:fitai/features/workouts/presentation/add_planned_exercise_failure_displayable_error.dart';
 import 'package:fitai/features/workouts/presentation/remove_planned_exercise_failure_displayable_error.dart';
 import 'package:fitai/features/workouts/presentation/reorder_workout_exercises_failure_displayable_error.dart';
 import 'dart:async';
@@ -35,6 +40,8 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
     this._videoWarmup,
     this._reorderExercises,
     this._removePlannedExerciseUseCase,
+    this._getCatalogExercisesUseCase,
+    this._addPlannedExerciseUseCase,
   );
 
   final WorkoutOverviewInitialParams _params;
@@ -45,6 +52,9 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
   final ExerciseVideoWarmup _videoWarmup;
   final ReorderWorkoutExercisesUseCase _reorderExercises;
   final RemovePlannedExerciseUseCase _removePlannedExerciseUseCase;
+  final GetCatalogExercisesUseCase _getCatalogExercisesUseCase;
+  final AddPlannedExerciseUseCase _addPlannedExerciseUseCase;
+  bool _pickerOpen = false;
   Timer? _orderDebounce;
   Future<Either<ReorderWorkoutExercisesFailure, Workout>>? _orderRequest;
   WorkoutOverviewContent? _confirmedOrder;
@@ -74,6 +84,40 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
         .observeStatusChanges((result) {
           if (!isClosed) emit(_current.copyWith(loadResult: result));
         });
+  }
+
+  Future<List<CatalogExerciseSummary>?> _catalogPage(String query, int offset, int limit) async {
+    final result = await _getCatalogExercisesUseCase
+        .execute(query: query.isEmpty ? null : query, offset: offset, limit: limit)
+        .doOn(
+          fail: (failure) {
+            if (!isClosed) _navigator.showError(failure.displayableError());
+          },
+        );
+    return result.getSuccess();
+  }
+
+  Future<void> addExercise() async {
+    if (_pickerOpen || state.isAdding || state.isStarting || state.workout?.status == 'finished') return;
+    _pickerOpen = true;
+    try {
+      if (!await _flushOrder() || isClosed) return;
+      final id = await _navigator.pickExercise(_catalogPage);
+      if (id == null || isClosed) return;
+      final result = await _addPlannedExerciseUseCase
+          .execute(workoutId: _params.workoutId, exerciseId: id)
+          .doOn(
+            fail: (failure) {
+              if (!isClosed) _navigator.showError(failure.displayableError());
+            },
+          )
+          .observeStatusChanges((status) {
+            if (!isClosed) emit(_current.copyWith(addResult: status.mapResult<void>((_) {})));
+          });
+      if (!isClosed && result.isSuccess) await load();
+    } finally {
+      _pickerOpen = false;
+    }
   }
 
   Future<void> reorderExercises() async {

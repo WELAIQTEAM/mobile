@@ -1,6 +1,6 @@
 import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_exercise_item.dart';
-import 'package:fitai/uikit/components/glass/ui_kit_glass_panel.dart';
+import 'package:fitai/uikit/components/exercise/ui_kit_exercise_card.dart';
 import 'package:fitai/uikit/components/workout/ui_kit_set_row.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
@@ -13,7 +13,7 @@ class UiKitActiveExerciseCard extends StatelessWidget {
     required this.log,
     this.noteLabel = 'Add a note',
     this.image,
-    this.selected = false,
+    this.badge,
     this.insideGroup = false,
     this.onTap,
     this.onActions,
@@ -23,7 +23,7 @@ class UiKitActiveExerciseCard extends StatelessWidget {
   final String noteLabel;
   final Widget log;
   final ImageProvider? image;
-  final bool selected;
+  final String? badge;
   final bool insideGroup;
   final VoidCallback? onTap;
   final VoidCallback? onActions;
@@ -37,48 +37,141 @@ class UiKitActiveExerciseCard extends StatelessWidget {
       children: [
         InkWell(
           onTap: onTap,
-          child: UiKitExerciseItem(
-            title: title,
-            subtitle: noteLabel,
-            subtitleLeading: Assets.uikit.iconActivePen.svg(width: 12, height: 12),
-            image: image,
-            imageSize: 48,
-            imageRadius: 12,
-            imageSpacing: 12,
-            titleMaxLines: 1,
-            titleStyle: theme.text.workoutExerciseTitle,
-            subtitleStyle: theme.text.caption,
-            subtitleSpacing: 4,
-            trailing: SizedBox(
-              width: 40,
-              height: 48,
-              child: IconButton(
-                tooltip: 'Exercise actions',
-                onPressed: onActions,
-                padding: EdgeInsets.zero,
-                alignment: Alignment.centerRight,
-                icon: Assets.uikit.iconExerciseMore.svg(width: 20, height: 20),
+          child: Row(
+            children: [
+              if (badge != null) ...[UiKitExerciseBadge(label: badge!), const SizedBox(width: 12)],
+              Expanded(
+                child: UiKitExerciseItem(
+                  title: title,
+                  subtitle: noteLabel,
+                  subtitleLeading: Assets.uikit.iconActivePen.svg(
+                    width: 12,
+                    height: 12,
+                    colorFilter: ColorFilter.mode(theme.textSecondary, BlendMode.srcIn),
+                  ),
+                  image: image,
+                  imageBackgroundColor: theme.glassText.withValues(alpha: .06),
+                  imageSize: 48,
+                  imageRadius: 12,
+                  imageSpacing: 12,
+                  titleMaxLines: 1,
+                  titleStyle: theme.text.workoutExerciseTitle,
+                  subtitleStyle: theme.text.caption,
+                  subtitleSpacing: 4,
+                  trailing: SizedBox(
+                    width: 40,
+                    height: 48,
+                    child: IconButton(
+                      tooltip: 'Exercise actions',
+                      onPressed: onActions,
+                      padding: EdgeInsets.zero,
+                      alignment: Alignment.centerRight,
+                      icon: Assets.uikit.iconExerciseMore.svg(
+                        width: 20,
+                        height: 20,
+                        colorFilter: ColorFilter.mode(theme.textSecondary, BlendMode.srcIn),
+                      ),
+                    ),
+                  ),
+                ),
               ),
-            ),
+            ],
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         log,
       ],
     );
     if (insideGroup) return body;
 
-    return UiKitGlassPanel.frosted(
+    return OverviewCardSurface(
       radius: 24,
-      blurSigma: 12,
-      gradientOpacity: .72,
-      innerShadow: UiKitThemeData.glassInnerHighlight,
-      borderColor: selected ? theme.accent.withValues(alpha: .6) : null,
-      padding: const EdgeInsets.all(17),
-      child: body,
+      child: Padding(padding: const EdgeInsets.all(16), child: body),
     );
   }
 }
+
+class UiKitActiveSuperset extends StatelessWidget {
+  const UiKitActiveSuperset({
+    super.key,
+    required this.title,
+    required this.exercises,
+    this.roundsLabel,
+    this.skippedLabel,
+  });
+  final String title;
+  final String? roundsLabel, skippedLabel;
+  final List<UiKitActiveExerciseCard> exercises;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = UiKitTheme.of(context);
+    return OverviewCardSurface(
+      radius: 24,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          spacing: 16,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 4,
+              runSpacing: 4,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 4,
+                  children: [
+                    Assets.uikit.iconLoop.svg(
+                      width: 14,
+                      height: 14,
+                      colorFilter: ColorFilter.mode(theme.accent, BlendMode.srcIn),
+                    ),
+                    Flexible(child: Text(title.toUpperCase(), style: theme.text.supersetTitle)),
+                  ],
+                ),
+                if (roundsLabel != null)
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: theme.textPrimary.withValues(alpha: .06),
+                      borderRadius: BorderRadius.circular(100),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      child: Text.rich(
+                        TextSpan(
+                          style: theme.text.roundCount,
+                          children: [
+                            TextSpan(text: roundsLabel),
+                            if (skippedLabel != null)
+                              TextSpan(text: ' · $skippedLabel', style: theme.text.skippedRounds),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            for (var i = 0; i < exercises.length; i++) ...[
+              if (i > 0) Divider(height: 1, thickness: 1, color: theme.glassDivider),
+              exercises[i],
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+@Preview(name: 'Active superset')
+Widget uiKitActiveSupersetPreview() => const UiKitActiveSuperset(
+  title: 'Superset 1 · 3 rounds',
+  exercises: [
+    UiKitActiveExerciseCard(insideGroup: true, badge: 'A1', title: 'Romanian deadlift', log: SizedBox.shrink()),
+  ],
+);
 
 @Preview(name: 'Active workout exercise')
 Widget uiKitActiveExerciseCardPreview() => SizedBox(

@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
@@ -73,7 +74,7 @@ class _BlurredBottomSheetRoute<T> extends ModalBottomSheetRoute<T> {
     animation: animation!,
     child: super.buildModalBarrier(),
     builder: (context, child) => _SheetBackdropBlur(
-      sigma: offstage ? 0 : 5 * Curves.easeOut.transform(animation!.value.clamp(0.0, 1.0)),
+      sigma: offstage ? 0 : _SheetBackdropBlur.maxSigma * Curves.easeOut.transform(animation!.value.clamp(0.0, 1.0)),
       child: child!,
     ),
   );
@@ -82,6 +83,8 @@ class _BlurredBottomSheetRoute<T> extends ModalBottomSheetRoute<T> {
 class _SheetBackdropBlur extends StatelessWidget {
   const _SheetBackdropBlur({required this.sigma, required this.child});
 
+  // Calibrated against the 8 px Figma overlay on the unblurred overview.
+  static const double maxSigma = 8 / 2.4;
   final double sigma;
   final Widget child;
 
@@ -95,10 +98,10 @@ class _SheetBackdropBlur extends StatelessWidget {
 @Preview(name: 'Bottom sheet backdrop')
 Widget uiKitBottomSheetBackdropPreview() => Stack(
   children: [
-    Image.asset('assets/workout/overview_header.png', fit: BoxFit.cover),
+    Assets.workout.overviewFigma.image(fit: BoxFit.cover),
     Positioned.fill(
       child: _SheetBackdropBlur(
-        sigma: 5,
+        sigma: _SheetBackdropBlur.maxSigma,
         child: ColoredBox(color: UiKitThemeData().sheetBarrier),
       ),
     ),

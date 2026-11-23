@@ -1,6 +1,5 @@
 import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_exercise_card.dart';
-import 'package:fitai/uikit/components/glass/ui_kit_glass_panel.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
@@ -21,17 +20,14 @@ class UiKitOverviewSuperset extends StatelessWidget {
       height: 14,
       colorFilter: ColorFilter.mode(theme.accent, BlendMode.srcIn),
     );
-    return UiKitGlassPanel.frosted(
-      blurSigma: 12,
-      gradientOpacity: .72,
-      innerShadow: UiKitThemeData.glassInnerHighlight,
+    return OverviewCardSurface(
       child: Padding(
-        padding: const EdgeInsets.only(left: 1, top: 13, right: 1, bottom: 1),
+        padding: const EdgeInsets.only(top: 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Row(
                 children: [
                   if (swap == null || rows.length < 2)
@@ -53,8 +49,8 @@ class UiKitOverviewSuperset extends StatelessWidget {
                       ],
                       child: loop,
                     ),
-                  const SizedBox(width: 6),
-                  Expanded(child: Text(label.toUpperCase(), style: theme.text.groupLabel)),
+                  const SizedBox(width: 4),
+                  Expanded(child: Text(label.toUpperCase(), style: theme.text.supersetTitle)),
                 ],
               ),
             ),

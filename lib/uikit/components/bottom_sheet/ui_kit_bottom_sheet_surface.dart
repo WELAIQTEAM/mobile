@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:fitai/uikit/components/glass/ui_kit_glass_panel.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
@@ -10,17 +12,17 @@ class UiKitBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 8),
+    padding: const EdgeInsets.only(left: 8, right: 8, bottom: 8),
     child: UiKitBottomSheetSurface(
       child: SafeArea(
         top: false,
-        minimum: const EdgeInsets.only(bottom: 35),
+        bottom: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 21),
+          padding: EdgeInsets.only(left: 21, right: 21, bottom: math.max(33, MediaQuery.paddingOf(context).bottom - 8)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Padding(padding: EdgeInsets.only(top: 1), child: UiKitBottomSheetHandle()),
+              const UiKitBottomSheetHandle(),
               child,
             ],
           ),
@@ -37,15 +39,26 @@ class UiKitBottomSheetSurface extends StatelessWidget {
   final Color? color;
 
   @override
-  Widget build(BuildContext context) => UiKitGlassPanel.frosted(
-    radius: 36,
-    blurSigma: 20,
-    gradientOpacity: .5,
-    tint: (color ?? UiKitTheme.of(context).controlSheetSurface).withValues(alpha: .88),
-    innerShadow: UiKitThemeData.glassInnerHighlight,
-    shadows: const [BoxShadow(color: Color(0x80000000), offset: Offset(0, -8), blurRadius: 34)],
-    child: child,
-  );
+  Widget build(BuildContext context) {
+    final theme = UiKitTheme.of(context);
+    final white = theme.glassText;
+    LinearGradient gradient(List<double> alphas, List<double> stops) => LinearGradient(
+      colors: [for (final alpha in alphas) white.withValues(alpha: alpha)],
+      stops: stops,
+      transform: const UiKitSurfaceGradientTransform(),
+    );
+    return UiKitGlassPanel.frosted(
+      radius: 36,
+      blurSigma: 36 / 2.4,
+      tint: color ?? theme.controlSheetSurface,
+      fill: gradient([.14, .04, .08], [0, .5, 1]),
+      rim: gradient([.55, .1, .05, .3], [0, .35, .7, 1]),
+      innerShadow: BoxShadow(color: white.withValues(alpha: .28), offset: const Offset(0, 1), blurRadius: .5),
+      innerGlow: BoxShadow(color: white.withValues(alpha: .08), blurRadius: 17),
+      shadows: const [BoxShadow(color: Color(0x80000000), offset: Offset(0, -8), blurRadius: 34)],
+      child: child,
+    );
+  }
 }
 
 class UiKitBottomSheetHandle extends StatelessWidget {
@@ -54,10 +67,13 @@ class UiKitBottomSheetHandle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Center(
     child: Container(
-      margin: const EdgeInsets.only(top: 10, bottom: 20),
+      margin: const EdgeInsets.only(top: 9, bottom: 20),
       width: 40,
       height: 5,
-      decoration: BoxDecoration(color: const Color(0x4DFFFFFF), borderRadius: BorderRadius.circular(100)),
+      decoration: BoxDecoration(
+        color: UiKitTheme.of(context).glassText.withValues(alpha: .3),
+        borderRadius: BorderRadius.circular(100),
+      ),
     ),
   );
 }

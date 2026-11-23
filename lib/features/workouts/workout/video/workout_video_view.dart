@@ -56,7 +56,7 @@ class _WorkoutVideoViewState extends State<WorkoutVideoView> {
 
   double _exerciseProgress(WorkoutViewState state, int index) {
     final exercise = state.exercises[index].planned;
-    final sets = exercise.workingSets;
+    final sets = exercise.sessionSets;
     if (sets.isEmpty) return 0;
     final plannedIds = sets.map((set) => set.id).toSet();
     final performedIds = <String>{};
@@ -447,7 +447,7 @@ class _WorkoutVideoViewState extends State<WorkoutVideoView> {
                   child: FitImage(url: item.exercise.imageUrl, width: 48, height: 48),
                 ),
                 title: Text(item.exercise.name, style: theme.text.s16.w600.primary),
-                subtitle: Text('${item.planned.workingSets.length} подходов${current ? ' · сейчас' : ''}'),
+                subtitle: Text('${item.planned.sessionSets.length} подходов${current ? ' · сейчас' : ''}'),
                 trailing: current ? Icon(Icons.play_arrow, color: theme.accent) : null,
                 onTap: state.isBusy ? null : () => viewModel.selectExercise(index),
               );
@@ -468,7 +468,7 @@ class _WorkoutProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final counts = [for (final item in state.exercises) item.planned.workingSets.length];
+    final counts = [for (final item in state.exercises) item.planned.sessionSets.length];
     final total = counts.fold<int>(0, (sum, count) => sum + count);
     final completed = <double>[
       for (var index = 0; index < counts.length; index++) exerciseProgress(state, index),

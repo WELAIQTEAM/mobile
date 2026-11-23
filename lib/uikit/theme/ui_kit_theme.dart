@@ -20,7 +20,8 @@ class UiKitThemeData {
     this.surfaceSelected = UiKitColors.brown950,
     this.sheetSurface = UiKitColors.ink72,
     this.menuSheetSurface = UiKitColors.ink88,
-    this.controlSheetSurface = UiKitColors.charcoal950,
+    this.workoutHeaderSurface = UiKitColors.warmInk,
+    this.controlSheetSurface = UiKitColors.warmInk55,
     this.mutedGold = UiKitColors.gold400,
     this.actionDestructive = UiKitColors.coral500,
     this.glassDivider = UiKitColors.white8,
@@ -28,7 +29,7 @@ class UiKitThemeData {
     this.navigationSurface = UiKitColors.bronze28,
     this.navigationSeparator = UiKitColors.black10,
     this.navigationSelectedLabel = UiKitColors.gold60,
-    this.sheetBarrier = UiKitColors.warmBlack88,
+    this.sheetBarrier = UiKitColors.black40,
     this.success = UiKitColors.green700,
     this.successSurface = UiKitColors.green950,
     this.destructive = UiKitColors.red700,
@@ -78,12 +79,13 @@ class UiKitThemeData {
   final Color surfaceSelected;
   final Color sheetSurface;
   final Color menuSheetSurface;
+  final Color workoutHeaderSurface;
   final Color controlSheetSurface;
   final Color mutedGold;
   final Color actionDestructive;
   final Color glassDivider;
   late final TextStyle exerciseBadgeText = text.pillLabel.copyWith(color: mutedGold);
-  late final TextStyle destructiveTileText = text.compactTitle.copyWith(color: actionDestructive);
+  late final TextStyle destructiveTileText = text.workoutExerciseTitle.copyWith(color: actionDestructive);
   final Color calendarSurface;
   final Color navigationSurface;
   final Color navigationSeparator;

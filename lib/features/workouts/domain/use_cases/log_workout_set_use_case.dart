@@ -32,7 +32,7 @@ class LogWorkoutSetUseCase {
       case PlannedWorkoutSetInputTarget():
         final exerciseIndex = exercises.indexWhere((item) => item.planned.id == target.exerciseId);
         if (exerciseIndex < 0) return left(const LogWorkoutSetFailure.unknown(ApiError(type: ApiErrorType.unknown)));
-        final sets = exercises[exerciseIndex].planned.workingSets;
+        final sets = exercises[exerciseIndex].planned.sessionSets;
         final setIndex = sets.indexWhere((set) => set.id == target.setId);
         if (setIndex < 0 ||
             workout.executions.any(

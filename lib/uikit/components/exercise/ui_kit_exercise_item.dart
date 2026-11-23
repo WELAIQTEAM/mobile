@@ -10,6 +10,7 @@ class UiKitExerciseItem extends StatelessWidget {
     required this.subtitle,
     this.image,
     this.imageSize = 60,
+    this.imageBackgroundColor,
     this.imageRadius = 8,
     this.imageSpacing = 8,
     this.onTap,
@@ -27,6 +28,7 @@ class UiKitExerciseItem extends StatelessWidget {
   final String subtitle;
   final ImageProvider? image;
   final double imageSize;
+  final Color? imageBackgroundColor;
   final double imageRadius;
   final double imageSpacing;
   final VoidCallback? onTap;
@@ -41,14 +43,24 @@ class UiKitExerciseItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = UiKitTheme.of(context).text;
-    Widget fallback() => ColoredBox(
-      color: UiKitTheme.of(context).surface,
+    final theme = UiKitTheme.of(context);
+    final text = theme.text;
+    final placeholder = ColoredBox(
+      color: imageBackgroundColor == null ? theme.surface : Colors.transparent,
       child: SizedBox.square(
         dimension: imageSize,
-        child: Icon(Icons.fitness_center, color: UiKitTheme.of(context).textSecondary),
+        child: Icon(Icons.fitness_center, color: theme.textSecondary),
       ),
     );
+    final thumbnail = image == null
+        ? placeholder
+        : Image(
+            image: image!,
+            width: imageSize,
+            height: imageSize,
+            fit: BoxFit.cover,
+            errorBuilder: (_, _, _) => placeholder,
+          );
     return Semantics(
       button: onTap != null,
       child: GestureDetector(
@@ -59,15 +71,9 @@ class UiKitExerciseItem extends StatelessWidget {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(imageRadius),
-              child: image == null
-                  ? fallback()
-                  : Image(
-                      image: image!,
-                      width: imageSize,
-                      height: imageSize,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => fallback(),
-                    ),
+              child: imageBackgroundColor == null
+                  ? thumbnail
+                  : ColoredBox(color: imageBackgroundColor!, child: thumbnail),
             ),
             SizedBox(width: imageSpacing),
             Expanded(

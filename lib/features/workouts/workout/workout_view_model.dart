@@ -111,7 +111,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     int? repetitions,
   }) {
     if (exerciseIndex < 0 || exerciseIndex >= _current.exercises.length) return _current.setInputs;
-    final sets = _current.exercises[exerciseIndex].planned.workingSets;
+    final sets = _current.exercises[exerciseIndex].planned.sessionSets;
     if (setIndex < 0 || setIndex >= sets.length) return _current.setInputs;
     final id = sets[setIndex].id;
     final existing = _current.setInputs[id];
@@ -143,7 +143,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
         final index = _current.exerciseIndex;
         if (index >= 0 && index < _current.exercises.length) {
           final exercise = _current.exercises[index].planned;
-          final sets = exercise.workingSets;
+          final sets = exercise.sessionSets;
           if (exercise.id == target.exerciseId &&
               _current.setIndex >= 0 &&
               _current.setIndex < sets.length &&
@@ -219,8 +219,8 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
           _navigator.openCompletedWorkout(_current.workout!.id);
           return;
         }
-        final hasWorkingSets = _current.exercises.any((exercise) => exercise.planned.workingSets.isNotEmpty);
-        if (hasWorkingSets && _progress.resume == null) {
+        final hasSessionSets = _current.exercises.any((exercise) => exercise.planned.sessionSets.isNotEmpty);
+        if (hasSessionSets && _progress.resume == null) {
           emit(_current.copyWith(phase: WorkoutPhase.rest, seconds: 0, showsRecordedSet: true));
           finishAfterLoad = true;
         }
@@ -451,8 +451,8 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
         WorkoutResumeProgress(
           exerciseIndex: index,
           setIndex: 0,
-          weightKg: _current.params.exercises[index].planned.workingSets.firstOrNull?.targetWeightKg?.round() ?? 0,
-          repetitions: _current.params.exercises[index].planned.workingSets.firstOrNull?.minReps ?? 0,
+          weightKg: _current.params.exercises[index].planned.sessionSets.firstOrNull?.targetWeightKg?.round() ?? 0,
+          repetitions: _current.params.exercises[index].planned.sessionSets.firstOrNull?.minReps ?? 0,
         );
     final resting = _current.phase == WorkoutPhase.rest;
     _openExercise(index, resume, preserveRest: resting);

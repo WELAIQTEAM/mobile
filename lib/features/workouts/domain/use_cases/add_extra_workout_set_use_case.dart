@@ -32,7 +32,7 @@ class AddExtraWorkoutSetUseCase {
       if (index != exerciseIndex && (supersetId == null || supersetId.isEmpty || exercise.supersetId != supersetId)) {
         continue;
       }
-      final last = exercise.workingSets.lastOrNull;
+      final last = exercise.sessionSets.lastOrNull;
       final existing = inputs[exercise.id] ?? const [];
       final input = (
         id: nextId++,

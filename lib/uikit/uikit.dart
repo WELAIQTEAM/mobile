@@ -1,3 +1,4 @@
+export 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
 export 'package:fitai/uikit/components/bottom_sheet/ui_kit_modal_bottom_sheet.dart';
 export 'package:fitai/uikit/components/bottom_sheet/ui_kit_action_sheet.dart';
 export 'package:fitai/uikit/components/bottom_sheet/ui_kit_bottom_sheet_surface.dart';

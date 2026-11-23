@@ -91,15 +91,20 @@ class WorkoutPresentationViewState implements WorkoutViewState {
   final int restDuration;
   PlannedSet? get _activeSet {
     if (exerciseIndex < 0 || exerciseIndex >= exercises.length) return null;
-    final sets = exercises[exerciseIndex].planned.workingSets;
+    final sets = exercises[exerciseIndex].planned.sessionSets;
     if (setIndex < 0 || setIndex >= sets.length) return null;
     return sets[setIndex];
   }
 
   @override
-  int get weightKg => setInputs[_activeSet?.id]?.weight ?? _activeSet?.targetWeightKg?.round() ?? 80;
+  int get weightKg =>
+      setInputs[_activeSet?.id]?.weight ?? _activeSet?.targetWeightKg?.round() ?? (exercises.isEmpty ? 80 : 0);
   @override
-  int get repetitions => setInputs[_activeSet?.id]?.repetitions ?? _activeSet?.minReps ?? 7;
+  int get repetitions =>
+      setInputs[_activeSet?.id]?.repetitions ??
+      _activeSet?.minReps ??
+      _activeSet?.maxReps ??
+      (exercises.isEmpty ? 7 : 0);
   @override
   final WorkoutPhase phase;
   @override
@@ -110,7 +115,7 @@ class WorkoutPresentationViewState implements WorkoutViewState {
   @override
   String get exerciseName =>
       params.exercises.isEmpty ? 'Жим штанги лёжа' : params.exercises[exerciseIndex].exercise.name;
-  int get _setCount => params.exercises.isEmpty ? 4 : params.exercises[exerciseIndex].planned.workingSets.length;
+  int get _setCount => params.exercises.isEmpty ? 4 : params.exercises[exerciseIndex].planned.sessionSets.length;
   @override
   int get setNumber => setIndex + 1;
   @override

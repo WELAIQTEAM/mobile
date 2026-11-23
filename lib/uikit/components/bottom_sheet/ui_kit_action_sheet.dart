@@ -1,6 +1,7 @@
 import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/bottom_sheet/ui_kit_bottom_sheet_surface.dart';
 import 'package:fitai/uikit/components/bottom_sheet/ui_kit_modal_bottom_sheet.dart';
+import 'package:fitai/uikit/components/glass/ui_kit_glass_panel.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
@@ -73,16 +74,20 @@ class UiKitSheetActions<T> extends StatelessWidget {
     final theme = UiKitTheme.of(context);
     if (actions.isEmpty) return const SizedBox.shrink();
 
-    final radius = BorderRadius.circular(22);
+    final radius = BorderRadius.circular(24);
     return Material(
-      color: theme.glassDivider.withValues(alpha: .05),
+      color: theme.glassText.withValues(alpha: .06),
       borderRadius: radius,
       clipBehavior: Clip.antiAlias,
-      child: DecoratedBox(
-        position: DecorationPosition.foreground,
-        decoration: BoxDecoration(
-          borderRadius: radius,
-          border: Border.all(color: theme.glassDivider.withValues(alpha: .07)),
+      child: CustomPaint(
+        foregroundPainter: UiKitSurfaceRimPainter(
+          corners: radius,
+          color: theme.glassText.withValues(alpha: .10),
+          innerShadow: BoxShadow(
+            color: theme.glassText.withValues(alpha: .12),
+            offset: const Offset(0, 1),
+            blurRadius: .5,
+          ),
         ),
         child: Padding(
           padding: const EdgeInsets.all(1),
@@ -127,7 +132,7 @@ class UiKitSheetActionTile<T> extends StatelessWidget {
           child: Opacity(
             opacity: action.enabled ? 1 : .45,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Row(
                 children: [
                   Container(
@@ -145,14 +150,14 @@ class UiKitSheetActionTile<T> extends StatelessWidget {
                       colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
                     ),
                   ),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           action.label,
-                          style: action.destructive ? theme.destructiveTileText : theme.text.compactTitle,
+                          style: action.destructive ? theme.destructiveTileText : theme.text.workoutExerciseTitle,
                         ),
                         if (description != null) ...[
                           const SizedBox(height: 2),
@@ -162,15 +167,19 @@ class UiKitSheetActionTile<T> extends StatelessWidget {
                     ),
                   ),
                   if (!action.destructive) ...[
-                    const SizedBox(width: 14),
-                    Assets.uikit.iconActionChevron.svg(width: 18, height: 18),
+                    const SizedBox(width: 12),
+                    Assets.uikit.iconActionChevron.svg(
+                      width: 18,
+                      height: 18,
+                      colorFilter: ColorFilter.mode(theme.textSecondary, BlendMode.srcIn),
+                    ),
                   ],
                 ],
               ),
             ),
           ),
         ),
-        if (showDivider) Divider(height: 1, thickness: 1, color: theme.glassDivider.withValues(alpha: .07)),
+        if (showDivider) Divider(height: 1, thickness: 1, color: theme.glassText.withValues(alpha: .07)),
       ],
     );
   }

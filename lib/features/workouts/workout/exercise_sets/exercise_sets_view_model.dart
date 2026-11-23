@@ -58,7 +58,7 @@ class ExerciseSetsViewModel extends AppCubit<ExerciseSetsViewState> with Subscri
     final selectedIndex = exerciseIndex;
     if (selectedIndex < 0) return;
     final exercise = _current.exercises[selectedIndex].planned;
-    final sets = exercise.workingSets;
+    final sets = exercise.sessionSets;
     if (index < 0 || index >= sets.length) return;
     await _log(PlannedWorkoutSetInputTarget(exercise.id, sets[index].id));
   }

@@ -10,13 +10,13 @@ class ResolveNextWorkoutExerciseUseCase {
   }) {
     final nextIndex = currentExerciseIndex + 1;
     if (nextIndex >= exercises.length) return null;
-    final sets = exercises[nextIndex].planned.workingSets;
+    final sets = exercises[nextIndex].planned.sessionSets;
     final set = sets.isEmpty ? null : sets.first;
     return WorkoutResumeProgress(
       exerciseIndex: nextIndex,
       setIndex: 0,
-      weightKg: set?.targetWeightKg?.round() ?? 80,
-      repetitions: set?.minReps ?? 7,
+      weightKg: set?.targetWeightKg?.round() ?? 0,
+      repetitions: set?.minReps ?? set?.maxReps ?? 0,
     );
   }
 }

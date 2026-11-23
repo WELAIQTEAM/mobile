@@ -1,3 +1,4 @@
+import 'package:fitai/features/workouts/domain/use_cases/add_planned_exercise_use_case.dart';
 import 'package:fitai/features/workouts/workout/exercise_sets/exercise_sets_view_model.dart';
 import 'package:fitai/features/workouts/workout/exercise_sets/exercise_sets_presentation_view_state.dart';
 import 'package:fitai/features/workouts/domain/use_cases/reorder_workout_exercises_use_case.dart';
@@ -122,6 +123,7 @@ void configureDependencies() {
   getIt.registerFactory<DeleteWorkoutUseCase>(
     () => DeleteWorkoutUseCase(getIt()),
   );
+  getIt.registerFactory<AddPlannedExerciseUseCase>(() => AddPlannedExerciseUseCase(getIt()));
   getIt.registerFactory<RemovePlannedExerciseUseCase>(
     () => RemovePlannedExerciseUseCase(getIt()),
   );
@@ -199,13 +201,14 @@ void configureDependencies() {
     (params, _) => WorkoutReorderViewModel(getIt(param1: params), params, getIt(), getIt()),
   );
   getIt.registerFactoryParam<WorkoutReplaceExerciseViewModel, WorkoutReplaceExerciseInitialParams, dynamic>(
-    (params, _) =>
-        WorkoutReplaceExerciseViewModel(getIt(param1: params), params, getIt(), getIt(), getIt(), getIt()),
+    (params, _) => WorkoutReplaceExerciseViewModel(getIt(param1: params), params, getIt(), getIt(), getIt(), getIt()),
   );
   getIt.registerFactoryParam<WorkoutOverviewViewModel, WorkoutOverviewInitialParams, dynamic>(
     (params, _) => WorkoutOverviewViewModel(
       getIt(param1: params),
       params,
+      getIt(),
+      getIt(),
       getIt(),
       getIt(),
       getIt(),

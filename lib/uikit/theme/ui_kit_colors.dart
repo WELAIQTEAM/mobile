@@ -15,6 +15,9 @@ abstract final class UiKitColors {
   static const green700 = Color(0xFF0C7700);
   static const green950 = Color(0xFF081B05);
   static const teal950 = Color(0xFF072C2E);
+  static const black40 = Color(0x66000000);
+  static const warmInk = Color(0xFF0B0A07);
+  static const warmInk55 = Color.from(alpha: .55, red: .045, green: .04, blue: .028);
   static const black24 = Color(0x3D000000);
   static const black10 = Color(0x1A000000);
   static const black84 = Color(0xD6000000);

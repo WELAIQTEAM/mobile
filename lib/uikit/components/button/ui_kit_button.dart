@@ -2,7 +2,7 @@ import 'package:fitai/gen/assets.gen.dart';
 import 'dart:ui';
 
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
-import 'package:fitai/uikit/components/glass/ui_kit_glass_panel.dart';
+import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
@@ -194,19 +194,13 @@ class UiKitButton extends StatelessWidget {
       ),
     );
     if (variant == UiKitButtonVariant.glass) {
-      return UiKitGlassPanel.frosted(
-        radius: 100,
-        blurSigma: 12,
-        gradientOpacity: .72,
-        innerShadow: UiKitThemeData.glassInnerHighlight,
-        child: content,
-      );
+      return UiKitGradientSurface(child: content);
     }
     return glow && onPressed != null
         ? DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: radius,
-              boxShadow: [BoxShadow(color: theme.accent.withValues(alpha: .45), blurRadius: 20)],
+              boxShadow: [BoxShadow(color: theme.accent.withValues(alpha: .45), blurRadius: 17)],
             ),
             child: content,
           )

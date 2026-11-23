@@ -1,6 +1,7 @@
 import 'package:fitai/features/workouts/domain/model/workout_summary.dart';
 import 'package:fitai/features/workouts/domain/model/planned_exercise.dart';
 import 'package:fitai/features/workouts/domain/model/workout_exercise_execution.dart';
+import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
 
 class Workout extends WorkoutSummary {
   const Workout({
@@ -23,4 +24,28 @@ class Workout extends WorkoutSummary {
     0,
     (sum, exercise) => sum + exercise.sets.where((set) => set.isWorking).length,
   );
+
+  Map<String, double> get exerciseCompletion {
+    if (status != 'in_progress' && status != 'finished') return const {};
+    final performed = <String, Set<String>>{};
+    for (final execution in executions) {
+      final exerciseId = execution.plannedExerciseId;
+      if (exerciseId == null) continue;
+      final ids = performed.putIfAbsent(exerciseId, () => <String>{});
+      for (final set in execution.sets) {
+        final id = set.plannedSetId;
+        if (id != null && set.outcome == WorkoutSetOutcome.performed) ids.add(id);
+      }
+    }
+    final completion = <String, double>{};
+    for (final exercise in plan) {
+      final working = exercise.workingSets;
+      final planned = (working.isEmpty ? exercise.sets : working).map((set) => set.id).toSet();
+      final logged = performed[exercise.id];
+      completion[exercise.id] = logged == null || planned.isEmpty
+          ? 0
+          : planned.where(logged.contains).length / planned.length;
+    }
+    return completion;
+  }
 }

@@ -1,3 +1,6 @@
+import 'package:fitai/features/workouts/workout_overview/workout_exercise_picker.dart';
+import 'package:fitai/uikit/components/bottom_sheet/ui_kit_modal_bottom_sheet.dart';
+import 'package:flutter/material.dart';
 import 'package:fitai/core/presentation/displayable_error.dart';
 import 'package:fitai/core/navigation/app_navigator.dart';
 import 'package:fitai/core/navigation/app_routes.dart';
@@ -14,9 +17,22 @@ class WorkoutOverviewNavigator {
 
   final AppNavigator _navigator;
 
-  Future<WorkoutExerciseAction?> showExerciseActions(WorkoutExercise exercise) => _navigator.showSheet((context) => showWorkoutExerciseActions(
-    context: context, exercise: exercise,
-  ));
+  Future<WorkoutExerciseAction?> showExerciseActions(WorkoutExercise exercise) => _navigator.showSheet(
+    (context) => showWorkoutExerciseActions(
+      context: context,
+      exercise: exercise,
+    ),
+  );
+
+  Future<String?> pickExercise(LoadExercisePage load) => _navigator.showSheet(
+    (context) => showUiKitModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      waitForDismissal: true,
+      builder: (context) => WorkoutExercisePicker(load: load, onSelected: (id) => Navigator.of(context).pop(id)),
+    ),
+  );
 
   void showError(DisplayableError error) {
     _navigator.showError(error);

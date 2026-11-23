@@ -3,16 +3,28 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui';
 
+import 'package:flutter/rendering.dart' show OffsetLayer, RenderRepaintBoundary;
 import 'package:flutter/foundation.dart' show FlutterError;
 import 'package:flutter_test/flutter_test.dart';
 
-Future<void> expectUIKitGolden(Finder finder, String name) async {
+Future<void> expectUIKitGolden(Finder finder, String name, {Rect? region}) async {
   final original = goldenFileComparator as LocalFileComparator;
   goldenFileComparator = _UIKitGoldenComparator(original.basedir.resolve('.goldens/golden_test.dart'));
   addTearDown(() => goldenFileComparator = original);
 
   final suffix = autoUpdateGoldenFiles ? 'flutter' : 'figma';
-  await expectLater(finder, matchesGoldenFile('${name}_$suffix.png'));
+  final matcher = matchesGoldenFile('${name}_$suffix.png');
+  if (region == null) {
+    await expectLater(finder, matcher);
+  } else {
+    final boundary = finder.evaluate().single.renderObject! as RenderRepaintBoundary;
+    final image = await (boundary.debugLayer! as OffsetLayer).toImage(region);
+    try {
+      await expectLater(image, matcher);
+    } finally {
+      image.dispose();
+    }
+  }
 }
 
 class _UIKitGoldenComparator extends LocalFileComparator {

@@ -17,6 +17,9 @@ class UiKitGlassPanel extends StatelessWidget {
        _blurSigma = 0,
        _gradientOpacity = 1,
        _innerShadow = null,
+       _innerGlow = null,
+       _fill = _surfaceGradient,
+       _rim = _frostedRim,
        _shadows = const [];
 
   const UiKitGlassPanel.frosted({
@@ -30,10 +33,16 @@ class UiKitGlassPanel extends StatelessWidget {
     double gradientOpacity = 1,
     List<BoxShadow> shadows = const [],
     BoxShadow? innerShadow,
+    BoxShadow? innerGlow,
+    Gradient fill = _surfaceGradient,
+    Gradient rim = _frostedRim,
   }) : _frosted = true,
        _blurSigma = blurSigma,
        _gradientOpacity = gradientOpacity,
        _innerShadow = innerShadow,
+       _innerGlow = innerGlow,
+       _fill = fill,
+       _rim = rim,
        _shadows = shadows;
 
   final Widget child;
@@ -44,7 +53,8 @@ class UiKitGlassPanel extends StatelessWidget {
   final bool _frosted;
   final double _blurSigma;
   final double _gradientOpacity;
-  final BoxShadow? _innerShadow;
+  final BoxShadow? _innerShadow, _innerGlow;
+  final Gradient _fill, _rim;
   final List<BoxShadow> _shadows;
 
   static const _surfaceGradient = LinearGradient(
@@ -54,7 +64,7 @@ class UiKitGlassPanel extends StatelessWidget {
       Color.from(alpha: .12, red: 1, green: 1, blue: 1),
     ],
     stops: [0, .5, 1],
-    transform: _GlassGradientTransform(),
+    transform: UiKitSurfaceGradientTransform(),
   );
 
   static const _frostedRim = LinearGradient(
@@ -64,7 +74,7 @@ class UiKitGlassPanel extends StatelessWidget {
       Color.from(alpha: .25, red: 1, green: 1, blue: 1),
     ],
     stops: [0, .45, 1],
-    transform: _GlassGradientTransform(),
+    transform: UiKitSurfaceGradientTransform(),
   );
 
   @override
@@ -74,7 +84,7 @@ class UiKitGlassPanel extends StatelessWidget {
       color: tint ?? Colors.transparent,
       child: Ink(
         decoration: BoxDecoration(
-          gradient: _gradientOpacity == 1 ? _surfaceGradient : _surfaceGradient.scale(_gradientOpacity),
+          gradient: _gradientOpacity == 1 ? _fill : _fill.scale(_gradientOpacity),
         ),
         child: Padding(padding: padding, child: child),
       ),
@@ -89,7 +99,13 @@ class UiKitGlassPanel extends StatelessWidget {
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: _blurSigma, sigmaY: _blurSigma),
             child: CustomPaint(
-              foregroundPainter: _GlassRimPainter(_frostedRim, corners, _innerShadow, borderColor),
+              foregroundPainter: UiKitSurfaceRimPainter(
+                corners: corners,
+                gradient: _rim,
+                innerShadow: _innerShadow,
+                innerGlow: _innerGlow,
+                color: borderColor,
+              ),
               child: surface,
             ),
           ),
@@ -113,20 +129,20 @@ class UiKitGlassPanel extends StatelessWidget {
   }
 }
 
-class _GlassRimPainter extends CustomPainter {
-  const _GlassRimPainter(this.gradient, this.corners, this.innerShadow, this.color);
+class UiKitSurfaceRimPainter extends CustomPainter {
+  const UiKitSurfaceRimPainter({required this.corners, this.gradient, this.color, this.innerShadow, this.innerGlow})
+    : assert(gradient != null || color != null);
 
-  final Gradient gradient;
+  final Gradient? gradient;
   final BorderRadius corners;
-  final BoxShadow? innerShadow;
+  final BoxShadow? innerShadow, innerGlow;
   final Color? color;
 
   @override
   void paint(Canvas canvas, Size size) {
     final bounds = Offset.zero & size;
     final outline = corners.toRRect(bounds);
-    final shadow = innerShadow;
-    if (shadow != null) {
+    for (final shadow in [innerGlow, innerShadow].nonNulls) {
       final extent = 3 * shadow.blurSigma + shadow.offset.distance;
       canvas.save();
       canvas.clipRRect(outline);
@@ -138,15 +154,16 @@ class _GlassRimPainter extends CustomPainter {
       canvas.restore();
     }
     final border = color;
-    final paint = border == null ? (Paint()..shader = gradient.createShader(bounds)) : (Paint()..color = border);
+    final paint = border == null ? (Paint()..shader = gradient!.createShader(bounds)) : (Paint()..color = border);
     canvas.drawDRRect(outline, outline.deflate(1), paint);
   }
 
   @override
-  bool shouldRepaint(_GlassRimPainter oldDelegate) =>
+  bool shouldRepaint(UiKitSurfaceRimPainter oldDelegate) =>
       gradient != oldDelegate.gradient ||
       corners != oldDelegate.corners ||
       innerShadow != oldDelegate.innerShadow ||
+      innerGlow != oldDelegate.innerGlow ||
       color != oldDelegate.color;
 }
 
@@ -159,8 +176,8 @@ Widget uiKitFrostedGlassPanelPreview() => const ColoredBox(
   ),
 );
 
-class _GlassGradientTransform extends GradientTransform {
-  const _GlassGradientTransform();
+class UiKitSurfaceGradientTransform extends GradientTransform {
+  const UiKitSurfaceGradientTransform();
 
   @override
   Matrix4? transform(Rect bounds, {TextDirection? textDirection}) {
