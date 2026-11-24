@@ -5,16 +5,6 @@ import 'package:fitai/core/utils/either_extensions.dart';
 import 'package:fitai/core/utils/future_result.dart';
 import 'package:fitai/core/utils/stream_result.dart';
 import 'package:dartz/dartz.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-
-extension BlocExtensions<T> on BlocBase<T> {
-  void safeEmit(T state) {
-    if (!isClosed) {
-      // ignore: ban-name, invalid_use_of_visible_for_testing_member, invalid_use_of_protected_member
-      emit(state);
-    }
-  }
-}
 
 extension AsObservableFuture<T> on Future<T> {
   Future<T> observeStatusChanges(void Function(FutureResult<T>) onChange) {

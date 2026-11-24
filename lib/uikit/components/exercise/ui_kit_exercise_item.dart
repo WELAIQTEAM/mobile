@@ -10,6 +10,7 @@ class UiKitExerciseItem extends StatelessWidget {
     required this.subtitle,
     this.image,
     this.imageSize = 60,
+    this.imageFilterQuality = FilterQuality.medium,
     this.imageBackgroundColor,
     this.imageRadius = 8,
     this.imageSpacing = 8,
@@ -28,6 +29,7 @@ class UiKitExerciseItem extends StatelessWidget {
   final String subtitle;
   final ImageProvider? image;
   final double imageSize;
+  final FilterQuality imageFilterQuality;
   final Color? imageBackgroundColor;
   final double imageRadius;
   final double imageSpacing;
@@ -59,6 +61,7 @@ class UiKitExerciseItem extends StatelessWidget {
             width: imageSize,
             height: imageSize,
             fit: BoxFit.cover,
+            filterQuality: imageFilterQuality,
             errorBuilder: (_, _, _) => placeholder,
           );
     return Semantics(
@@ -94,7 +97,7 @@ class UiKitExerciseItem extends StatelessWidget {
                       Row(
                         children: [
                           leading,
-                          const SizedBox(width: 5),
+                          const SizedBox(width: 4),
                           Flexible(child: Text(subtitle, style: subtitleStyle ?? text.s14.w400.secondary)),
                         ],
                       )

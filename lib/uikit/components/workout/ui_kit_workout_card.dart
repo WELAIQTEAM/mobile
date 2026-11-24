@@ -1,3 +1,4 @@
+import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
 import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
@@ -10,7 +11,16 @@ class UiKitWorkoutCard extends StatelessWidget {
     required this.title,
     required this.summary,
     required this.onTap,
-  });
+  }) : _completed = false;
+
+  const UiKitWorkoutCard.completed({
+    super.key,
+    required this.day,
+    required this.title,
+    required this.summary,
+    required this.onTap,
+  }) : _completed = true;
+  final bool _completed;
 
   final String day;
   final String title;
@@ -20,28 +30,39 @@ class UiKitWorkoutCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
-    return Material(
-      color: theme.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: BorderSide(color: theme.textPrimary.withValues(alpha: .05)),
-      ),
-      clipBehavior: Clip.antiAlias,
+    return UiKitGradientSurface(
+      panel: true,
+      radius: 20,
+      solidRimColor: _completed ? theme.accent.withValues(alpha: .45) : null,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.only(left: 17, top: 13, right: 13, bottom: 13),
+          padding: _completed
+              ? const EdgeInsets.all(17)
+              : const EdgeInsets.only(left: 17, top: 13, right: 13, bottom: 13),
           child: Row(
             children: [
+              if (_completed) ...[
+                DecoratedBox(
+                  decoration: BoxDecoration(color: theme.accent, shape: BoxShape.circle),
+                  child: SizedBox.square(
+                    dimension: 44,
+                    child: Center(child: Assets.uikit.iconActiveCheck.svg(width: 20, height: 20)),
+                  ),
+                ),
+                const SizedBox(width: 14),
+              ],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(day.toUpperCase(), style: theme.text.workoutDay),
+                    Text(day.toUpperCase(), style: _completed ? theme.text.completedWorkoutDay : theme.text.workoutDay),
                     const SizedBox(height: 2),
-                    Text(title.toUpperCase(), style: theme.text.workoutRowTitle),
-                    const SizedBox(height: 2),
-                    Text(summary, style: theme.text.caption),
+                    Text(
+                      title.toUpperCase(),
+                      style: _completed ? theme.text.completedWorkoutTitle : theme.text.workoutRowTitle,
+                    ),
+                    if (summary.isNotEmpty) ...[const SizedBox(height: 2), Text(summary, style: theme.text.caption)],
                   ],
                 ),
               ),
@@ -63,4 +84,15 @@ class UiKitWorkoutCard extends StatelessWidget {
 Widget uiKitWorkoutCardPreview() => SizedBox(
   width: 361,
   child: UiKitWorkoutCard(day: 'Thu', title: 'Upper body push', summary: '45 min · 7 exercises', onTap: () {}),
+);
+
+@Preview(name: 'Completed workout')
+Widget completedWorkoutCardPreview() => SizedBox(
+  width: 361,
+  child: UiKitWorkoutCard.completed(
+    day: 'Done today',
+    title: 'Legs & glutes',
+    summary: '52 min · 4,320 kg · 2 personal bests',
+    onTap: () {},
+  ),
 );

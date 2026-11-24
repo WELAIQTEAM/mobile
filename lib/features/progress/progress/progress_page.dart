@@ -1,17 +1,14 @@
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:fitai/features/progress/progress/progress_panels.dart';
+import 'package:fitai/features/progress/progress/progress_volume_card.dart';
+import 'package:fitai/features/workouts/workout_completion/workout_completion_components.dart';
+import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
 import 'package:fitai/core/utils/mvp_extensions.dart';
-import 'package:fitai/features/progress/domain/model/progress_data.dart';
-import 'package:fitai/features/progress/domain/model/progress_period.dart';
-import 'package:fitai/features/progress/presentation/progress_format.dart';
 import 'package:fitai/features/progress/presentation/progress_loading.dart';
 import 'package:fitai/features/progress/progress/progress_initial_params.dart';
 import 'package:fitai/features/progress/progress/progress_presentation_view_state.dart';
 import 'package:fitai/features/progress/progress/progress_view_model.dart';
 import 'package:fitai/uikit/components/app_bar/ui_kit_app_bar.dart';
-import 'package:fitai/uikit/components/chart/ui_kit_progress_chart.dart';
-import 'package:fitai/uikit/components/exercise/ui_kit_exercise_progress.dart';
 import 'package:fitai/uikit/components/scaffold/ui_kit_scaffold.dart';
-import 'package:fitai/uikit/components/tabs/ui_kit_tabs.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 
@@ -28,114 +25,123 @@ class _ProgressPageState extends State<ProgressPage>
   @override
   Widget build(BuildContext context) => stateObserver(
     builder: (context, state) {
-      final theme = UiKitTheme.of(context);
-      final summary = state.summary;
-      final summaryLoading = state.summaryStatus.isPending || state.summaryStatus.isNotStarted;
+      final t = UiKitTheme.of(context), summary = state.summary, stats = state.statistics, period = state.period;
+      final visibleExercises = state.visibleExercises;
+      final scaler = MediaQuery.textScalerOf(context);
+      final loading = state.summaryStatus.isNotStarted || state.summaryStatus.isPending;
+      Widget section(String title) => Padding(
+        padding: const EdgeInsets.only(top: 32, bottom: 12),
+        child: Text(title, style: t.text.sectionTitle),
+      );
       return UiKitScaffold(
-        backgroundColor: theme.background,
+        backgroundColor: t.workoutHeaderSurface,
         appBar: UiKitAppBar(
-          onBack: null,
           showBack: false,
-          blur: true,
-          title: Text('Прогресс', style: theme.text.s28.w700.primary),
+          onBack: null,
+          backgroundColor: t.workoutHeaderSurface,
+          toolbarHeight: 12 + scaler.scale(12) * 15 / 12 + 4 + scaler.scale(48) * 58 / 48 + 16,
+          title: Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(period.interval.toUpperCase(), style: t.text.overviewEyebrow),
+                const SizedBox(height: 4),
+                Text('PROGRESS', style: t.text.progressHero),
+              ],
+            ),
+          ),
           bottom: PreferredSize(
-            preferredSize: Size.fromHeight(MediaQuery.textScalerOf(context).scale(12) * 16 / 12 + 28),
+            preferredSize: Size.fromHeight(26 + scaler.scale(12) * 15 / 12),
             child: Padding(
-              padding: EdgeInsets.only(
-                left: MediaQuery.paddingOf(context).left + 16,
-                top: 8,
-                right: MediaQuery.paddingOf(context).right + 16,
-                bottom: 4,
-              ),
-              child: UiKitTabs<ProgressPeriod>(
-                items: const {
-                  ProgressPeriod.week: 'Неделя',
-                  ProgressPeriod.month: 'Месяц',
-                  ProgressPeriod.threeMonths: '3 месяца',
-                  ProgressPeriod.allTime: 'Всё время',
-                },
-                selected: state.period,
-                onSelected: viewModel.selectPeriod,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: ProgressPeriodTabs(period: period, onSelect: viewModel.selectPeriod),
             ),
           ),
         ),
         bodyBuilder: (context, insets) => RefreshIndicator(
           onRefresh: viewModel.refresh,
           child: NotificationListener<ScrollNotification>(
-            onNotification: (notification) {
-              if (notification.depth == 0 && notification.metrics.extentAfter < 250) viewModel.loadMore();
+            onNotification: (n) {
+              if (state.expanded && n.depth == 0 && n.metrics.extentAfter < 250) viewModel.loadMore();
               return false;
             },
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: EdgeInsets.only(
+                top: insets.top + 16,
                 left: insets.left + 16,
                 right: insets.right + 16,
-                top: insets.top + 16,
                 bottom: insets.bottom + 24,
               ),
               children: [
                 if (state.summaryError)
-                  TextButton(
-                    onPressed: viewModel.loadSummary,
-                    child: Text(
-                      summary == null
-                          ? 'Не удалось загрузить сводку. Повторить'
-                          : 'Не удалось обновить сводку. Показаны предыдущие данные. Повторить',
-                    ),
-                  ),
-                if (summaryLoading && (summary == null || summary.chart.isEmpty))
+                  TextButton(onPressed: viewModel.loadSummary, child: const Text('Could not load progress · Retry')),
+                if (summary == null && loading)
                   const ProgressChartPlaceholder()
                 else if (summary != null && summary.chart.isNotEmpty)
                   ProgressChartUpdating(
-                    updating: summaryLoading,
-                    child: UiKitProgressChart(
-                      title: 'Общий объём',
-                      value: summary.changePercent == null
-                          ? ''
-                          : '${summary.changePercent! > 0 ? '+' : ''}${progressNumber(summary.changePercent!)}%',
-                      subtitle: 'Всего ${progressNumber(summary.totalLiftedKg)} кг',
-                      values: summary.chart.map((point) => point.valueKg).toList(growable: false),
-                      labels: summary.chart.map((point) => progressDate(point.fromMs)).toList(growable: false),
-                    ),
+                    updating: loading,
+                    child: ProgressVolumeCard(summary: summary, averages: stats?.averages),
                   )
-                else if (summary != null && !state.summaryError)
-                  Text(
-                    'За этот период данных пока нет. Проведите тренировку, чтобы увидеть прогресс.',
-                    style: theme.text.s14.w400.primary,
-                  ),
-                if (summaryLoading) ...[
-                  const SizedBox(height: 24),
-                  Text('Лучший прогресс', style: theme.text.s16.w700.primary),
-                  const SizedBox(height: 12),
-                  const ProgressListPlaceholder(count: 2),
-                ] else if (summary != null && !state.summaryError) ...[
-                  if (summary.best.isNotEmpty) ...[
-                    const SizedBox(height: 24),
-                    Text('Лучший прогресс', style: theme.text.s16.w700.primary),
-                    const SizedBox(height: 12),
-                    for (final exercise in summary.best) ...[_exerciseProgress(exercise), const SizedBox(height: 12)],
-                  ],
-                ],
-                const SizedBox(height: 24),
-                Text('Все упражнения', style: theme.text.s16.w700.primary),
-                const SizedBox(height: 12),
-                for (final exercise in state.exercises) ...[_exerciseProgress(exercise), const SizedBox(height: 12)],
-                if (state.listStatus.isPending || state.listStatus.isNotStarted)
-                  ProgressListPlaceholder(count: state.exercises.isEmpty ? 3 : 1)
-                else if (state.listError)
+                else if (!state.summaryError)
+                  Text('Complete a workout to see your progress for this period.', style: t.text.completionBody),
+                if (state.statisticsError)
                   TextButton(
-                    onPressed: viewModel.loadExercises,
-                    child: const Text('Не удалось загрузить упражнения. Повторить'),
-                  )
+                    onPressed: viewModel.loadStatistics,
+                    child: const Text('Could not load workout statistics · Retry'),
+                  ),
+                if (stats != null) ...[
+                  const SizedBox(height: 16),
+                  ProgressMetrics(stats: stats),
+                  section('PERSONAL BESTS'),
+                  if (stats.latest case final record?)
+                    ProgressRecordCard(
+                      record: record,
+                      count: stats.records,
+                      period: period,
+                      onTap: () => viewModel.openExercise(record.exerciseId, record.exerciseName),
+                    )
+                  else
+                    Text('No personal bests this period.', style: t.text.caption),
+                ],
+                Padding(
+                  padding: const EdgeInsets.only(top: 32, bottom: 12),
+                  child: Row(
+                    children: [
+                      Expanded(child: Text('EXERCISES', style: t.text.sectionTitle)),
+                      Text(state.expanded ? 'All exercises' : 'Most improved', style: t.text.sectionAction),
+                    ],
+                  ),
+                ),
+                if (visibleExercises.isNotEmpty)
+                  ProgressExerciseList(
+                    items: visibleExercises,
+                    expanded: state.expanded,
+                    count: state.exercises.length,
+                    hasMore: state.hasMore,
+                    onToggle: viewModel.toggleExercises,
+                    onOpen: (e) => viewModel.openExercise(e.id, e.name),
+                  ),
+                if (state.listError)
+                  TextButton(onPressed: viewModel.loadExercises, child: const Text('Could not load exercises · Retry'))
+                else if (state.listStatus.isPending || state.listStatus.isNotStarted)
+                  ProgressListPlaceholder(count: state.exercises.isEmpty ? 2 : 1)
                 else if (state.exercises.isEmpty)
-                  Text(
-                    'За этот период упражнений нет. Проведите тренировку, чтобы увидеть прогресс.',
-                    style: theme.text.s14.w400.primary,
-                  )
-                else if (state.hasMore)
-                  TextButton(onPressed: viewModel.loadMore, child: const Text('Загрузить ещё')),
+                  Text('No exercises this period.', style: t.text.caption)
+                else if (state.expanded && state.hasMore)
+                  TextButton(onPressed: viewModel.loadMore, child: const Text('Load more')),
+                if (stats != null && stats.muscles.isNotEmpty) ...[
+                  section('${period.interval.toUpperCase()} BY MUSCLE'),
+                  UiKitGradientSurface(
+                    radius: 24,
+                    child: Padding(
+                      padding: const EdgeInsets.all(17),
+                      child: CompletionMuscles(muscles: stats.muscles, label: 'SHARE OF TOTAL VOLUME'),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -143,24 +149,4 @@ class _ProgressPageState extends State<ProgressPage>
       );
     },
   );
-
-  Widget _exerciseProgress(ExerciseProgress exercise) {
-    final first = exercise.firstValue;
-    final last = exercise.lastValue;
-    final change = exercise.change;
-    final url = exercise.imageUrl;
-    return UiKitExerciseProgress(
-      title: exercise.name,
-      subtitle: first == null || last == null
-          ? 'Нет данных'
-          : first == last
-          ? progressMetric(first, exercise.metric)
-          : '${progressMetric(first, exercise.metric)} → ${progressMetric(last, exercise.metric)}',
-      image: url == null || url.isEmpty ? null : CachedNetworkImageProvider(url),
-      values: exercise.chart.map((point) => point.value).toList(growable: false),
-      changeLabel: change == null ? null : progressChange(change, exercise.metric),
-      isNegative: change != null && change.absolute < 0,
-      onTap: () => viewModel.openExercise(exercise.id, exercise.name),
-    );
-  }
 }

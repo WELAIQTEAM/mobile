@@ -1,3 +1,4 @@
+import 'package:fitai/features/progress/progress/progress_statistics.dart';
 import 'package:fitai/core/utils/future_result.dart';
 import 'package:fitai/features/progress/domain/model/progress_data.dart';
 import 'package:fitai/features/progress/domain/model/progress_period.dart';
@@ -12,11 +13,18 @@ abstract class ProgressViewState {
   bool get summaryError;
   bool get listError;
   bool get hasMore;
+  ProgressStatistics? get statistics;
+  bool get statisticsError;
+  bool get expanded;
+  List<ExerciseProgress> get visibleExercises;
 }
 
 class ProgressPresentationViewState implements ProgressViewState {
   const ProgressPresentationViewState({
     required this.period,
+    this.statistics,
+    this.statisticsError = false,
+    this.expanded = false,
     this.summary,
     this.exercises = const [],
     this.summaryStatus = const FutureResult.empty(),
@@ -43,6 +51,23 @@ class ProgressPresentationViewState implements ProgressViewState {
   final bool listError;
   @override
   final bool hasMore;
+  @override
+  final ProgressStatistics? statistics;
+  @override
+  final bool statisticsError, expanded;
+  @override
+  List<ExerciseProgress> get visibleExercises {
+    if (expanded) return exercises;
+    final ranked =
+        {
+          for (final e in [...?summary?.best, ...exercises]) e.id: e,
+        }.values.toList()..sort(
+          (a, b) =>
+              (b.change?.percent ?? double.negativeInfinity).compareTo(a.change?.percent ?? double.negativeInfinity),
+        );
+    return ranked.take(4).toList(growable: false);
+  }
+
   ProgressPresentationViewState copyWith({
     ProgressPeriod? period,
     ProgressSummary? summary,
@@ -52,6 +77,9 @@ class ProgressPresentationViewState implements ProgressViewState {
     bool? summaryError,
     bool? listError,
     bool? hasMore,
+    bool? expanded,
+    bool? statisticsError,
+    ProgressStatistics? statistics,
   }) => ProgressPresentationViewState(
     period: period ?? this.period,
     summary: summary ?? this.summary,
@@ -61,5 +89,8 @@ class ProgressPresentationViewState implements ProgressViewState {
     summaryError: summaryError ?? this.summaryError,
     listError: listError ?? this.listError,
     hasMore: hasMore ?? this.hasMore,
+    expanded: expanded ?? this.expanded,
+    statistics: statistics ?? this.statistics,
+    statisticsError: statisticsError ?? this.statisticsError,
   );
 }

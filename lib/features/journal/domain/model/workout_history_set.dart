@@ -1,6 +1,6 @@
 import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
 
-enum WorkoutHistorySetKind { working, warmup }
+enum WorkoutHistorySetKind { working, warmup, cooldown }
 
 class WorkoutHistorySet {
   const WorkoutHistorySet({

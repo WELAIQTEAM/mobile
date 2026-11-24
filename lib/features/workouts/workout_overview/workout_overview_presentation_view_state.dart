@@ -1,4 +1,5 @@
 import 'package:dartz/dartz.dart';
+import 'package:fitai/features/workouts/presentation/workout_exercise_group.dart';
 
 import 'package:fitai/core/utils/either_extensions.dart';
 import 'package:fitai/core/utils/future_result.dart';
@@ -8,9 +9,35 @@ import 'package:fitai/features/workouts/domain/model/failures/start_workout_fail
 import 'package:fitai/features/workouts/domain/model/workout_overview_content.dart';
 import 'package:fitai/features/workouts/workout_overview/workout_overview_initial_params.dart';
 
+typedef WorkoutOverviewSection = ({String title, List<WorkoutExerciseGroup> groups});
+
+extension WorkoutOverviewSectionDetails on WorkoutOverviewSection {
+  Iterable<WorkoutExercise> get exercises => groups.expand((group) => group.exercises);
+  int get exerciseCount => exercises.length;
+
+  String? get plannedDuration {
+    var seconds = 0;
+    for (final exercise in exercises) {
+      final sets = exercise.planned.sessionSets;
+      if (sets.isEmpty) return null;
+      for (final set in sets) {
+        final duration = set.targetDurationSec;
+        if (duration == null || duration <= 0) return null;
+        seconds += duration;
+      }
+    }
+    return seconds == 0
+        ? null
+        : seconds % 60 == 0
+        ? '${seconds ~/ 60} min'
+        : '$seconds sec';
+  }
+}
+
 abstract class WorkoutOverviewViewState {
   Workout? get workout;
   List<WorkoutExercise> get exercises;
+  List<WorkoutOverviewSection> get sections;
   WorkoutExercise? get selectedExercise;
   bool get isLoading;
   bool get isStarting;
@@ -48,6 +75,18 @@ class WorkoutOverviewPresentationViewState implements WorkoutOverviewViewState {
   Workout? get workout => startResult.result?.getSuccess() ?? loadResult.result?.getSuccess()?.workout;
   @override
   List<WorkoutExercise> get exercises => loadResult.result?.getSuccess()?.exercises ?? const [];
+  @override
+  List<WorkoutOverviewSection> get sections {
+    final result = <WorkoutOverviewSection>[];
+    for (final group in groupWorkoutExercises(exercises)) {
+      if (result.isEmpty || result.last.title != group.section) {
+        result.add((title: group.section, groups: []));
+      }
+      result.last.groups.add(group);
+    }
+    return result;
+  }
+
   @override
   bool get isLoading => loadResult.isNotStarted || loadResult.isPending;
   @override

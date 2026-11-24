@@ -56,6 +56,8 @@ dependencies:
   logto_dart_sdk: ^4.0.0
 
   # Platform and web integrations
+  gal: ^2.3.2
+  share_plus: 11.1.0
   android_intent_plus: ^6.0.0
   url_launcher: 6.3.2
   webview_flutter: 4.13.0
@@ -92,6 +94,8 @@ dev_dependencies:
   flutter_gen_runner: ^5.15.0
 
 flutter_gen:
+  fonts:
+    enabled: true
   integrations:
     flutter_svg: true
 
@@ -101,10 +105,6 @@ flutter_gen:
 # The following section is specific to Flutter packages.
 flutter:
   fonts:
-    - family: RobotoCondensed
-      fonts:
-        - asset: assets/fonts/RobotoCondensed.ttf
-          weight: 800
     - family: BarlowCondensed
       fonts:
         - asset: assets/fonts/BarlowCondensed-ExtraBold.ttf
@@ -115,19 +115,17 @@ flutter:
           weight: 400
         - asset: assets/fonts/Sora-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/Sora-Bold.ttf
-          weight: 700
-    - family: Manrope
+    - family: Onest
       fonts:
-        - asset: assets/fonts/Manrope-Regular.ttf
-          weight: 400
-        - asset: assets/fonts/Manrope-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/Manrope-Bold.ttf
-          weight: 700
+        - asset: assets/fonts/Onest.ttf
+    - family: FiraSansExtraCondensed
+      fonts:
+        - asset: assets/fonts/FiraSansExtraCondensed-ExtraBold.ttf
+          weight: 800
   assets:
     - assets/home/coach.png
     - assets/profile/
+    - assets/workout/share_photo.png
     - assets/workout/bench_press.jpg
     - assets/workout/overview_header.png
     - assets/workout/overview_figma.png

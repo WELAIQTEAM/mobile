@@ -56,7 +56,11 @@ class HomeCollapsingHeader extends StatelessWidget {
                         left: 0,
                         right: 0,
                         top: -3 * scale,
-                        child: Assets.home.coach.image(excludeFromSemantics: true, fit: BoxFit.fitWidth),
+                        child: Assets.home.coach.image(
+                          excludeFromSemantics: true,
+                          fit: BoxFit.fitWidth,
+                          filterQuality: FilterQuality.high,
+                        ),
                       ),
                       Positioned(
                         left: 0,

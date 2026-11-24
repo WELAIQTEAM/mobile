@@ -38,6 +38,7 @@ class UiKitButton extends StatelessWidget {
     required VoidCallback? onPressed,
     Widget? leading,
     bool loading = false,
+    double height = 56,
   }) : this(
          key: key,
          label: label,
@@ -45,7 +46,7 @@ class UiKitButton extends StatelessWidget {
          leading: leading,
          leadingSpacing: 8,
          loading: loading,
-         height: 56,
+         height: height,
          borderRadius: 100,
          glow: true,
        );

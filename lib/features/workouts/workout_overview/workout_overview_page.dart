@@ -6,7 +6,7 @@ import 'package:fitai/core/presentation/fit_theme.dart';
 import 'package:fitai/uikit/components/shimmer/ui_kit_shimmer.dart';
 import 'package:fitai/features/workouts/presentation/exercise_video.dart';
 import 'package:fitai/core/utils/mvp_extensions.dart';
-import 'package:fitai/features/workouts/domain/model/planned_exercise.dart';
+import 'package:fitai/features/workouts/presentation/planned_set_format.dart';
 import 'package:fitai/features/workouts/domain/model/planned_set.dart';
 import 'package:fitai/features/workouts/domain/model/workout_overview_content.dart';
 import 'package:fitai/features/workouts/workout_overview/workout_overview_initial_params.dart';
@@ -68,7 +68,9 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
           chips: [
             if (duration != null && duration > 0) '$duration min',
             '${state.exercises.length} ${_exerciseLabel(state.exercises.length)}',
-            if (workout.workingSetCount > 0)
+            if (workout.plan.any((exercise) => exercise.sets.any((set) => (set.targetWeightKg ?? 0) > 0)))
+              'With equipment'
+            else if (workout.workingSetCount > 0)
               '${workout.workingSetCount} ${workout.workingSetCount == 1 ? 'set' : 'sets'}',
           ],
           description: workout.notes,
@@ -77,7 +79,6 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
               ? 'Starting…'
               : switch (workout.status) {
                   'in_progress' => 'Continue workout',
-                  'finished' => 'Workout completed',
                   _ => 'Start workout',
                 },
           onStart: busy
@@ -87,7 +88,7 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
                   'in_progress' => viewModel.openActiveWorkout,
                   _ => null,
                 },
-          onAdd: busy || workout.status == 'finished' ? null : viewModel.addExercise,
+          onAdd: busy ? null : viewModel.addExercise,
           onBack: viewModel.navigateBack,
           onRefresh: viewModel.load,
         );
@@ -96,43 +97,36 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
   );
 
   List<OverviewStage> _stages(WorkoutOverviewViewState state) {
-    final completion = state.workout?.exerciseCompletion ?? const <String, double>{};
-    final sections = <({String title, List<Widget> cards, List<WorkoutExercise> exercises})>[];
-    for (final group in groupWorkoutExercises(state.exercises)) {
-      final title = group.section;
-      if (sections.isEmpty || sections.last.title != title) sections.add((title: title, cards: [], exercises: []));
-      final section = sections.last;
-      final item = group.exercises.first;
-      final onActions = state.isStarting ? null : viewModel.showExerciseActions;
-      section.exercises.addAll(group.exercises);
-      section.cards.add(
-        group.number == null
-            ? UiKitExerciseCard(
-                key: ValueKey(item.planned.id),
-                row: _exerciseRow(item, onTap: viewModel.showExercise, onActions: onActions),
-              )
-            : _OverviewSuperset(
-                key: ValueKey(item.planned.supersetId),
-                exercises: group.exercises,
-                number: group.number!,
-                onTap: viewModel.showExercise,
-                onActions: onActions,
-                onSwap: state.workout?.status == 'finished' || state.isStarting
-                    ? null
-                    : (index) => viewModel.swapSupersetExercises(item.planned.supersetId!, index),
-              ),
-      );
-    }
     return [
-      for (final section in sections)
+      for (final section in state.sections)
         OverviewStage(
           title: section.title,
           sectionTitle: section.title == 'Main' ? 'Main workout' : section.title,
-          summary: '${section.exercises.length} ${_exerciseLabel(section.exercises.length)}',
-          exerciseProgress: [for (final exercise in section.exercises) completion[exercise.planned.id] ?? 0],
-          cards: section.cards,
+          exerciseCount: section.exerciseCount,
+          summary: section.plannedDuration,
+          cards: [for (final group in section.groups) _exerciseCard(group, state.isStarting)],
         ),
     ];
+  }
+
+  Widget _exerciseCard(WorkoutExerciseGroup group, bool starting) {
+    final item = group.exercises.first;
+    final onActions = starting
+        ? null
+        : (WorkoutExercise exercise) => viewModel.showExerciseActions(exercise, supersetNumber: group.number);
+    return group.number == null
+        ? UiKitExerciseCard(
+            key: ValueKey(item.planned.id),
+            row: _exerciseRow(item, onTap: viewModel.showExercise, onActions: onActions),
+          )
+        : _OverviewSuperset(
+            key: ValueKey(item.planned.supersetId),
+            exercises: group.exercises,
+            number: group.number!,
+            onTap: viewModel.showExercise,
+            onActions: onActions,
+            onSwap: starting ? null : (index) => viewModel.swapSupersetExercises(item.planned.supersetId!, index),
+          );
   }
 
   Future<void> _showExerciseSheet() async {
@@ -316,6 +310,7 @@ class _OverviewSuperset extends StatelessWidget {
           _exerciseRow(
             exercises[index],
             badge: '${supersetLetter(number)}${index + 1}',
+            roundsShown: rounds != null,
             onTap: onTap,
             onActions: onActions,
           ),
@@ -328,11 +323,12 @@ class _OverviewSuperset extends StatelessWidget {
 UiKitOverviewExerciseRow _exerciseRow(
   WorkoutExercise exercise, {
   String? badge,
+  bool roundsShown = false,
   required ValueChanged<WorkoutExercise> onTap,
   required ValueChanged<WorkoutExercise>? onActions,
 }) => UiKitOverviewExerciseRow(
   title: exercise.exercise.name,
-  subtitle: _setSummary(exercise.planned),
+  subtitle: plannedExerciseSummary(exercise.planned, roundsShown: roundsShown),
   image: _exerciseImage(exercise),
   badge: badge,
   onTap: () => onTap(exercise),
@@ -363,7 +359,7 @@ class _ExerciseSetRow extends StatelessWidget {
           ),
           Expanded(
             child: Text(
-              _setTarget(set),
+              plannedSetTarget(set),
               style: theme.text.s14.w600.primary,
             ),
           ),
@@ -379,23 +375,3 @@ ImageProvider? _exerciseImage(WorkoutExercise item) {
 }
 
 String _exerciseLabel(int count) => count == 1 ? 'exercise' : 'exercises';
-
-String _setSummary(PlannedExercise item) {
-  final working = item.workingSets.isEmpty ? item.sets : item.workingSets;
-  if (working.isEmpty) return 'No sets planned';
-  return '${working.length} ${working.length == 1 ? 'set' : 'sets'} · ${_setTarget(working.first)}';
-}
-
-String _setTarget(PlannedSet set) {
-  final parts = <String>[];
-  if (set.targetWeightKg != null) parts.add('${set.targetWeightKg} kg');
-  if (set.minReps != null) {
-    final range = set.maxReps == null || set.maxReps == set.minReps
-        ? '${set.minReps}'
-        : '${set.minReps}–${set.maxReps}';
-    parts.add('$range reps');
-  }
-  if (set.targetDurationSec != null) parts.add('${set.targetDurationSec} sec');
-  if (set.targetDistanceM != null) parts.add('${set.targetDistanceM} m');
-  return parts.isEmpty ? 'As comfortable' : parts.join(' · ');
-}

@@ -58,6 +58,11 @@ abstract final class RestDurationRoute {
   static const name = 'rest-duration';
 }
 
+abstract final class WorkoutCompletionRoute {
+  static const path = '/workout/completion';
+  static const name = 'workout-completion';
+}
+
 abstract final class WorkoutRoute {
   static const path = '/workout/session';
   static const name = 'workout-session';

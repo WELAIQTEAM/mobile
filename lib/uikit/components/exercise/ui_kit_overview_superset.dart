@@ -1,13 +1,15 @@
 import 'package:fitai/gen/assets.gen.dart';
+import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_exercise_card.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
 class UiKitOverviewSuperset extends StatelessWidget {
-  const UiKitOverviewSuperset({super.key, required this.label, required this.rows, this.onSwap});
+  const UiKitOverviewSuperset({super.key, required this.label, required this.rows, this.onSwap, this.trailing});
 
   final String label;
+  final Widget? trailing;
   final List<UiKitOverviewExerciseRow> rows;
   final ValueChanged<int>? onSwap;
 
@@ -20,9 +22,10 @@ class UiKitOverviewSuperset extends StatelessWidget {
       height: 14,
       colorFilter: ColorFilter.mode(theme.accent, BlendMode.srcIn),
     );
-    return OverviewCardSurface(
+    return UiKitGradientSurface(
+      radius: 20,
       child: Padding(
-        padding: const EdgeInsets.only(top: 12),
+        padding: const EdgeInsets.only(left: 1, top: 13, right: 1, bottom: 1),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -51,6 +54,7 @@ class UiKitOverviewSuperset extends StatelessWidget {
                     ),
                   const SizedBox(width: 4),
                   Expanded(child: Text(label.toUpperCase(), style: theme.text.supersetTitle)),
+                  ?trailing,
                 ],
               ),
             ),

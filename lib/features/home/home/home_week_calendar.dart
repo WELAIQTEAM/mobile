@@ -48,20 +48,20 @@ class HomeWeekCalendar extends StatelessWidget {
                       width: 44,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
+                          color: active ? theme.accent : theme.calendarSurface,
                           borderRadius: BorderRadius.circular(22),
                           boxShadow: active
                               ? [BoxShadow(color: theme.accent.withValues(alpha: .55), blurRadius: 11)]
                               : null,
                         ),
                         child: Material(
-                          color: active ? theme.accent : theme.calendarSurface,
-                          borderRadius: BorderRadius.circular(22),
-                          clipBehavior: Clip.antiAlias,
+                          type: MaterialType.transparency,
                           child: Semantics(
                             selected: active,
                             button: true,
                             hint: DateUtils.isSameDay(date, today) ? 'Today' : null,
                             child: InkWell(
+                              borderRadius: BorderRadius.circular(22),
                               onTap: () => onSelected(date),
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
@@ -78,13 +78,9 @@ class HomeWeekCalendar extends StatelessWidget {
                                     height: 5,
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
-                                      color: !hasWorkout(date)
-                                          ? Colors.transparent
-                                          : active
-                                          ? Colors.black
-                                          : past
-                                          ? theme.textSecondary
-                                          : theme.accent,
+                                      color: hasWorkout(date)
+                                          ? (active ? theme.onGold : theme.accent)
+                                          : Colors.transparent,
                                     ),
                                   ),
                                 ],

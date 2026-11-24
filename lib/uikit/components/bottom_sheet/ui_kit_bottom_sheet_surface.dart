@@ -49,13 +49,19 @@ class UiKitBottomSheetSurface extends StatelessWidget {
     );
     return UiKitGlassPanel.frosted(
       radius: 36,
-      blurSigma: 36 / 2.4,
+      blurSigma: 20,
       tint: color ?? theme.controlSheetSurface,
-      fill: gradient([.14, .04, .08], [0, .5, 1]),
-      rim: gradient([.55, .1, .05, .3], [0, .35, .7, 1]),
-      innerShadow: BoxShadow(color: white.withValues(alpha: .28), offset: const Offset(0, 1), blurRadius: .5),
-      innerGlow: BoxShadow(color: white.withValues(alpha: .08), blurRadius: 17),
-      shadows: const [BoxShadow(color: Color(0x80000000), offset: Offset(0, -8), blurRadius: 34)],
+      fill: gradient([.10, .03, .06], [0, .5, 1]),
+      rim: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          for (final alpha in [.35, .1, .05]) white.withValues(alpha: alpha),
+        ],
+        stops: const [0, .5, 1],
+      ),
+      innerShadow: BoxShadow(color: white.withValues(alpha: .18), offset: const Offset(0, 1), blurRadius: .5),
+      shadows: const [BoxShadow(color: Color(0x80000000), offset: Offset(0, -8), blurRadius: 40)],
       child: child,
     );
   }

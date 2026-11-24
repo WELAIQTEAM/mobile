@@ -1,0 +1,206 @@
+import 'dart:async';
+import 'package:fitai/features/journal/details/workout_journal_details_initial_params.dart';
+import 'package:dartz/dartz.dart';
+import 'package:fitai/features/workouts/domain/model/failures/get_workout_by_id_failure.dart';
+import 'package:fitai/features/workouts/workout_completion/workout_completion_initial_params.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fitai/features/workouts/workout/workout_navigator.dart';
+import 'package:fitai/features/workouts/domain/use_cases/get_workout_by_id_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/load_workout_overview_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/remove_planned_exercise_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/update_rest_seconds_use_case.dart';
+import 'package:fitai/features/workouts/data/exercise_video_cache.dart';
+import 'package:fitai/features/workouts/workout/workout_view_model.dart';
+import 'package:fitai/features/workouts/workout/workout_initial_params.dart';
+import 'package:fitai/features/workouts/workout/workout_presentation_view_state.dart';
+import 'package:fitai/features/workouts/domain/use_cases/resolve_workout_progress_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/resolve_next_workout_exercise_use_case.dart';
+import 'package:fitai/features/workouts/domain/model/exercise.dart';
+import 'package:fitai/features/workouts/domain/model/planned_exercise.dart';
+import 'package:fitai/features/workouts/domain/model/planned_set.dart';
+import 'package:fitai/features/workouts/domain/model/workout.dart';
+import 'package:fitai/features/workouts/domain/model/workout_exercise_execution.dart';
+import 'package:fitai/features/workouts/domain/model/workout_set_execution.dart';
+import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
+import 'package:fitai/features/workouts/domain/model/workout_overview_content.dart';
+
+class _Navigator extends Fake implements WorkoutNavigator {
+  final opened = Completer<WorkoutCompletionInitialParams>();
+  final result = Completer<WorkoutCompletionResult?>();
+  String? historical;
+  bool confirm = true;
+  int? unloggedSets;
+  @override
+  Future<bool?> confirmFinish(int unloggedSets) async {
+    this.unloggedSets = unloggedSets;
+    return confirm;
+  }
+
+  @override
+  Future<WorkoutCompletionResult?> openCompletion(WorkoutCompletionInitialParams params) {
+    opened.complete(params);
+    return result.future;
+  }
+
+  @override
+  void openCompletedWorkout(String id, {JournalDetailsMode mode = JournalDetailsMode.history}) {
+    historical = id;
+  }
+}
+
+class _Get extends Fake implements GetWorkoutByIdUseCase {
+  _Get(this.workout);
+  final Workout workout;
+  @override
+  Future<Either<GetWorkoutByIdFailure, Workout>> execute(String id) async => right(workout);
+}
+
+class _Overview extends Fake implements LoadWorkoutOverviewUseCase {}
+
+class _Remove extends Fake implements RemovePlannedExerciseUseCase {}
+
+class _Update extends Fake implements UpdateRestSecondsUseCase {}
+
+class _Cache extends Fake implements ExerciseVideoCache {
+  @override
+  void prefetch(String? url) {}
+}
+
+void main() {
+  final exercises = [
+    for (final (i, name) in ['Squat', 'Press', 'Cable kickback', 'Abductor'].indexed)
+      WorkoutExercise(
+        PlannedExercise(
+          id: name,
+          exerciseId: name,
+          position: i,
+          supersetId: i >= 2 ? 'pair' : null,
+          sets: [
+            for (var j = 0; j < 2; j++)
+              PlannedSet(id: '$i-$j', position: j, kind: 'working', minReps: 15, targetWeightKg: 60),
+          ],
+        ),
+        Exercise(id: name, name: name, measurementType: 'reps', categoryId: 0, muscles: []),
+      ),
+  ];
+  WorkoutViewModel resting(int i, int j, {_Navigator? navigator}) {
+    final workout = Workout(
+      id: 'test',
+      title: 'Test',
+      status: 'in_progress',
+      plan: [for (final e in exercises) e.planned],
+      executions: [
+        for (var e = 0; e <= i; e++)
+          WorkoutExerciseExecution(
+            id: '$e',
+            plannedExerciseId: exercises[e].planned.id,
+            actualExerciseId: exercises[e].planned.exerciseId,
+            outcome: 'performed',
+            sets: [
+              for (var s = 0; s < (e < i ? 2 : j); s++)
+                WorkoutSetExecution(
+                  id: 'log-$e-$s',
+                  plannedSetId: '$e-$s',
+                  kind: 'working',
+                  outcome: WorkoutSetOutcome.performed,
+                ),
+            ],
+          ),
+      ],
+    );
+    final state =
+        WorkoutPresentationViewState.initial(
+          WorkoutInitialParams(exercises: exercises, workoutId: workout.id),
+        ).copyWith(
+          workout: workout,
+          exerciseIndex: i,
+          setIndex: j,
+          phase: WorkoutPhase.rest,
+          seconds: 20,
+          restDuration: 60,
+          showsRecordedSet: true,
+        );
+    final vm = WorkoutViewModel(
+      state,
+      navigator ?? _Navigator(),
+      _Get(workout),
+      const ResolveWorkoutProgressUseCase(),
+      const ResolveNextWorkoutExerciseUseCase(),
+      _Cache(),
+      _Overview(),
+      _Remove(),
+      _Update(),
+    );
+    addTearDown(vm.close);
+    return vm;
+  }
+
+  for (final (i, j, label, title, nextI, nextJ) in [
+    (0, 0, 'Up next · Set 2 of 2', 'Squat', 0, 1),
+    (0, 1, 'Up next · Exercise', 'Press', 1, 0),
+    (1, 1, 'Up next · Superset 1', 'Cable kickback + Abductor', 2, 0),
+  ]) {
+    test('Rest previews $label before the recorded set refreshes', () async {
+      final vm = resting(i, j);
+      expect(vm.restNext?.label, label);
+      expect(vm.restNext?.title, title);
+      await vm.startNextSet();
+      expect(vm.state.phase, WorkoutPhase.set);
+      expect(vm.state.exerciseIndex, nextI);
+      expect(vm.state.setNumber, nextJ + 1);
+    });
+  }
+  test('Adjustments keep elapsed rest and advance at zero', () {
+    final vm = resting(0, 0);
+    vm.adjustRestTime(15);
+    expect(vm.state.seconds, 35);
+    expect(vm.state.restDuration, 75);
+    for (var i = 0; i < 3; i++) {
+      vm.adjustRestTime(-15);
+    }
+    expect(vm.state.phase, WorkoutPhase.set);
+    expect(vm.state.setNumber, 2);
+  });
+  test(
+    'Manual Finish waits for pending writes, previews the session and opens the persisted log for editing',
+    () async {
+      final nav = _Navigator();
+      final vm = resting(0, 0, navigator: nav);
+      final write = Completer<void>();
+      final tracked = vm.trackSetWrite(write.future);
+      final end = vm.finishFromMenu();
+      await Future<void>.delayed(Duration.zero);
+      expect(nav.opened.isCompleted, isFalse);
+      write.complete();
+      await tracked;
+      expect((await nav.opened.future).workout?.status, 'in_progress');
+      expect(nav.historical, isNull);
+      nav.result.complete(WorkoutCompletionResult.review);
+      await end;
+      expect(vm.state.isBusy, isFalse);
+      expect(nav.historical, 'test');
+    },
+  );
+  test('Keep training keeps the session open with its unlogged sets', () async {
+    final nav = _Navigator()..confirm = false;
+    final vm = resting(0, 1, navigator: nav);
+    await vm.finishFromMenu();
+    expect(nav.unloggedSets, 7);
+    expect(nav.opened.isCompleted, isFalse);
+    expect(vm.state.isBusy, isFalse);
+    expect(vm.state.canRetryFinish, isFalse);
+  });
+
+  test('Saved completion opens the persisted journal entry', () async {
+    final nav = _Navigator();
+    final vm = resting(0, 0, navigator: nav);
+    final end = vm.finishFromMenu();
+    await nav.opened.future;
+    nav.result.complete(WorkoutCompletionResult.saved);
+    await end;
+    expect(nav.historical, 'test');
+  });
+  test('No upcoming exercise remains after the final set', () {
+    expect(resting(3, 1).restNext, isNull);
+  });
+}

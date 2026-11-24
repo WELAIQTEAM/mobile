@@ -1,3 +1,4 @@
+import 'dart:ui' show lerpDouble;
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
@@ -5,8 +6,10 @@ import 'package:flutter/widget_previews.dart';
 enum WorkoutSegmentState { waiting, partial, highlighted }
 
 class UiKitWorkoutScale extends StatelessWidget {
-  const UiKitWorkoutScale({super.key, required this.segments});
+  const UiKitWorkoutScale({super.key, required this.segments, this.collapse = 0, this.currentIndex});
   final List<WorkoutSegmentState> segments;
+  final double collapse;
+  final int? currentIndex;
 
   @override
   Widget build(BuildContext context) {
@@ -14,21 +17,31 @@ class UiKitWorkoutScale extends StatelessWidget {
     if (segments.isEmpty) return const SizedBox.shrink();
     return LayoutBuilder(
       builder: (_, box) {
-        final gap = (box.maxWidth / (2 * segments.length)).clamp(0.0, 4.0).toDouble();
+        final gap = (box.maxWidth / (2 * segments.length)).clamp(0.0, 4.0 - collapse).toDouble();
         return Row(
           spacing: gap,
           children: [
-            for (final state in segments)
+            for (var i = 0; i < segments.length; i++)
               Expanded(
                 child: Container(
-                  height: 6,
+                  height: 6 - 2 * collapse,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(3),
-                    color: switch (state) {
-                      WorkoutSegmentState.highlighted => theme.accent,
-                      WorkoutSegmentState.partial => theme.accent.withValues(alpha: .28),
-                      WorkoutSegmentState.waiting => theme.textPrimary.withValues(alpha: .16),
-                    },
+                    color: Color.lerp(
+                      switch (segments[i]) {
+                        WorkoutSegmentState.highlighted => theme.accent,
+                        WorkoutSegmentState.partial => theme.accent.withValues(alpha: .28),
+                        WorkoutSegmentState.waiting => theme.textPrimary.withValues(alpha: .16),
+                      },
+                      theme.onGold.withValues(
+                        alpha: i == currentIndex
+                            ? 1
+                            : segments[i] == WorkoutSegmentState.waiting
+                            ? .18
+                            : .85,
+                      ),
+                      collapse,
+                    ),
                   ),
                 ),
               ),
@@ -47,83 +60,142 @@ class UiKitWorkoutProgress extends StatelessWidget {
     required this.completedSets,
     required this.totalSets,
     this.setsLabel = 'sets done',
+    this.collapse = 0,
   });
   final String title, elapsed, setsLabel;
   final int completedSets, totalSets;
+  final double collapse;
 
   @override
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
     final text = theme.text;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
-          spacing: 12,
-          children: [
-            Container(
-              decoration: BoxDecoration(
-                color: theme.accent.withValues(alpha: .16),
-                border: Border.all(color: theme.accent.withValues(alpha: .45)),
-                borderRadius: BorderRadius.circular(100),
-              ),
-              padding: const EdgeInsets.only(left: 10, right: 12, top: 6, bottom: 6),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 6,
-                children: [
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: theme.accent,
-                      boxShadow: [BoxShadow(color: theme.accent.withValues(alpha: .9), blurRadius: 6)],
-                    ),
-                  ),
-                  Text('IN PROGRESS', style: text.workoutDay),
-                ],
-              ),
+    final t = collapse;
+    final ink = theme.onGold;
+    final eyebrow = Color.lerp(theme.accent, ink.withValues(alpha: .72), t)!;
+    final status = Container(
+      decoration: BoxDecoration(
+        color: theme.accent.withValues(alpha: .16 * (1 - t)),
+        border: Border.all(color: theme.accent.withValues(alpha: .45 * (1 - t))),
+        borderRadius: BorderRadius.circular(100),
+      ),
+      padding: EdgeInsets.only(left: 10 * (1 - t), right: 12 * (1 - t), top: 6 * (1 - t), bottom: 6 * (1 - t)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 6,
+        children: [
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Color.lerp(theme.accent, ink, t),
+              boxShadow: [BoxShadow(color: theme.accent.withValues(alpha: .9 * (1 - t)), blurRadius: 6)],
             ),
-            Expanded(child: Text(title.toUpperCase(), style: text.workoutProgressTitle)),
-          ],
-        ),
-        Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
+          ),
+          Text('IN PROGRESS', style: text.workoutDay.copyWith(color: eyebrow)),
+        ],
+      ),
+    );
+    return LayoutBuilder(
+      builder: (context, bounds) {
+        final scale = MediaQuery.textScalerOf(context);
+        final height = lerpDouble(18 + scale.scale(15) + scale.scale(64), 4 + scale.scale(15) + scale.scale(38), t)!;
+        return SizedBox(
+          height: height,
+          child: Stack(
             children: [
-              Expanded(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(elapsed, style: text.workoutElapsed),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 0,
+                child: Row(
                   children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: 2,
-                      crossAxisAlignment: CrossAxisAlignment.baseline,
-                      textBaseline: TextBaseline.alphabetic,
-                      children: [
-                        Text('$completedSets', style: text.workoutSetsDone),
-                        Text('/ $totalSets', style: text.workoutSetsTotal),
-                      ],
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: bounds.maxWidth * (.8 + .2 * t) - 12 * (1 - t)),
+                      child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: status),
                     ),
-                    Text(setsLabel, style: text.caption),
+                    if (t < 1) ...[
+                      SizedBox(width: 12 * (1 - t)),
+                      Expanded(
+                        child: Opacity(
+                          opacity: 1 - t,
+                          child: Text(
+                            title.toUpperCase(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.workoutProgressTitle,
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
+              Positioned(
+                left: 0,
+                right: (bounds.maxWidth * .22) * (1 - t),
+                bottom: 0,
+                child: Row(
+                  children: [
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: [
+                            Text(
+                              elapsed,
+                              style: TextStyle.lerp(text.workoutElapsed, text.compactElapsed.copyWith(color: ink), t),
+                            ),
+                            if (t > 0)
+                              Opacity(
+                                opacity: t,
+                                child: Padding(
+                                  padding: EdgeInsets.only(left: 10 * t),
+                                  child: Text(
+                                    '$completedSets / $totalSets sets',
+                                    style: text.pillLabel.copyWith(color: ink.withValues(alpha: .72)),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (t < 1)
+                Positioned(
+                  right: 0,
+                  bottom: 4,
+                  child: Opacity(
+                    opacity: (1 - 2 * t).clamp(0, 1).toDouble(),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: 2,
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: [
+                            Text('$completedSets', style: text.workoutSetsDone),
+                            Text('/ $totalSets', style: text.workoutSetsTotal),
+                          ],
+                        ),
+                        Text(setsLabel, style: text.caption),
+                      ],
+                    ),
+                  ),
+                ),
             ],
           ),
-        ),
-      ],
+        );
+      },
     );
   }
 }

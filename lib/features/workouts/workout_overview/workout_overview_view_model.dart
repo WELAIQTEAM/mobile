@@ -54,6 +54,7 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
   final RemovePlannedExerciseUseCase _removePlannedExerciseUseCase;
   final GetCatalogExercisesUseCase _getCatalogExercisesUseCase;
   final AddPlannedExerciseUseCase _addPlannedExerciseUseCase;
+  bool _openingCompleted = false;
   bool _pickerOpen = false;
   Timer? _orderDebounce;
   Future<Either<ReorderWorkoutExercisesFailure, Workout>>? _orderRequest;
@@ -69,20 +70,30 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
   @override
   void onInit() => load();
 
+  bool _openIfCompleted(Workout workout) {
+    if (_openingCompleted) return true;
+    if (workout.status != 'finished') return false;
+    _openingCompleted = true;
+    _orderDebounce?.cancel();
+    _orderPending = false;
+    _navigator.openCompletedWorkout(workout.id);
+    return true;
+  }
+
   Future<void> load() async {
     if (!await _flushOrder()) return;
     await _loadOverview
         .execute(_params.workoutId)
         .doOn(
           success: (content) {
-            if (!isClosed) _warmVideos(content.exercises);
+            if (!isClosed && !_openIfCompleted(content.workout)) _warmVideos(content.exercises);
           },
           fail: (failure) {
             if (!isClosed) _navigator.showError(failure.displayableError());
           },
         )
         .observeStatusChanges((result) {
-          if (!isClosed) emit(_current.copyWith(loadResult: result));
+          if (!isClosed && !_openingCompleted) emit(_current.copyWith(loadResult: result));
         });
   }
 
@@ -125,7 +136,7 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
     final workout = _current.workout;
     if (workout == null) return;
     final updated = await _navigator.reorder(workout, _current.exercises);
-    if (updated == null || isClosed) return;
+    if (updated == null || isClosed || _openIfCompleted(updated)) return;
     _loadOverview.contentFor(updated).fold(
       (failure) => _navigator.showError(failure.displayableError()),
       (content) {
@@ -135,11 +146,11 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
     );
   }
 
-  Future<void> showExerciseActions(WorkoutExercise exercise) async {
+  Future<void> showExerciseActions(WorkoutExercise exercise, {int? supersetNumber}) async {
     if (_isExerciseActionsOpen || _current.isStarting) return;
     _isExerciseActionsOpen = true;
     try {
-      final action = await _navigator.showExerciseActions(exercise);
+      final action = await _navigator.showExerciseActions(exercise, supersetNumber: supersetNumber);
       if (isClosed) return;
       if (action == WorkoutExerciseAction.reorder) {
         await reorderExercises();
@@ -164,7 +175,7 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
         exercise: item,
       ),
     );
-    if (updated == null || isClosed) return;
+    if (updated == null || isClosed || _openIfCompleted(updated)) return;
     _loadOverview.contentFor(updated).fold(
       (failure) => _navigator.showError(failure.displayableError()),
       (content) {
@@ -201,8 +212,9 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
         index < 0 ||
         position + 1 >= _current.exercises.length ||
         _current.exercises[position].planned.supersetId != supersetId ||
-        _current.exercises[position + 1].planned.supersetId != supersetId)
+        _current.exercises[position + 1].planned.supersetId != supersetId) {
       return;
+    }
     _confirmedOrder ??= content;
     final exercises = [..._current.exercises];
     final item = exercises[position];
@@ -251,6 +263,7 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
         _navigator.showError(failure.displayableError());
       },
       (updated) {
+        if (_openIfCompleted(updated)) return;
         _loadOverview
             .contentFor(updated)
             .fold(
@@ -328,7 +341,7 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
         .execute(workout)
         .doOn(
           success: (startedWorkout) {
-            if (!isClosed) {
+            if (!isClosed && !_openIfCompleted(startedWorkout)) {
               _loadOverview
                   .contentFor(startedWorkout)
                   .fold(
@@ -349,7 +362,7 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
           },
         )
         .observeStatusChanges((result) {
-          if (!isClosed) emit(_current.copyWith(startResult: result));
+          if (!isClosed && !_openingCompleted) emit(_current.copyWith(startResult: result));
         });
   }
 

@@ -29,21 +29,14 @@ class UiKitGlassPanel extends StatelessWidget {
     this.padding = EdgeInsets.zero,
     this.tint,
     this.borderColor,
-    double blurSigma = 14,
-    double gradientOpacity = 1,
-    List<BoxShadow> shadows = const [],
-    BoxShadow? innerShadow,
-    BoxShadow? innerGlow,
-    Gradient fill = _surfaceGradient,
-    Gradient rim = _frostedRim,
-  }) : _frosted = true,
-       _blurSigma = blurSigma,
-       _gradientOpacity = gradientOpacity,
-       _innerShadow = innerShadow,
-       _innerGlow = innerGlow,
-       _fill = fill,
-       _rim = rim,
-       _shadows = shadows;
+    this._blurSigma = 14,
+    this._gradientOpacity = 1,
+    this._shadows = const [],
+    this._innerShadow,
+    this._innerGlow,
+    this._fill = _surfaceGradient,
+    this._rim = _frostedRim,
+  }) : _frosted = true;
 
   final Widget child;
   final double radius;
@@ -177,14 +170,17 @@ Widget uiKitFrostedGlassPanelPreview() => const ColoredBox(
 );
 
 class UiKitSurfaceGradientTransform extends GradientTransform {
-  const UiKitSurfaceGradientTransform();
+  const UiKitSurfaceGradientTransform({this.xFactor = .7, this.yFactor = .7})
+    : assert(xFactor != 0 || yFactor != 0);
+
+  final double xFactor, yFactor;
 
   @override
   Matrix4? transform(Rect bounds, {TextDirection? textDirection}) {
     if (bounds.isEmpty) return null;
 
-    // Figma measures the gradient as 0.7 * x + 0.7 * y in normalized card coordinates.
-    final normal = Offset(.7 / bounds.width, .7 / bounds.height);
+    // Figma's first gradient-transform row describes progress along both normalized axes.
+    final normal = Offset(xFactor / bounds.width, yFactor / bounds.height);
     final axis = normal / (normal.distanceSquared * bounds.width);
     final origin = bounds.centerLeft;
     return Matrix4.identity()

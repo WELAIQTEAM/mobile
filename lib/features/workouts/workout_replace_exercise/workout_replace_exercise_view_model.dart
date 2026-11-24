@@ -92,7 +92,7 @@ class WorkoutReplaceExerciseViewModel extends AppCubit<WorkoutReplaceExerciseVie
             },
           )
           .observeStatusChanges((result) {
-            if (!isClosed) emit(_current.copyWith(saveResult: result.mapResult<void>((_) => null)));
+            if (!isClosed) emit(_current.copyWith(saveResult: result.mapResult<void>((_) {})));
           });
     } catch (_) {
       if (!isClosed) {

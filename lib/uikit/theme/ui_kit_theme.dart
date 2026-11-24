@@ -12,23 +12,24 @@ class UiKitThemeData {
     this.glassText = UiKitColors.white,
     this.textSecondary = UiKitColors.taupe,
     this.textMuted = UiKitColors.gray500,
-    this.dragHandle = UiKitColors.lightGreen50,
     this.background = UiKitColors.espresso,
     this.surface = UiKitColors.umber,
     this.shimmerBase = UiKitColors.charcoal700,
     this.shimmerHighlight = UiKitColors.charcoal500,
     this.surfaceSelected = UiKitColors.brown950,
-    this.sheetSurface = UiKitColors.ink72,
     this.menuSheetSurface = UiKitColors.ink88,
+    this.goldLight = UiKitColors.sand300,
+    this.goldDark = UiKitColors.ochre500,
+    this.onGold = UiKitColors.brown900,
     this.workoutHeaderSurface = UiKitColors.warmInk,
-    this.controlSheetSurface = UiKitColors.warmInk55,
+    this.restCardSurface = UiKitColors.walnut80,
+    this.controlSheetSurface = UiKitColors.oliveBlack88,
     this.mutedGold = UiKitColors.gold400,
     this.actionDestructive = UiKitColors.coral500,
     this.glassDivider = UiKitColors.white8,
     this.calendarSurface = UiKitColors.darkOlive,
     this.navigationSurface = UiKitColors.bronze28,
-    this.navigationSeparator = UiKitColors.black10,
-    this.navigationSelectedLabel = UiKitColors.gold60,
+    this.actionSheetBarrier = UiKitColors.black55,
     this.sheetBarrier = UiKitColors.black40,
     this.success = UiKitColors.green700,
     this.successSurface = UiKitColors.green950,
@@ -39,6 +40,7 @@ class UiKitThemeData {
     this.accent = UiKitColors.gold400,
     this.accentBorder = UiKitColors.gold40,
     this.chartBorder = UiKitColors.gold12,
+    this.chartHighlight = UiKitColors.wheat,
     this.chartLine = UiKitColors.gold400,
     this.tabSurface = UiKitColors.white4,
     this.progressSuccessSurface = UiKitColors.green20,
@@ -64,23 +66,22 @@ class UiKitThemeData {
          onAccent: textOnAccent,
          accent: accent,
          onGradient: textOnGradient,
-         navigationSelected: navigationSelectedLabel,
        );
 
   final Color textPrimary;
   final Color glassText;
   final Color textSecondary;
   final Color textMuted;
-  final Color dragHandle;
   final Color background;
   final Color surface;
   final Color shimmerBase;
   final Color shimmerHighlight;
   final Color surfaceSelected;
-  final Color sheetSurface;
   final Color menuSheetSurface;
+  final Color goldLight, goldDark, onGold;
   final Color workoutHeaderSurface;
   final Color controlSheetSurface;
+  final Color restCardSurface;
   final Color mutedGold;
   final Color actionDestructive;
   final Color glassDivider;
@@ -88,20 +89,19 @@ class UiKitThemeData {
   late final TextStyle destructiveTileText = text.workoutExerciseTitle.copyWith(color: actionDestructive);
   final Color calendarSurface;
   final Color navigationSurface;
-  final Color navigationSeparator;
-  final Color navigationSelectedLabel;
   final Color sheetBarrier;
+  final Color actionSheetBarrier;
   final Color success;
   final Color successSurface;
   late final TextStyle successValueText = text.s16.w400.primary.copyWith(color: success, height: 1);
   final Color destructive;
-  late final TextStyle destructiveActionText = text.s16.w400.primary.copyWith(color: destructive);
   final Color overlay;
   final Color overlayStrong;
   final Color overlayBright;
   final Color accent;
   final Color accentBorder;
   final Color chartBorder;
+  final Color chartHighlight;
   final Color chartLine;
   final Color tabSurface;
   final Color progressSuccessSurface;

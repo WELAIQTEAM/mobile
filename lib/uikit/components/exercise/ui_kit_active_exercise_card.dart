@@ -1,3 +1,4 @@
+import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
 import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_exercise_item.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_exercise_card.dart';
@@ -15,6 +16,7 @@ class UiKitActiveExerciseCard extends StatelessWidget {
     this.image,
     this.badge,
     this.insideGroup = false,
+    this.current = false,
     this.onTap,
     this.onActions,
   });
@@ -25,6 +27,7 @@ class UiKitActiveExerciseCard extends StatelessWidget {
   final ImageProvider? image;
   final String? badge;
   final bool insideGroup;
+  final bool current;
   final VoidCallback? onTap;
   final VoidCallback? onActions;
 
@@ -52,10 +55,11 @@ class UiKitActiveExerciseCard extends StatelessWidget {
                   image: image,
                   imageBackgroundColor: theme.glassText.withValues(alpha: .06),
                   imageSize: 48,
+                  imageFilterQuality: FilterQuality.high,
                   imageRadius: 12,
                   imageSpacing: 12,
                   titleMaxLines: 1,
-                  titleStyle: theme.text.workoutExerciseTitle,
+                  titleStyle: theme.text.activeExerciseTitle,
                   subtitleStyle: theme.text.caption,
                   subtitleSpacing: 4,
                   trailing: SizedBox(
@@ -84,9 +88,10 @@ class UiKitActiveExerciseCard extends StatelessWidget {
     );
     if (insideGroup) return body;
 
-    return OverviewCardSurface(
+    return UiKitGradientSurface(
       radius: 24,
-      child: Padding(padding: const EdgeInsets.all(16), child: body),
+      solidRimColor: current ? theme.accent.withValues(alpha: .45) : null,
+      child: Padding(padding: const EdgeInsets.all(17), child: body),
     );
   }
 }
@@ -106,10 +111,11 @@ class UiKitActiveSuperset extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
-    return OverviewCardSurface(
+    return UiKitGradientSurface(
+      rimColor: exercises.any((exercise) => exercise.current) ? theme.accent : null,
       radius: 24,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(17),
         child: Column(
           spacing: 16,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -140,15 +146,12 @@ class UiKitActiveSuperset extends StatelessWidget {
                     ),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      child: Text.rich(
-                        TextSpan(
-                          style: theme.text.roundCount,
-                          children: [
-                            TextSpan(text: roundsLabel),
-                            if (skippedLabel != null)
-                              TextSpan(text: ' · $skippedLabel', style: theme.text.skippedRounds),
-                          ],
-                        ),
+                      child: Wrap(
+                        spacing: 4,
+                        children: [
+                          Text(roundsLabel!, style: theme.text.roundCount),
+                          if (skippedLabel != null) Text('· $skippedLabel', style: theme.text.skippedRounds),
+                        ],
                       ),
                     ),
                   ),

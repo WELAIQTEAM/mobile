@@ -14,7 +14,7 @@ class MainNavigationShell extends StatelessWidget {
     bottomNavigationBar: UiKitBottomNavigation(
       selectedIndex: navigationShell.currentIndex,
       onSelected: navigationShell.goBranch,
-      destinations: navigationShell.currentIndex == 0 ? const [
+      destinations: navigationShell.currentIndex != 3 ? const [
         UiKitNavigationDestination(label: 'Workout', icon: UiKitNavigationIcon.workouts),
         UiKitNavigationDestination(label: 'Journal', icon: UiKitNavigationIcon.journal),
         UiKitNavigationDestination(label: 'Progress', icon: UiKitNavigationIcon.progress),

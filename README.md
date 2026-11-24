@@ -33,14 +33,40 @@ make uikit-capture UIKIT_TEST=test/uikit/today_card_golden_test.dart
 make uikit-compare UIKIT_TEST=test/uikit/today_card_golden_test.dart
 ```
 
-Keep the PNGs together in `test/uikit/.goldens/`. For Today, save the 393 × 623
-Figma export as `today_card_figma.png`. Capture writes `today_card_flutter.png`.
-Comparison writes `today_card_comparison.png` with Figma on the left and
-Flutter on the right, including when the images match.
-On a pixel mismatch, comparison writes the Flutter image, `today_card_diff.png`,
-and `today_card_diff_overlay.png` in the same directory and reports the mismatch
-percentage. The glass panel pilot follows the same naming with `glass_panel`
-and a 320 × 160 scene. Match the backdrop and crop when exporting a reference.
+Full screens live in `test/uikit/.goldens/pages/<PageClass>/`. Components live in
+`test/uikit/.goldens/components/<WidgetClass>/`. The folder uses the exact Dart
+class name, including capitalization. Each scenario keeps its own filename prefix.
+Give every Figma state its own scenario, reference and comparison in the owning
+widget folder. Include the Figma node ID in the state test and run all variants
+together, e.g. `--plain-name "UiKitSetRow active_set_"` in the active workout suite.
+Register each capture in `uiKitGoldenFolder` in `test/uikit/local_uikit_goldens.dart`.
+For example, `test/uikit/.goldens/components/UiKitBottomNavigation/home_nav_figma.png` is compared
+with the production navigation widget. A comparison writes
+`home_nav_comparison.png` with Figma on the left. A mismatch also writes
+`home_nav_flutter.png`, `home_nav_diff.png` and `home_nav_diff_overlay.png`.
+
+Each comparison PNG includes a diagnostic footer. Its sibling `*_comparison.json`
+contains the same measurements and up to three localized findings. The reporter
+uses Python 3 with Pillow and NumPy. Regenerate saved reports with
+`python3 tool/golden_report.py test/uikit/.goldens`.
+
+- The primary Figma score, `visual_error_pct`, is the percentage of pixels where the maximum absolute premultiplied RGBA channel difference exceeds 2 on the 0–255 scale. The tolerance comes from the gradient and backdrop-blur controls. A Figma golden passes when the dimensions match and at most 10% of its pixels exceed the channel tolerance. The layer report highlights individual regions above the same limit. The flat Flutter regression capture is still compared pixel for pixel.
+- `mismatch_pct` counts pixels with any differing premultiplied RGBA channel.
+- `rgb_mae_0_255` measures the mean absolute RGB channel error and
+  `rgba_delta_gt_16_pct` counts pixels with a channel deviation above 16.
+- Regions are 96 × 32 px tiles, clipped at the image boundary, ranked by total
+  absolute RGBA error. Coordinates are relative to the upper left of the capture.
+  Evidence includes the fraction of error at edges (neighbour contrast ≥ 12),
+  the gain after a local shift, or the spread of smooth colour residuals (P90−P10).
+  Glyph-like edges, gradients and shadows are visual hypotheses. Font identity
+  requires checking the Flutter style and Figma layer.
+- On a size mismatch the report gives both dimensions and leaves the percentage
+  null. Historical comparisons use their own composited panels.
+
+The home test uses the 393 × 2106 export of Figma frame `518:5600` at 1×.
+Remove rows 594–839 (the deferred Program section), then crop each reference
+using the rectangles in `test/uikit/today_card_golden_test.dart`. They exclude
+the OS status and home indicators and preserve each component’s backdrop.
 
 Git ignores `.goldens/`. Ordinary test runs skip these tests.
 

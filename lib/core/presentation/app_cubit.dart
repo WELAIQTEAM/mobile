@@ -9,6 +9,10 @@ abstract class AppCubit<S> extends Cubit<S> {
 
   var _isInitialized = false;
 
+  void safeEmit(S next) {
+    if (!isClosed) emit(next);
+  }
+
   void onInit() {}
 
   FutureOr<void> onClose() {}

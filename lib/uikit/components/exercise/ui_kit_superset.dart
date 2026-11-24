@@ -169,7 +169,7 @@ class _UiKitSupersetState extends State<UiKitSuperset> {
                                   layoutBuilder: (current, previous) => Stack(
                                     alignment: Alignment.centerLeft,
                                     clipBehavior: Clip.none,
-                                    children: [...previous, if (current != null) current],
+                                    children: [...previous, ?current],
                                   ),
                                   transitionBuilder: (child, animation) {
                                     final direction = i == _swappedIndex ? 1.0 : -1.0;

@@ -5,19 +5,22 @@ import 'package:fitai/uikit/components/button/ui_kit_icon_button.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/cupertino.dart' show CupertinoActivityIndicator;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter/widget_previews.dart';
+
+typedef SetValueEditor = ({String label, bool decimal, ValueChanged<num> onChanged});
 
 class UiKitSetRow extends StatelessWidget {
   const UiKitSetRow({
     super.key,
     required this.number,
-    required int repetitions,
-    required int weight,
+    required int this.repetitions,
+    required int this.weight,
     required this.target,
     required this.isActive,
-    required ValueChanged<int> onRepetitionsChanged,
-    required ValueChanged<int> onWeightChanged,
+    required ValueChanged<int> this.onRepetitionsChanged,
+    required ValueChanged<int> this.onWeightChanged,
     required this.onComplete,
     this.isBusy = false,
     this.isLogging = false,
@@ -26,12 +29,11 @@ class UiKitSetRow extends StatelessWidget {
     this.wasSkipped = false,
     this.showDuration = false,
     this.durationSeconds,
-  }) : isDone = false,
+    this.onEditFirst,
+    this.onEditSecond,
+  }) : journalEntry = false,
+       isDone = false,
        isSkipped = false,
-       repetitions = repetitions,
-       weight = weight,
-       onRepetitionsChanged = onRepetitionsChanged,
-       onWeightChanged = onWeightChanged,
        firstValue = null,
        secondValue = null;
 
@@ -42,6 +44,10 @@ class UiKitSetRow extends StatelessWidget {
     required this.firstValue,
     required this.secondValue,
     this.listStyle = false,
+    this.journalEntry = false,
+    this.onEditFirst,
+    this.onEditSecond,
+    this.onComplete,
   }) : showDuration = false,
        durationSeconds = null,
        isCurrent = false,
@@ -54,8 +60,7 @@ class UiKitSetRow extends StatelessWidget {
        isBusy = false,
        isLogging = false,
        onRepetitionsChanged = null,
-       onWeightChanged = null,
-       onComplete = null;
+       onWeightChanged = null;
 
   const UiKitSetRow.skipped({
     super.key,
@@ -64,6 +69,10 @@ class UiKitSetRow extends StatelessWidget {
     this.firstValue,
     this.secondValue,
     this.listStyle = false,
+    this.journalEntry = false,
+    this.onEditFirst,
+    this.onEditSecond,
+    this.onComplete,
   }) : showDuration = false,
        durationSeconds = null,
        isCurrent = false,
@@ -76,9 +85,10 @@ class UiKitSetRow extends StatelessWidget {
        isBusy = false,
        isLogging = false,
        onRepetitionsChanged = null,
-       onWeightChanged = null,
-       onComplete = null;
+       onWeightChanged = null;
 
+  final bool journalEntry;
+  final SetValueEditor? onEditFirst, onEditSecond;
   final bool listStyle;
   final bool isCurrent;
   final bool wasSkipped;
@@ -241,22 +251,26 @@ class UiKitSetLog extends StatelessWidget {
     required this.onAddSet,
     this.listStyle = false,
     this.firstColumnLabel = 'KG',
+    this.secondColumnLabel = 'REPS',
     this.restEnabled = true,
   });
 
-  final String firstColumnLabel;
+  final String firstColumnLabel, secondColumnLabel;
   final bool restEnabled;
   final bool listStyle;
   final List<Widget> rows;
   final bool showRest;
   final String restLabel;
   final VoidCallback? onRest;
-  final VoidCallback onAddSet;
+  final VoidCallback? onAddSet;
 
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      if (listStyle) _WorkoutListSetHeader(firstColumnLabel: firstColumnLabel) else const UiKitSetRowHeader(),
+      if (listStyle)
+        _WorkoutListSetHeader(firstColumnLabel: firstColumnLabel, secondColumnLabel: secondColumnLabel)
+      else
+        const UiKitSetRowHeader(),
       const SizedBox(height: 4),
       if (listStyle) ClipRect(child: Column(spacing: 4, children: rows)) else Column(spacing: 8, children: rows),
       SizedBox(height: listStyle ? 12 : 8),
@@ -280,7 +294,7 @@ class _UiKitSetActions extends StatelessWidget {
   final bool showRest;
   final String restLabel;
   final VoidCallback? onRest;
-  final VoidCallback onAddSet;
+  final VoidCallback? onAddSet;
 
   @override
   Widget build(BuildContext context) {
@@ -438,8 +452,8 @@ class _WorkoutListColumns extends StatelessWidget {
 }
 
 class _WorkoutListSetHeader extends StatelessWidget {
-  const _WorkoutListSetHeader({required this.firstColumnLabel});
-  final String firstColumnLabel;
+  const _WorkoutListSetHeader({required this.firstColumnLabel, required this.secondColumnLabel});
+  final String firstColumnLabel, secondColumnLabel;
   @override
   Widget build(BuildContext context) {
     final style = UiKitTheme.of(context).text.workoutSetColumn;
@@ -447,7 +461,7 @@ class _WorkoutListSetHeader extends StatelessWidget {
       number: Text('SET', textAlign: TextAlign.center, style: style),
       target: Text('TARGET', style: style),
       first: Text(firstColumnLabel.toUpperCase(), textAlign: TextAlign.center, style: style),
-      second: Text('REPS', textAlign: TextAlign.center, style: style),
+      second: Text(secondColumnLabel, textAlign: TextAlign.center, style: style),
       action: const SizedBox.shrink(),
     );
   }
@@ -463,8 +477,15 @@ class _WorkoutListSetRow extends StatelessWidget {
     final skipped = row.isSkipped || row.wasSkipped;
     final enabled = row.isActive && !row.isBusy;
     final canLog = enabled && !row.isLogging;
-    Widget value(String? text) {
+    Widget value(String? text, [SetValueEditor? editor]) {
       final muted = theme.textSecondary.withValues(alpha: skipped ? .75 : .5);
+      final style = theme.text.workoutSetValue.copyWith(
+        color: skipped || text == null && !row.isDone
+            ? muted
+            : row.isDone
+            ? theme.glassText
+            : theme.textSecondary,
+      );
       final radius = BorderRadius.circular(12);
       return SizedBox(
         height: 36,
@@ -494,20 +515,11 @@ class _WorkoutListSetRow extends StatelessWidget {
                     ),
               borderRadius: radius,
             ),
-            child: Center(
-              child: Text(
-                text ?? '—',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.text.workoutExerciseTitle.copyWith(
-                  color: skipped || text == null
-                      ? muted
-                      : row.isDone
-                      ? theme.glassText
-                      : theme.textSecondary,
-                ),
-              ),
-            ),
+            child: editor == null
+                ? Center(
+                    child: Text(text ?? '—', maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
+                  )
+                : _InlineSetValue(text: text ?? '', editor: editor, style: style),
           ),
         ),
       );
@@ -528,7 +540,7 @@ class _WorkoutListSetRow extends StatelessWidget {
                 ? theme.accent
                 : row.isDone
                 ? theme.glassText
-                : skipped
+                : skipped && !row.journalEntry
                 ? theme.textSecondary.withValues(alpha: .6)
                 : theme.textSecondary,
           ),
@@ -537,10 +549,10 @@ class _WorkoutListSetRow extends StatelessWidget {
           skipped ? 'Skipped' : row.target,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: theme.text.caption.copyWith(color: skipped ? theme.textSecondary.withValues(alpha: .7) : null),
+          style: theme.text.workoutSetTarget.copyWith(color: skipped ? theme.textSecondary.withAlpha(178) : null),
         ),
         first: row.isDone || row.isSkipped
-            ? value(row.firstValue)
+            ? value(row.firstValue, row.onEditFirst)
             : row.showDuration
             ? value(row.durationSeconds?.toString())
             : _SetNumberField(
@@ -552,7 +564,7 @@ class _WorkoutListSetRow extends StatelessWidget {
                 showEmptyAsDash: true,
               ),
         second: row.isDone || row.isSkipped
-            ? value(row.secondValue)
+            ? value(row.secondValue, row.onEditSecond)
             : _SetNumberField(
                 value: row.repetitions!,
                 enabled: enabled,
@@ -581,10 +593,10 @@ class _WorkoutListSetRow extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
             child: InkWell(
               borderRadius: BorderRadius.circular(12),
-              onTap: canLog ? row.onComplete : null,
+              onTap: canLog || row.isDone || row.isSkipped ? row.onComplete : null,
               child: Semantics(
-                button: !row.isDone && !skipped,
-                enabled: canLog,
+                button: row.onComplete != null,
+                enabled: row.onComplete != null && (canLog || row.isDone || row.isSkipped),
                 label: row.isLogging
                     ? 'Saving set ${row.number}'
                     : row.isDone
@@ -609,6 +621,78 @@ class _WorkoutListSetRow extends StatelessWidget {
                 ),
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _InlineSetValue extends StatefulWidget {
+  const _InlineSetValue({required this.text, required this.editor, required this.style});
+  final String text;
+  final SetValueEditor editor;
+  final TextStyle style;
+  @override
+  State<_InlineSetValue> createState() => _InlineSetValueState();
+}
+
+class _InlineSetValueState extends State<_InlineSetValue> {
+  late final _controller = TextEditingController(text: widget.text);
+  late final _focus = FocusNode()..addListener(_syncDisplay);
+  void _syncDisplay() {
+    if (!_focus.hasFocus && _controller.text != widget.text) _controller.text = widget.text;
+  }
+
+  @override
+  void didUpdateWidget(_InlineSetValue oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncDisplay();
+  }
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final editor = widget.editor;
+    final pattern = editor.decimal ? RegExp(r'^\d*(?:[.,]\d*)?$') : RegExp(r'^\d*$');
+    return Semantics(
+      label: editor.label,
+      child: Center(
+        // RenderEditable reserves 2 px for the caret and a 1 px gap on the right.
+        child: Padding(
+          padding: const EdgeInsets.only(left: 3),
+          child: TextField(
+            controller: _controller,
+            cursorWidth: 2,
+            focusNode: _focus,
+            selectAllOnFocus: true,
+            textAlign: TextAlign.center,
+            textAlignVertical: TextAlignVertical.center,
+            style: widget.style,
+            keyboardType: TextInputType.numberWithOptions(decimal: editor.decimal),
+            textInputAction: TextInputAction.done,
+            scrollPadding: const EdgeInsets.only(bottom: 100),
+            decoration: InputDecoration(
+              isCollapsed: true,
+              filled: false,
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              hintText: '—',
+              hintStyle: widget.style,
+            ),
+            inputFormatters: [TextInputFormatter.withFunction((old, next) => pattern.hasMatch(next.text) ? next : old)],
+            onTapOutside: (_) => _focus.unfocus(),
+            onChanged: (text) {
+              final number = num.tryParse(text.replaceAll(',', '.'));
+              if (number != null && number.isFinite) editor.onChanged(number);
+            },
           ),
         ),
       ),
@@ -650,7 +734,7 @@ class _WorkoutListSetActions extends StatelessWidget {
   final bool restEnabled;
   final String restLabel;
   final VoidCallback? onRest;
-  final VoidCallback onAddSet;
+  final VoidCallback? onAddSet;
 
   @override
   Widget build(BuildContext context) {
@@ -677,7 +761,7 @@ class _WorkoutListSetActions extends StatelessWidget {
                       child: Text(
                         label,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.text.pillLabel.copyWith(
+                        style: theme.text.workoutSetAction.copyWith(
                           color: subdued ? theme.glassText.withValues(alpha: .5) : null,
                         ),
                       ),
@@ -699,7 +783,12 @@ class _WorkoutListSetActions extends StatelessWidget {
           ),
           const SizedBox(width: 8),
         ],
-        button(label: 'Add set', icon: Assets.uikit.iconActiveAddSet.svg(width: 14, height: 14), onTap: onAddSet),
+        button(
+          label: 'Add set',
+          icon: Assets.uikit.iconActiveAddSet.svg(width: 14, height: 14),
+          onTap: onAddSet,
+          subdued: onAddSet == null,
+        ),
       ],
     );
   }
@@ -753,14 +842,14 @@ class _SetNumberField extends StatelessWidget {
             textAlign: TextAlign.center,
             textAlignVertical: TextAlignVertical.center,
             style: listStyle
-                ? theme.text.workoutExerciseTitle.copyWith(color: theme.textSecondary)
+                ? theme.text.workoutSetValue.copyWith(color: theme.textSecondary)
                 : (enabled ? theme.text.s16.w400.primary : theme.text.s16.w400.secondary).copyWith(height: 1),
             scrollPadding: const EdgeInsets.only(bottom: 100),
             decoration: InputDecoration(
               isCollapsed: true,
               hintText: showDash ? '—' : null,
               hintStyle: showDash
-                  ? theme.text.workoutExerciseTitle.copyWith(color: theme.textSecondary.withValues(alpha: .5))
+                  ? theme.text.workoutSetValue.copyWith(color: theme.textSecondary.withValues(alpha: .5))
                   : null,
               contentPadding: const EdgeInsets.symmetric(horizontal: 4),
               filled: false,

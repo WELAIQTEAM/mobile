@@ -1,3 +1,5 @@
+import 'package:fitai/features/workouts/workout_completion/workout_completion_page.dart';
+import 'package:fitai/features/workouts/workout_completion/workout_completion_initial_params.dart';
 import 'package:fitai/core/navigation/main_navigation_shell.dart';
 import 'package:fitai/features/progress/progress/progress_initial_params.dart';
 import 'package:fitai/features/progress/progress/progress_page.dart';
@@ -150,7 +152,9 @@ GoRouter createAppRouter() => GoRouter(
       name: WorkoutReplaceExerciseRoute.name,
       pageBuilder: (context, state) => UiKitModalBottomSheetPage<Workout>(
         key: state.pageKey,
-        child: WorkoutReplaceExercisePage(initialParams: WorkoutReplaceExerciseInitialParams.fromRouteExtra(state.extra)),
+        child: WorkoutReplaceExercisePage(
+          initialParams: WorkoutReplaceExerciseInitialParams.fromRouteExtra(state.extra),
+        ),
       ),
     ),
     GoRoute(
@@ -160,6 +164,12 @@ GoRouter createAppRouter() => GoRouter(
         key: state.pageKey,
         child: RestDurationPage(initialParams: RestDurationInitialParams.fromRouteExtra(state.extra)),
       ),
+    ),
+    GoRoute(
+      path: WorkoutCompletionRoute.path,
+      name: WorkoutCompletionRoute.name,
+      builder: (context, state) =>
+          WorkoutCompletionPage(initialParams: WorkoutCompletionInitialParams.fromRouteExtra(state.extra)),
     ),
     GoRoute(
       path: WorkoutRoute.path,

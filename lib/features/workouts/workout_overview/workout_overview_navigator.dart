@@ -5,6 +5,7 @@ import 'package:fitai/core/presentation/displayable_error.dart';
 import 'package:fitai/core/navigation/app_navigator.dart';
 import 'package:fitai/core/navigation/app_routes.dart';
 import 'package:fitai/features/home/home/home_initial_params.dart';
+import 'package:fitai/features/journal/details/workout_journal_details_initial_params.dart';
 import 'package:fitai/features/workouts/domain/model/workout_overview_content.dart';
 import 'package:fitai/features/workouts/workout/workout_initial_params.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
@@ -17,12 +18,14 @@ class WorkoutOverviewNavigator {
 
   final AppNavigator _navigator;
 
-  Future<WorkoutExerciseAction?> showExerciseActions(WorkoutExercise exercise) => _navigator.showSheet(
-    (context) => showWorkoutExerciseActions(
-      context: context,
-      exercise: exercise,
-    ),
-  );
+  Future<WorkoutExerciseAction?> showExerciseActions(WorkoutExercise exercise, {int? supersetNumber}) =>
+      _navigator.showSheet(
+        (context) => showWorkoutExerciseActions(
+          context: context,
+          exercise: exercise,
+          supersetNumber: supersetNumber,
+        ),
+      );
 
   Future<String?> pickExercise(LoadExercisePage load) => _navigator.showSheet(
     (context) => showUiKitModalBottomSheet<String>(
@@ -38,6 +41,11 @@ class WorkoutOverviewNavigator {
     _navigator.showError(error);
   }
 
+  void openCompletedWorkout(String id) => _navigator.replace(
+    WorkoutJournalDetailsRoute.path,
+    extra: WorkoutJournalDetailsInitialParams(workoutId: id),
+  );
+
   void close() {
     if (_navigator.canPop) {
       _navigator.pop();
@@ -48,7 +56,7 @@ class WorkoutOverviewNavigator {
 
   Future<Workout?> reorder(Workout workout, List<WorkoutExercise> exercises) => _navigator.push<Workout>(
     WorkoutReorderRoute.path,
-    extra: WorkoutReorderInitialParams(workoutId: workout.id, exercises: exercises),
+    extra: WorkoutReorderInitialParams(workoutId: workout.id, workoutTitle: workout.title, exercises: exercises),
   );
 
   Future<Workout?> replaceExercise(WorkoutReplaceExerciseInitialParams params) =>

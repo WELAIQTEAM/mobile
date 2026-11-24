@@ -28,6 +28,8 @@ class AppNavigator {
 
   Future<T?> push<T extends Object?>(String location, {Object? extra}) => router.push<T>(location, extra: extra);
 
+  void replace(String location, {Object? extra}) => router.pushReplacement<void>(location, extra: extra);
+
   Future<T?> showSheet<T>(Future<T?> Function(BuildContext context) show) async {
     final context = rootNavigatorKey.currentContext;
     if (context == null) return null;

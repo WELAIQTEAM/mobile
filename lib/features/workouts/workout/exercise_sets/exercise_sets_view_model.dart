@@ -102,7 +102,8 @@ class ExerciseSetsViewModel extends AppCubit<ExerciseSetsViewState> with Subscri
     final plannedInputs = workout.setInputs;
     final extraInputs = workout.extraSetInputs;
 
-    _logSetUseCase
+    if (workout.isBusy || state.isLogging(target)) return;
+    final write = _logSetUseCase
         .execute(
           workout: workout.workout,
           exercises: workout.exercises,
@@ -132,5 +133,6 @@ class ExerciseSetsViewModel extends AppCubit<ExerciseSetsViewState> with Subscri
             ),
           );
         });
+    await _workout.trackSetWrite(write.then<void>((_) {}));
   }
 }

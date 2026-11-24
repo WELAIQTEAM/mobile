@@ -33,6 +33,7 @@ Future<T?> showUiKitActionSheet<T>({
   context: context,
   backgroundColor: Colors.transparent,
   isScrollControlled: true,
+  barrierColor: UiKitTheme.of(context).actionSheetBarrier,
   waitForDismissal: true,
   builder: (context) => UiKitActionSheet<T>(
     header: header,
@@ -76,18 +77,13 @@ class UiKitSheetActions<T> extends StatelessWidget {
 
     final radius = BorderRadius.circular(24);
     return Material(
-      color: theme.glassText.withValues(alpha: .06),
+      color: theme.glassText.withValues(alpha: .05),
       borderRadius: radius,
       clipBehavior: Clip.antiAlias,
       child: CustomPaint(
         foregroundPainter: UiKitSurfaceRimPainter(
           corners: radius,
-          color: theme.glassText.withValues(alpha: .10),
-          innerShadow: BoxShadow(
-            color: theme.glassText.withValues(alpha: .12),
-            offset: const Offset(0, 1),
-            blurRadius: .5,
-          ),
+          color: theme.glassText.withValues(alpha: .07),
         ),
         child: Padding(
           padding: const EdgeInsets.all(1),

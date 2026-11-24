@@ -1,3 +1,7 @@
+import 'package:fitai/features/workouts/workout_completion/workout_completion_navigator.dart';
+import 'package:fitai/features/workouts/workout_completion/workout_completion_initial_params.dart';
+import 'package:fitai/features/workouts/workout_completion/workout_completion_presentation_view_state.dart';
+import 'package:fitai/features/workouts/workout_completion/workout_completion_view_model.dart';
 import 'package:fitai/features/workouts/domain/use_cases/add_planned_exercise_use_case.dart';
 import 'package:fitai/features/workouts/workout/exercise_sets/exercise_sets_view_model.dart';
 import 'package:fitai/features/workouts/workout/exercise_sets/exercise_sets_presentation_view_state.dart';
@@ -177,6 +181,7 @@ void configureDependencies() {
   getIt.registerFactory<WorkoutOverviewNavigator>(
     () => WorkoutOverviewNavigator(getIt()),
   );
+  getIt.registerFactory<WorkoutCompletionNavigator>(() => WorkoutCompletionNavigator(getIt()));
   getIt.registerFactory<WorkoutNavigator>(() => WorkoutNavigator(getIt()));
   getIt.registerFactory<RestDurationNavigator>(() => RestDurationNavigator(getIt()));
   getIt.registerFactoryParam<WorkoutReorderViewState, WorkoutReorderInitialParams, dynamic>(
@@ -187,6 +192,9 @@ void configureDependencies() {
   );
   getIt.registerFactoryParam<WorkoutOverviewViewState, WorkoutOverviewInitialParams, dynamic>(
     (params, _) => WorkoutOverviewPresentationViewState.initial(params),
+  );
+  getIt.registerFactoryParam<WorkoutCompletionViewState, WorkoutCompletionInitialParams, dynamic>(
+    (params, _) => WorkoutCompletionPresentationViewState.initial(params),
   );
   getIt.registerFactoryParam<WorkoutViewState, WorkoutInitialParams, dynamic>(
     (params, _) => WorkoutPresentationViewState.initial(params),
@@ -227,10 +235,12 @@ void configureDependencies() {
       getIt(),
     ),
   );
+  getIt.registerFactoryParam<WorkoutCompletionViewModel, WorkoutCompletionInitialParams, dynamic>(
+    (params, _) => WorkoutCompletionViewModel(getIt(param1: params), getIt(), getIt(), getIt(), getIt(), getIt()),
+  );
   getIt.registerFactoryParam<WorkoutViewModel, WorkoutInitialParams, dynamic>(
     (params, _) => WorkoutViewModel(
       getIt(param1: params),
-      getIt(),
       getIt(),
       getIt(),
       getIt(),

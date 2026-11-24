@@ -1,3 +1,4 @@
+import 'package:fitai/gen/fonts.gen.dart';
 import 'package:flutter/material.dart';
 import 'package:fitai/uikit/theme/ui_kit_colors.dart';
 
@@ -18,8 +19,7 @@ abstract final class FitColors {
 ThemeData fitTheme() => ThemeData(
   useMaterial3: true,
   brightness: Brightness.dark,
-  fontFamily: 'Sora',
-  fontFamilyFallback: const ['Manrope'],
+  fontFamily: FontFamily.onest,
   scaffoldBackgroundColor: FitColors.background,
   colorScheme: const ColorScheme.dark(
     primary: FitColors.primary,
@@ -43,7 +43,7 @@ ThemeData fitTheme() => ThemeData(
       foregroundColor: UiKitColors.ink950,
       minimumSize: const Size.fromHeight(58),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-      textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+      textStyle: const TextStyle(fontFamily: FontFamily.onest, fontSize: 16, fontWeight: FontWeight.w700),
     ),
   ),
   inputDecorationTheme: InputDecorationTheme(

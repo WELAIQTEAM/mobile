@@ -10,6 +10,7 @@ enum WorkoutExerciseAction { reorder, replace, delete }
 Future<WorkoutExerciseAction?> showWorkoutExerciseActions({
   required BuildContext context,
   required WorkoutExercise exercise,
+  int? supersetNumber,
 }) {
   final imageUrl = exercise.exercise.imageUrl;
   final planned = exercise.planned;
@@ -20,29 +21,36 @@ Future<WorkoutExerciseAction?> showWorkoutExerciseActions({
     context: context,
     header: UiKitSheetExerciseHeader(
       title: exercise.exercise.name,
-      label: inSuperset ? ['Superset', if (reps != null) '$reps reps'].join(' · ') : null,
+      label: inSuperset
+          ? [
+              supersetNumber == null ? 'Superset' : 'Superset $supersetNumber',
+              if (reps != null) '$reps reps',
+            ].join(' · ')
+          : null,
       image: imageUrl == null || imageUrl.isEmpty ? null : CachedNetworkImageProvider(imageUrl),
     ),
-    actions: [
-      UiKitSheetAction(
-        value: WorkoutExerciseAction.reorder,
-        label: 'Reorder exercises',
-        description: 'Change the order or move within the superset',
-        iconAsset: Assets.uikit.iconActionReorder.path,
-      ),
-      UiKitSheetAction(
-        value: WorkoutExerciseAction.replace,
-        label: 'Replace exercise',
-        description: 'Pick an alternative for the same muscles',
-        iconAsset: Assets.uikit.iconActionReplace.path,
-      ),
-      UiKitSheetAction(
-        value: WorkoutExerciseAction.delete,
-        label: 'Delete exercise',
-        description: 'Remove from this workout',
-        iconAsset: Assets.uikit.iconActionDelete.path,
-        destructive: true,
-      ),
-    ],
+    actions: workoutExerciseSheetActions,
   );
 }
+
+List<UiKitSheetAction<WorkoutExerciseAction>> get workoutExerciseSheetActions => [
+  UiKitSheetAction(
+    value: WorkoutExerciseAction.reorder,
+    label: 'Reorder exercises',
+    description: 'Change the order or move within the superset',
+    iconAsset: Assets.uikit.iconActionReorder.path,
+  ),
+  UiKitSheetAction(
+    value: WorkoutExerciseAction.replace,
+    label: 'Replace exercise',
+    description: 'Pick an alternative for the same muscles',
+    iconAsset: Assets.uikit.iconActionReplace.path,
+  ),
+  UiKitSheetAction(
+    value: WorkoutExerciseAction.delete,
+    label: 'Delete exercise',
+    description: 'Remove from this workout',
+    iconAsset: Assets.uikit.iconActionDelete.path,
+    destructive: true,
+  ),
+];

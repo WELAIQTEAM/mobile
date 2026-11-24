@@ -6,7 +6,6 @@ import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
 import 'package:fitai/uikit/components/button/ui_kit_button.dart';
 import 'package:fitai/uikit/components/scaffold/ui_kit_scaffold.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
@@ -14,12 +13,13 @@ class OverviewStage {
   const OverviewStage({
     required this.title,
     required this.sectionTitle,
-    required this.summary,
-    required this.exerciseProgress,
+    this.summary,
+    required this.exerciseCount,
     required this.cards,
   });
-  final String title, sectionTitle, summary;
-  final List<double> exerciseProgress;
+  final String title, sectionTitle;
+  final String? summary;
+  final int exerciseCount;
   final List<Widget> cards;
 }
 
@@ -51,7 +51,7 @@ class WorkoutOverviewLayout extends StatelessWidget {
     return UiKitScaffold(
       appBar: UiKitAppBar(
         onBack: onBack,
-        toolbarHeight: 64,
+        toolbarHeight: 68,
         leadingWidth: 76,
         backButton: SizedBox.square(
           dimension: 44,
@@ -60,7 +60,7 @@ class WorkoutOverviewLayout extends StatelessWidget {
               tooltip: 'Back',
               onPressed: onBack,
               constraints: const BoxConstraints.tightFor(width: 44, height: 44),
-              icon: Assets.uikit.chevronRight.svg(
+              icon: Assets.uikit.iconActiveBack.svg(
                 width: 20,
                 height: 20,
                 colorFilter: ColorFilter.mode(theme.textPrimary, BlendMode.srcIn),
@@ -79,6 +79,7 @@ class WorkoutOverviewLayout extends StatelessWidget {
               children: [
                 UiKitButton.glowing(
                   label: startLabel,
+                  height: 52,
                   onPressed: onStart,
                   leading: Assets.uikit.playTriangle.svg(width: 16, height: 16),
                 ),
@@ -139,13 +140,13 @@ class WorkoutOverviewLayout extends StatelessWidget {
                       ),
                     ),
                     Padding(
-                      padding: sides.copyWith(top: math.max(162, insets.top + 12), bottom: 10),
+                      padding: sides.copyWith(top: math.max(166, insets.top + 12), bottom: 10),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         spacing: 12,
                         children: [
                           Text(eyebrow.toUpperCase(), style: theme.text.overviewEyebrow),
-                          Text(title.toUpperCase(), style: theme.text.programTitle),
+                          Text(title.toUpperCase(), style: theme.text.overviewTitle),
                           Wrap(
                             spacing: 8,
                             runSpacing: 8,
@@ -223,7 +224,7 @@ class _StageTrack extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
-        boxShadow: const [BoxShadow(color: Color(0x66000000), offset: Offset(0, 14), blurRadius: 28)],
+        boxShadow: const [BoxShadow(color: Color(0x66000000), offset: Offset(0, 14), blurRadius: 32)],
       ),
       child: UiKitGradientSurface(
         panel: true,
@@ -240,29 +241,50 @@ class _StageTrack extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       for (var i = start; i < math.min(start + 3, stages.length); i++) ...[
-                        if (i > start)
-                          VerticalDivider(width: 17, thickness: 1, color: theme.textPrimary.withValues(alpha: .1)),
+                        if (i > start) const SizedBox(width: 8),
                         Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text((i + 1).toString().padLeft(2, '0'), style: theme.text.stageNumber),
-                              const SizedBox(height: 8),
-                              SizedBox(
-                                height: 6,
-                                width: double.infinity,
-                                child: CustomPaint(
-                                  painter: _StageSegments(
-                                    stages[i].exerciseProgress,
-                                    theme.textPrimary.withValues(alpha: .16),
-                                    theme.accent,
+                          child: Container(
+                            padding: EdgeInsets.only(left: i == start ? 0 : 8),
+                            decoration: BoxDecoration(
+                              border: i == start
+                                  ? null
+                                  : Border(left: BorderSide(color: theme.textPrimary.withValues(alpha: .1))),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text((i + 1).toString().padLeft(2, '0'), style: theme.text.stageNumber),
+                                const SizedBox(height: 8),
+                                SizedBox(
+                                  height: 6,
+                                  width: double.infinity,
+                                  child: LayoutBuilder(
+                                    builder: (context, box) => Row(
+                                      spacing: math.min(4.0, box.maxWidth / (2 * math.max(1, stages[i].exerciseCount))),
+                                      children: [
+                                        for (var j = 0; j < stages[i].exerciseCount; j++)
+                                          Expanded(
+                                            child: DecoratedBox(
+                                              decoration: BoxDecoration(
+                                                color: theme.textPrimary.withValues(alpha: .16),
+                                                borderRadius: BorderRadius.circular(3),
+                                              ),
+                                              child: const SizedBox.expand(),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
                                   ),
                                 ),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(stages[i].title.toUpperCase(), style: theme.text.stageTitle),
-                              Text(stages[i].summary, style: theme.text.caption),
-                            ],
+                                const SizedBox(height: 8),
+                                Text(stages[i].title.toUpperCase(), style: theme.text.overviewStageTitle),
+                                Text(
+                                  stages[i].summary ??
+                                      '${stages[i].exerciseCount} ${stages[i].exerciseCount == 1 ? 'exercise' : 'exercises'}',
+                                  style: theme.text.stageCaption,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ],
@@ -275,37 +297,6 @@ class _StageTrack extends StatelessWidget {
       ),
     );
   }
-}
-
-class _StageSegments extends CustomPainter {
-  const _StageSegments(this.exerciseProgress, this.trackColor, this.fillColor);
-  final List<double> exerciseProgress;
-  final Color trackColor, fillColor;
-  @override
-  void paint(Canvas canvas, Size size) {
-    final count = exerciseProgress.length;
-    if (count == 0) return;
-    final gap = math.min(4.0, size.width / (2 * count));
-    final width = (size.width - (count - 1) * gap) / count;
-    final track = Paint()..color = trackColor;
-    final fill = Paint()..color = fillColor;
-    for (var i = 0; i < count; i++) {
-      final left = i * (width + gap);
-      final segment = RRect.fromRectAndRadius(Rect.fromLTWH(left, 0, width, size.height), const Radius.circular(3));
-      final fraction = exerciseProgress[i];
-      canvas.drawRRect(segment, fraction == 1 ? fill : track);
-      if (fraction > 0 && fraction < 1) {
-        canvas.save();
-        canvas.clipRect(Rect.fromLTWH(left, 0, width * fraction, size.height));
-        canvas.drawRRect(segment, fill);
-        canvas.restore();
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_StageSegments old) =>
-      trackColor != old.trackColor || fillColor != old.fillColor || !listEquals(exerciseProgress, old.exerciseProgress);
 }
 
 @Preview(name: 'Workout overview')

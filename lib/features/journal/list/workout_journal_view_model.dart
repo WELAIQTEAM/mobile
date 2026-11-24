@@ -2,7 +2,7 @@ import 'package:fitai/core/domain/model/api_error.dart';
 import 'package:fitai/core/presentation/app_cubit.dart';
 import 'package:fitai/core/utils/bloc_extensions.dart';
 import 'package:fitai/core/utils/either_extensions.dart';
-import 'package:fitai/core/utils/future_result.dart';
+import 'package:fitai/features/progress/progress/progress_statistics.dart';
 import 'package:fitai/features/journal/domain/use_cases/load_workout_history_use_case.dart';
 import 'package:fitai/features/journal/list/workout_journal_navigator.dart';
 import 'package:fitai/features/journal/list/workout_journal_presentation_view_state.dart';
@@ -20,47 +20,62 @@ class WorkoutJournalViewModel extends AppCubit<WorkoutJournalViewState> {
 
   Future<void> load() async {
     final version = ++_loadVersion;
-    final date = state.selectedDate;
-    final fromDate = DateTime(date.year, date.month);
-    final toDate = DateTime(date.year, date.month + 1, 0);
-    emit(_current.copyWith(hasError: false));
-    await _loadWorkoutHistoryUseCase
-        .execute(fromDate: fromDate, toDate: toDate)
-        .doOn(
-          success: (workouts) {
-            if (!isClosed && version == _loadVersion) {
-              emit(_current.copyWith(workouts: workouts));
-            }
-          },
-          fail: (failure) {
-            if (!isClosed && version == _loadVersion && failure.error.type != ApiErrorType.cancelled) {
-              emit(_current.copyWith(hasError: true));
-            }
-          },
-        )
-        .observeStatusChanges(
-          (status) {
-            if (!isClosed && version == _loadVersion) {
-              emit(_current.copyWith(loadStatus: status.mapResult<void>((_) => null)));
-            }
-          },
-        );
+    final end = DateTime.now();
+    emit(_current.copyWith(today: end, hasError: false));
+    try {
+      await _loadWorkoutHistoryUseCase
+          .loadRange(0, end.millisecondsSinceEpoch)
+          .doOn(
+            success: (workouts) {
+              if (!isClosed && version == _loadVersion) {
+                final sorted = [...workouts]..sort((a, b) => b.startedAt.compareTo(a.startedAt));
+                emit(
+                  _current.copyWith(
+                    workouts: List.unmodifiable(sorted),
+                    personalRecords: ProgressStatistics.allTimeRecords(sorted, end),
+                  ),
+                );
+              }
+            },
+            fail: (failure) {
+              if (!isClosed && version == _loadVersion && failure.error.type != ApiErrorType.cancelled) {
+                emit(_current.copyWith(hasError: true));
+              }
+            },
+          )
+          .observeStatusChanges(
+            (status) {
+              if (!isClosed && version == _loadVersion) {
+                emit(_current.copyWith(loadStatus: status.mapResult<void>((_) {})));
+              }
+            },
+          );
+    } catch (_) {
+      // observeStatusChanges recorded the rejected request. The page provides Retry.
+      if (!isClosed && version == _loadVersion) emit(_current.copyWith(hasError: true));
+    }
   }
 
-  void openDetails(String id) => _navigator.openDetails(id);
+  Future<void> openDetails(String id) async {
+    await _navigator.openDetails(id);
+    if (!isClosed) await load();
+  }
 
-  void selectDate(DateTime date) {
-    final previous = state.selectedDate;
-    final changedMonth = date.year != previous.year || date.month != previous.month;
-    emit(
-      _current.copyWith(
-        selectedDate: date,
-        workouts: changedMonth ? const [] : null,
-        loadStatus: changedMonth ? const FutureResult.empty() : null,
-        hasError: changedMonth ? false : null,
-      ),
+  void selectDate(DateTime date) => emit(_current.copyWith(selectedDate: date));
+
+  Future<void> selectYear() async {
+    final selected = state.selectedDate;
+    final years = {
+      state.today.year,
+      selected.year,
+      for (final workout in state.workouts) workout.startedAt.toLocal().year,
+    }.toList()..sort((a, b) => b.compareTo(a));
+    final year = await _navigator.chooseYear(
+      years: years,
+      selected: selected.year,
+      hasHistory: state.workouts.isNotEmpty,
     );
-    if (changedMonth) load();
+    if (year != null && !isClosed) selectDate(DateTime(year, selected.month));
   }
 
   void changeMonth(int offset) {

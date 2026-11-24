@@ -1,107 +1,160 @@
-import 'package:fitai/features/journal/list/workout_journal_format.dart';
+import 'package:fitai/features/journal/journal_typography.dart';
+import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
+
+const journalMonthNames = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
 
 class WorkoutJournalCalendar extends StatelessWidget {
   const WorkoutJournalCalendar({
     super.key,
+    required this.today,
     required this.selectedDate,
     required this.workoutDays,
     required this.onDateSelected,
     required this.onMonthChanged,
+    required this.onYear,
   });
-
-  final DateTime selectedDate;
+  final DateTime today, selectedDate;
   final Set<int> workoutDays;
   final ValueChanged<DateTime> onDateSelected;
   final ValueChanged<int> onMonthChanged;
+  final VoidCallback onYear;
 
   @override
   Widget build(BuildContext context) {
-    final theme = UiKitTheme.of(context);
+    final t = UiKitTheme.of(context);
     final first = DateTime(selectedDate.year, selectedDate.month);
-    final days = DateTime(selectedDate.year, selectedDate.month + 1, 0).day;
-    final slots = ((first.weekday - 1 + days + 6) ~/ 7) * 7;
-    final today = DateTime.now();
-    return Container(
-      padding: const EdgeInsets.only(left: 12, right: 12, top: 15, bottom: 16),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: theme.accent.withValues(alpha: 0.12)),
-        gradient: LinearGradient(
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-          colors: [theme.background.withValues(alpha: 0.12), theme.accent.withValues(alpha: 0.12)],
-        ),
-      ),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _arrow(context, Icons.chevron_left, () => onMonthChanged(-1)),
-              Text(journalMonth(first), style: theme.text.s16.w600.primary),
-              _arrow(context, Icons.chevron_right, () => onMonthChanged(1)),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Row(children: [
-            for (final day in const ['ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ', 'ВС'])
-              Expanded(child: Center(child: Text(day, style: theme.text.s12Muted))),
-          ]),
-          const SizedBox(height: 4),
-          for (var row = 0; row < slots ~/ 7; row++)
-            Row(children: [
-              for (var column = 0; column < 7; column++)
-                Expanded(child: Builder(builder: (context) {
-                  final day = row * 7 + column - first.weekday + 2;
-                  if (day < 1 || day > days) return const SizedBox(height: 40);
-                  final date = DateTime(first.year, first.month, day);
-                  final selected = day == selectedDate.day;
-                  final future = date.isAfter(DateTime(today.year, today.month, today.day));
-                  return Semantics(
-                    button: true,
-                    selected: selected,
-                    label: '$day ${journalMonth(first)}${workoutDays.contains(day) ? ', тренировка' : ''}',
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => onDateSelected(date),
-                      child: SizedBox(height: 40, child: Center(child: SizedBox(
-                        width: 36,
-                        height: 36,
-                        child: DecoratedBox(
-                          decoration: selected ? BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: theme.accent.withValues(alpha: 0.1),
-                            border: Border.all(color: theme.accent.withValues(alpha: 0.4)),
-                          ) : const BoxDecoration(),
-                          child: Stack(alignment: Alignment.center, children: [
-                            Text('$day', style: theme.text.s16.w400.primary.copyWith(color: future ? theme.textMuted : theme.textPrimary)),
-                            if (workoutDays.contains(day))
-                              Positioned(
-                                bottom: 2,
-                                child: Container(width: 16, height: 2, decoration: BoxDecoration(color: theme.accent, borderRadius: BorderRadius.circular(2))),
-                              ),
-                          ]),
-                        ),
-                      ))),
+    final days = DateTime(first.year, first.month + 1, 0).day;
+    final rows = ((first.weekday - 1 + days + 6) ~/ 7);
+    final month = '${journalMonthNames[first.month - 1]} ${first.year}';
+
+    return UiKitGradientSurface(
+      radius: 20,
+      panel: true,
+      child: Padding(
+        padding: const EdgeInsets.only(left: 13, right: 13, top: 13, bottom: 13),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _arrow(Icons.chevron_left, 'Previous month', () => onMonthChanged(-1)),
+                InkWell(
+                  onTap: onYear,
+                  borderRadius: BorderRadius.circular(16),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    child: Row(
+                      children: [
+                        Text(month.toUpperCase(), style: t.text.stageTitle),
+                        const SizedBox(width: 6),
+                        Icon(Icons.expand_more, size: 16, color: t.accent),
+                      ],
                     ),
-                  );
-                })),
-            ]),
-        ],
+                  ),
+                ),
+                _arrow(Icons.chevron_right, 'Next month', () => onMonthChanged(1)),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                for (final day in const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'])
+                  Expanded(
+                    child: Text(day, textAlign: TextAlign.center, style: t.text.workoutSetColumn),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 9),
+            for (var row = 0; row < rows; row++)
+              Row(
+                children: [
+                  for (var column = 0; column < 7; column++)
+                    Expanded(
+                      child: Builder(
+                        builder: (context) {
+                          final day = row * 7 + column - first.weekday + 2;
+                          if (day < 1 || day > days) return const SizedBox(height: 38);
+                          final date = DateTime(first.year, first.month, day);
+                          final selected = day == selectedDate.day, worked = workoutDays.contains(day);
+                          final number = selected
+                              ? t.text.glowingButtonLabel
+                              : date.isAfter(DateUtils.dateOnly(today))
+                              ? t.text.journalFutureDay
+                              : worked
+                              ? t.text.stageTitle
+                              : t.text.progressUnit;
+                          return Semantics(
+                            button: true,
+                            selected: selected,
+                            label: '$day $month${worked ? ', workout' : ''}',
+                            child: InkWell(
+                              onTap: () => onDateSelected(date),
+                              borderRadius: BorderRadius.circular(18),
+                              child: SizedBox(
+                                height: 38,
+                                child: Center(
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      color: selected ? t.accent : Colors.transparent,
+                                      borderRadius: BorderRadius.circular(18),
+                                    ),
+                                    child: SizedBox(
+                                      width: 40,
+                                      height: 34,
+                                      child: Stack(
+                                        alignment: Alignment.center,
+                                        children: [
+                                          Text('$day', style: number),
+                                          if (worked && !selected)
+                                            Positioned(
+                                              bottom: 1,
+                                              child: DecoratedBox(
+                                                decoration: BoxDecoration(color: t.accent, shape: BoxShape.circle),
+                                                child: const SizedBox.square(dimension: 4),
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                ],
+              ),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _arrow(BuildContext context, IconData icon, VoidCallback onTap) {
-    final theme = UiKitTheme.of(context);
-    return Material(
-      color: theme.overlayBright,
-      shape: const CircleBorder(),
-      child: InkWell(onTap: onTap, customBorder: const CircleBorder(), child: SizedBox(
-        width: 32, height: 32, child: Icon(icon, size: 20, color: theme.textPrimary),
-      )),
-    );
-  }
+  Widget _arrow(IconData icon, String label, VoidCallback onTap) => UiKitGradientSurface(
+    child: IconButton(
+      tooltip: label,
+      icon: Icon(icon, size: 16),
+      onPressed: onTap,
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+      style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+    ),
+  );
 }

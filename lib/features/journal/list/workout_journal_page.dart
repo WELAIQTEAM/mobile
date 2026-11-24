@@ -1,21 +1,17 @@
 import 'package:fitai/core/utils/mvp_extensions.dart';
-import 'package:fitai/gen/assets.gen.dart';
+import 'package:fitai/features/journal/details/journal_summary_format.dart';
 import 'package:fitai/features/journal/domain/model/workout_history.dart';
 import 'package:fitai/features/journal/list/workout_journal_calendar.dart';
-import 'package:fitai/features/journal/list/workout_journal_format.dart';
+import 'package:fitai/features/journal/list/workout_journal_card.dart';
 import 'package:fitai/features/journal/list/workout_journal_initial_params.dart';
 import 'package:fitai/features/journal/list/workout_journal_presentation_view_state.dart';
 import 'package:fitai/features/journal/list/workout_journal_statistics.dart';
 import 'package:fitai/features/journal/list/workout_journal_view_model.dart';
-import 'package:fitai/features/workouts/presentation/workout_muscle_images.dart';
-import 'package:fitai/uikit/components/app_bar/ui_kit_app_bar.dart';
-import 'package:fitai/uikit/components/chip/ui_kit_chip.dart';
-import 'package:fitai/uikit/components/exercise/ui_kit_summary_card.dart';
+import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_summary_card_shimmer.dart';
 import 'package:fitai/uikit/components/scaffold/ui_kit_scaffold.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 class WorkoutJournalPage extends StatefulWidget with HasInitialParams {
   const WorkoutJournalPage({super.key, required this.initialParams});
@@ -28,101 +24,98 @@ class WorkoutJournalPage extends StatefulWidget with HasInitialParams {
 class _WorkoutJournalPageState extends State<WorkoutJournalPage>
     with ViewModelStateMixinAuto<WorkoutJournalViewState, WorkoutJournalViewModel, WorkoutJournalPage> {
   @override
-  Widget build(BuildContext context) => stateObserver(builder: (context, state) {
-    final theme = UiKitTheme.of(context);
-    final selected = state.selectedDate;
-    final selectedWorkouts = state.workouts.where((workout) => workout.startedAt.toLocal().day == selected.day).toList();
-    final otherWorkouts = state.workouts.where((workout) => workout.startedAt.toLocal().day != selected.day).toList();
-    final today = DateTime.now();
-    final isToday = selected.year == today.year && selected.month == today.month && selected.day == today.day;
-    return UiKitScaffold(
-      backgroundColor: theme.background,
-      appBar: UiKitAppBar(
-        onBack: null,
-        showBack: false,
-        blur: true,
-        title: Text('Журнал тренировок', style: theme.text.s28.w700.primary),
-      ),
-      bodyBuilder: (context, insets) => RefreshIndicator(
-        onRefresh: viewModel.load,
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsets.only(left: insets.left + 16, right: insets.right + 16, top: insets.top + 8, bottom: insets.bottom + 24),
-          children: [
-            WorkoutJournalStatistics(
-              workouts: state.workouts,
-              isAvailable: state.loadStatus.isFulfilled && !state.hasError,
-              isLoading: state.loadStatus.isPending || state.loadStatus.isNotStarted,
+  Widget build(BuildContext context) => stateObserver(
+    builder: (context, state) {
+      final t = UiKitTheme.of(context);
+      final date = state.selectedDate;
+      final month = state.workouts.where((w) => DateUtils.isSameMonth(w.startedAt.toLocal(), date));
+      final selected = month.where((w) => DateUtils.isSameDay(w.startedAt.toLocal(), date));
+      final others = month.where((w) => !DateUtils.isSameDay(w.startedAt.toLocal(), date));
+      final first = state.workouts.isEmpty ? null : state.workouts.last.startedAt.toLocal();
+      final since = first == null
+          ? 'ALL TIME'
+          : 'ALL TIME · SINCE ${journalMonthNames[first.month - 1].substring(0, 3)} ${first.year}'.toUpperCase();
+      Widget card(WorkoutHistory w) => Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: WorkoutJournalCard(workout: w, onTap: () => viewModel.openDetails(w.id)),
+      );
+      return UiKitScaffold(
+        backgroundColor: t.workoutHeaderSurface,
+        bodyBuilder: (context, insets) => RefreshIndicator(
+          onRefresh: viewModel.load,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.only(
+              left: insets.left + 16,
+              right: insets.right + 16,
+              top: insets.top + 12,
+              bottom: insets.bottom + 24,
             ),
-            const SizedBox(height: 16),
-            WorkoutJournalCalendar(
-              selectedDate: selected,
-              workoutDays: state.workouts.map((workout) => workout.startedAt.toLocal().day).toSet(),
-              onDateSelected: viewModel.selectDate,
-              onMonthChanged: viewModel.changeMonth,
-            ),
-            const SizedBox(height: 24),
-            Text('История', style: theme.text.s20.w700.primary),
-            const SizedBox(height: 12),
-            if (state.loadStatus.isPending && state.workouts.isEmpty)
-              const Column(children: [
-                UiKitSummaryCardShimmer(),
-                SizedBox(height: 8),
-                UiKitSummaryCardShimmer(),
-              ])
-            else ...[
-              if (state.hasError || state.loadStatus.isRejected)
-                TextButton(onPressed: viewModel.load, child: const Text('Не удалось загрузить журнал. Повторить')),
-              if (!state.hasError && !state.loadStatus.isRejected) ...[
-                Text(isToday ? 'СЕГОДНЯ' : journalShortDate(selected).toUpperCase(), style: theme.text.s12Muted),
-                const SizedBox(height: 4),
-                if (selectedWorkouts.isEmpty)
-                  Text('Нет завершённых тренировок', style: theme.text.s14.w400.primary)
+            children: [
+              Text(since, style: t.text.videoEyebrow),
+              const SizedBox(height: 4),
+              Text('JOURNAL', style: t.text.progressHero),
+              const SizedBox(height: 16),
+              WorkoutJournalStatistics(
+                workouts: state.workouts,
+                records: state.personalRecords,
+                isAvailable: state.loadStatus.isFulfilled && !state.hasError,
+                isLoading: state.loadStatus.isPending || state.loadStatus.isNotStarted,
+              ),
+              const SizedBox(height: 16),
+              WorkoutJournalCalendar(
+                today: state.today,
+                selectedDate: date,
+                workoutDays: month.map((w) => w.startedAt.toLocal().day).toSet(),
+                onDateSelected: viewModel.selectDate,
+                onMonthChanged: viewModel.changeMonth,
+                onYear: viewModel.selectYear,
+              ),
+              const SizedBox(height: 32),
+              Text('HISTORY', style: t.text.sectionTitle),
+              const SizedBox(height: 12),
+              if (state.loadStatus.isPending && state.workouts.isEmpty)
+                const UiKitSummaryCardShimmer()
+              else if (state.hasError || state.loadStatus.isRejected)
+                TextButton(onPressed: viewModel.load, child: const Text('Could not load journal. Retry'))
+              else ...[
+                Text(
+                  '${journalEditorDate(date)}${DateUtils.isSameDay(date, state.today) ? ' · Today' : ''}'.toUpperCase(),
+                  style: t.text.phaseLabel,
+                ),
+                const SizedBox(height: 12),
+                if (selected.isEmpty)
+                  UiKitGradientSurface(
+                    panel: true,
+                    radius: 20,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 21, horizontal: 12),
+                      child: Column(
+                        children: [
+                          Text('No workout on this day', style: t.text.completionBody),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Pick a highlighted date or scroll your history',
+                            textAlign: TextAlign.center,
+                            style: t.text.caption,
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
                 else
-                  for (final workout in selectedWorkouts) ...[
-                    _workoutCard(workout),
-                    const SizedBox(height: 8),
-                  ],
-                if (otherWorkouts.isNotEmpty) ...[
-                  const SizedBox(height: 24),
-                  Text('ДРУГИЕ ДНИ', style: theme.text.s12Muted),
-                  const SizedBox(height: 8),
-                  for (final workout in otherWorkouts) ...[
-                    _workoutCard(workout),
-                    const SizedBox(height: 8),
-                  ],
+                  ...selected.map(card),
+                if (others.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Text('EARLIER', style: t.text.phaseLabel),
+                  const SizedBox(height: 12),
+                  ...others.map(card),
                 ],
               ],
             ],
-          ],
+          ),
         ),
-      ),
-    );
-  });
-
-  Widget _workoutCard(WorkoutHistory workout) {
-    final date = workout.startedAt.toLocal();
-    final exercises = [...workout.exercises]
-      ..sort((a, b) => (a.position ?? 0x7fffffff).compareTo(b.position ?? 0x7fffffff));
-    final duration = workout.duration;
-    final volume = workout.volumeKg;
-    return UiKitSummaryCard(
-      title: workout.title,
-      subtitle: '${journalWeekday(date)}, ${date.day}',
-      chips: const [],
-      chipWidgets: [
-        UiKitChip(label: _duration(duration), icon: SvgPicture.asset(Assets.uikit.journalTime.path)),
-        if (volume != null) UiKitChip(label: '${journalNumber(volume)} кг', icon: SvgPicture.asset(Assets.uikit.journalWeight.path)),
-      ],
-      images: muscleImagesForIds(workout.muscleIdsByEngagement),
-      items: exercises.take(4).map((exercise) => exercise.name ?? 'Упражнение').toList(growable: false),
-      footer: exercises.length > 4 ? 'Ещё ${exercises.length - 4}' : (exercises.isEmpty ? 'Упражнений пока нет' : null),
-      onTap: () => viewModel.openDetails(workout.id),
-    );
-  }
-
-  String _duration(Duration duration) => [
-    if (duration.inHours > 0) '${duration.inHours} ч',
-    '${duration.inMinutes % 60} мин',
-  ].join(' ');
+      );
+    },
+  );
 }

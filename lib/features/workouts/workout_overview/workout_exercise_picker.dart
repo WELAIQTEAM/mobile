@@ -48,13 +48,15 @@ class _WorkoutExercisePickerState extends State<WorkoutExercisePicker> {
               child: FutureBuilder<List<CatalogExerciseSummary>?>(
                 future: _page,
                 builder: (context, snapshot) {
-                  if (snapshot.connectionState != ConnectionState.done)
+                  if (snapshot.connectionState != ConnectionState.done) {
                     return const Center(child: CircularProgressIndicator());
+                  }
                   final items = snapshot.data;
-                  if (items == null)
+                  if (items == null) {
                     return Center(
                       child: TextButton(onPressed: () => _load(_query, _offset), child: const Text('Retry')),
                     );
+                  }
                   return Column(
                     children: [
                       Expanded(

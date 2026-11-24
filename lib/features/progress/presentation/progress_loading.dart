@@ -129,8 +129,24 @@ class ProgressChartUpdating extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Stack(
+    clipBehavior: Clip.none,
     children: [
-      AnimatedOpacity(opacity: updating ? .65 : 1, duration: const Duration(milliseconds: 200), child: child),
+      Positioned.fill(
+        child: CustomPaint(painter: _ChartGlow(UiKitTheme.of(context).accent, UiKitTheme.of(context).onGold)),
+      ),
+      AnimatedOpacity(
+        opacity: updating ? .65 : 1,
+        duration: const Duration(milliseconds: 200),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: [
+              BoxShadow(color: UiKitTheme.of(context).sheetBarrier, offset: const Offset(0, 14), blurRadius: 32),
+            ],
+          ),
+          child: child,
+        ),
+      ),
       if (updating)
         Positioned(
           right: 16,
@@ -139,4 +155,25 @@ class ProgressChartUpdating extends StatelessWidget {
         ),
     ],
   );
+}
+
+class _ChartGlow extends CustomPainter {
+  const _ChartGlow(this.accent, this.base);
+  final Color accent;
+  final Color base;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final scale = size.width / 361;
+    final paint = Paint()..maskFilter = const MaskFilter.blur(BlurStyle.normal, 36);
+    // The design positions the two diffused light sources behind the chart glass.
+    canvas.drawOval(
+      Rect.fromLTWH(14 * scale, 60, 170 * scale, 90),
+      paint..color = Color.lerp(base, accent, .35)!.withValues(alpha: .14),
+    );
+    canvas.drawOval(Rect.fromLTWH(154 * scale, 120, 200 * scale, 90), paint..color = accent.withValues(alpha: .18));
+  }
+
+  @override
+  bool shouldRepaint(_ChartGlow oldDelegate) => accent != oldDelegate.accent || base != oldDelegate.base;
 }

@@ -1,4 +1,5 @@
 import 'package:fitai/gen/assets.gen.dart';
+import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_exercise_item.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
@@ -10,26 +11,10 @@ class UiKitExerciseCard extends StatelessWidget {
   final UiKitOverviewExerciseRow row;
 
   @override
-  Widget build(BuildContext context) => OverviewCardSurface(child: row);
-}
-
-class OverviewCardSurface extends StatelessWidget {
-  const OverviewCardSurface({super.key, required this.child, this.radius = 20});
-  final Widget child;
-  final double radius;
-  @override
-  Widget build(BuildContext context) {
-    final theme = UiKitTheme.of(context);
-    return Material(
-      color: theme.surface,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(radius),
-        side: BorderSide(color: theme.textPrimary.withValues(alpha: .05)),
-      ),
-      child: Padding(padding: const EdgeInsets.all(1), child: child),
-    );
-  }
+  Widget build(BuildContext context) => UiKitGradientSurface(
+    radius: 20,
+    child: Padding(padding: const EdgeInsets.all(1), child: row),
+  );
 }
 
 class UiKitOverviewExerciseRow extends StatelessWidget {
@@ -41,12 +26,17 @@ class UiKitOverviewExerciseRow extends StatelessWidget {
     this.badge,
     this.onTap,
     this.onActions,
+    this.useOverviewTypography = true,
+    this.leading,
+    this.trailing,
   });
 
   final String title;
   final String subtitle;
   final ImageProvider? image;
   final String? badge;
+  final bool useOverviewTypography;
+  final Widget? leading, trailing;
   final VoidCallback? onTap;
   final VoidCallback? onActions;
 
@@ -60,8 +50,8 @@ class UiKitOverviewExerciseRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         child: Row(
           children: [
-            if (badgeLabel != null) ...[
-              UiKitExerciseBadge(label: badgeLabel),
+            if (leading != null || badgeLabel != null) ...[
+              leading ?? UiKitExerciseBadge(label: badgeLabel!, useOverviewTypography: useOverviewTypography),
               const SizedBox(width: 12),
             ],
             Expanded(
@@ -72,11 +62,11 @@ class UiKitOverviewExerciseRow extends StatelessWidget {
                 imageSize: 56,
                 imageRadius: 16,
                 imageSpacing: 12,
-                titleStyle: theme.text.workoutExerciseTitle,
-                subtitleStyle: theme.text.caption,
+                titleStyle: useOverviewTypography ? theme.text.workoutSetValue : theme.text.workoutExerciseTitle,
+                subtitleStyle: useOverviewTypography ? theme.text.stageCaption : theme.text.caption,
                 subtitleSpacing: 4,
                 titleMaxLines: 1,
-                trailing: onActions == null
+                trailing: trailing ?? (onActions == null
                     ? null
                     : IconButton(
                         tooltip: 'Exercise actions',
@@ -89,7 +79,7 @@ class UiKitOverviewExerciseRow extends StatelessWidget {
                           height: 20,
                           colorFilter: ColorFilter.mode(theme.textSecondary, BlendMode.srcIn),
                         ),
-                      ),
+                      )),
               ),
             ),
           ],
@@ -100,7 +90,8 @@ class UiKitOverviewExerciseRow extends StatelessWidget {
 }
 
 class UiKitExerciseBadge extends StatelessWidget {
-  const UiKitExerciseBadge({super.key, required this.label});
+  const UiKitExerciseBadge({super.key, required this.label, this.useOverviewTypography = false});
+  final bool useOverviewTypography;
   final String label;
   @override
   Widget build(BuildContext context) {
@@ -117,7 +108,7 @@ class UiKitExerciseBadge extends StatelessWidget {
         heightFactor: 1,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Text(label, style: theme.exerciseBadgeText),
+          child: Text(label, style: useOverviewTypography ? theme.text.overviewExerciseBadge : theme.exerciseBadgeText),
         ),
       ),
     );

@@ -1,15 +1,21 @@
 part of 'active_workout_golden_test.dart';
 
-// Crops use the native coordinates of Figma frame 628:16055.
-const _sceneRegions = <String, Rect?>{
-  'active_screen': null,
-  'active_scale': Rect.fromLTWH(16, 241, 361, 6),
-  'active_warmup': Rect.fromLTWH(16, 275, 361, 224),
-  'active_set_log': Rect.fromLTWH(33, 375, 327, 61),
-  'active_superset': Rect.fromLTWH(16, 542, 361, 630),
+// Figma 518:6249, excluding native system bars.
+const _sceneRegions = {
+  'active_screen': Rect.fromLTWH(0, 44, 393, 2333),
+  'active_scale': Rect.fromLTWH(16, 245, 361, 6),
+  'active_progress': Rect.fromLTWH(16, 124, 361, 97),
+  'active_warmup': Rect.fromLTWH(16, 279, 361, 224),
+  'active_set_log': Rect.fromLTWH(33, 379, 327, 61),
 };
 
-class _WorkoutActions extends Fake implements WorkoutViewModel {}
+class _WorkoutActions extends Fake implements WorkoutViewModel {
+  _WorkoutActions(this.state);
+  @override
+  final WorkoutViewState state;
+  @override
+  Stream<WorkoutViewState> get stream => const Stream.empty();
+}
 
 class _ExerciseLog extends Fake implements ExerciseSetsViewModel {
   _ExerciseLog(this.state);
@@ -21,9 +27,12 @@ class _ExerciseLog extends Fake implements ExerciseSetsViewModel {
 
 Future<void> _pumpWorkout(
   WidgetTester tester, {
+  bool video = false,
+  bool nativeChrome = false,
+  bool darkStatus = false,
   int exerciseIndex = 3,
   int setIndex = 0,
-  Size viewport = const Size(393, 2411),
+  Size viewport = const Size(393, 2415),
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = viewport;
@@ -103,7 +112,11 @@ Future<void> _pumpWorkout(
   }
   final statusBar = MemoryImage(File('test/uikit/fixtures/workout_status_bar.png').readAsBytesSync());
   await tester.pumpWidget(const MaterialApp(home: SizedBox()));
-  await tester.runAsync(() => precacheImage(statusBar, tester.element(find.byType(SizedBox).last)));
+  await tester.runAsync(() async {
+    final context = tester.element(find.byType(SizedBox).last);
+    await precacheImage(statusBar, context);
+    if (nativeChrome) await precacheImage(workoutStatusSymbols, context);
+  });
   final workout = Workout(
     id: 'test',
     title: 'Legs & glutes',
@@ -125,29 +138,52 @@ Future<void> _pumpWorkout(
     MaterialApp(
       theme: fitTheme(),
       debugShowCheckedModeBanner: false,
+      builder: nativeChrome
+          ? (_, child) => RepaintBoundary(
+              key: _frame,
+              child: WorkoutScreenChrome(showStatus: false, child: child!),
+            )
+          : null,
       home: RepaintBoundary(
-        key: _frame,
+        key: nativeChrome ? null : _frame,
         child: MediaQuery(
           data: MediaQueryData.fromView(tester.view).copyWith(padding: const EdgeInsets.only(top: 44, bottom: 34)),
           child: Stack(
             fit: StackFit.expand,
             children: [
-              WorkoutListView(
-                state: state,
-                viewModel: _WorkoutActions(),
-                onOpenExercise: (_) {},
-                setsForExercise: (id) => _ExerciseLog(ExerciseSetsPresentationViewState.initial(id, state)),
-              ),
-              Positioned(top: 0, left: 0, right: 0, height: 44, child: Image(image: statusBar)),
-              Positioned(
-                bottom: 7,
-                left: 129.5,
-                width: 134,
-                height: 5,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(3)),
+              if (video)
+                WorkoutVideoView(
+                  viewModel: _WorkoutActions(state),
+                  setsForExercise: (id) => _ExerciseLog(ExerciseSetsPresentationViewState.initial(id, state)),
+                )
+              else
+                WorkoutListView(
+                  state: state,
+                  viewModel: _WorkoutActions(state),
+                  onOpenExercise: (_) {},
+                  setsForExercise: (id) => _ExerciseLog(ExerciseSetsPresentationViewState.initial(id, state)),
                 ),
-              ),
+              if (nativeChrome)
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: 44,
+                  child: IgnorePointer(
+                    child: Image(image: workoutStatusSymbols, color: darkStatus ? Colors.black : Colors.white),
+                  ),
+                ),
+              if (!nativeChrome) Positioned(top: 0, left: 0, right: 0, height: 44, child: Image(image: statusBar)),
+              if (!nativeChrome)
+                Positioned(
+                  bottom: 7,
+                  left: 129.5,
+                  width: 134,
+                  height: 5,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(3)),
+                  ),
+                ),
             ],
           ),
         ),
@@ -155,4 +191,43 @@ Future<void> _pumpWorkout(
     ),
   );
   await tester.pumpAndSettle();
+}
+
+// Replace only the paint on the six Figma glass surfaces. All widgets, states,
+// text, icons, hit areas and clipping are still supplied by the production page.
+Future<void> _flattenWorkoutSurfaces(WidgetTester tester) async {
+  final manifest = jsonDecode(File('test/uikit/fixtures/workout_screen_layers.json').readAsStringSync()) as Map;
+  final expected = <Rect>{
+    for (final row in (manifest['nodes'] as List).cast<List>())
+      if (row[8] == true)
+        Rect.fromLTWH(
+          (row[4] as num).toDouble(),
+          (row[5] as num).toDouble(),
+          (row[6] as num).toDouble(),
+          (row[7] as num).toDouble(),
+        ),
+  };
+  final surfaces = find.byType(UiKitGradientSurface);
+  expect(surfaces, findsNWidgets(expected.length));
+  for (final element in surfaces.evaluate()) {
+    final surface = find.byElementPredicate((e) => identical(e, element));
+    expect(expected.remove(tester.getRect(surface)), isTrue, reason: 'Unexpected glass surface bounds');
+    final blur = find.descendant(of: surface, matching: find.byType(BackdropFilter)).first;
+    tester.renderObject<RenderBackdropFilter>(blur).enabled = false;
+    final paint = find.descendant(of: blur, matching: find.byType(CustomPaint)).first;
+    tester.renderObject<RenderCustomPaint>(paint).painter = const _FlatWorkoutSurface();
+  }
+  await tester.pump();
+}
+
+class _FlatWorkoutSurface extends CustomPainter {
+  const _FlatWorkoutSurface();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xff18150f));
+  }
+
+  @override
+  bool shouldRepaint(_FlatWorkoutSurface oldDelegate) => false;
 }

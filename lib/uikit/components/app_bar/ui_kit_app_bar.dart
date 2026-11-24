@@ -18,6 +18,8 @@ class UiKitAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.blur = false,
     this.backButton,
     this.leadingWidth,
+    this.titleSpacing,
+    this.clipBehavior,
   });
 
   final VoidCallback? onBack;
@@ -30,7 +32,8 @@ class UiKitAppBar extends StatelessWidget implements PreferredSizeWidget {
   final Color backgroundColor;
   final bool blur;
   final Widget? backButton;
-  final double? leadingWidth;
+  final double? leadingWidth, titleSpacing;
+  final Clip? clipBehavior;
 
   @override
   Size get preferredSize => Size.fromHeight(toolbarHeight + (bottom?.preferredSize.height ?? 0));
@@ -40,11 +43,12 @@ class UiKitAppBar extends StatelessWidget implements PreferredSizeWidget {
     final appBar = AppBar(
       backgroundColor: backgroundColor,
       toolbarHeight: toolbarHeight,
+      clipBehavior: clipBehavior,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
       automaticallyImplyLeading: false,
-      titleSpacing: showBack ? null : 16,
+      titleSpacing: titleSpacing ?? (showBack ? null : 16),
       title: title,
       bottom: bottom,
       leadingWidth: leadingWidth,

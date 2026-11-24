@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/theme/ui_kit_colors.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
@@ -40,22 +42,25 @@ class UiKitBottomNavigation extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: radius,
-            boxShadow: const [BoxShadow(color: Color(0x59000000), offset: Offset(0, 10), blurRadius: 18)],
+            boxShadow: const [BoxShadow(color: Color(0x59000000), offset: Offset(0, 10), blurRadius: 24)],
           ),
           child: ClipRRect(
             borderRadius: radius,
             child: UiKitBlurredSurface(
-              child: Container(
+              child: CustomPaint(
+                foregroundPainter: const _TabRim(),
+                child: Container(
                 height: 64,
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  borderRadius: radius,
-                  border: Border.all(color: const Color(0x82FFFFFF)),
-                ),
-                child: Row(
+                padding: const EdgeInsets.all(5),
+                child: LayoutBuilder(builder: (context, constraints) {
+                  final count = destinations.length;
+                  final selectedExtra = selectedIndex >= 0 && selectedIndex < count ? 2.0 : 0.0;
+                  final width = count == 0 ? 0.0 : (constraints.maxWidth - selectedExtra).clamp(0.0, double.infinity) / count;
+                  return Row(
                   children: [
                     for (var i = 0; i < destinations.length; i++)
-                      Expanded(
+                      SizedBox(
+                        width: width + (i == selectedIndex ? selectedExtra : 0),
                         child: Semantics(
                           button: true,
                           selected: i == selectedIndex,
@@ -63,26 +68,27 @@ class UiKitBottomNavigation extends StatelessWidget {
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(27),
                               boxShadow: i == selectedIndex
-                                  ? const [BoxShadow(color: Color(0x40000000), offset: Offset(0, 4), blurRadius: 10)]
+                                  ? const [BoxShadow(color: Color(0x40000000), offset: Offset(0, 4), blurRadius: 12)]
                                   : null,
                             ),
                             child: Material(
                               clipBehavior: Clip.antiAlias,
                               borderRadius: BorderRadius.circular(27),
-                              color: Colors.transparent,
+                              color: i == selectedIndex ? const Color(0x1AFFFFFF) : Colors.transparent,
                               child: Ink(
                                 decoration: i == selectedIndex
                                     ? BoxDecoration(
                                         borderRadius: BorderRadius.circular(27),
-                                        border: Border.all(color: const Color(0x65FFFFFF)),
                                         gradient: const LinearGradient(
                                           begin: Alignment.topCenter,
                                           end: Alignment.bottomCenter,
-                                          colors: [Color(0x43FFFFFF), Color(0x1FFFFFFF)],
+                                          colors: [Color(0x2EFFFFFF), Color(0x08FFFFFF)],
                                         ),
                                       )
                                     : null,
-                                child: InkWell(
+                                child: CustomPaint(
+                                  foregroundPainter: i == selectedIndex ? const _TabRim(selected: true) : null,
+                                  child: InkWell(
                                   onTap: destinations[i].enabled ? () => onSelected(i) : null,
                                   child: Column(
                                     mainAxisAlignment: MainAxisAlignment.center,
@@ -103,21 +109,58 @@ class UiKitBottomNavigation extends StatelessWidget {
                                       ),
                                     ],
                                   ),
-                                ),
+                                )),
                               ),
                             ),
                           ),
                         ),
                       ),
                   ],
-                ),
-              ),
+                );}),
+              )),
             ),
           ),
         ),
       ),
     );
   }
+}
+
+class _TabRim extends CustomPainter {
+  const _TabRim({this.selected = false});
+  final bool selected;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final bounds = Offset.zero & size;
+    final outline = RRect.fromRectAndRadius(bounds, Radius.circular(size.height / 2));
+    final normal = Offset(.7 / size.width, .7 / size.height);
+    final end = normal / normal.distanceSquared;
+    final stroke = Paint()
+      ..shader = ui.Gradient.linear(
+        Offset.zero, end,
+        selected
+          ? const [Color(0x73FFFFFF), Color(0x14FFFFFF), Color(0x40FFFFFF)]
+          : const [Color(0xB3FFFFFF), Color(0x24FFFFFF), Color(0x0FFFFFFF), Color(0x73FFFFFF)],
+        selected ? const [0, .5, 1] : const [0, .3, .7, 1],
+      );
+    canvas.save();
+    canvas.clipRRect(outline);
+    for (final (dy, opacity, sigma) in [(1.0, selected ? .30 : .35, .25), if (!selected) (-1.0, .12, .5)]) {
+      final inset = Path()
+        ..fillType = PathFillType.evenOdd
+        ..addRect(bounds.inflate(3))
+        ..addRRect(outline.shift(Offset(0, dy)));
+      canvas.drawPath(inset, Paint()..color = Colors.white.withValues(alpha: opacity)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, sigma));
+    }
+    canvas.drawDRRect(RRect.fromRectAndRadius(bounds, Radius.zero), outline.deflate(1), stroke);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_TabRim oldDelegate) => selected != oldDelegate.selected;
 }
 
 class _NavigationIcon extends StatelessWidget {

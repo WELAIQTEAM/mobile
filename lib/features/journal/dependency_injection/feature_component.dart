@@ -27,6 +27,15 @@ void configureDependencies() {
       (params, _) => WorkoutJournalViewModel(getIt(param1: params), getIt(), getIt()),
     )
     ..registerFactoryParam<WorkoutJournalDetailsViewModel, WorkoutJournalDetailsInitialParams, dynamic>(
-      (params, _) => WorkoutJournalDetailsViewModel(getIt(param1: params), params, getIt(), getIt()),
+      (params, _) => WorkoutJournalDetailsViewModel(
+        getIt(param1: params),
+        params,
+        getIt(),
+        getIt(),
+        getIt(),
+        getIt(),
+        getIt(),
+        getIt(),
+      ),
     );
 }

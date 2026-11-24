@@ -17,19 +17,16 @@ class WorkoutReorderViewModel extends AppCubit<WorkoutReorderViewState> {
   void reorder(int oldIndex, int newIndex) {
     if (_current.isSaving) return;
     final groups = [..._current.groups];
-    if (newIndex > oldIndex) newIndex--;
     groups.insert(newIndex, groups.removeAt(oldIndex));
     emit(_current.copyWith(groups: List.unmodifiable(groups)));
   }
 
-  void swapSupersetExercises(int groupIndex, int firstIndex) {
+  void moveWithinSuperset(int groupIndex, int from, int to) {
     if (_current.isSaving || groupIndex < 0 || groupIndex >= _current.groups.length) return;
     final group = _current.groups[groupIndex];
-    if (firstIndex < 0 || firstIndex + 1 >= group.length) return;
+    if (from == to || from < 0 || to < 0 || from >= group.length || to >= group.length) return;
     final swapped = [...group];
-    final first = swapped[firstIndex];
-    swapped[firstIndex] = swapped[firstIndex + 1];
-    swapped[firstIndex + 1] = first;
+    swapped.insert(to, swapped.removeAt(from));
     final groups = [..._current.groups];
     groups[groupIndex] = List.unmodifiable(swapped);
     emit(_current.copyWith(groups: List.unmodifiable(groups)));

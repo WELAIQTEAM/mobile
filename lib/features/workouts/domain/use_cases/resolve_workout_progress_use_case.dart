@@ -14,6 +14,7 @@ class ResolveWorkoutProgressUseCase {
     required Workout? workout,
     required int exerciseIndex,
     required int setIndex,
+    String? justRecordedSetId,
   }) {
     WorkoutExerciseExecution? executionFor(String id) {
       for (final execution in workout?.executions ?? <WorkoutExerciseExecution>[]) {
@@ -40,7 +41,7 @@ class ResolveWorkoutProgressUseCase {
       final sets = exercise.sessionSets;
       for (var j = 0; j < sets.length; j++) {
         final set = sets[j];
-        if (recordedSet(execution, set.id) != null) continue;
+        if (set.id == justRecordedSetId || recordedSet(execution, set.id) != null) continue;
         WorkoutSetExecution? previous;
         for (var k = j - 1; k >= 0; k--) {
           final candidate = recordedSet(execution, sets[k].id);

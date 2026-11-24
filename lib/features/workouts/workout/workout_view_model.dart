@@ -1,3 +1,5 @@
+import 'package:fitai/features/workouts/workout_completion/workout_completion_initial_params.dart';
+import 'package:fitai/features/workouts/workout/video/workout_rest_next.dart';
 import 'package:fitai/features/workouts/presentation/remove_planned_exercise_failure_displayable_error.dart';
 import 'package:fitai/features/workouts/presentation/update_rest_seconds_failure_displayable_error.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_input_target.dart';
@@ -5,6 +7,7 @@ import 'package:fitai/features/workouts/domain/use_cases/load_workout_overview_u
 import 'package:fitai/features/workouts/workout/workout_initial_params.dart';
 import 'package:fitai/features/workouts/workout_replace_exercise/workout_replace_exercise_initial_params.dart';
 import 'dart:async';
+import 'package:fitai/features/journal/details/workout_journal_details_initial_params.dart';
 
 import 'package:fitai/core/presentation/app_cubit.dart';
 import 'package:fitai/core/presentation/displayable_error.dart';
@@ -16,12 +19,10 @@ import 'package:fitai/features/workouts/data/exercise_video_cache.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:fitai/features/workouts/domain/model/workout_progress.dart';
 import 'package:fitai/features/workouts/domain/use_cases/remove_planned_exercise_use_case.dart';
-import 'package:fitai/features/workouts/domain/use_cases/finish_workout_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/get_workout_by_id_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/resolve_next_workout_exercise_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/resolve_workout_progress_use_case.dart';
 import 'package:fitai/features/workouts/presentation/get_workout_by_id_failure_displayable_error.dart';
-import 'package:fitai/features/workouts/presentation/finish_workout_failure_displayable_error.dart';
 import 'package:fitai/features/workouts/presentation/load_workout_overview_failure_displayable_error.dart';
 import 'package:fitai/features/workouts/presentation/workout_exercise_actions.dart';
 import 'package:fitai/features/workouts/workout/workout_navigator.dart';
@@ -33,7 +34,6 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     super.initialState,
     this._navigator,
     this._getWorkout,
-    this._finishWorkoutUseCase,
     this._resolveProgress,
     this._resolveNextExercise,
     this._videoCache,
@@ -44,13 +44,22 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
 
   final WorkoutNavigator _navigator;
   final GetWorkoutByIdUseCase _getWorkout;
-  final FinishWorkoutUseCase _finishWorkoutUseCase;
   final ResolveWorkoutProgressUseCase _resolveProgress;
   final ResolveNextWorkoutExerciseUseCase _resolveNextExercise;
   final ExerciseVideoCache _videoCache;
   final LoadWorkoutOverviewUseCase _loadOverview;
   final RemovePlannedExerciseUseCase _removePlannedExerciseUseCase;
   final UpdateRestSecondsUseCase _updateRestSecondsUseCase;
+  final _pendingSetWrites = <Future<void>>{};
+  Future<void> trackSetWrite(Future<void> write) async {
+    _pendingSetWrites.add(write);
+    try {
+      await write;
+    } finally {
+      _pendingSetWrites.remove(write);
+    }
+  }
+
   bool _waitingForZeroRestRefresh = false;
   Timer? _ticker;
   bool _finishWithSkipped = false;
@@ -91,7 +100,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
           )
           .observeStatusChanges((result) {
             if (!isClosed) {
-              emit(_current.copyWith(operationResult: result.mapResult<void>((_) => null)));
+              emit(_current.copyWith(operationResult: result.mapResult<void>((_) {})));
             }
           });
     } catch (_) {
@@ -171,9 +180,17 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
 
   Future<void> _refreshAfterSet() async {
     final skipRest = _current.phase == WorkoutPhase.rest && _current.showsRecordedSet && _current.seconds == 0;
+    var reachedCompletion = false;
     if (skipRest) _waitingForZeroRestRefresh = true;
     try {
-      if (await _loadWorkout() && !isClosed) _prefetchNextVideo();
+      if (await _loadWorkout() && !isClosed) {
+        if (_current.phase == WorkoutPhase.rest && _current.showsRecordedSet && _progress.resume == null) {
+          reachedCompletion = true;
+          await _finishWorkout();
+        } else {
+          _prefetchNextVideo();
+        }
+      }
     } catch (_) {
       if (!isClosed) {
         _navigator.showError(const DisplayableError(message: 'Не удалось обновить тренировку.'));
@@ -181,7 +198,11 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     } finally {
       if (skipRest) {
         _waitingForZeroRestRefresh = false;
-        if (!isClosed && _current.phase == WorkoutPhase.rest && _current.showsRecordedSet && _current.seconds == 0) {
+        if (!reachedCompletion &&
+            !isClosed &&
+            _current.phase == WorkoutPhase.rest &&
+            _current.showsRecordedSet &&
+            _current.seconds == 0) {
           await startNextSet();
         }
       }
@@ -293,7 +314,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
   }
 
   void _tick() {
-    if (isClosed) return;
+    if (isClosed || _current.isBusy) return;
     if (_current.phase == WorkoutPhase.rest) {
       if (_current.canRetryFinish || _waitingForZeroRestRefresh) return;
       if (_current.seconds <= 1) {
@@ -315,8 +336,9 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     if (_current.isBusy ||
         (_current.workout == null && _current.params.workoutId.isNotEmpty) ||
         index < 0 ||
-        index >= _current.exercises.length)
+        index >= _current.exercises.length) {
       return;
+    }
     await selectExercise(index);
     if (!isClosed) emit(_current.copyWith(showsList: false, isCollapsed: false));
   }
@@ -408,7 +430,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
 
   Future<void> reorderExercises() async {
     if (_current.isBusy || _current.params.workoutId.isEmpty) return;
-    final workout = await _navigator.reorderExercises(_current.params.workoutId, _current.exercises);
+    final workout = await _navigator.reorderExercises(_current.params.workoutId, _current.exercises, workoutTitle: _current.params.workoutTitle);
     if (isClosed || workout == null) return;
     _loadOverview.contentFor(workout).fold(
       (failure) => _navigator.showError(failure.displayableError()),
@@ -458,9 +480,10 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     _openExercise(index, resume, preserveRest: resting);
   }
 
-  WorkoutResumeProgress? _resumeExercise(int index) => _resolveProgress
+  WorkoutResumeProgress? _resumeExercise(int index, {String? justRecordedSetId}) => _resolveProgress
       .execute(
         exercises: [_current.params.exercises[index]],
+        justRecordedSetId: justRecordedSetId,
         workout: _current.workout,
         exerciseIndex: 0,
         setIndex: 0,
@@ -516,8 +539,59 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     emit(_current.copyWith(phase: WorkoutPhase.rest, seconds: 72, restDuration: 72, showsRecordedSet: false));
   }
 
-  void addRestTime() =>
-      emit(_current.copyWith(seconds: _current.seconds + 30, restDuration: _current.restDuration + 30));
+  void addRestTime() => adjustRestTime(30);
+
+  void adjustRestTime(int delta) {
+    if (_current.phase != WorkoutPhase.rest || _current.isBusy || _current.canRetryFinish || _waitingForZeroRestRefresh) {
+      return;
+    }
+    final requested = _current.seconds + delta;
+    final remaining = requested < 0 ? 0 : requested;
+    emit(_current.copyWith(seconds: remaining, restDuration: _current.restDuration + remaining - _current.seconds));
+    if (remaining == 0) unawaited(startNextSet());
+  }
+
+  WorkoutResumeProgress? _remainingSet() {
+    final state = _current;
+    final recordedId = state.showsRecordedSet
+        ? state.exercises.elementAtOrNull(state.exerciseIndex)?.planned.sessionSets.elementAtOrNull(state.setIndex)?.id
+        : null;
+    for (var offset = 0; offset < state.exercises.length; offset++) {
+      final i = (state.exerciseIndex + offset) % state.exercises.length;
+      final resume = _resumeExercise(i, justRecordedSetId: recordedId);
+      if (resume != null) {
+        return WorkoutResumeProgress(
+          exerciseIndex: i,
+          setIndex: resume.setIndex,
+          weightKg: resume.weightKg,
+          repetitions: resume.repetitions,
+        );
+      }
+    }
+    return null;
+  }
+
+  WorkoutRestNext? get restNext {
+    final state = _current;
+    WorkoutResumeProgress? next;
+    if (state.showsRecordedSet && state.workout != null) {
+      next = _remainingSet();
+    } else if (state.showsRecordedSet && state.isLastSet) {
+      next = _resolveNextExercise.execute(exercises: state.exercises, currentExerciseIndex: state.exerciseIndex);
+    } else {
+      final setIndex = state.setIndex + (state.showsRecordedSet ? 1 : 0);
+      final set = state.exercises.elementAtOrNull(state.exerciseIndex)?.planned.sessionSets.elementAtOrNull(setIndex);
+      if (set != null) {
+        next = WorkoutResumeProgress(
+          exerciseIndex: state.exerciseIndex,
+          setIndex: setIndex,
+          weightKg: set.targetWeightKg?.round() ?? 0,
+          repetitions: set.minReps ?? set.maxReps ?? 0,
+        );
+      }
+    }
+    return WorkoutRestNext.from(state, next);
+  }
 
   Future<void> startNextSet() async {
     if (_current.isBusy || _waitingForZeroRestRefresh) return;
@@ -542,22 +616,17 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
   Future<void> finishExercise({bool preserveRest = true}) async {
     if (_current.isBusy) return;
     if (_current.workout != null) {
-      final currentResume = _resumeExercise(_current.exerciseIndex);
-      if (currentResume != null) {
-        _openExercise(_current.exerciseIndex, currentResume);
+      final next = _remainingSet();
+      if (next == null) {
+        await _finishWorkout();
         return;
       }
-      final count = _current.params.exercises.length;
-      for (var offset = 1; offset < count; offset++) {
-        final index = (_current.exerciseIndex + offset) % count;
-        final resume = _resumeExercise(index);
-        if (resume != null) {
-          final resting = preserveRest && _current.phase == WorkoutPhase.rest;
-          _openExercise(index, resume, preserveRest: resting);
-          return;
-        }
-      }
-      await _finishWorkout();
+      _openExercise(
+        next.exerciseIndex,
+        next,
+        preserveRest:
+            next.exerciseIndex != _current.exerciseIndex && preserveRest && _current.phase == WorkoutPhase.rest,
+      );
       return;
     }
     final next = _resolveNextExercise.execute(
@@ -582,18 +651,20 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
   }
 
   Future<void> _finishWorkout({bool allowIncomplete = false}) async {
-    // TODO: Discuss finishing a workout while a set operation is in flight.
     if (_current.params.workoutId.isEmpty) {
       _navigator.closeWorkout();
       return;
     }
     if (_current.isBusy) return;
     _workoutLoadVersion++;
+    final endedAt = DateTime.now();
     _finishWithSkipped = allowIncomplete;
     emit(_current.copyWith(canRetryFinish: false));
     _setOperationPending();
     var completed = false;
     try {
+      await Future.wait(_pendingSetWrites.toList());
+      if (isClosed) return;
       final workoutResult = await _getWorkout
           .execute(_current.params.workoutId)
           .doOn(
@@ -617,18 +688,45 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
         _openExercise(resume.exerciseIndex, resume);
         return;
       }
-      await _finishWorkoutUseCase
-          .execute(workout: workout)
-          .doOn(
-            fail: (failure) {
-              if (!isClosed) _navigator.showError(failure.displayableError());
-            },
-            success: (workout) {
-              if (isClosed) return;
-              completed = true;
-              _navigator.openCompletedWorkout(workout.id);
-            },
-          );
+      if (allowIncomplete) {
+        final skippedExercises = {
+          for (final exercise in workout.executions)
+            if (exercise.outcome == 'skipped') exercise.plannedExerciseId,
+        };
+        final logged = {
+          for (final exercise in workout.executions)
+            for (final set in exercise.sets) set.plannedSetId,
+        };
+        final remaining = workout.plan
+            .where((exercise) => !skippedExercises.contains(exercise.id))
+            .expand((exercise) => exercise.sets)
+            .where((set) => !logged.contains(set.id))
+            .length;
+        if (remaining > 0 && await _navigator.confirmFinish(remaining) != true) {
+          completed = true;
+          return;
+        }
+        if (isClosed) return;
+      }
+      final result = await _navigator.openCompletion(
+        WorkoutCompletionInitialParams(workout: workout, endedAt: endedAt),
+      );
+      if (isClosed) return;
+      completed = true;
+      if (result != null) {
+        _navigator.openCompletedWorkout(
+          workout.id,
+          mode: result == WorkoutCompletionResult.review ? JournalDetailsMode.review : JournalDetailsMode.share,
+        );
+      } else {
+        emit(
+          _current.copyWith(
+            phase: resume == null ? WorkoutPhase.set : _current.phase,
+            seconds: resume == null ? 0 : _current.seconds,
+            canRetryFinish: false,
+          ),
+        );
+      }
     } catch (_) {
       if (!isClosed) _navigator.showError(const DisplayableError(message: 'Не удалось завершить тренировку.'));
     } finally {

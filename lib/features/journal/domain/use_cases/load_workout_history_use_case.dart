@@ -18,11 +18,23 @@ class LoadWorkoutHistoryUseCase {
     final startedFromMs = start.millisecondsSinceEpoch;
     // The API upper bound is inclusive and cannot express sub-millisecond precision.
     final startedToMs = endExclusive.millisecondsSinceEpoch - 1;
-    return _repository.list(
-      startedFromMs: startedFromMs,
-      startedToMs: startedToMs,
-      limit: 100,
-      offset: 0,
-    );
+    return loadRange(startedFromMs, startedToMs);
+  }
+
+  Future<Either<LoadWorkoutHistoryFailure, List<WorkoutHistory>>> loadRange(int startedFromMs, int startedToMs) async {
+    final workouts = <WorkoutHistory>[];
+    while (true) {
+      final result = await _repository.list(
+        startedFromMs: startedFromMs,
+        startedToMs: startedToMs,
+        limit: 100,
+        offset: workouts.length,
+      );
+      final failure = result.fold((f) => f, (_) => null);
+      if (failure != null) return left(failure);
+      final page = result.getOrElse(() => []);
+      workouts.addAll(page);
+      if (page.length < 100) return right(List.unmodifiable(workouts));
+    }
   }
 }

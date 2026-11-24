@@ -21,6 +21,9 @@ class LoadWorkoutOverviewUseCase {
     final workoutFailure = workoutResult.getFailure();
     if (workoutFailure != null) return failure(LoadWorkoutOverviewFailure.unknown(workoutFailure));
     final workout = workoutResult.getSuccess()!;
+    if (workout.status == 'finished') {
+      return success(WorkoutOverviewContent(workout: workout, exercises: const []));
+    }
     return contentFor(workout);
   }
 

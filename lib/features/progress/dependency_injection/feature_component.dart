@@ -30,9 +30,10 @@ void configureDependencies() {
       (params, _) => ExerciseProgressPresentationViewState.initial(params),
     )
     ..registerFactoryParam<ProgressViewModel, ProgressInitialParams, dynamic>(
-      (params, _) => ProgressViewModel(getIt(param1: params), getIt(), getIt(), getIt()),
+      (params, _) => ProgressViewModel(getIt(param1: params), getIt(), getIt(), getIt(), getIt(), getIt()),
     )
     ..registerFactoryParam<ExerciseProgressViewModel, ExerciseProgressInitialParams, dynamic>(
-      (params, _) => ExerciseProgressViewModel(getIt(param1: params), params, getIt(), getIt(), getIt()),
+      (params, _) =>
+          ExerciseProgressViewModel(getIt(param1: params), params, getIt(), getIt(), getIt(), getIt(), getIt()),
     );
 }

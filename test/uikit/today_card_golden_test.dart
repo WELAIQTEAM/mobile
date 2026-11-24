@@ -1,4 +1,7 @@
+import 'package:fitai/gen/fonts.gen.dart';
 import 'dart:convert';
+import 'dart:io';
+import 'package:flutter/rendering.dart';
 import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/features/home/home/home_screen_layout.dart';
 
@@ -13,11 +16,35 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fitai/features/home/home/home_week_calendar.dart';
 import 'package:fitai/features/home/home/home_workout_section.dart';
 
+import 'package:dartz/dartz.dart' show Right;
+import 'package:fitai/core/navigation/app_navigator.dart';
+import 'package:fitai/features/home/home/home_navigator.dart';
+import 'package:go_router/go_router.dart';
+import 'package:fitai/core/dependency_injection/get_it.dart';
+import 'package:fitai/core/utils/future_result.dart';
+import 'package:fitai/features/home/domain/model/home_content.dart';
+import 'package:fitai/features/home/home/home_initial_params.dart';
+import 'package:fitai/features/home/home/home_page.dart';
+import 'package:fitai/features/home/home/home_presentation_view_state.dart';
+import 'package:fitai/features/home/home/home_view_model.dart';
+import 'package:fitai/features/workouts/domain/model/exercise.dart';
+import 'package:fitai/features/workouts/domain/model/workout_summary.dart';
+import 'package:fitai/features/workouts/domain/model/workout.dart';
+import 'package:fitai/features/workouts/domain/model/planned_exercise.dart';
+import 'package:fitai/features/workouts/domain/model/planned_set.dart';
+
+import 'fixtures/home_progress_scene.dart';
 import 'local_uikit_goldens.dart';
 
 const _enabled = bool.fromEnvironment('UIKIT_GOLDENS');
 const _frameKey = Key('home-golden-frame');
-const _families = {'BarlowCondensed', 'RobotoCondensed', 'Sora', 'Manrope', 'MaterialIcons'};
+const _families = {
+  FontFamily.onest,
+  FontFamily.firaSansExtraCondensed,
+  FontFamily.barlowCondensed,
+  FontFamily.sora,
+  'MaterialIcons',
+};
 
 void main() {
   if (_enabled) _HomeGoldenBinding();
@@ -36,6 +63,144 @@ void main() {
     }
   });
 
+  for (final done in [false, true]) {
+    for (final flat in [false, true]) {
+      final scenario = 'home_${done ? 'done' : 'ready'}${flat ? '_flat' : ''}';
+      testWidgets(scenario, (tester) async {
+        final vm = _HomeScene(done: done);
+        getIt.registerFactoryParam<HomeViewModel, HomeInitialParams, dynamic>((_, _) => vm);
+        addTearDown(() => getIt.unregister<HomeViewModel>());
+        await tester.pumpWidget(MaterialApp(theme: fitTheme(), home: const SizedBox()));
+        final context = tester.element(find.byType(SizedBox).last);
+        await tester.runAsync(() => precacheImage(Assets.home.coach.provider(), context));
+        await pumpAuditPage(
+          tester,
+          page: const HomePage(initialParams: HomeInitialParams()),
+          size: Size(393, done ? 1658 : 2106),
+          navigationIndex: 0,
+        );
+        expect(find.text(done ? 'DONE TODAY' : 'REVIEW WORKOUT'), findsOneWidget);
+        if (!done) {
+          expect(find.text('Warm-up'), findsOneWidget);
+          expect(find.text('4 × 8'), findsOneWidget);
+        }
+        if (flat) await flattenAuditPanels(tester, 4);
+        await expectUIKitGolden(find.byKey(auditFrame), scenario, folder: 'pages/HomePage');
+        await tester.pumpWidget(const SizedBox());
+      }, skip: !_enabled);
+    }
+  }
+  for (final scenario in ['home_loading', 'home_retry', 'home_empty', 'home_all_workouts', 'home_collapsed']) {
+    testWidgets(scenario, (tester) async {
+      final vm = _HomeScene(done: false);
+      final ready = vm.state as HomePresentationViewState;
+      vm.state = switch (scenario) {
+        'home_loading' => ready.copyWith(loadResult: const FutureResult.pending()),
+        'home_retry' => ready.copyWith(loadResult: const FutureResult.rejected(null)),
+        'home_empty' => ready.copyWith(
+          loadResult: const FutureResult.success(Right(HomeContent(workouts: []))),
+        ),
+        _ => ready,
+      };
+      getIt.registerFactoryParam<HomeViewModel, HomeInitialParams, dynamic>((_, _) => vm);
+      addTearDown(() => getIt.unregister<HomeViewModel>());
+      await pumpAuditPage(
+        tester,
+        page: const HomePage(initialParams: HomeInitialParams()),
+        size: const Size(393, 852),
+        navigationIndex: 0,
+        animating: scenario == 'home_loading',
+      );
+      if (scenario == 'home_all_workouts') {
+        final context = tester.element(find.byType(HomePage));
+        HomeNavigator(
+          AppNavigator(GoRouter.of(context)),
+        ).chooseWorkout([...vm.state.recommendedWorkouts, ...vm.state.otherWorkouts]);
+        await tester.pumpAndSettle();
+      } else if (scenario == 'home_collapsed') {
+        await tester.drag(find.byType(CustomScrollView), const Offset(0, -1400));
+        await tester.pumpAndSettle();
+      }
+      await expectUIKitGolden(find.byKey(auditFrame), scenario, folder: 'pages/HomePage');
+      await tester.pumpWidget(const SizedBox());
+    }, skip: !_enabled || !autoUpdateGoldenFiles);
+  }
+  testWidgets('home_nav_flat (518:5715)', (tester) async {
+    const navFrame = Key('flat-navigation');
+    await _pumpGolden(tester, const Size(393, 87), () => RepaintBoundary(key: navFrame, child: homeNavigation()));
+    final nav = find.byType(UiKitBottomNavigation);
+    final labels = find.descendant(of: nav, matching: find.byType(Text));
+    final before = [for (final element in labels.evaluate()) tester.getRect(find.byWidget(element.widget))];
+    final ink = find.descendant(of: nav, matching: find.byWidgetPredicate((w) => w is Ink && w.decoration != null));
+    expect(ink, findsOneWidget);
+    final element = ink.evaluate().single;
+    final active = element.widget as Ink;
+    // The selected material retains its pill clip and all of its production children.
+    element.owner!.buildScope(
+      element,
+      () => element.update(
+        Ink(
+          key: active.key,
+          padding: active.padding,
+          width: active.width,
+          height: active.height,
+          color: const Color(0xff322c24),
+          child: active.child,
+        ),
+      ),
+    );
+    await tester.pump();
+    final blur = find.descendant(of: nav, matching: find.byType(BackdropFilter));
+    tester.renderObject<RenderBackdropFilter>(blur).enabled = false;
+    final boxes = find.descendant(of: nav, matching: find.byType(DecoratedBox));
+    for (final item in boxes.evaluate()) {
+      final box = item.renderObject! as RenderDecoratedBox;
+      final decoration = box.decoration as BoxDecoration;
+      if (decoration.boxShadow != null) box.decoration = const BoxDecoration();
+      if (decoration.gradient != null) box.decoration = const BoxDecoration(color: Color(0xff18150f));
+    }
+    final rims = find.descendant(
+      of: nav,
+      matching: find.byWidgetPredicate(
+        (w) => w is CustomPaint && w.foregroundPainter != null && (w.child is Container || w.child is InkWell),
+      ),
+    );
+    expect(rims, findsNWidgets(2));
+    for (final item in rims.evaluate()) {
+      (item.renderObject! as RenderCustomPaint).foregroundPainter = null;
+    }
+    await tester.pump();
+    expect([for (final element in labels.evaluate()) tester.getRect(find.byWidget(element.widget))], before);
+    expect(tester.getRect(blur), const Rect.fromLTWH(16, 8, 361, 64));
+    await expectUIKitGolden(
+      find.byKey(navFrame),
+      'home_nav_flat',
+      folder: 'components/UiKitBottomNavigation',
+      region: const Rect.fromLTWH(16, 8, 361, 64),
+    );
+    if (!autoUpdateGoldenFiles) {
+      const prefix = 'test/uikit/.goldens/components/UiKitBottomNavigation/home_nav_flat';
+      final comparison = await GoldenFileComparator.compareLists(
+        File('${prefix}_flutter.png').readAsBytesSync(),
+        File('${prefix}_regression.png').readAsBytesSync(),
+      );
+      try {
+        expect(comparison.passed, isTrue, reason: comparison.error);
+      } finally {
+        comparison.dispose();
+      }
+    }
+  }, skip: !_enabled);
+  // Figma 518:5625 at 1×, including the selected day's shadow.
+  testWidgets('home_week_isolated', (tester) async {
+    await _pumpGolden(tester, const Size(393, 142), week);
+    await expectUIKitGolden(find.byKey(_frameKey), 'home_week_isolated');
+  }, skip: !_enabled);
+  // Today card · Done, Figma 700:52099 at 1×.
+  testWidgets('home_completed', (tester) async {
+    await _pumpGolden(tester, const Size(361, 102), completedWorkoutCardPreview);
+    await expectUIKitGolden(find.byKey(_frameKey), 'home_completed');
+  }, skip: !_enabled);
   testWidgets('home_screen geometry at the Figma frame size', (tester) async {
     await _pumpGolden(tester, const Size(393, 1860), homeScreen, image: Assets.home.coach.provider());
     Rect textRect(String value) => tester.getRect(find.text(value).hitTestable().first);
@@ -58,10 +223,10 @@ void main() {
     expect(tester.getRect(find.byType(ListView)).top, 644);
     expect(tester.getRect(find.byType(ListView)).height, 76);
     expect(textRect('TODAY').topLeft, const Offset(16, 752));
-    expect(tester.getRect(find.byType(HomeFeaturedWorkoutCard)), const Rect.fromLTWH(16, 798, 361, 585));
-    expect(textRect('ALSO AVAILABLE').topLeft, const Offset(16, 1415));
+    expect(tester.getRect(find.byType(HomeFeaturedWorkoutCard)), const Rect.fromLTWH(16, 798, 361, 581));
+    expect(textRect('ALSO AVAILABLE').topLeft, const Offset(16, 1411));
     for (var i = 0; i < 3; i++) {
-      expect(tester.getRect(find.byType(UiKitWorkoutCard).at(i)), Rect.fromLTWH(16, 1461 + i * 96, 361, 88));
+      expect(tester.getRect(find.byType(UiKitWorkoutCard).at(i)), Rect.fromLTWH(16, 1457 + i * 96, 361, 88));
     }
     final bar = find.descendant(of: find.byType(UiKitBottomNavigation), matching: find.byType(UiKitBlurredSurface));
     expect(tester.getRect(bar), const Rect.fromLTWH(16, 1781, 361, 64));
@@ -81,41 +246,24 @@ void main() {
     expect(bar.bottom, 852 - 34);
     expect(bar.top - lastCard.bottom, 40);
   }, skip: !_enabled);
-  _golden('home_screen', const Size(393, 1860), homeScreen, image: Assets.home.coach.provider());
-
-  // Figma 628:15797 (section), 628:15801 (dates).
-  _golden('home_week', const Size(393, 142), week);
-  // The dates export includes the selected pill's shadow, 16 px above and below.
-  _golden(
-    'home_days',
-    const Size(361, 108),
-    () => OverflowBox(
-      minWidth: 393,
-      maxWidth: 393,
-      minHeight: 142,
-      maxHeight: 142,
-      child: Transform.translate(offset: const Offset(0, -17), child: week()),
-    ),
-  );
-  _golden(
-    'home_workouts', // 628:15812
-    const Size(393, 989),
-    () => CustomScrollView(
-      slivers: [
-        workoutSections(),
-      ],
-    ),
-  );
-  _golden('home_featured', const Size(361, 585), featured); // 628:15816
-  _golden('available_card', const Size(361, 88), () => available(0)); // 628:15865
-  _golden(
-    'home_nav', // 628:15887
-    const Size(393, 93),
-    () => Padding(
-      padding: const EdgeInsets.only(top: 6),
-      child: homeNavigation(),
-    ),
-  );
+  // 393 × 2106 Figma frame 518:5600 with the 246 px Program section omitted.
+  // Native status and home indicators are drawn by the OS outside Flutter.
+  const regions = {
+    'home_screen': Rect.fromLTWH(0, 44, 393, 1801),
+    'home_header': Rect.fromLTWH(0, 44, 393, 518),
+    'home_week': Rect.fromLTWH(0, 594, 393, 142),
+    'home_days': Rect.fromLTWH(16, 628, 361, 108),
+    'home_workouts': Rect.fromLTWH(0, 752, 393, 985),
+    'home_featured': Rect.fromLTWH(16, 798, 361, 581),
+    'available_card': Rect.fromLTWH(16, 1457, 361, 88),
+    'home_nav': Rect.fromLTWH(0, 1767, 393, 78),
+  };
+  for (final entry in regions.entries) {
+    testWidgets(entry.key, (tester) async {
+      await _pumpGolden(tester, const Size(393, 1860), homeScreen, image: Assets.home.coach.provider());
+      await expectUIKitGolden(find.byKey(_frameKey), entry.key, region: entry.value);
+    }, skip: !_enabled);
+  }
 }
 
 Widget homeScreen() => Scaffold(
@@ -142,7 +290,7 @@ Widget week() => HomeWeekCalendar(
   start: DateTime(2025, 6, 9),
   selected: DateTime(2025, 6, 10),
   today: DateTime(2025, 6, 10),
-  hasWorkout: (d) => [9, 10, 11, 13].contains(d.day),
+  hasWorkout: (d) => d.day == 9,
   onSelected: (_) {},
 );
 
@@ -160,7 +308,7 @@ Widget featured() => HomeFeaturedWorkoutCard(
     (name: 'Abductor machine', detail: '3 × 15'),
     (name: 'Standing calf raise', detail: '3 × 15'),
   ],
-  actionLabel: 'START WORKOUT',
+  actionLabel: 'REVIEW WORKOUT',
   onPressed: () {},
 );
 
@@ -178,13 +326,6 @@ Widget available(int index) => UiKitWorkoutCard(
   summary: ['45 min · 7 exercises', '55 min · 9 exercises', '50 min · 8 exercises'][index],
   onTap: () {},
 );
-
-void _golden(String name, Size size, Widget Function() component, {ImageProvider? image}) {
-  testWidgets(name, (tester) async {
-    await _pumpGolden(tester, size, component, image: image);
-    await expectUIKitGolden(find.byKey(_frameKey), name);
-  }, skip: !_enabled);
-}
 
 Future<void> _pumpGolden(WidgetTester tester, Size size, Widget Function() component, {ImageProvider? image}) async {
   tester.view.devicePixelRatio = 1;
@@ -214,4 +355,89 @@ Future<void> _pumpGolden(WidgetTester tester, Size size, Widget Function() compo
 class _HomeGoldenBinding extends AutomatedTestWidgetsFlutterBinding {
   @override
   bool get disableShadows => false;
+}
+
+class _HomeScene extends Fake implements HomeViewModel {
+  _HomeScene({required bool done}) {
+    const names = [
+      'Cat-cow',
+      'Romanian deadlift',
+      'Hip thrust',
+      'Bulgarian split squat',
+      'Cable kickback',
+      'Lying leg curl',
+      'Abductor machine',
+      'Standing calf raise',
+    ];
+    List<Exercise> exercises(int count) => [
+      for (var i = 0; i < count; i++)
+        Exercise(id: '$i', name: names[i % names.length], measurementType: 'reps', categoryId: 1, muscles: const []),
+    ];
+    final featured = Workout(
+      id: 'legs',
+      title: 'Legs & glutes',
+      status: done ? 'finished' : 'scheduled',
+      plan: [
+        for (final (index, prescription) in [
+          (1, 0),
+          (4, 8),
+          (4, 10),
+          (3, 10),
+          (3, 12),
+          (3, 12),
+          (3, 15),
+          (3, 15),
+        ].indexed)
+          PlannedExercise(
+            id: 'planned$index',
+            exerciseId: '$index',
+            position: index,
+            sets: [
+              for (var j = 0; j < prescription.$1; j++)
+                PlannedSet(
+                  id: '$index-$j',
+                  position: j,
+                  kind: index == 0 ? 'warmup' : 'working',
+                  minReps: index == 0 ? null : prescription.$2,
+                ),
+            ],
+          ),
+      ],
+      scheduledDate: today,
+      startedAt: done ? today : null,
+      finishedAt: done ? today.add(const Duration(minutes: 52)) : null,
+      exercises: exercises(8),
+    );
+    final upcoming = [
+      for (final (offset, title, count) in [
+        (2, 'Upper body push', 7),
+        (4, 'Full body power', 9),
+        (7, 'Legs & glutes', 8),
+      ])
+        WorkoutSummary(
+          id: 'next$offset',
+          title: title,
+          status: 'scheduled',
+          scheduledDate: today.add(Duration(days: offset)),
+          exercises: exercises(count),
+        ),
+    ];
+    state = HomePresentationViewState(
+      calendarStart: DateTime(2025, 6, 9),
+      selectedDate: today,
+      createResult: const FutureResult.empty(),
+      loadResult: FutureResult.success(Right(HomeContent(workouts: [featured, ...upcoming]))),
+      completedStats: const {'legs': (volume: 4320, personalBests: 2)},
+    );
+  }
+  @override
+  final today = DateTime(2025, 6, 10);
+  @override
+  late HomeViewState state;
+  @override
+  Stream<HomeViewState> get stream => const Stream.empty();
+  @override
+  void initialize() {}
+  @override
+  Future<void> close() async {}
 }

@@ -30,6 +30,7 @@ Future<T?> showUiKitModalBottomSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
   Color? backgroundColor,
+  Color? barrierColor,
   ShapeBorder? shape,
   bool isScrollControlled = false,
   bool useRootNavigator = false,
@@ -44,7 +45,7 @@ Future<T?> showUiKitModalBottomSheet<T>({
     isScrollControlled: isScrollControlled,
     barrierLabel: localizations.scrimLabel,
     barrierOnTapHint: localizations.scrimOnTapHint(localizations.bottomSheetLabel),
-    modalBarrierColor: UiKitTheme.of(context).sheetBarrier,
+    modalBarrierColor: barrierColor ?? UiKitTheme.of(context).sheetBarrier,
     backgroundColor: backgroundColor,
     shape: shape,
     showDragHandle: showDragHandle,
@@ -83,8 +84,8 @@ class _BlurredBottomSheetRoute<T> extends ModalBottomSheetRoute<T> {
 class _SheetBackdropBlur extends StatelessWidget {
   const _SheetBackdropBlur({required this.sigma, required this.child});
 
-  // Calibrated against the 8 px Figma overlay on the unblurred overview.
-  static const double maxSigma = 8 / 2.4;
+  // The 8 px Figma backdrop blur matches this sigma in the host renderer.
+  static const double maxSigma = 3.25;
   final double sigma;
   final Widget child;
 
