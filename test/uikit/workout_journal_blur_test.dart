@@ -6,7 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('Journal blurs the video during a downward drag and at its lower stop', (tester) async {
+  testWidgets('Journal keeps the video edge visible during a downward drag and at its lower stop', (tester) async {
     const frame = Key('video frame');
     await tester.pumpWidget(
       MaterialApp(
@@ -44,7 +44,7 @@ void main() {
     await drag.moveBy(const Offset(0, 440));
     await tester.pump();
     expect(controller.size, inExclusiveRange(.14, .4));
-    Future<void> expectBlur() async {
+    Future<void> expectSharpVideoEdge() async {
       final boundary = tester.renderObject<RenderRepaintBoundary>(find.byKey(frame));
       final contrast = await tester.runAsync(() async {
         final image = await boundary.toImage();
@@ -56,15 +56,15 @@ void main() {
           image.dispose();
         }
       });
-      expect(contrast, lessThan(55), reason: 'The sharp black/white video edge should be blurred inside the panel.');
+      expect(contrast, greaterThan(100), reason: 'The gradient panel should preserve the contrast across the video edge.');
     }
 
-    await expectBlur();
+    await expectSharpVideoEdge();
     await drag.moveBy(const Offset(0, 140));
     await tester.pump();
-    await expectBlur();
+    await expectSharpVideoEdge();
     await drag.up();
     await tester.pumpAndSettle();
-    await expectBlur();
+    await expectSharpVideoEdge();
   });
 }

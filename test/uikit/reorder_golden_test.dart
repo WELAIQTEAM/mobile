@@ -197,9 +197,7 @@ void main() {
         for (final element in surfaces.evaluate()) {
           final surface = find.byElementPredicate((e) => e == element);
           bounds.add(tester.getRect(surface));
-          final blur = find.descendant(of: surface, matching: find.byType(BackdropFilter)).first;
-          tester.renderObject<RenderBackdropFilter>(blur).enabled = false;
-          final paint = find.descendant(of: blur, matching: find.byType(CustomPaint)).first;
+          final paint = find.descendant(of: surface, matching: find.byType(CustomPaint)).first;
           tester.renderObject<RenderCustomPaint>(paint).painter = const _FlatPaint();
         }
         await tester.pump();

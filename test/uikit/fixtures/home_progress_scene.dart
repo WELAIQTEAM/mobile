@@ -104,9 +104,7 @@ Future<void> flattenAuditPanels(WidgetTester tester, int count) async {
   }
   final before = [for (final element in elements) tester.getRect(surface(element))];
   for (final element in elements) {
-    final blur = find.descendant(of: surface(element), matching: find.byType(BackdropFilter)).first;
-    tester.renderObject<RenderBackdropFilter>(blur).enabled = false;
-    final paint = find.descendant(of: blur, matching: find.byType(CustomPaint)).first;
+    final paint = find.descendant(of: surface(element), matching: find.byType(CustomPaint)).first;
     tester.renderObject<RenderCustomPaint>(paint).painter = const _FlatPanel();
   }
   await tester.pump();

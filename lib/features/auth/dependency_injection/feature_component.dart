@@ -34,7 +34,7 @@ void configureDependencies() {
   getIt.registerFactory<SignOutUseCase>(() => SignOutUseCase(getIt()));
   if (getIt.isRegistered<AuthRepository>()) return;
   getIt
-    ..registerLazySingleton<AuthRepository>(() => LogtoAuthService(getIt()))
+    ..registerLazySingleton<AuthRepository>(() => LogtoAuthService(getIt(), getIt()))
     ..registerLazySingleton<AuthInterceptor>(
       () => AuthInterceptor(authRepository: getIt()),
     )

@@ -152,6 +152,11 @@ void main() {
     await tester.pump();
     final blur = find.descendant(of: nav, matching: find.byType(BackdropFilter));
     tester.renderObject<RenderBackdropFilter>(blur).enabled = false;
+    // Normalize the base fill along with the gradients for the flat reference.
+    final fill = tester.widget<BackdropFilter>(blur).child! as ColoredBox;
+    final fillElement = tester.element(find.byWidget(fill));
+    final flatFill = ColoredBox(color: UiKitTheme.of(fillElement).navigationSurface, child: fill.child);
+    fillElement.owner!.buildScope(fillElement, () => fillElement.update(flatFill));
     final boxes = find.descendant(of: nav, matching: find.byType(DecoratedBox));
     for (final item in boxes.evaluate()) {
       final box = item.renderObject! as RenderDecoratedBox;
@@ -180,10 +185,12 @@ void main() {
     );
     if (!autoUpdateGoldenFiles) {
       const prefix = 'test/uikit/.goldens/components/UiKitBottomNavigation/home_nav_flat';
-      final comparison = await GoldenFileComparator.compareLists(
-        File('${prefix}_flutter.png').readAsBytesSync(),
-        File('${prefix}_regression.png').readAsBytesSync(),
-      );
+      final comparison = (await tester.runAsync(
+        () => GoldenFileComparator.compareLists(
+          File('${prefix}_flutter.png').readAsBytesSync(),
+          File('${prefix}_regression.png').readAsBytesSync(),
+        ),
+      ))!;
       try {
         expect(comparison.passed, isTrue, reason: comparison.error);
       } finally {
@@ -276,6 +283,7 @@ Widget homeScreen() => Scaffold(
 );
 
 Widget homeNavigation() => UiKitBottomNavigation(
+  blur: false,
   selectedIndex: 0,
   onSelected: (_) {},
   destinations: const [

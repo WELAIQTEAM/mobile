@@ -212,9 +212,7 @@ Future<void> _flattenWorkoutSurfaces(WidgetTester tester) async {
   for (final element in surfaces.evaluate()) {
     final surface = find.byElementPredicate((e) => identical(e, element));
     expect(expected.remove(tester.getRect(surface)), isTrue, reason: 'Unexpected glass surface bounds');
-    final blur = find.descendant(of: surface, matching: find.byType(BackdropFilter)).first;
-    tester.renderObject<RenderBackdropFilter>(blur).enabled = false;
-    final paint = find.descendant(of: blur, matching: find.byType(CustomPaint)).first;
+    final paint = find.descendant(of: surface, matching: find.byType(CustomPaint)).first;
     tester.renderObject<RenderCustomPaint>(paint).painter = const _FlatWorkoutSurface();
   }
   await tester.pump();

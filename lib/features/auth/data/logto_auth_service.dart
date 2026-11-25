@@ -3,6 +3,7 @@ import 'package:logto_dart_sdk/logto_dart_sdk.dart';
 
 import 'package:fitai/core/data/api_endpoints.dart';
 import 'package:fitai/core/data/repository_result.dart';
+import 'package:fitai/core/logging/app_logger.dart';
 import 'package:fitai/core/utils/either_extensions.dart';
 import 'package:fitai/features/auth/domain/model/auth_failure.dart';
 import 'package:fitai/features/auth/domain/model/failures/sign_out_failure.dart';
@@ -10,9 +11,10 @@ import 'package:fitai/features/auth/domain/repositories/auth_repository.dart';
 
 /// Logto owns its refresh token in secure SDK storage.
 class LogtoAuthService implements AuthRepository {
-  LogtoAuthService(this._endpoints);
+  LogtoAuthService(this._endpoints, this._logger);
 
   final ApiEndpoints _endpoints;
+  final AppLogger _logger;
 
   LogtoClient? _client;
   @override
@@ -53,13 +55,20 @@ class LogtoAuthService implements AuthRepository {
         failure(const AuthFailure(AuthFailureType.configuration)),
       );
     }
+    final host = Uri.parse(_endpoints.logtoEndpoint).host;
+    final elapsed = Stopwatch()..start();
+    _logger.info('Logto sign-in started ($host).');
     return captureRepository<AuthFailure, Unit>(() async {
       await _configuredClient.signIn(
         _endpoints.logtoRedirectUri,
         firstScreen: register ? FirstScreen.register : FirstScreen.signIn,
       );
+      _logger.info('Logto sign-in completed after ${elapsed.elapsedMilliseconds} ms ($host).');
       return unit;
-    }, (error) => AuthFailure(AuthFailureType.signIn, error));
+    }, (error) {
+      _logger.warning('Logto sign-in failed after ${elapsed.elapsedMilliseconds} ms ($host, ${error.runtimeType}).');
+      return AuthFailure(AuthFailureType.signIn, error);
+    });
   }
 
   @override

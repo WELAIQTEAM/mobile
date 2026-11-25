@@ -73,6 +73,8 @@ Git ignores `.goldens/`. Ordinary test runs skip these tests.
 The host test verifies the Flutter test renderer. For GPU-dependent glass
 effects, verify the target mobile renderer separately.
 
+Scroll profiling results, visual trade-offs, and upcoming experiments are tracked in the [rendering performance register](docs/performance/README.md).
+
 ## Launcher icons
 
 The source images for the iOS, Android and Wear OS launcher icons are in

@@ -1,0 +1,1161 @@
+{
+  "home_screen": {
+    "before": {
+      "visual_error_pct": 9.4628,
+      "mismatch_pct": 65.4201,
+      "rgb_mae_0_255": 3.058,
+      "figma_passed": true,
+      "different_px": 463039,
+      "total_px": 707793,
+      "findings": [
+        {
+          "region_xywh": [
+            96,
+            800,
+            96,
+            32
+          ],
+          "signal": "glyph_like_edges",
+          "error_mass_pct": 1.78,
+          "evidence": {
+            "edge_error_share_pct": 97.4,
+            "dense_stroke_rows": 22
+          }
+        },
+        {
+          "region_xywh": [
+            96,
+            1376,
+            96,
+            32
+          ],
+          "signal": "glyph_like_edges",
+          "error_mass_pct": 1.73,
+          "evidence": {
+            "edge_error_share_pct": 96.4,
+            "dense_stroke_rows": 21
+          }
+        },
+        {
+          "region_xywh": [
+            192,
+            800,
+            96,
+            32
+          ],
+          "signal": "glyph_like_edges",
+          "error_mass_pct": 1.69,
+          "evidence": {
+            "edge_error_share_pct": 96.7,
+            "dense_stroke_rows": 21
+          }
+        }
+      ]
+    },
+    "after": {
+      "visual_error_pct": 9.7353,
+      "mismatch_pct": 65.4068,
+      "rgb_mae_0_255": 3.074,
+      "figma_passed": true,
+      "different_px": 462945,
+      "total_px": 707793,
+      "findings": [
+        {
+          "region_xywh": [
+            96,
+            800,
+            96,
+            32
+          ],
+          "signal": "glyph_like_edges",
+          "error_mass_pct": 1.77,
+          "evidence": {
+            "edge_error_share_pct": 97.4,
+            "dense_stroke_rows": 22
+          }
+        },
+        {
+          "region_xywh": [
+            96,
+            1376,
+            96,
+            32
+          ],
+          "signal": "glyph_like_edges",
+          "error_mass_pct": 1.72,
+          "evidence": {
+            "edge_error_share_pct": 96.4,
+            "dense_stroke_rows": 21
+          }
+        },
+        {
+          "region_xywh": [
+            192,
+            800,
+            96,
+            32
+          ],
+          "signal": "glyph_like_edges",
+          "error_mass_pct": 1.68,
+          "evidence": {
+            "edge_error_share_pct": 96.7,
+            "dense_stroke_rows": 21
+          }
+        }
+      ]
+    },
+    "change": {
+      "visual_error_pct": 0.3764,
+      "mismatch_pct": 3.4528,
+      "rgb_mae_0_255": 0.043,
+      "figma_passed": true,
+      "different_px": 24439,
+      "total_px": 707793,
+      "findings": [
+        {
+          "region_xywh": [
+            192,
+            1760,
+            96,
+            32
+          ],
+          "signal": "uniform_fill",
+          "error_mass_pct": 6.69,
+          "evidence": {
+            "edge_error_share_pct": 13.5,
+            "smooth_delta_spread_0_255": 2.0,
+            "median_flutter_minus_figma_rgb": [
+              1.0,
+              1.0,
+              0.0
+            ]
+          }
+        },
+        {
+          "region_xywh": [
+            96,
+            1760,
+            96,
+            32
+          ],
+          "signal": "uniform_fill",
+          "error_mass_pct": 6.63,
+          "evidence": {
+            "edge_error_share_pct": 16.5,
+            "smooth_delta_spread_0_255": 2.0,
+            "median_flutter_minus_figma_rgb": [
+              1.0,
+              1.0,
+              0.0
+            ]
+          }
+        },
+        {
+          "region_xywh": [
+            288,
+            1760,
+            96,
+            32
+          ],
+          "signal": "uniform_fill",
+          "error_mass_pct": 5.93,
+          "evidence": {
+            "edge_error_share_pct": 16.9,
+            "smooth_delta_spread_0_255": 2.0,
+            "median_flutter_minus_figma_rgb": [
+              1.0,
+              1.0,
+              0.0
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "available_card": {
+    "before": {
+      "visual_error_pct": 7.2746,
+      "mismatch_pct": 74.7734,
+      "rgb_mae_0_255": 3.066,
+      "figma_passed": true,
+      "different_px": 23754,
+      "total_px": 31768,
+      "findings": [
+        {
+          "region_xywh": [
+            96,
+            32,
+            96,
+            32
+          ],
+          "signal": "glyph_like_edges",
+          "error_mass_pct": 33.69,
+          "evidence": {
+            "edge_error_share_pct": 97.1,
+            "dense_stroke_rows": 18
+          }
+        },
+        {
+          "region_xywh": [
+            0,
+            32,
+            96,
+            32
+          ],
+          "signal": "glyph_like_edges",
+          "error_mass_pct": 30.73,
+          "evidence": {
+            "edge_error_share_pct": 96.6,
+            "dense_stroke_rows": 18
+          }
+        },
+        {
+          "region_xywh": [
+            0,
+            64,
+            96,
+            24
+          ],
+          "signal": "glyph_like_edges",
+          "error_mass_pct": 9.93,
+          "evidence": {
+            "edge_error_share_pct": 89.8,
+            "dense_stroke_rows": 8
+          }
+        }
+      ]
+    },
+    "after": {
+      "visual_error_pct": 9.0342,
+      "mismatch_pct": 74.6663,
+      "rgb_mae_0_255": 3.19,
+      "figma_passed": true,
+      "different_px": 23720,
+      "total_px": 31768,
+      "findings": [
+        {
+          "region_xywh": [
+            96,
+            32,
+            96,
+            32
+          ],
+          "signal": "glyph_like_edges",
+          "error_mass_pct": 32.38,
+          "evidence": {
+            "edge_error_share_pct": 97.1,
+            "dense_stroke_rows": 18
+          }
+        },
+        {
+          "region_xywh": [
+            0,
+            32,
+            96,
+            32
+          ],
+          "signal": "glyph_like_edges",
+          "error_mass_pct": 29.61,
+          "evidence": {
+            "edge_error_share_pct": 96.6,
+            "dense_stroke_rows": 18
+          }
+        },
+        {
+          "region_xywh": [
+            0,
+            64,
+            96,
+            24
+          ],
+          "signal": "glyph_like_edges",
+          "error_mass_pct": 9.56,
+          "evidence": {
+            "edge_error_share_pct": 89.8,
+            "dense_stroke_rows": 8
+          }
+        }
+      ]
+    },
+    "change": {
+      "visual_error_pct": 2.6914,
+      "mismatch_pct": 5.4961,
+      "rgb_mae_0_255": 0.175,
+      "figma_passed": true,
+      "different_px": 1746,
+      "total_px": 31768,
+      "findings": [
+        {
+          "region_xywh": [
+            0,
+            0,
+            96,
+            32
+          ],
+          "signal": "contour",
+          "error_mass_pct": 23.69,
+          "evidence": {
+            "edge_error_share_pct": 99.6,
+            "dense_stroke_rows": 0
+          }
+        },
+        {
+          "region_xywh": [
+            288,
+            0,
+            73,
+            32
+          ],
+          "signal": "contour",
+          "error_mass_pct": 22.45,
+          "evidence": {
+            "edge_error_share_pct": 99.7,
+            "dense_stroke_rows": 0
+          }
+        },
+        {
+          "region_xywh": [
+            192,
+            0,
+            96,
+            32
+          ],
+          "signal": "contour",
+          "error_mass_pct": 21.74,
+          "evidence": {
+            "edge_error_share_pct": 100.0,
+            "dense_stroke_rows": 0
+          }
+        }
+      ]
+    }
+  },
+  "home_nav": {
+    "before": {
+      "visual_error_pct": 12.3149,
+      "mismatch_pct": 85.2515,
+      "rgb_mae_0_255": 2.411,
+      "figma_passed": false,
+      "different_px": 26133,
+      "total_px": 30654,
+      "findings": [
+        {
+          "region_xywh": [
+            96,
+            32,
+            96,
+            32
+          ],
+          "signal": "contour",
+          "error_mass_pct": 20.97,
+          "evidence": {
+            "edge_error_share_pct": 87.3,
+            "dense_stroke_rows": 0
+          }
+        },
+        {
+          "region_xywh": [
+            192,
+            32,
+            96,
+            32
+          ],
+          "signal": "contour",
+          "error_mass_pct": 17.31,
+          "evidence": {
+            "edge_error_share_pct": 85.8,
+            "dense_stroke_rows": 1
+          }
+        },
+        {
+          "region_xywh": [
+            288,
+            32,
+            96,
+            32
+          ],
+          "signal": "contour",
+          "error_mass_pct": 17.1,
+          "evidence": {
+            "edge_error_share_pct": 86.3,
+            "dense_stroke_rows": 0
+          }
+        }
+      ]
+    },
+    "after": {
+      "visual_error_pct": 13.1989,
+      "mismatch_pct": 85.2515,
+      "rgb_mae_0_255": 2.419,
+      "figma_passed": false,
+      "different_px": 26133,
+      "total_px": 30654,
+      "findings": [
+        {
+          "region_xywh": [
+            96,
+            32,
+            96,
+            32
+          ],
+          "signal": "contour",
+          "error_mass_pct": 20.62,
+          "evidence": {
+            "edge_error_share_pct": 88.2,
+            "dense_stroke_rows": 0
+          }
+        },
+        {
+          "region_xywh": [
+            192,
+            32,
+            96,
+            32
+          ],
+          "signal": "contour",
+          "error_mass_pct": 17.23,
+          "evidence": {
+            "edge_error_share_pct": 86.1,
+            "dense_stroke_rows": 1
+          }
+        },
+        {
+          "region_xywh": [
+            288,
+            32,
+            96,
+            32
+          ],
+          "signal": "contour",
+          "error_mass_pct": 16.97,
+          "evidence": {
+            "edge_error_share_pct": 86.2,
+            "dense_stroke_rows": 0
+          }
+        }
+      ]
+    },
+    "change": {
+      "visual_error_pct": 0.2414,
+      "mismatch_pct": 61.5091,
+      "rgb_mae_0_255": 0.381,
+      "figma_passed": true,
+      "different_px": 18855,
+      "total_px": 30654,
+      "findings": [
+        {
+          "region_xywh": [
+            192,
+            32,
+            96,
+            32
+          ],
+          "signal": "uniform_fill",
+          "error_mass_pct": 14.03,
+          "evidence": {
+            "edge_error_share_pct": 13.8,
+            "smooth_delta_spread_0_255": 1.0,
+            "median_flutter_minus_figma_rgb": [
+              1.0,
+              1.0,
+              0.0
+            ]
+          }
+        },
+        {
+          "region_xywh": [
+            96,
+            32,
+            96,
+            32
+          ],
+          "signal": "uniform_fill",
+          "error_mass_pct": 13.44,
+          "evidence": {
+            "edge_error_share_pct": 17.8,
+            "smooth_delta_spread_0_255": 1.0,
+            "median_flutter_minus_figma_rgb": [
+              1.0,
+              1.0,
+              0.0
+            ]
+          }
+        },
+        {
+          "region_xywh": [
+            288,
+            32,
+            96,
+            32
+          ],
+          "signal": "uniform_fill",
+          "error_mass_pct": 12.59,
+          "evidence": {
+            "edge_error_share_pct": 19.1,
+            "smooth_delta_spread_0_255": 2.0,
+            "median_flutter_minus_figma_rgb": [
+              0.0,
+              1.0,
+              0.0
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "overview_screen": {
+    "before": {
+      "visual_error_pct": 10.9646,
+      "mismatch_pct": 62.3873,
+      "rgb_mae_0_255": 3.543,
+      "figma_passed": false,
+      "different_px": 340558,
+      "total_px": 545877,
+      "findings": [
+        {
+          "region_xywh": [
+            288,
+            384,
+            96,
+            32
+          ],
+          "signal": "local_translation",
+          "error_mass_pct": 5.7,
+          "evidence": {
+            "edge_error_share_pct": 97.9,
+            "flutter_offset_xy_px": [
+              3,
+              0
+            ],
+            "mae_reduction_pct": 76.9
+          }
+        },
+        {
+          "region_xywh": [
+            96,
+            384,
+            96,
+            32
+          ],
+          "signal": "glyph_like_edges",
+          "error_mass_pct": 4.21,
+          "evidence": {
+            "edge_error_share_pct": 89.3,
+            "dense_stroke_rows": 12
+          }
+        },
+        {
+          "region_xywh": [
+            192,
+            224,
+            96,
+            32
+          ],
+          "signal": "local_translation",
+          "error_mass_pct": 3.72,
+          "evidence": {
+            "edge_error_share_pct": 97.6,
+            "flutter_offset_xy_px": [
+              -1,
+              0
+            ],
+            "mae_reduction_pct": 60.3
+          }
+        }
+      ]
+    },
+    "after": {
+      "visual_error_pct": 10.4835,
+      "mismatch_pct": 62.1902,
+      "rgb_mae_0_255": 3.544,
+      "figma_passed": false,
+      "different_px": 339482,
+      "total_px": 545877,
+      "findings": [
+        {
+          "region_xywh": [
+            288,
+            384,
+            96,
+            32
+          ],
+          "signal": "local_translation",
+          "error_mass_pct": 5.7,
+          "evidence": {
+            "edge_error_share_pct": 97.9,
+            "flutter_offset_xy_px": [
+              3,
+              0
+            ],
+            "mae_reduction_pct": 76.9
+          }
+        },
+        {
+          "region_xywh": [
+            96,
+            384,
+            96,
+            32
+          ],
+          "signal": "glyph_like_edges",
+          "error_mass_pct": 4.21,
+          "evidence": {
+            "edge_error_share_pct": 89.3,
+            "dense_stroke_rows": 12
+          }
+        },
+        {
+          "region_xywh": [
+            192,
+            224,
+            96,
+            32
+          ],
+          "signal": "local_translation",
+          "error_mass_pct": 3.72,
+          "evidence": {
+            "edge_error_share_pct": 97.6,
+            "flutter_offset_xy_px": [
+              -1,
+              0
+            ],
+            "mae_reduction_pct": 60.3
+          }
+        }
+      ]
+    },
+    "change": {
+      "visual_error_pct": 1.218,
+      "mismatch_pct": 9.2739,
+      "rgb_mae_0_255": 0.106,
+      "figma_passed": true,
+      "different_px": 50624,
+      "total_px": 545877,
+      "findings": [
+        {
+          "region_xywh": [
+            192,
+            832,
+            96,
+            32
+          ],
+          "signal": "uniform_fill",
+          "error_mass_pct": 6.8,
+          "evidence": {
+            "edge_error_share_pct": 38.1,
+            "smooth_delta_spread_0_255": 3.0,
+            "median_flutter_minus_figma_rgb": [
+              -1.0,
+              -1.0,
+              -1.0
+            ]
+          }
+        },
+        {
+          "region_xywh": [
+            192,
+            928,
+            96,
+            32
+          ],
+          "signal": "uniform_fill",
+          "error_mass_pct": 6.77,
+          "evidence": {
+            "edge_error_share_pct": 35.8,
+            "smooth_delta_spread_0_255": 3.0,
+            "median_flutter_minus_figma_rgb": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        {
+          "region_xywh": [
+            96,
+            832,
+            96,
+            32
+          ],
+          "signal": "uniform_fill",
+          "error_mass_pct": 6.53,
+          "evidence": {
+            "edge_error_share_pct": 36.0,
+            "smooth_delta_spread_0_255": 3.0,
+            "median_flutter_minus_figma_rgb": [
+              -1.0,
+              -1.0,
+              -1.0
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "overview_exercise": {
+    "before": {
+      "visual_error_pct": 7.2659,
+      "mismatch_pct": 80.7666,
+      "rgb_mae_0_255": 2.228,
+      "figma_passed": true,
+      "different_px": 21576,
+      "total_px": 26714,
+      "findings": [
+        {
+          "region_xywh": [
+            96,
+            0,
+            96,
+            32
+          ],
+          "signal": "glyph_like_edges",
+          "error_mass_pct": 28.5,
+          "evidence": {
+            "edge_error_share_pct": 90.6,
+            "dense_stroke_rows": 3
+          }
+        },
+        {
+          "region_xywh": [
+            96,
+            32,
+            96,
+            32
+          ],
+          "signal": "glyph_like_edges",
+          "error_mass_pct": 24.17,
+          "evidence": {
+            "edge_error_share_pct": 89.3,
+            "dense_stroke_rows": 4
+          }
+        },
+        {
+          "region_xywh": [
+            0,
+            0,
+            96,
+            32
+          ],
+          "signal": "contour",
+          "error_mass_pct": 12.33,
+          "evidence": {
+            "edge_error_share_pct": 79.2,
+            "dense_stroke_rows": 1
+          }
+        }
+      ]
+    },
+    "after": {
+      "visual_error_pct": 8.9242,
+      "mismatch_pct": 80.7854,
+      "rgb_mae_0_255": 2.359,
+      "figma_passed": true,
+      "different_px": 21581,
+      "total_px": 26714,
+      "findings": [
+        {
+          "region_xywh": [
+            96,
+            0,
+            96,
+            32
+          ],
+          "signal": "glyph_like_edges",
+          "error_mass_pct": 28.13,
+          "evidence": {
+            "edge_error_share_pct": 91.6,
+            "dense_stroke_rows": 3
+          }
+        },
+        {
+          "region_xywh": [
+            96,
+            32,
+            96,
+            32
+          ],
+          "signal": "glyph_like_edges",
+          "error_mass_pct": 22.83,
+          "evidence": {
+            "edge_error_share_pct": 89.3,
+            "dense_stroke_rows": 4
+          }
+        },
+        {
+          "region_xywh": [
+            0,
+            0,
+            96,
+            32
+          ],
+          "signal": "contour",
+          "error_mass_pct": 12.93,
+          "evidence": {
+            "edge_error_share_pct": 82.1,
+            "dense_stroke_rows": 1
+          }
+        }
+      ]
+    },
+    "change": {
+      "visual_error_pct": 1.8193,
+      "mismatch_pct": 6.3188,
+      "rgb_mae_0_255": 0.173,
+      "figma_passed": true,
+      "different_px": 1688,
+      "total_px": 26714,
+      "findings": [
+        {
+          "region_xywh": [
+            288,
+            0,
+            73,
+            32
+          ],
+          "signal": "contour",
+          "error_mass_pct": 23.07,
+          "evidence": {
+            "edge_error_share_pct": 99.6,
+            "dense_stroke_rows": 0
+          }
+        },
+        {
+          "region_xywh": [
+            0,
+            0,
+            96,
+            32
+          ],
+          "signal": "glyph_like_edges",
+          "error_mass_pct": 22.85,
+          "evidence": {
+            "edge_error_share_pct": 99.6,
+            "dense_stroke_rows": 3
+          }
+        },
+        {
+          "region_xywh": [
+            192,
+            0,
+            96,
+            32
+          ],
+          "signal": "contour",
+          "error_mass_pct": 21.21,
+          "evidence": {
+            "edge_error_share_pct": 100.0,
+            "dense_stroke_rows": 0
+          }
+        }
+      ]
+    }
+  },
+  "overview_superset": {
+    "before": {
+      "visual_error_pct": 9.0553,
+      "mismatch_pct": 80.939,
+      "rgb_mae_0_255": 3.229,
+      "figma_passed": true,
+      "different_px": 50841,
+      "total_px": 62814,
+      "findings": [
+        {
+          "region_xywh": [
+            192,
+            32,
+            96,
+            32
+          ],
+          "signal": "glyph_like_edges",
+          "error_mass_pct": 16.18,
+          "evidence": {
+            "edge_error_share_pct": 95.9,
+            "dense_stroke_rows": 7
+          }
+        },
+        {
+          "region_xywh": [
+            96,
+            32,
+            96,
+            32
+          ],
+          "signal": "glyph_like_edges",
+          "error_mass_pct": 13.77,
+          "evidence": {
+            "edge_error_share_pct": 95.1,
+            "dense_stroke_rows": 4
+          }
+        },
+        {
+          "region_xywh": [
+            96,
+            128,
+            96,
+            32
+          ],
+          "signal": "glyph_like_edges",
+          "error_mass_pct": 11.17,
+          "evidence": {
+            "edge_error_share_pct": 94.4,
+            "dense_stroke_rows": 13
+          }
+        }
+      ]
+    },
+    "after": {
+      "visual_error_pct": 9.9102,
+      "mismatch_pct": 80.9517,
+      "rgb_mae_0_255": 3.299,
+      "figma_passed": true,
+      "different_px": 50849,
+      "total_px": 62814,
+      "findings": [
+        {
+          "region_xywh": [
+            192,
+            32,
+            96,
+            32
+          ],
+          "signal": "glyph_like_edges",
+          "error_mass_pct": 15.83,
+          "evidence": {
+            "edge_error_share_pct": 95.9,
+            "dense_stroke_rows": 7
+          }
+        },
+        {
+          "region_xywh": [
+            96,
+            32,
+            96,
+            32
+          ],
+          "signal": "glyph_like_edges",
+          "error_mass_pct": 13.48,
+          "evidence": {
+            "edge_error_share_pct": 95.1,
+            "dense_stroke_rows": 4
+          }
+        },
+        {
+          "region_xywh": [
+            96,
+            128,
+            96,
+            32
+          ],
+          "signal": "glyph_like_edges",
+          "error_mass_pct": 10.93,
+          "evidence": {
+            "edge_error_share_pct": 94.4,
+            "dense_stroke_rows": 13
+          }
+        }
+      ]
+    },
+    "change": {
+      "visual_error_pct": 1.0077,
+      "mismatch_pct": 3.2891,
+      "rgb_mae_0_255": 0.095,
+      "figma_passed": true,
+      "different_px": 2066,
+      "total_px": 62814,
+      "findings": [
+        {
+          "region_xywh": [
+            288,
+            0,
+            73,
+            32
+          ],
+          "signal": "contour",
+          "error_mass_pct": 19.67,
+          "evidence": {
+            "edge_error_share_pct": 99.7,
+            "dense_stroke_rows": 0
+          }
+        },
+        {
+          "region_xywh": [
+            0,
+            0,
+            96,
+            32
+          ],
+          "signal": "glyph_like_edges",
+          "error_mass_pct": 19.07,
+          "evidence": {
+            "edge_error_share_pct": 99.6,
+            "dense_stroke_rows": 6
+          }
+        },
+        {
+          "region_xywh": [
+            192,
+            0,
+            96,
+            32
+          ],
+          "signal": "contour",
+          "error_mass_pct": 16.26,
+          "evidence": {
+            "edge_error_share_pct": 100.0,
+            "dense_stroke_rows": 0
+          }
+        }
+      ]
+    }
+  },
+  "home_collapsed_top": {
+    "region": [
+      0,
+      0,
+      393,
+      100
+    ],
+    "change": {
+      "visual_error_pct": 92.0916,
+      "mismatch_pct": 93.3791,
+      "rgb_mae_0_255": 14.773,
+      "figma_passed": false,
+      "different_px": 36698,
+      "total_px": 39300,
+      "findings": [
+        {
+          "region_xywh": [
+            96,
+            32,
+            96,
+            32
+          ],
+          "signal": "varying_fill",
+          "error_mass_pct": 12.27,
+          "evidence": {
+            "edge_error_share_pct": 8.4,
+            "smooth_delta_spread_0_255": 33.0,
+            "median_flutter_minus_figma_rgb": [
+              -19.0,
+              -19.0,
+              -19.0
+            ]
+          }
+        },
+        {
+          "region_xywh": [
+            96,
+            0,
+            96,
+            32
+          ],
+          "signal": "varying_fill",
+          "error_mass_pct": 10.23,
+          "evidence": {
+            "edge_error_share_pct": 0.0,
+            "smooth_delta_spread_0_255": 31.0,
+            "median_flutter_minus_figma_rgb": [
+              -16.0,
+              -16.0,
+              -16.0
+            ]
+          }
+        },
+        {
+          "region_xywh": [
+            0,
+            0,
+            96,
+            32
+          ],
+          "signal": "varying_fill",
+          "error_mass_pct": 10.12,
+          "evidence": {
+            "edge_error_share_pct": 6.7,
+            "smooth_delta_spread_0_255": 36.0,
+            "median_flutter_minus_figma_rgb": [
+              -19.0,
+              -18.0,
+              -16.0
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "home_collapsed_bottom": {
+    "region": [
+      0,
+      748,
+      393,
+      852
+    ],
+    "change": {
+      "visual_error_pct": 0.1835,
+      "mismatch_pct": 45.6694,
+      "rgb_mae_0_255": 0.271,
+      "figma_passed": true,
+      "different_px": 18666,
+      "total_px": 40872,
+      "findings": [
+        {
+          "region_xywh": [
+            192,
+            32,
+            96,
+            32
+          ],
+          "signal": "uniform_fill",
+          "error_mass_pct": 16.88,
+          "evidence": {
+            "edge_error_share_pct": 12.6,
+            "smooth_delta_spread_0_255": 0.0,
+            "median_flutter_minus_figma_rgb": [
+              1.0,
+              1.0,
+              0.0
+            ]
+          }
+        },
+        {
+          "region_xywh": [
+            96,
+            32,
+            96,
+            32
+          ],
+          "signal": "uniform_fill",
+          "error_mass_pct": 16.35,
+          "evidence": {
+            "edge_error_share_pct": 15.3,
+            "smooth_delta_spread_0_255": 1.0,
+            "median_flutter_minus_figma_rgb": [
+              1.0,
+              1.0,
+              0.0
+            ]
+          }
+        },
+        {
+          "region_xywh": [
+            288,
+            32,
+            96,
+            32
+          ],
+          "signal": "uniform_fill",
+          "error_mass_pct": 14.01,
+          "evidence": {
+            "edge_error_share_pct": 17.4,
+            "smooth_delta_spread_0_255": 1.0,
+            "median_flutter_minus_figma_rgb": [
+              1.0,
+              1.0,
+              0.0
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

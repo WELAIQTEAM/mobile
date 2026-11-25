@@ -83,7 +83,7 @@ class HomeFeaturedWorkoutCard extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 exercises[index].name,
-                                style: theme.text.activeExerciseTitle,
+                                style: theme.text.featuredExerciseTitle,
                               ),
                             ),
                             if (exercises[index].detail case final detail?) ...[

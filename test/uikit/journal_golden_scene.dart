@@ -123,10 +123,8 @@ Future<void> flattenJournalMaterials(WidgetTester tester) async {
     final item = find.byElementPredicate((candidate) => identical(candidate, e));
     // The primary Stories action has an opaque gold fill in the design.
     if (find.descendant(of: item, matching: find.byTooltip('Stories')).evaluate().isNotEmpty) continue;
-    final blur = find.descendant(of: item, matching: find.byType(BackdropFilter)).first;
-    tester.renderObject<RenderBackdropFilter>(blur).enabled = false;
     tester
-            .renderObject<RenderCustomPaint>(find.descendant(of: blur, matching: find.byType(CustomPaint)).first)
+            .renderObject<RenderCustomPaint>(find.descendant(of: item, matching: find.byType(CustomPaint)).first)
             .painter =
         const _FlatPainter();
   }

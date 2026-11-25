@@ -73,9 +73,7 @@ Future<void> flattenWorkoutCapture(WidgetTester tester, {bool compactHeader = fa
   final before = contentGeometry();
   for (final element in find.byType(UiKitGradientSurface).evaluate()) {
     final surface = find.byElementPredicate((e) => e == element);
-    final blur = find.descendant(of: surface, matching: find.byType(BackdropFilter)).first;
-    tester.renderObject<RenderBackdropFilter>(blur).enabled = false;
-    final paint = find.descendant(of: blur, matching: find.byType(CustomPaint)).first;
+    final paint = find.descendant(of: surface, matching: find.byType(CustomPaint)).first;
     tester.renderObject<RenderCustomPaint>(paint).painter = const _FlatFill();
   }
 

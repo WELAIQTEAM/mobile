@@ -12,6 +12,7 @@ class MainNavigationShell extends StatelessWidget {
     extendBody: true,
     body: navigationShell,
     bottomNavigationBar: UiKitBottomNavigation(
+      blur: navigationShell.currentIndex != 0,
       selectedIndex: navigationShell.currentIndex,
       onSelected: navigationShell.goBranch,
       destinations: navigationShell.currentIndex != 3 ? const [

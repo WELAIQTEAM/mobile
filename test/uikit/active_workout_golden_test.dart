@@ -24,7 +24,7 @@ import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/uikit.dart';
 import 'package:flutter/cupertino.dart' show CupertinoActivityIndicator;
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show RenderBackdropFilter, RenderCustomPaint;
+import 'package:flutter/rendering.dart' show RenderCustomPaint;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';

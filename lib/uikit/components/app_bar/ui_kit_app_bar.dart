@@ -16,6 +16,7 @@ class UiKitAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.toolbarHeight = kToolbarHeight,
     this.backgroundColor = Colors.transparent,
     this.blur = false,
+    this.tinted = false,
     this.backButton,
     this.leadingWidth,
     this.titleSpacing,
@@ -31,6 +32,7 @@ class UiKitAppBar extends StatelessWidget implements PreferredSizeWidget {
   final double toolbarHeight;
   final Color backgroundColor;
   final bool blur;
+  final bool tinted;
   final Widget? backButton;
   final double? leadingWidth, titleSpacing;
   final Clip? clipBehavior;
@@ -73,7 +75,7 @@ class UiKitAppBar extends StatelessWidget implements PreferredSizeWidget {
             ],
     );
 
-    if (!blur) return appBar;
-    return UiKitBlurredSurface(child: appBar);
+    if (!blur && !tinted) return appBar;
+    return UiKitBlurredSurface(blur: blur, child: appBar);
   }
 }

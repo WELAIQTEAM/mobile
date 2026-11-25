@@ -1,0 +1,1010 @@
+[
+  {
+    "scene": "completion_metrics",
+    "comparison": "components/CompletionMetrics/completion_metrics_comparison.json",
+    "previous_saved_error_pct": 9.4662,
+    "visual_error_pct": 9.4662,
+    "strict_mismatch_pct": 10.7554,
+    "rgb_mae": 5.859
+  },
+  {
+    "scene": "completion_muscles",
+    "comparison": "components/CompletionMuscles/completion_muscles_comparison.json",
+    "previous_saved_error_pct": 19.1381,
+    "visual_error_pct": 19.1381,
+    "strict_mismatch_pct": 27.435,
+    "rgb_mae": 6.977
+  },
+  {
+    "scene": "progress_muscles",
+    "comparison": "components/CompletionMuscles/progress_muscles_comparison.json",
+    "previous_saved_error_pct": 27.2222,
+    "visual_error_pct": 28.2882,
+    "strict_mismatch_pct": 82.2119,
+    "rgb_mae": 6.887
+  },
+  {
+    "scene": "completion_records",
+    "comparison": "components/CompletionRecords/completion_records_comparison.json",
+    "previous_saved_error_pct": 11.4549,
+    "visual_error_pct": 12.7487,
+    "strict_mismatch_pct": 74.5876,
+    "rgb_mae": 4.724
+  },
+  {
+    "scene": "completion_ring",
+    "comparison": "components/CompletionRing/completion_ring_comparison.json",
+    "previous_saved_error_pct": 9.3593,
+    "visual_error_pct": 9.3593,
+    "strict_mismatch_pct": 62.3001,
+    "rgb_mae": 4.054
+  },
+  {
+    "scene": "completion_stats",
+    "comparison": "components/CompletionStatsToggle/completion_stats_comparison.json",
+    "previous_saved_error_pct": 20.6302,
+    "visual_error_pct": 20.6302,
+    "strict_mismatch_pct": 31.6205,
+    "rgb_mae": 10.964
+  },
+  {
+    "scene": "exercise_progress_chart",
+    "comparison": "components/ExerciseHistoryChart/exercise_progress_chart_comparison.json",
+    "previous_saved_error_pct": 18.6407,
+    "visual_error_pct": 20.2869,
+    "strict_mismatch_pct": 91.4137,
+    "rgb_mae": 3.899
+  },
+  {
+    "scene": "exercise_progress_history",
+    "comparison": "components/ExerciseHistorySession/exercise_progress_history_comparison.json",
+    "previous_saved_error_pct": 21.8196,
+    "visual_error_pct": 13.2075,
+    "strict_mismatch_pct": 81.0213,
+    "rgb_mae": 7.535
+  },
+  {
+    "scene": "home_header",
+    "comparison": "components/HomeCollapsingHeader/home_header_comparison.json",
+    "previous_saved_error_pct": 9.6112,
+    "visual_error_pct": 9.6112,
+    "strict_mismatch_pct": 74.3646,
+    "rgb_mae": 3.368
+  },
+  {
+    "scene": "home_featured",
+    "comparison": "components/HomeFeaturedWorkoutCard/home_featured_comparison.json",
+    "previous_saved_error_pct": 13.9434,
+    "visual_error_pct": 13.9434,
+    "strict_mismatch_pct": 77.4989,
+    "rgb_mae": 3.696
+  },
+  {
+    "scene": "home_days",
+    "comparison": "components/HomeWeekCalendar/home_days_comparison.json",
+    "previous_saved_error_pct": 5.7146,
+    "visual_error_pct": 5.7146,
+    "strict_mismatch_pct": 17.1745,
+    "rgb_mae": 2.297
+  },
+  {
+    "scene": "home_week",
+    "comparison": "components/HomeWeekCalendar/home_week_comparison.json",
+    "previous_saved_error_pct": 9.6208,
+    "visual_error_pct": 9.6208,
+    "strict_mismatch_pct": 28.6994,
+    "rgb_mae": 3.008
+  },
+  {
+    "scene": "home_week_isolated",
+    "comparison": "components/HomeWeekCalendar/home_week_isolated_comparison.json",
+    "previous_saved_error_pct": 5.5765,
+    "visual_error_pct": 5.5765,
+    "strict_mismatch_pct": 13.3068,
+    "rgb_mae": 2.763
+  },
+  {
+    "scene": "home_workouts",
+    "comparison": "components/HomeWorkoutSections/home_workouts_comparison.json",
+    "previous_saved_error_pct": 10.8805,
+    "visual_error_pct": 10.4853,
+    "strict_mismatch_pct": 69.4713,
+    "rgb_mae": 3.243
+  },
+  {
+    "scene": "progress_exercises",
+    "comparison": "components/ProgressExerciseList/progress_exercises_comparison.json",
+    "previous_saved_error_pct": 13.5815,
+    "visual_error_pct": 14.3372,
+    "strict_mismatch_pct": 80.4806,
+    "rgb_mae": 5.807
+  },
+  {
+    "scene": "exercise_progress_metrics",
+    "comparison": "components/ProgressMetricStrip/exercise_progress_metrics_comparison.json",
+    "previous_saved_error_pct": 11.0548,
+    "visual_error_pct": 13.4583,
+    "strict_mismatch_pct": 80.9248,
+    "rgb_mae": 5.649
+  },
+  {
+    "scene": "progress_metrics",
+    "comparison": "components/ProgressMetrics/progress_metrics_comparison.json",
+    "previous_saved_error_pct": 9.4865,
+    "visual_error_pct": 11.9497,
+    "strict_mismatch_pct": 81.1293,
+    "rgb_mae": 4.582
+  },
+  {
+    "scene": "progress_record",
+    "comparison": "components/ProgressRecordCard/progress_record_comparison.json",
+    "previous_saved_error_pct": 11.5472,
+    "visual_error_pct": 12.8015,
+    "strict_mismatch_pct": 73.5099,
+    "rgb_mae": 4.915
+  },
+  {
+    "scene": "progress_volume",
+    "comparison": "components/ProgressVolumeCard/progress_volume_comparison.json",
+    "previous_saved_error_pct": 27.3113,
+    "visual_error_pct": 28.1331,
+    "strict_mismatch_pct": 91.5048,
+    "rgb_mae": 6.327
+  },
+  {
+    "scene": "exercise_sheet",
+    "comparison": "components/UiKitActionSheet/exercise_sheet_comparison.json",
+    "previous_saved_error_pct": 21.3147,
+    "visual_error_pct": 21.3946,
+    "strict_mismatch_pct": 94.6912,
+    "rgb_mae": 4.542
+  },
+  {
+    "scene": "active_exercise",
+    "comparison": "components/UiKitActiveExerciseCard/active_exercise_comparison.json",
+    "previous_saved_error_pct": 6.6441,
+    "visual_error_pct": 7.8789,
+    "strict_mismatch_pct": 81.9945,
+    "rgb_mae": 1.994
+  },
+  {
+    "scene": "active_exercise_current",
+    "comparison": "components/UiKitActiveExerciseCard/active_exercise_current_comparison.json",
+    "previous_saved_error_pct": 5.6745,
+    "visual_error_pct": 6.8748,
+    "strict_mismatch_pct": 82.9738,
+    "rgb_mae": 2.021
+  },
+  {
+    "scene": "active_superset",
+    "comparison": "components/UiKitActiveSuperset/active_superset_comparison.json",
+    "previous_saved_error_pct": 7.9822,
+    "visual_error_pct": 8.7499,
+    "strict_mismatch_pct": 80.4696,
+    "rgb_mae": 2.322
+  },
+  {
+    "scene": "home_nav",
+    "comparison": "components/UiKitBottomNavigation/home_nav_comparison.json",
+    "previous_saved_error_pct": 13.1989,
+    "visual_error_pct": 13.1989,
+    "strict_mismatch_pct": 85.2515,
+    "rgb_mae": 2.419
+  },
+  {
+    "scene": "home_nav_flat",
+    "comparison": "components/UiKitBottomNavigation/home_nav_flat_comparison.json",
+    "previous_saved_error_pct": 6.6785,
+    "visual_error_pct": 6.6785,
+    "strict_mismatch_pct": 8.5873,
+    "rgb_mae": 1.82
+  },
+  {
+    "scene": "active_button",
+    "comparison": "components/UiKitButton/active_button_comparison.json",
+    "previous_saved_error_pct": 97.9278,
+    "visual_error_pct": 97.9278,
+    "strict_mismatch_pct": 98.0237,
+    "rgb_mae": 11.486
+  },
+  {
+    "scene": "overview_add",
+    "comparison": "components/UiKitButton/overview_add_comparison.json",
+    "previous_saved_error_pct": 7.9267,
+    "visual_error_pct": 11.7302,
+    "strict_mismatch_pct": 80.1087,
+    "rgb_mae": 4.693
+  },
+  {
+    "scene": "overview_button",
+    "comparison": "components/UiKitButton/overview_button_comparison.json",
+    "previous_saved_error_pct": 98.7595,
+    "visual_error_pct": 98.7595,
+    "strict_mismatch_pct": 98.7595,
+    "rgb_mae": 70.168
+  },
+  {
+    "scene": "overview_start",
+    "comparison": "components/UiKitButton/overview_start_comparison.json",
+    "previous_saved_error_pct": 5.2839,
+    "visual_error_pct": 5.2839,
+    "strict_mismatch_pct": 29.111,
+    "rgb_mae": 2.604
+  },
+  {
+    "scene": "overview_exercise",
+    "comparison": "components/UiKitExerciseCard/overview_exercise_comparison.json",
+    "previous_saved_error_pct": 8.9242,
+    "visual_error_pct": 8.9242,
+    "strict_mismatch_pct": 80.7854,
+    "rgb_mae": 2.359
+  },
+  {
+    "scene": "active_exercise_head",
+    "comparison": "components/UiKitExerciseItem/active_exercise_head_comparison.json",
+    "previous_saved_error_pct": 8.2505,
+    "visual_error_pct": 8.2505,
+    "strict_mismatch_pct": 16.6539,
+    "rgb_mae": 2.267
+  },
+  {
+    "scene": "active_exercise_head_scene",
+    "comparison": "components/UiKitExerciseItem/active_exercise_head_scene_comparison.json",
+    "previous_saved_error_pct": 8.4735,
+    "visual_error_pct": 8.8621,
+    "strict_mismatch_pct": 86.0028,
+    "rgb_mae": 2.73
+  },
+  {
+    "scene": "superset_surface",
+    "comparison": "components/UiKitGradientSurface/superset_surface_comparison.json",
+    "previous_saved_error_pct": 0.558,
+    "visual_error_pct": 1.3024,
+    "strict_mismatch_pct": 79.7933,
+    "rgb_mae": 0.679
+  },
+  {
+    "scene": "overview_superset",
+    "comparison": "components/UiKitOverviewSuperset/overview_superset_comparison.json",
+    "previous_saved_error_pct": 9.9102,
+    "visual_error_pct": 9.9102,
+    "strict_mismatch_pct": 80.9517,
+    "rgb_mae": 3.299
+  },
+  {
+    "scene": "active_set_log",
+    "comparison": "components/UiKitSetLog/active_set_log_comparison.json",
+    "previous_saved_error_pct": 10.4677,
+    "visual_error_pct": 10.6582,
+    "strict_mismatch_pct": 79.8867,
+    "rgb_mae": 2.498
+  },
+  {
+    "scene": "active_set_completed",
+    "comparison": "components/UiKitSetRow/active_set_completed_comparison.json",
+    "previous_saved_error_pct": 11.3289,
+    "visual_error_pct": 11.0509,
+    "strict_mismatch_pct": 75.5074,
+    "rgb_mae": 2.202
+  },
+  {
+    "scene": "active_set_current",
+    "comparison": "components/UiKitSetRow/active_set_current_comparison.json",
+    "previous_saved_error_pct": 6.3595,
+    "visual_error_pct": 7.3186,
+    "strict_mismatch_pct": 88.0039,
+    "rgb_mae": 1.952
+  },
+  {
+    "scene": "active_set_skipped",
+    "comparison": "components/UiKitSetRow/active_set_skipped_comparison.json",
+    "previous_saved_error_pct": 7.4229,
+    "visual_error_pct": 7.8885,
+    "strict_mismatch_pct": 86.1968,
+    "rgb_mae": 1.765
+  },
+  {
+    "scene": "active_set_waiting",
+    "comparison": "components/UiKitSetRow/active_set_waiting_comparison.json",
+    "previous_saved_error_pct": 5.2613,
+    "visual_error_pct": 5.5046,
+    "strict_mismatch_pct": 82.2143,
+    "rgb_mae": 1.92
+  },
+  {
+    "scene": "sheet_action",
+    "comparison": "components/UiKitSheetActionTile/sheet_action_comparison.json",
+    "previous_saved_error_pct": 18.7668,
+    "visual_error_pct": 18.7668,
+    "strict_mismatch_pct": 94.2514,
+    "rgb_mae": 3.332
+  },
+  {
+    "scene": "sheet_actions",
+    "comparison": "components/UiKitSheetActions/sheet_actions_comparison.json",
+    "previous_saved_error_pct": 18.54,
+    "visual_error_pct": 18.6201,
+    "strict_mismatch_pct": 96.1031,
+    "rgb_mae": 3.126
+  },
+  {
+    "scene": "sheet_exercise",
+    "comparison": "components/UiKitSheetExerciseHeader/sheet_exercise_comparison.json",
+    "previous_saved_error_pct": 17.7825,
+    "visual_error_pct": 17.7825,
+    "strict_mismatch_pct": 88.7676,
+    "rgb_mae": 6.961
+  },
+  {
+    "scene": "available_card",
+    "comparison": "components/UiKitWorkoutCard/available_card_comparison.json",
+    "previous_saved_error_pct": 9.0342,
+    "visual_error_pct": 9.0342,
+    "strict_mismatch_pct": 74.6663,
+    "rgb_mae": 3.19
+  },
+  {
+    "scene": "home_completed",
+    "comparison": "components/UiKitWorkoutCard/home_completed_comparison.json",
+    "previous_saved_error_pct": 8.2967,
+    "visual_error_pct": 10.2004,
+    "strict_mismatch_pct": 72.769,
+    "rgb_mae": 3.619
+  },
+  {
+    "scene": "active_progress",
+    "comparison": "components/UiKitWorkoutProgress/active_progress_comparison.json",
+    "previous_saved_error_pct": 8.7929,
+    "visual_error_pct": 8.7929,
+    "strict_mismatch_pct": 16.1436,
+    "rgb_mae": 5.034
+  },
+  {
+    "scene": "active_scale",
+    "comparison": "components/UiKitWorkoutScale/active_scale_comparison.json",
+    "previous_saved_error_pct": 6.2327,
+    "visual_error_pct": 6.2327,
+    "strict_mismatch_pct": 9.1874,
+    "rgb_mae": 0.532
+  },
+  {
+    "scene": "active_warmup",
+    "comparison": "components/WorkoutExerciseGroups/active_warmup_comparison.json",
+    "previous_saved_error_pct": 6.8522,
+    "visual_error_pct": 7.5312,
+    "strict_mismatch_pct": 74.1739,
+    "rgb_mae": 2.025
+  },
+  {
+    "scene": "active_compact_header",
+    "comparison": "components/WorkoutListAppBar/active_compact_header_comparison.json",
+    "previous_saved_error_pct": 5.3855,
+    "visual_error_pct": 5.3829,
+    "strict_mismatch_pct": 65.7197,
+    "rgb_mae": 2.206
+  },
+  {
+    "scene": "overview_chips",
+    "comparison": "components/WorkoutOverviewLayout/overview_chips_comparison.json",
+    "previous_saved_error_pct": 18.9289,
+    "visual_error_pct": 24.2424,
+    "strict_mismatch_pct": 93.0328,
+    "rgb_mae": 10.55
+  },
+  {
+    "scene": "overview_hero",
+    "comparison": "components/WorkoutOverviewLayout/overview_hero_comparison.json",
+    "previous_saved_error_pct": 10.8046,
+    "visual_error_pct": 10.9964,
+    "strict_mismatch_pct": 83.8471,
+    "rgb_mae": 4.157
+  },
+  {
+    "scene": "video_dock",
+    "comparison": "components/WorkoutVideoDock/video_dock_comparison.json",
+    "previous_saved_error_pct": 15.2089,
+    "visual_error_pct": 26.5286,
+    "strict_mismatch_pct": 63.533,
+    "rgb_mae": 4.249
+  },
+  {
+    "scene": "video_header",
+    "comparison": "components/WorkoutVideoHeader/video_header_comparison.json",
+    "previous_saved_error_pct": 20.5966,
+    "visual_error_pct": 22.4237,
+    "strict_mismatch_pct": 77.2371,
+    "rgb_mae": 4.301
+  },
+  {
+    "scene": "video_mode",
+    "comparison": "components/WorkoutVideoModeSelector/video_mode_comparison.json",
+    "previous_saved_error_pct": 9.6991,
+    "visual_error_pct": 9.6991,
+    "strict_mismatch_pct": 45.8912,
+    "rgb_mae": 4.575
+  },
+  {
+    "scene": "video_title",
+    "comparison": "components/WorkoutVideoTitle/video_title_comparison.json",
+    "previous_saved_error_pct": 11.9832,
+    "visual_error_pct": 11.9832,
+    "strict_mismatch_pct": 76.8367,
+    "rgb_mae": 6.344
+  },
+  {
+    "scene": "rest_next",
+    "comparison": "components/_NextCard/rest_next_comparison.json",
+    "previous_saved_error_pct": 26.0912,
+    "visual_error_pct": 26.0912,
+    "strict_mismatch_pct": 78.2998,
+    "rgb_mae": 12.07
+  },
+  {
+    "scene": "rest_timer",
+    "comparison": "components/_RestClock/rest_timer_comparison.json",
+    "previous_saved_error_pct": 9.7887,
+    "visual_error_pct": 9.7887,
+    "strict_mismatch_pct": 67.9753,
+    "rgb_mae": 2.601
+  },
+  {
+    "scene": "overview_stages",
+    "comparison": "components/_StageTrack/overview_stages_comparison.json",
+    "previous_saved_error_pct": 13.5067,
+    "visual_error_pct": 15.6279,
+    "strict_mismatch_pct": 87.3756,
+    "rgb_mae": 9.423
+  },
+  {
+    "scene": "exercise_month",
+    "comparison": "pages/ExerciseProgressPage/exercise_month_comparison.json",
+    "previous_saved_error_pct": 14.3366,
+    "visual_error_pct": 11.3118,
+    "strict_mismatch_pct": 60.3694,
+    "rgb_mae": 4.633
+  },
+  {
+    "scene": "exercise_month_flat",
+    "comparison": "pages/ExerciseProgressPage/exercise_month_flat_comparison.json",
+    "previous_saved_error_pct": 7.2201,
+    "visual_error_pct": 7.2278,
+    "strict_mismatch_pct": 12.163,
+    "rgb_mae": 3.788
+  },
+  {
+    "scene": "exercise_progress",
+    "comparison": "pages/ExerciseProgressPage/exercise_progress_comparison.json",
+    "previous_saved_error_pct": 36.3801,
+    "visual_error_pct": 12.289,
+    "strict_mismatch_pct": 65.5228,
+    "rgb_mae": 5.033
+  },
+  {
+    "scene": "home_done",
+    "comparison": "pages/HomePage/home_done_comparison.json",
+    "previous_saved_error_pct": 52.2046,
+    "visual_error_pct": 52.2623,
+    "strict_mismatch_pct": 78.585,
+    "rgb_mae": 22.51
+  },
+  {
+    "scene": "home_done_flat",
+    "comparison": "pages/HomePage/home_done_flat_comparison.json",
+    "previous_saved_error_pct": 47.3806,
+    "visual_error_pct": 47.2277,
+    "strict_mismatch_pct": 72.6198,
+    "rgb_mae": 19.976
+  },
+  {
+    "scene": "home_ready",
+    "comparison": "pages/HomePage/home_ready_comparison.json",
+    "previous_saved_error_pct": 61.7027,
+    "visual_error_pct": 61.7504,
+    "strict_mismatch_pct": 86.341,
+    "rgb_mae": 26.137
+  },
+  {
+    "scene": "home_ready_flat",
+    "comparison": "pages/HomePage/home_ready_flat_comparison.json",
+    "previous_saved_error_pct": 48.3154,
+    "visual_error_pct": 48.3128,
+    "strict_mismatch_pct": 70.4663,
+    "rgb_mae": 23.75
+  },
+  {
+    "scene": "home_screen",
+    "comparison": "pages/HomePage/home_screen_comparison.json",
+    "previous_saved_error_pct": 9.7353,
+    "visual_error_pct": 9.8468,
+    "strict_mismatch_pct": 65.35,
+    "rgb_mae": 3.085
+  },
+  {
+    "scene": "progress_month",
+    "comparison": "pages/ProgressPage/progress_month_comparison.json",
+    "previous_saved_error_pct": 17.6301,
+    "visual_error_pct": 17.8177,
+    "strict_mismatch_pct": 59.34,
+    "rgb_mae": 6.003
+  },
+  {
+    "scene": "progress_month_flat",
+    "comparison": "pages/ProgressPage/progress_month_flat_comparison.json",
+    "previous_saved_error_pct": 16.0478,
+    "visual_error_pct": 16.0499,
+    "strict_mismatch_pct": 22.5913,
+    "rgb_mae": 5.692
+  },
+  {
+    "scene": "progress_screen",
+    "comparison": "pages/ProgressPage/progress_screen_comparison.json",
+    "previous_saved_error_pct": 33.6856,
+    "visual_error_pct": 15.0094,
+    "strict_mismatch_pct": 59.5699,
+    "rgb_mae": 4.977
+  },
+  {
+    "scene": "completion_full",
+    "comparison": "pages/WorkoutCompletionPage/completion_full_comparison.json",
+    "previous_saved_error_pct": 9.8448,
+    "visual_error_pct": 9.0028,
+    "strict_mismatch_pct": 39.1,
+    "rgb_mae": 4.134
+  },
+  {
+    "scene": "completion_full_flat",
+    "comparison": "pages/WorkoutCompletionPage/completion_full_flat_comparison.json",
+    "previous_saved_error_pct": 7.9859,
+    "visual_error_pct": 7.9859,
+    "strict_mismatch_pct": 30.8827,
+    "rgb_mae": 3.996
+  },
+  {
+    "scene": "completion_leave",
+    "comparison": "pages/WorkoutCompletionPage/completion_leave_comparison.json",
+    "previous_saved_error_pct": 23.6844,
+    "visual_error_pct": 23.6776,
+    "strict_mismatch_pct": 78.5441,
+    "rgb_mae": 4.162
+  },
+  {
+    "scene": "completion_leave_flat",
+    "comparison": "pages/WorkoutCompletionPage/completion_leave_flat_comparison.json",
+    "previous_saved_error_pct": 20.1015,
+    "visual_error_pct": 20.1015,
+    "strict_mismatch_pct": 52.5998,
+    "rgb_mae": 4.418
+  },
+  {
+    "scene": "completion_summary",
+    "comparison": "pages/WorkoutCompletionPage/completion_summary_comparison.json",
+    "previous_saved_error_pct": 13.239,
+    "visual_error_pct": 9.7757,
+    "strict_mismatch_pct": 39.317,
+    "rgb_mae": 4.533
+  },
+  {
+    "scene": "journal_actions",
+    "comparison": "pages/WorkoutJournalDetailsPage/journal_actions_comparison.json",
+    "previous_saved_error_pct": 29.8492,
+    "visual_error_pct": 29.9215,
+    "strict_mismatch_pct": 85.4484,
+    "rgb_mae": 3.202
+  },
+  {
+    "scene": "journal_actions_flat",
+    "comparison": "pages/WorkoutJournalDetailsPage/journal_actions_flat_comparison.json",
+    "previous_saved_error_pct": 16.0526,
+    "visual_error_pct": 16.0535,
+    "strict_mismatch_pct": 62.3413,
+    "rgb_mae": 2.993
+  },
+  {
+    "scene": "journal_edit",
+    "comparison": "pages/WorkoutJournalDetailsPage/journal_edit_comparison.json",
+    "previous_saved_error_pct": 12.9268,
+    "visual_error_pct": 12.897,
+    "strict_mismatch_pct": 65.9318,
+    "rgb_mae": 3.709
+  },
+  {
+    "scene": "journal_edit_flat",
+    "comparison": "pages/WorkoutJournalDetailsPage/journal_edit_flat_comparison.json",
+    "previous_saved_error_pct": 11.5565,
+    "visual_error_pct": 11.5567,
+    "strict_mismatch_pct": 21.5506,
+    "rgb_mae": 3.1
+  },
+  {
+    "scene": "journal_editing",
+    "comparison": "pages/WorkoutJournalDetailsPage/journal_editing_comparison.json",
+    "previous_saved_error_pct": 16.5018,
+    "visual_error_pct": 16.6535,
+    "strict_mismatch_pct": 61.2374,
+    "rgb_mae": 6.643
+  },
+  {
+    "scene": "journal_editing_flat",
+    "comparison": "pages/WorkoutJournalDetailsPage/journal_editing_flat_comparison.json",
+    "previous_saved_error_pct": 15.2272,
+    "visual_error_pct": 15.2272,
+    "strict_mismatch_pct": 25.8368,
+    "rgb_mae": 5.76
+  },
+  {
+    "scene": "journal_history",
+    "comparison": "pages/WorkoutJournalDetailsPage/journal_history_comparison.json",
+    "previous_saved_error_pct": 10.5257,
+    "visual_error_pct": 10.5322,
+    "strict_mismatch_pct": 65.4469,
+    "rgb_mae": 3.451
+  },
+  {
+    "scene": "journal_history_flat",
+    "comparison": "pages/WorkoutJournalDetailsPage/journal_history_flat_comparison.json",
+    "previous_saved_error_pct": 9.0822,
+    "visual_error_pct": 9.0824,
+    "strict_mismatch_pct": 18.2756,
+    "rgb_mae": 2.775
+  },
+  {
+    "scene": "journal_share",
+    "comparison": "pages/WorkoutJournalDetailsPage/journal_share_comparison.json",
+    "previous_saved_error_pct": 16.7091,
+    "visual_error_pct": 16.6828,
+    "strict_mismatch_pct": 58.1715,
+    "rgb_mae": 9.04
+  },
+  {
+    "scene": "journal_share_flat",
+    "comparison": "pages/WorkoutJournalDetailsPage/journal_share_flat_comparison.json",
+    "previous_saved_error_pct": 15.9621,
+    "visual_error_pct": 15.9624,
+    "strict_mismatch_pct": 51.9744,
+    "rgb_mae": 8.55
+  },
+  {
+    "scene": "journal_list",
+    "comparison": "pages/WorkoutJournalPage/journal_list_comparison.json",
+    "previous_saved_error_pct": 36.4819,
+    "visual_error_pct": 35.8554,
+    "strict_mismatch_pct": 74.862,
+    "rgb_mae": 7.232
+  },
+  {
+    "scene": "journal_list_first_year",
+    "comparison": "pages/WorkoutJournalPage/journal_list_first_year_comparison.json",
+    "previous_saved_error_pct": 21.3292,
+    "visual_error_pct": 21.0524,
+    "strict_mismatch_pct": 83.873,
+    "rgb_mae": 2.567
+  },
+  {
+    "scene": "journal_list_first_year_flat",
+    "comparison": "pages/WorkoutJournalPage/journal_list_first_year_flat_comparison.json",
+    "previous_saved_error_pct": 15.7274,
+    "visual_error_pct": 15.7274,
+    "strict_mismatch_pct": 52.2922,
+    "rgb_mae": 1.909
+  },
+  {
+    "scene": "journal_list_flat",
+    "comparison": "pages/WorkoutJournalPage/journal_list_flat_comparison.json",
+    "previous_saved_error_pct": 12.6618,
+    "visual_error_pct": 12.6618,
+    "strict_mismatch_pct": 16.998,
+    "rgb_mae": 5.532
+  },
+  {
+    "scene": "journal_list_years",
+    "comparison": "pages/WorkoutJournalPage/journal_list_years_comparison.json",
+    "previous_saved_error_pct": 21.6569,
+    "visual_error_pct": 21.2504,
+    "strict_mismatch_pct": 84.9054,
+    "rgb_mae": 2.529
+  },
+  {
+    "scene": "journal_list_years_flat",
+    "comparison": "pages/WorkoutJournalPage/journal_list_years_flat_comparison.json",
+    "previous_saved_error_pct": 15.5025,
+    "visual_error_pct": 15.5025,
+    "strict_mismatch_pct": 47.531,
+    "rgb_mae": 1.852
+  },
+  {
+    "scene": "active_screen",
+    "comparison": "pages/WorkoutListView/active_screen_comparison.json",
+    "previous_saved_error_pct": 7.4511,
+    "visual_error_pct": 7.0748,
+    "strict_mismatch_pct": 64.3732,
+    "rgb_mae": 2.096
+  },
+  {
+    "scene": "active_scrolled",
+    "comparison": "pages/WorkoutListView/active_scrolled_comparison.json",
+    "previous_saved_error_pct": 9.7363,
+    "visual_error_pct": 6.9504,
+    "strict_mismatch_pct": 74.8867,
+    "rgb_mae": 2.054
+  },
+  {
+    "scene": "active_scrolled_full",
+    "comparison": "pages/WorkoutListView/active_scrolled_full_comparison.json",
+    "previous_saved_error_pct": 6.7555,
+    "visual_error_pct": 7.168,
+    "strict_mismatch_pct": 74.8498,
+    "rgb_mae": 2.142
+  },
+  {
+    "scene": "active_scrolled_full_flat",
+    "comparison": "pages/WorkoutListView/active_scrolled_full_flat_comparison.json",
+    "previous_saved_error_pct": 5.069,
+    "visual_error_pct": 5.0705,
+    "strict_mismatch_pct": 9.3798,
+    "rgb_mae": 1.601
+  },
+  {
+    "scene": "list_duplicate",
+    "comparison": "pages/WorkoutListView/list_duplicate_comparison.json",
+    "previous_saved_error_pct": 6.7555,
+    "visual_error_pct": 7.168,
+    "strict_mismatch_pct": 74.8498,
+    "rgb_mae": 2.142
+  },
+  {
+    "scene": "list_duplicate_flat",
+    "comparison": "pages/WorkoutListView/list_duplicate_flat_comparison.json",
+    "previous_saved_error_pct": 5.069,
+    "visual_error_pct": 5.0705,
+    "strict_mismatch_pct": 9.3798,
+    "rgb_mae": 1.601
+  },
+  {
+    "scene": "list_finish",
+    "comparison": "pages/WorkoutListView/list_finish_comparison.json",
+    "previous_saved_error_pct": 11.4405,
+    "visual_error_pct": 10.6079,
+    "strict_mismatch_pct": 75.9715,
+    "rgb_mae": 1.933
+  },
+  {
+    "scene": "list_finish_flat",
+    "comparison": "pages/WorkoutListView/list_finish_flat_comparison.json",
+    "previous_saved_error_pct": 9.0113,
+    "visual_error_pct": 9.0113,
+    "strict_mismatch_pct": 47.1476,
+    "rgb_mae": 1.742
+  },
+  {
+    "scene": "workout_flat",
+    "comparison": "pages/WorkoutListView/workout_flat_comparison.json",
+    "previous_saved_error_pct": 5.5816,
+    "visual_error_pct": 5.5825,
+    "strict_mismatch_pct": 11.2583,
+    "rgb_mae": 1.601
+  },
+  {
+    "scene": "workout_styled",
+    "comparison": "pages/WorkoutListView/workout_styled_comparison.json",
+    "previous_saved_error_pct": 6.7761,
+    "visual_error_pct": 6.8609,
+    "strict_mismatch_pct": 62.1775,
+    "rgb_mae": 2.027
+  },
+  {
+    "scene": "exercise_sheet_modal",
+    "comparison": "pages/WorkoutOverviewPage/exercise_sheet_modal_comparison.json",
+    "previous_saved_error_pct": 28.9981,
+    "visual_error_pct": 24.9143,
+    "strict_mismatch_pct": 86.8739,
+    "rgb_mae": 3.803
+  },
+  {
+    "scene": "exercise_sheet_modal_flat",
+    "comparison": "pages/WorkoutOverviewPage/exercise_sheet_modal_flat_comparison.json",
+    "previous_saved_error_pct": null,
+    "visual_error_pct": 20.703,
+    "strict_mismatch_pct": 49.9056,
+    "rgb_mae": 3.621
+  },
+  {
+    "scene": "overview_route_actions",
+    "comparison": "pages/WorkoutOverviewPage/overview_route_actions_comparison.json",
+    "previous_saved_error_pct": 26.9965,
+    "visual_error_pct": 26.9837,
+    "strict_mismatch_pct": 87.6516,
+    "rgb_mae": 4.123
+  },
+  {
+    "scene": "overview_route_actions_flat",
+    "comparison": "pages/WorkoutOverviewPage/overview_route_actions_flat_comparison.json",
+    "previous_saved_error_pct": 22.147,
+    "visual_error_pct": 22.147,
+    "strict_mismatch_pct": 50.7992,
+    "rgb_mae": 3.898
+  },
+  {
+    "scene": "overview_route_scheduled",
+    "comparison": "pages/WorkoutOverviewPage/overview_route_scheduled_comparison.json",
+    "previous_saved_error_pct": 11.1383,
+    "visual_error_pct": 9.9684,
+    "strict_mismatch_pct": 61.4487,
+    "rgb_mae": 3.714
+  },
+  {
+    "scene": "overview_route_scheduled_flat",
+    "comparison": "pages/WorkoutOverviewPage/overview_route_scheduled_flat_comparison.json",
+    "previous_saved_error_pct": 7.9838,
+    "visual_error_pct": 7.9838,
+    "strict_mismatch_pct": 29.6602,
+    "rgb_mae": 3.318
+  },
+  {
+    "scene": "overview_screen",
+    "comparison": "pages/WorkoutOverviewPage/overview_screen_comparison.json",
+    "previous_saved_error_pct": 9.4635,
+    "visual_error_pct": 9.4635,
+    "strict_mismatch_pct": 62.0825,
+    "rgb_mae": 3.468
+  },
+  {
+    "scene": "overview_screen_full",
+    "comparison": "pages/WorkoutOverviewPage/overview_screen_full_comparison.json",
+    "previous_saved_error_pct": 9.1168,
+    "visual_error_pct": 9.1168,
+    "strict_mismatch_pct": 61.3519,
+    "rgb_mae": 3.308
+  },
+  {
+    "scene": "overview_screen_full_flat",
+    "comparison": "pages/WorkoutOverviewPage/overview_screen_full_flat_comparison.json",
+    "previous_saved_error_pct": 7.3502,
+    "visual_error_pct": 7.3502,
+    "strict_mismatch_pct": 29.1591,
+    "rgb_mae": 2.999
+  },
+  {
+    "scene": "reorder",
+    "comparison": "pages/WorkoutReorderPage/reorder_comparison.json",
+    "previous_saved_error_pct": 7.3791,
+    "visual_error_pct": 6.6405,
+    "strict_mismatch_pct": 51.3061,
+    "rgb_mae": 2.654
+  },
+  {
+    "scene": "reorder_flat",
+    "comparison": "pages/WorkoutReorderPage/reorder_flat_comparison.json",
+    "previous_saved_error_pct": 5.4157,
+    "visual_error_pct": 5.4157,
+    "strict_mismatch_pct": 18.8676,
+    "rgb_mae": 2.382
+  },
+  {
+    "scene": "rest_screen",
+    "comparison": "pages/WorkoutRestView/rest_screen_comparison.json",
+    "previous_saved_error_pct": 10.5108,
+    "visual_error_pct": 10.3879,
+    "strict_mismatch_pct": 68.4906,
+    "rgb_mae": 2.734
+  },
+  {
+    "scene": "rest_screen_full",
+    "comparison": "pages/WorkoutRestView/rest_screen_full_comparison.json",
+    "previous_saved_error_pct": 9.8992,
+    "visual_error_pct": 9.7917,
+    "strict_mismatch_pct": 69.6221,
+    "rgb_mae": 2.603
+  },
+  {
+    "scene": "rest_screen_full_flat",
+    "comparison": "pages/WorkoutRestView/rest_screen_full_flat_comparison.json",
+    "previous_saved_error_pct": 9.4509,
+    "visual_error_pct": 9.4509,
+    "strict_mismatch_pct": 65.4679,
+    "rgb_mae": 2.569
+  },
+  {
+    "scene": "video_duplicate",
+    "comparison": "pages/WorkoutVideoView/video_duplicate_comparison.json",
+    "previous_saved_error_pct": 5.0168,
+    "visual_error_pct": 6.1337,
+    "strict_mismatch_pct": 30.6634,
+    "rgb_mae": 1.69
+  },
+  {
+    "scene": "video_duplicate_flat",
+    "comparison": "pages/WorkoutVideoView/video_duplicate_flat_comparison.json",
+    "previous_saved_error_pct": 4.837,
+    "visual_error_pct": 4.837,
+    "strict_mismatch_pct": 25.4178,
+    "rgb_mae": 1.699
+  },
+  {
+    "scene": "video_finish",
+    "comparison": "pages/WorkoutVideoView/video_finish_comparison.json",
+    "previous_saved_error_pct": 14.6101,
+    "visual_error_pct": 13.8605,
+    "strict_mismatch_pct": 74.9164,
+    "rgb_mae": 2.174
+  },
+  {
+    "scene": "video_finish_flat",
+    "comparison": "pages/WorkoutVideoView/video_finish_flat_comparison.json",
+    "previous_saved_error_pct": 10.779,
+    "visual_error_pct": 10.779,
+    "strict_mismatch_pct": 50.2703,
+    "rgb_mae": 1.962
+  },
+  {
+    "scene": "video_workout",
+    "comparison": "pages/WorkoutVideoView/video_workout_comparison.json",
+    "previous_saved_error_pct": 4.5164,
+    "visual_error_pct": 6.6092,
+    "strict_mismatch_pct": 29.1572,
+    "rgb_mae": 1.82
+  },
+  {
+    "scene": "video_workout_full",
+    "comparison": "pages/WorkoutVideoView/video_workout_full_comparison.json",
+    "previous_saved_error_pct": 5.0162,
+    "visual_error_pct": 6.1337,
+    "strict_mismatch_pct": 30.6631,
+    "rgb_mae": 1.69
+  },
+  {
+    "scene": "video_workout_full_flat",
+    "comparison": "pages/WorkoutVideoView/video_workout_full_flat_comparison.json",
+    "previous_saved_error_pct": 4.837,
+    "visual_error_pct": 4.837,
+    "strict_mismatch_pct": 25.4178,
+    "rgb_mae": 1.699
+  },
+  {
+    "scene": "workout_journal",
+    "comparison": "pages/WorkoutVideoView/workout_journal_comparison.json",
+    "previous_saved_error_pct": 7.8299,
+    "visual_error_pct": 7.5396,
+    "strict_mismatch_pct": 59.5108,
+    "rgb_mae": 2.408
+  },
+  {
+    "scene": "workout_journal_full",
+    "comparison": "pages/WorkoutVideoView/workout_journal_full_comparison.json",
+    "previous_saved_error_pct": 7.113,
+    "visual_error_pct": 7.2543,
+    "strict_mismatch_pct": 56.9037,
+    "rgb_mae": 2.399
+  },
+  {
+    "scene": "workout_journal_full_flat",
+    "comparison": "pages/WorkoutVideoView/workout_journal_full_flat_comparison.json",
+    "previous_saved_error_pct": 5.9844,
+    "visual_error_pct": 5.9844,
+    "strict_mismatch_pct": 12.1465,
+    "rgb_mae": 1.939
+  },
+  {
+    "scene": "workout_journal_scrolled",
+    "comparison": "pages/WorkoutVideoView/workout_journal_scrolled_comparison.json",
+    "previous_saved_error_pct": 8.0458,
+    "visual_error_pct": 6.9445,
+    "strict_mismatch_pct": 66.2012,
+    "rgb_mae": 2.479
+  },
+  {
+    "scene": "workout_journal_scrolled_full",
+    "comparison": "pages/WorkoutVideoView/workout_journal_scrolled_full_comparison.json",
+    "previous_saved_error_pct": 7.2035,
+    "visual_error_pct": 6.7666,
+    "strict_mismatch_pct": 63.0168,
+    "rgb_mae": 2.445
+  },
+  {
+    "scene": "workout_journal_scrolled_full_flat",
+    "comparison": "pages/WorkoutVideoView/workout_journal_scrolled_full_flat_comparison.json",
+    "previous_saved_error_pct": 5.3035,
+    "visual_error_pct": 5.3059,
+    "strict_mismatch_pct": 9.3738,
+    "rgb_mae": 1.951
+  }
+]

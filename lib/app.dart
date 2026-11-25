@@ -1,18 +1,18 @@
+import 'package:fitai/core/dependency_injection/get_it.dart';
+import 'package:fitai/core/navigation/app_navigator.dart';
+import 'package:fitai/core/presentation/fit_theme.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
-import 'package:fitai/core/dependency_injection/get_it.dart';
-import 'package:fitai/core/navigation/app_navigator.dart';
-import 'package:fitai/core/presentation/fit_theme.dart';
-
 class FitAiApp extends StatelessWidget {
   const FitAiApp({super.key});
 
   @override
   Widget build(BuildContext context) => MaterialApp.router(
+    showPerformanceOverlay: kProfileMode,
     title: 'FitAI',
     theme: fitTheme(),
     routerConfig: getIt<GoRouter>(),

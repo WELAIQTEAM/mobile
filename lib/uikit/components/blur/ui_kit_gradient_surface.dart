@@ -3,7 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
-/// A blurred fill with an independently painted 1 px gradient stroke.
+/// A gradient fill with a narrow highlight and a 1 px gradient stroke.
 class UiKitGradientSurface extends StatelessWidget {
   const UiKitGradientSurface({
     super.key,
@@ -21,15 +21,11 @@ class UiKitGradientSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ClipRRect(
     borderRadius: BorderRadius.circular(radius),
-    child: BackdropFilter(
-      filter: ui.ImageFilter.blur(sigmaX: panel ? 14 : 12, sigmaY: panel ? 14 : 12),
-      // Composite the translucent fill, rim and controls together over the blurred backdrop.
-      child: ClipRect(
-        clipBehavior: Clip.antiAliasWithSaveLayer,
-        child: CustomPaint(
-          painter: _SurfacePainter(radius, panel, rimColor, solidRimColor),
-          child: Material(type: MaterialType.transparency, child: child),
-        ),
+    child: ClipRect(
+      clipBehavior: Clip.antiAlias,
+      child: CustomPaint(
+        painter: _SurfacePainter(radius, panel, rimColor, solidRimColor),
+        child: Material(type: MaterialType.transparency, child: child),
       ),
     ),
   );
@@ -53,16 +49,17 @@ class _SurfacePainter extends CustomPainter {
         ui.Gradient.linear(Offset.zero, end, [for (final a in alphas) color.withValues(alpha: a)], stops);
     // The outer ClipRRect applies edge coverage to the composed surface once.
     canvas.drawRect(bounds, Paint()..shader = gradient([panel ? .14 : .13, .05, panel ? .09 : .08], [0, .5, 1]));
-    // Blur the outside of the shifted outline into the fill (Figma inner shadow).
-    final shadow = Path()
-      ..fillType = PathFillType.evenOdd
-      ..addRect(bounds.inflate(4))
-      ..addRRect(outline.shift(const Offset(0, 1)));
-    canvas.drawPath(
-      shadow,
+    // A narrow highlight follows the rim as the list scrolls.
+    canvas.drawDRRect(
+      outline,
+      outline.deflate(.9).shift(const Offset(0, .65)),
       Paint()
-        ..color = Colors.white.withValues(alpha: panel ? .2 : .18)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, .75),
+        ..shader = ui.Gradient.linear(
+          Offset.zero,
+          Offset(0, size.height),
+          const [Color(0x24FFFFFF), Color(0x12FFFFFF), Color(0x07FFFFFF)],
+          const [0, .45, 1],
+        ),
     );
     canvas.drawDRRect(
       RRect.fromRectAndRadius(bounds, Radius.zero),
@@ -76,7 +73,10 @@ class _SurfacePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_SurfacePainter old) =>
-      radius != old.radius || panel != old.panel || rimColor != old.rimColor || solidRimColor != old.solidRimColor;
+      radius != old.radius ||
+      panel != old.panel ||
+      rimColor != old.rimColor ||
+      solidRimColor != old.solidRimColor;
 }
 
 @Preview(name: 'Gradient rim')

@@ -21,10 +21,12 @@ class UiKitBottomNavigation extends StatelessWidget {
   const UiKitBottomNavigation({
     super.key,
     required this.destinations,
+    this.blur = true,
     required this.selectedIndex,
     required this.onSelected,
   });
 
+  final bool blur;
   final List<UiKitNavigationDestination> destinations;
   final int selectedIndex;
   final ValueChanged<int> onSelected;
@@ -47,6 +49,7 @@ class UiKitBottomNavigation extends StatelessWidget {
           child: ClipRRect(
             borderRadius: radius,
             child: UiKitBlurredSurface(
+              blur: blur,
               child: CustomPaint(
                 foregroundPainter: const _TabRim(),
                 child: Container(

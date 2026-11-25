@@ -208,6 +208,7 @@ class UiKitTypography {
   TextStyle get sectionTitle => _display(s28.w700.primary, 32, 38, 0);
   TextStyle get featuredTitle => _display(s40.w700.primary, 40, 40, 0);
   TextStyle get featuredTag => s10.w600.accent.copyWith(height: 1.3, letterSpacing: .6);
+  TextStyle get featuredExerciseTitle => s16.w600.primary.copyWith(height: 20 / 16, letterSpacing: 0);
   TextStyle get featuredAction => _display(s20.w700.onAccent, 20, 24, .4).copyWith(color: const Color(0xFF000000));
   TextStyle get workoutDay => s12.w600.accent.copyWith(height: 15 / 12, letterSpacing: .72);
   TextStyle get completedWorkoutDay => _videoSemibold(programEyebrow).copyWith(height: 15 / 12);

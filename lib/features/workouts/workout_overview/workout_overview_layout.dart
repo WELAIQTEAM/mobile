@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:fitai/core/presentation/scroll_title_observer.dart';
 import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/app_bar/ui_kit_app_bar.dart';
 import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
@@ -48,169 +49,189 @@ class WorkoutOverviewLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
-    return UiKitScaffold(
-      appBar: UiKitAppBar(
-        onBack: onBack,
-        toolbarHeight: 68,
-        leadingWidth: 76,
-        backButton: SizedBox.square(
-          dimension: 44,
-          child: UiKitGradientSurface(
-            child: IconButton(
-              tooltip: 'Back',
-              onPressed: onBack,
-              constraints: const BoxConstraints.tightFor(width: 44, height: 44),
-              icon: Assets.uikit.iconActiveBack.svg(
-                width: 20,
-                height: 20,
-                colorFilter: ColorFilter.mode(theme.textPrimary, BlendMode.srcIn),
+    const toolbarHeight = 68.0;
+    return ScrollTitleObserver(
+      topInset: MediaQuery.paddingOf(context).top,
+      builder: (titleKey, showToolbar) => UiKitScaffold(
+        appBar: PreferredSize(
+          preferredSize: const Size.fromHeight(toolbarHeight),
+          child: ValueListenableBuilder<bool>(
+            valueListenable: showToolbar,
+            builder: (context, visible, backButton) => UiKitAppBar(
+              onBack: onBack,
+              toolbarHeight: toolbarHeight,
+              tinted: visible,
+              title: visible
+                  ? Text(
+                      title.toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.text.collapsedProgramTitle,
+                    )
+                  : null,
+              leadingWidth: 76,
+              backButton: backButton,
+            ),
+            child: SizedBox.square(
+              dimension: 44,
+              child: UiKitGradientSurface(
+                child: IconButton(
+                  tooltip: 'Back',
+                  onPressed: onBack,
+                  constraints: const BoxConstraints.tightFor(width: 44, height: 44),
+                  icon: Assets.uikit.iconActiveBack.svg(
+                    width: 20,
+                    height: 20,
+                    colorFilter: ColorFilter.mode(theme.textPrimary, BlendMode.srcIn),
+                  ),
+                ),
               ),
             ),
           ),
         ),
-      ),
-      bottomNavigationBar: ClipRect(
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.only(left: 16, right: 16, top: 4, bottom: 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                UiKitButton.glowing(
-                  label: startLabel,
-                  height: 52,
-                  onPressed: onStart,
-                  leading: Assets.uikit.playTriangle.svg(width: 16, height: 16),
-                ),
-                const SizedBox(height: 12),
-                UiKitButton.glass(
-                  label: 'Add exercise',
-                  onPressed: onAdd,
-                  leading: Assets.uikit.iconActivePlus.svg(width: 16, height: 16),
-                ),
-              ],
+        bottomNavigationBar: ClipRect(
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.only(left: 16, right: 16, top: 4, bottom: 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  UiKitButton.glowing(
+                    label: startLabel,
+                    height: 52,
+                    onPressed: onStart,
+                    leading: Assets.uikit.playTriangle.svg(width: 16, height: 16),
+                  ),
+                  const SizedBox(height: 12),
+                  UiKitButton.glass(
+                    label: 'Add exercise',
+                    onPressed: onAdd,
+                    leading: Assets.uikit.iconActivePlus.svg(width: 16, height: 16),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
-      ),
-      bodyBuilder: (context, insets) {
-        final sides = EdgeInsets.only(left: 16 + insets.left, right: 16 + insets.right);
-        return RefreshIndicator(
-          onRefresh: onRefresh,
-          child: CustomScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            slivers: [
-              SliverToBoxAdapter(
-                child: Stack(
-                  children: [
-                    Positioned.fill(
-                      child: ClipRect(
-                        child: LayoutBuilder(
-                          builder: (context, box) => Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              Positioned(
-                                top: -127 * box.maxWidth / 393,
-                                left: 0,
-                                right: 0,
-                                child: Assets.workout.overviewFigma.image(
-                                  fit: BoxFit.fitWidth,
-                                  excludeFromSemantics: true,
-                                ),
-                              ),
-                              DecoratedBox(
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    begin: Alignment.topCenter,
-                                    end: Alignment.bottomCenter,
-                                    colors: [
-                                      theme.background.withValues(alpha: .45),
-                                      theme.background.withValues(alpha: 0),
-                                      theme.background.withValues(alpha: .35),
-                                      theme.background,
-                                    ],
-                                    stops: const [0, .25, .55, 1],
+        bodyBuilder: (context, insets) {
+          final sides = EdgeInsets.only(left: 16 + insets.left, right: 16 + insets.right);
+          return RefreshIndicator(
+            onRefresh: onRefresh,
+            child: CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: ClipRect(
+                          child: LayoutBuilder(
+                            builder: (context, box) => Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                Positioned(
+                                  top: -127 * box.maxWidth / 393,
+                                  left: 0,
+                                  right: 0,
+                                  child: Assets.workout.overviewFigma.image(
+                                    fit: BoxFit.fitWidth,
+                                    excludeFromSemantics: true,
                                   ),
                                 ),
-                              ),
-                            ],
+                                DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [
+                                        theme.background.withValues(alpha: .45),
+                                        theme.background.withValues(alpha: 0),
+                                        theme.background.withValues(alpha: .35),
+                                        theme.background,
+                                      ],
+                                      stops: const [0, .25, .55, 1],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    Padding(
-                      padding: sides.copyWith(top: math.max(166, insets.top + 12), bottom: 10),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 12,
-                        children: [
-                          Text(eyebrow.toUpperCase(), style: theme.text.overviewEyebrow),
-                          Text(title.toUpperCase(), style: theme.text.overviewTitle),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              for (final label in chips)
-                                UiKitGradientSurface(
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
-                                    child: Text(label, style: theme.text.pillLabel),
+                      Padding(
+                        padding: sides.copyWith(top: math.max(166, insets.top + 12), bottom: 10),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 12,
+                          children: [
+                            Text(eyebrow.toUpperCase(), style: theme.text.overviewEyebrow),
+                            Text(title.toUpperCase(), key: titleKey, style: theme.text.overviewTitle),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                for (final label in chips)
+                                  UiKitGradientSurface(
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+                                      child: Text(label, style: theme.text.pillLabel),
+                                    ),
                                   ),
-                                ),
-                            ],
-                          ),
-                        ],
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-              SliverPadding(
-                padding: sides.copyWith(top: 12),
-                sliver: SliverToBoxAdapter(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 8,
-                    children: [
-                      if (description?.isNotEmpty == true) Text(description!, style: theme.text.programDescription),
-                      if (stages.isNotEmpty) _StageTrack(stages: stages),
                     ],
                   ),
                 ),
-              ),
-              SliverPadding(
-                padding: sides.copyWith(top: 28),
-                sliver: SliverToBoxAdapter(child: Text('EXERCISES', style: theme.text.sectionTitle)),
-              ),
-              if (stages.isEmpty)
                 SliverPadding(
-                  padding: sides.copyWith(top: 20),
+                  padding: sides.copyWith(top: 12),
                   sliver: SliverToBoxAdapter(
-                    child: Text('No exercises in this workout yet', style: theme.text.caption),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 8,
+                      children: [
+                        if (description?.isNotEmpty == true) Text(description!, style: theme.text.programDescription),
+                        if (stages.isNotEmpty) _StageTrack(stages: stages),
+                      ],
+                    ),
                   ),
                 ),
-              for (final stage in stages) ...[
                 SliverPadding(
-                  padding: sides.copyWith(top: 20, bottom: 8),
-                  sliver: SliverToBoxAdapter(
-                    child: Text(stage.sectionTitle.toUpperCase(), style: theme.text.phaseLabel),
-                  ),
+                  padding: sides.copyWith(top: 28),
+                  sliver: SliverToBoxAdapter(child: Text('EXERCISES', style: theme.text.sectionTitle)),
                 ),
-                SliverPadding(
-                  padding: sides,
-                  sliver: SliverList.separated(
-                    itemCount: stage.cards.length,
-                    itemBuilder: (_, i) => stage.cards[i],
-                    separatorBuilder: (_, _) => const SizedBox(height: 8),
+                if (stages.isEmpty)
+                  SliverPadding(
+                    padding: sides.copyWith(top: 20),
+                    sliver: SliverToBoxAdapter(
+                      child: Text('No exercises in this workout yet', style: theme.text.caption),
+                    ),
                   ),
-                ),
+                for (final stage in stages) ...[
+                  SliverPadding(
+                    padding: sides.copyWith(top: 20, bottom: 8),
+                    sliver: SliverToBoxAdapter(
+                      child: Text(stage.sectionTitle.toUpperCase(), style: theme.text.phaseLabel),
+                    ),
+                  ),
+                  SliverPadding(
+                    padding: sides,
+                    sliver: SliverList.separated(
+                      itemCount: stage.cards.length,
+                      itemBuilder: (_, i) => stage.cards[i],
+                      separatorBuilder: (_, _) => const SizedBox(height: 8),
+                    ),
+                  ),
+                ],
+                const SliverToBoxAdapter(child: SizedBox(height: 28)),
               ],
-              const SliverToBoxAdapter(child: SizedBox(height: 28)),
-            ],
-          ),
-        );
-      },
+            ),
+          );
+        },
+      ),
     );
   }
 }
