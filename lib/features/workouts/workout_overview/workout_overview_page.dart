@@ -229,6 +229,7 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
   }
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _OverviewLoading extends StatelessWidget {
   const _OverviewLoading({required this.topInset});
 
@@ -280,6 +281,7 @@ class _OverviewLoading extends StatelessWidget {
   );
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _OverviewSuperset extends StatelessWidget {
   const _OverviewSuperset({
     super.key,
@@ -335,6 +337,7 @@ UiKitOverviewExerciseRow _exerciseRow(
   onActions: onActions == null ? null : () => onActions(exercise),
 );
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _ExerciseSetRow extends StatelessWidget {
   const _ExerciseSetRow({required this.number, required this.set});
   final int number;

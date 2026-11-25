@@ -9,6 +9,7 @@ import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitSummaryCard extends StatelessWidget {
   const UiKitSummaryCard({
     super.key,

@@ -18,6 +18,7 @@ const journalMonthNames = [
   'December',
 ];
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class WorkoutJournalCalendar extends StatelessWidget {
   const WorkoutJournalCalendar({
     super.key,

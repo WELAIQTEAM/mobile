@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 
 typedef EditJournalSet = void Function(WorkoutSetExecution set, JournalValues value);
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class JournalExerciseLog extends StatelessWidget {
   const JournalExerciseLog({super.key, required this.state, required this.item, required this.onChange});
   final WorkoutJournalDetailsViewState state;
@@ -104,6 +105,7 @@ String _target(PlannedSet? p) {
   ].join(' × ');
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 Future<String?> editJournalNote(BuildContext context, {required String initial}) {
   var text = initial;
   return showDialog<String>(

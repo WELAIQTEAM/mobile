@@ -2,6 +2,7 @@ import 'package:fitai/uikit/components/shimmer/ui_kit_shimmer.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class ProgressChartPlaceholder extends StatelessWidget {
   const ProgressChartPlaceholder({super.key, this.compact = false});
   final bool compact;
@@ -45,6 +46,7 @@ class ProgressChartPlaceholder extends StatelessWidget {
   );
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class ProgressListPlaceholder extends StatelessWidget {
   const ProgressListPlaceholder({super.key, this.history = false, this.count = 3});
   final bool history;
@@ -83,6 +85,7 @@ class ProgressListPlaceholder extends StatelessWidget {
   );
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class ProgressDetailsHeaderPlaceholder extends StatelessWidget {
   const ProgressDetailsHeaderPlaceholder({super.key});
 
@@ -105,6 +108,7 @@ class ProgressDetailsHeaderPlaceholder extends StatelessWidget {
   );
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class ProgressStatisticsPlaceholder extends StatelessWidget {
   const ProgressStatisticsPlaceholder({super.key});
 
@@ -122,6 +126,7 @@ class ProgressStatisticsPlaceholder extends StatelessWidget {
 }
 
 /// Keeps the old plot visible while clearly marking it as being updated.
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class ProgressChartUpdating extends StatelessWidget {
   const ProgressChartUpdating({super.key, required this.updating, required this.child});
   final bool updating;
@@ -157,6 +162,7 @@ class ProgressChartUpdating extends StatelessWidget {
   );
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _ChartGlow extends CustomPainter {
   const _ChartGlow(this.accent, this.base);
   final Color accent;

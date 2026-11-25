@@ -7,6 +7,7 @@ import 'package:fitai/features/workouts/workout/workout_view_model.dart';
 import 'package:fitai/uikit/components/scaffold/ui_kit_scaffold.dart';
 import 'package:flutter/material.dart';
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class WorkoutListView extends StatelessWidget {
   const WorkoutListView({
     super.key,

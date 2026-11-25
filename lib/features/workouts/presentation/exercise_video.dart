@@ -9,6 +9,7 @@ import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class ExerciseVideo extends StatefulWidget {
   const ExerciseVideo({
     super.key,
@@ -267,6 +268,7 @@ class _ExerciseVideoState extends State<ExerciseVideo> {
   }
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _VideoLoading extends StatelessWidget {
   const _VideoLoading();
 

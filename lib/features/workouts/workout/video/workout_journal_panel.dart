@@ -7,6 +7,7 @@ import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class WorkoutJournalHeader extends StatelessWidget {
   const WorkoutJournalHeader({
     super.key,
@@ -73,6 +74,7 @@ class WorkoutJournalHeader extends StatelessWidget {
 
 typedef JournalBuilder = Widget Function(VoidCallback close);
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class WorkoutJournalPanel extends StatefulWidget {
   const WorkoutJournalPanel({
     super.key,
@@ -235,6 +237,7 @@ class _WorkoutJournalPanelState extends State<WorkoutJournalPanel> {
   }
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _JournalHeaderDelegate extends SliverPersistentHeaderDelegate {
   const _JournalHeaderDelegate(this.height, this.child);
   final double height;

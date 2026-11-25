@@ -9,6 +9,7 @@ import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class WorkoutListAppBar extends SliverPersistentHeaderDelegate {
   const WorkoutListAppBar({
     required this.insets,

@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
 /// A data-driven line chart; values are normalized to the available height.
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitSparkline extends StatefulWidget {
   const UiKitSparkline({super.key, required this.values, this.showGrid = false});
   final List<double> values;
@@ -101,6 +102,7 @@ class _UiKitSparklineState extends State<UiKitSparkline> with TickerProviderStat
   }
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _SparklinePainter extends CustomPainter {
   _SparklinePainter({required this.values, required this.reveal, required this.color, required this.showGrid});
   final List<double> values;
@@ -186,6 +188,7 @@ class _SparklinePainter extends CustomPainter {
       oldDelegate.showGrid != showGrid;
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitProgressChart extends StatelessWidget {
   const UiKitProgressChart({
     super.key,
@@ -235,6 +238,7 @@ class UiKitProgressChart extends StatelessWidget {
   }
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _AnimatedPercentage extends StatelessWidget {
   const _AnimatedPercentage({required this.value, required this.style});
 

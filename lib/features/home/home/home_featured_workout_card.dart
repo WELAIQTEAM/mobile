@@ -1,6 +1,4 @@
-import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
-import 'package:fitai/uikit/components/button/ui_kit_button.dart';
-import 'package:fitai/uikit/theme/ui_kit_theme.dart';
+import 'package:fitai/uikit/theme/workout_design.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
@@ -24,96 +22,99 @@ class HomeFeaturedWorkoutCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = UiKitTheme.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
+    return Material(
+      color: WorkoutColors.panel,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(28),
-        boxShadow: [BoxShadow(color: theme.sheetBarrier, offset: const Offset(0, 14), blurRadius: 32)],
+        side: const BorderSide(color: WorkoutColors.panelBorder),
       ),
-      child: UiKitGradientSurface(
-        panel: true,
-        radius: 28,
-        child: InkWell(
-          onTap: onPressed,
-          child: Padding(
-            padding: const EdgeInsets.all(21),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: theme.accent.withValues(alpha: .16),
-                    borderRadius: BorderRadius.circular(100),
-                  ),
-                  child: Text(
-                    tag,
-                    style: theme.text.featuredTag,
-                  ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onPressed,
+        child: Padding(
+          padding: const EdgeInsets.all(21),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: WorkoutColors.badge,
+                  borderRadius: BorderRadius.circular(100),
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  title,
-                  style: theme.text.featuredTitle,
+                child: Text(
+                  tag,
+                  style: WorkoutText.featuredTag,
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  summary,
-                  style: theme.text.caption,
-                ),
-                if (exercises.isNotEmpty) ...[
-                  const SizedBox(height: 16),
-                  for (var index = 0; index < exercises.length; index++)
-                    Container(
-                      decoration: BoxDecoration(
-                        border: index == 0 ? null : const Border(top: BorderSide(color: Color(0x14FFFFFF))),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: LayoutBuilder(
-                        builder: (context, bounds) => Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            SizedBox(
-                              width: 28,
-                              child: Text(
-                                '${index + 1}'.padLeft(2, '0'),
-                                style: theme.text.exerciseNumber,
-                              ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                title,
+                style: WorkoutText.featuredTitle,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                summary,
+                style: WorkoutText.caption,
+              ),
+              if (exercises.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                for (var index = 0; index < exercises.length; index++)
+                  Container(
+                    decoration: BoxDecoration(
+                      border: index == 0 ? null : const Border(top: BorderSide(color: WorkoutColors.divider)),
+                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: LayoutBuilder(
+                      builder: (context, bounds) => Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          SizedBox(
+                            width: 28,
+                            child: Text(
+                              '${index + 1}'.padLeft(2, '0'),
+                              style: WorkoutText.exerciseNumber,
                             ),
-                            Expanded(
-                              child: Text(
-                                exercises[index].name,
-                                style: theme.text.featuredExerciseTitle,
-                              ),
+                          ),
+                          Expanded(
+                            child: Text(
+                              exercises[index].name,
+                              style: WorkoutText.featuredExerciseTitle,
                             ),
-                            if (exercises[index].detail case final detail?) ...[
-                              const SizedBox(width: 8),
-                              ConstrainedBox(
-                                constraints: BoxConstraints(maxWidth: bounds.maxWidth * .45),
-                                child: Text(detail, style: theme.text.caption, textAlign: TextAlign.end),
-                              ),
-                            ],
+                          ),
+                          if (exercises[index].detail case final detail?) ...[
+                            const SizedBox(width: 8),
+                            ConstrainedBox(
+                              constraints: BoxConstraints(maxWidth: bounds.maxWidth * .45),
+                              child: Text(detail, style: WorkoutText.caption, textAlign: TextAlign.end),
+                            ),
                           ],
-                        ),
+                        ],
                       ),
                     ),
-                ],
-                const SizedBox(height: 20),
-                Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(100),
-                    boxShadow: [BoxShadow(color: theme.accent.withValues(alpha: .45), blurRadius: 16)],
                   ),
-                  child: UiKitButton(
-                    label: actionLabel,
-                    onPressed: onPressed,
-                    height: 52,
-                    borderRadius: 100,
-                    labelStyle: theme.text.featuredAction,
+              ],
+              const SizedBox(height: 20),
+              Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(100),
+                  boxShadow: [BoxShadow(color: WorkoutColors.buttonGlow, blurRadius: 12)],
+                ),
+                child: Material(
+                  color: WorkoutColors.accent,
+                  borderRadius: BorderRadius.circular(100),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: onPressed,
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: 52,
+                      child: Center(child: Text(actionLabel, style: WorkoutText.featuredAction)),
+                    ),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

@@ -1,0 +1,29 @@
+{
+  "node": "https://www.figma.com/design/PxzyqtTWYvbCEzOHRrswtM/Fitness--Copy-?node-id=848-79437",
+  "logicalSize": [
+    393,
+    2106
+  ],
+  "exportScale": 1,
+  "excludedRows": [
+    594,
+    840
+  ],
+  "systemChromeHeight": 44,
+  "components": [
+    "components/HomeProgramHeader/program_header",
+    "components/HomeProgramHeader/program_chip",
+    "components/HomeWeekCalendar/week",
+    "components/HomeWeekCalendar/day_past",
+    "components/HomeWeekCalendar/day_selected",
+    "components/HomeWeekCalendar/day_future",
+    "components/HomeWorkoutSections/today_heading",
+    "components/HomeFeaturedWorkoutCard/today",
+    "components/HomeFeaturedWorkoutCard/recommended_tag",
+    "components/HomeFeaturedWorkoutCard/exercise",
+    "components/HomeFeaturedWorkoutCard/review_button",
+    "components/HomeWorkoutSections/available_heading",
+    "components/UiKitWorkoutCard/available_workout",
+    "components/UiKitBottomNavigation/workout_selected"
+  ]
+}

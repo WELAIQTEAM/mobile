@@ -18,6 +18,7 @@ String historySetLabel({num? kg, int? reps, num? distance, int? seconds}) {
   return parts.join(' × ');
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class ExerciseHistorySession extends StatelessWidget {
   const ExerciseHistorySession({super.key, required this.sets, required this.best, required this.skipped});
   final List<ProgressSet> sets;
@@ -81,6 +82,7 @@ class ExerciseHistorySession extends StatelessWidget {
   }
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _Pill extends StatelessWidget {
   const _Pill({required this.text, required this.accent, this.badge = false});
   final String text;

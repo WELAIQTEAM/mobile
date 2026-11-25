@@ -5,6 +5,7 @@ import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitBottomSheet extends StatelessWidget {
   const UiKitBottomSheet({super.key, required this.child});
 
@@ -32,6 +33,7 @@ class UiKitBottomSheet extends StatelessWidget {
   );
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitBottomSheetSurface extends StatelessWidget {
   const UiKitBottomSheetSurface({super.key, required this.child, this.color});
 
@@ -67,6 +69,7 @@ class UiKitBottomSheetSurface extends StatelessWidget {
   }
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitBottomSheetHandle extends StatelessWidget {
   const UiKitBottomSheetHandle({super.key});
 

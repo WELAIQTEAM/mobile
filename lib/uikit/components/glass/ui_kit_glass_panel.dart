@@ -5,6 +5,7 @@ import 'package:flutter/widget_previews.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 /// A refractive surface for the redesigned workout screens.
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitGlassPanel extends StatelessWidget {
   const UiKitGlassPanel({
     super.key,
@@ -122,6 +123,7 @@ class UiKitGlassPanel extends StatelessWidget {
   }
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitSurfaceRimPainter extends CustomPainter {
   const UiKitSurfaceRimPainter({required this.corners, this.gradient, this.color, this.innerShadow, this.innerGlow})
     : assert(gradient != null || color != null);
@@ -169,6 +171,7 @@ Widget uiKitFrostedGlassPanelPreview() => const ColoredBox(
   ),
 );
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitSurfaceGradientTransform extends GradientTransform {
   const UiKitSurfaceGradientTransform({this.xFactor = .7, this.yFactor = .7})
     : assert(xFactor != 0 || yFactor != 0);

@@ -6,6 +6,7 @@ import 'package:fitai/uikit/components/button/ui_kit_button.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 Future<int?> showJournalYearSheet(
   BuildContext context, {
   required List<int> years,

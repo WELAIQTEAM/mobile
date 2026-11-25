@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 /// Supplies the space occupied by system UI and surrounding navigation.
 /// The body decides where to apply these insets. A local bottom navigation bar
 /// is laid out outside the body, so it does not contribute to the bottom inset.
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitScaffold extends StatelessWidget {
   const UiKitScaffold({
     super.key,

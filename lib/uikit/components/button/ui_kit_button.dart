@@ -8,12 +8,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 enum UiKitButtonSize { standard, compact, small, extraSmall }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 enum UiKitButtonWidth { content, expanded }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 enum UiKitButtonVariant { primary, secondary, text, glass }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitButton extends StatelessWidget {
   const UiKitButton({
     super.key,

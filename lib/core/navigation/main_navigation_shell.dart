@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:fitai/uikit/components/navigation/ui_kit_bottom_navigation.dart';
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class MainNavigationShell extends StatelessWidget {
   const MainNavigationShell({super.key, required this.navigationShell});
 
@@ -12,7 +13,6 @@ class MainNavigationShell extends StatelessWidget {
     extendBody: true,
     body: navigationShell,
     bottomNavigationBar: UiKitBottomNavigation(
-      blur: navigationShell.currentIndex != 0,
       selectedIndex: navigationShell.currentIndex,
       onSelected: navigationShell.goBranch,
       destinations: navigationShell.currentIndex != 3 ? const [

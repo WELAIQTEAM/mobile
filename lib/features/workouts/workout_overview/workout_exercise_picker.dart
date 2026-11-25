@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 typedef LoadExercisePage = Future<List<CatalogExerciseSummary>?> Function(String query, int offset, int limit);
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class WorkoutExercisePicker extends StatefulWidget {
   const WorkoutExercisePicker({super.key, required this.load, required this.onSelected});
   final LoadExercisePage load;

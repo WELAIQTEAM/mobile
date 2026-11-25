@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 @immutable
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitSupersetItemData {
   const UiKitSupersetItemData({
     required this.title,
@@ -28,6 +29,7 @@ class UiKitSupersetItemData {
   final Widget? details;
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitSuperset extends StatefulWidget {
   const UiKitSuperset({
     super.key,

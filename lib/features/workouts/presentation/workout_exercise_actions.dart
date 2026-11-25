@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 
 enum WorkoutExerciseAction { reorder, replace, delete }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 Future<WorkoutExerciseAction?> showWorkoutExerciseActions({
   required BuildContext context,
   required WorkoutExercise exercise,

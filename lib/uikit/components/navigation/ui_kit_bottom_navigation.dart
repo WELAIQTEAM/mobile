@@ -2,7 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/theme/ui_kit_colors.dart';
-import 'package:fitai/uikit/theme/ui_kit_theme.dart';
+import 'package:fitai/uikit/theme/workout_design.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:fitai/uikit/components/blur/ui_kit_blurred_surface.dart';
@@ -33,8 +33,6 @@ class UiKitBottomNavigation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = UiKitTheme.of(context);
-    final text = theme.text;
     final radius = BorderRadius.circular(32);
     return SafeArea(
       top: false,
@@ -44,83 +42,93 @@ class UiKitBottomNavigation extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: radius,
-            boxShadow: const [BoxShadow(color: Color(0x59000000), offset: Offset(0, 10), blurRadius: 24)],
+            boxShadow: const [BoxShadow(color: Color(0x59000000), offset: Offset(0, 10), blurRadius: 12)],
           ),
           child: ClipRRect(
             borderRadius: radius,
             child: UiKitBlurredSurface(
               blur: blur,
+              tint: WorkoutColors.glass,
               child: CustomPaint(
                 foregroundPainter: const _TabRim(),
                 child: Container(
-                height: 64,
-                padding: const EdgeInsets.all(5),
-                child: LayoutBuilder(builder: (context, constraints) {
-                  final count = destinations.length;
-                  final selectedExtra = selectedIndex >= 0 && selectedIndex < count ? 2.0 : 0.0;
-                  final width = count == 0 ? 0.0 : (constraints.maxWidth - selectedExtra).clamp(0.0, double.infinity) / count;
-                  return Row(
-                  children: [
-                    for (var i = 0; i < destinations.length; i++)
-                      SizedBox(
-                        width: width + (i == selectedIndex ? selectedExtra : 0),
-                        child: Semantics(
-                          button: true,
-                          selected: i == selectedIndex,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(27),
-                              boxShadow: i == selectedIndex
-                                  ? const [BoxShadow(color: Color(0x40000000), offset: Offset(0, 4), blurRadius: 12)]
-                                  : null,
-                            ),
-                            child: Material(
-                              clipBehavior: Clip.antiAlias,
-                              borderRadius: BorderRadius.circular(27),
-                              color: i == selectedIndex ? const Color(0x1AFFFFFF) : Colors.transparent,
-                              child: Ink(
-                                decoration: i == selectedIndex
-                                    ? BoxDecoration(
-                                        borderRadius: BorderRadius.circular(27),
-                                        gradient: const LinearGradient(
-                                          begin: Alignment.topCenter,
-                                          end: Alignment.bottomCenter,
-                                          colors: [Color(0x2EFFFFFF), Color(0x08FFFFFF)],
-                                        ),
-                                      )
-                                    : null,
-                                child: CustomPaint(
-                                  foregroundPainter: i == selectedIndex ? const _TabRim(selected: true) : null,
-                                  child: InkWell(
-                                  onTap: destinations[i].enabled ? () => onSelected(i) : null,
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      SizedBox.square(
-                                        dimension: 26,
-                                        child: _NavigationIcon(
-                                          icon: destinations[i].icon,
-                                          selected: i == selectedIndex,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        destinations[i].label,
-                                        style: text.navigationTab(i == selectedIndex),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ],
+                  height: 64,
+                  padding: const EdgeInsets.all(5),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final count = destinations.length;
+                      final selectedExtra = selectedIndex >= 0 && selectedIndex < count ? 2.0 : 0.0;
+                      final width = count == 0
+                          ? 0.0
+                          : (constraints.maxWidth - selectedExtra).clamp(0.0, double.infinity) / count;
+                      return Row(
+                        children: [
+                          for (var i = 0; i < destinations.length; i++)
+                            SizedBox(
+                              width: width + (i == selectedIndex ? selectedExtra : 0),
+                              child: Semantics(
+                                button: true,
+                                selected: i == selectedIndex,
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(27),
+                                    boxShadow: i == selectedIndex
+                                        ? const [
+                                            BoxShadow(color: Color(0x40000000), offset: Offset(0, 4), blurRadius: 12),
+                                          ]
+                                        : null,
                                   ),
-                                )),
+                                  child: Material(
+                                    clipBehavior: Clip.antiAlias,
+                                    borderRadius: BorderRadius.circular(27),
+                                    color: i == selectedIndex ? const Color(0x1AFFFFFF) : Colors.transparent,
+                                    child: Ink(
+                                      decoration: i == selectedIndex
+                                          ? BoxDecoration(
+                                              borderRadius: BorderRadius.circular(27),
+                                              gradient: const LinearGradient(
+                                                begin: Alignment.topCenter,
+                                                end: Alignment.bottomCenter,
+                                                colors: [Color(0x2EFFFFFF), Color(0x08FFFFFF)],
+                                              ),
+                                            )
+                                          : null,
+                                      child: CustomPaint(
+                                        foregroundPainter: i == selectedIndex ? const _TabRim(selected: true) : null,
+                                        child: InkWell(
+                                          onTap: destinations[i].enabled ? () => onSelected(i) : null,
+                                          child: Column(
+                                            mainAxisAlignment: MainAxisAlignment.center,
+                                            children: [
+                                              SizedBox.square(
+                                                dimension: 26,
+                                                child: _NavigationIcon(
+                                                  icon: destinations[i].icon,
+                                                  selected: i == selectedIndex,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 2),
+                                              Text(
+                                                destinations[i].label,
+                                                style: i == selectedIndex ? WorkoutText.tabSelected : WorkoutText.tab,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                        ),
-                      ),
-                  ],
-                );}),
-              )),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ),
             ),
           ),
         ),
@@ -142,10 +150,11 @@ class _TabRim extends CustomPainter {
     final end = normal / normal.distanceSquared;
     final stroke = Paint()
       ..shader = ui.Gradient.linear(
-        Offset.zero, end,
+        Offset.zero,
+        end,
         selected
-          ? const [Color(0x73FFFFFF), Color(0x14FFFFFF), Color(0x40FFFFFF)]
-          : const [Color(0xB3FFFFFF), Color(0x24FFFFFF), Color(0x0FFFFFFF), Color(0x73FFFFFF)],
+            ? const [Color(0x73FFFFFF), Color(0x14FFFFFF), Color(0x40FFFFFF)]
+            : const [Color(0xB3FFFFFF), Color(0x24FFFFFF), Color(0x0FFFFFFF), Color(0x73FFFFFF)],
         selected ? const [0, .5, 1] : const [0, .3, .7, 1],
       );
     canvas.save();
@@ -155,8 +164,12 @@ class _TabRim extends CustomPainter {
         ..fillType = PathFillType.evenOdd
         ..addRect(bounds.inflate(3))
         ..addRRect(outline.shift(Offset(0, dy)));
-      canvas.drawPath(inset, Paint()..color = Colors.white.withValues(alpha: opacity)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, sigma));
+      canvas.drawPath(
+        inset,
+        Paint()
+          ..color = Colors.white.withValues(alpha: opacity)
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, sigma),
+      );
     }
     canvas.drawDRRect(RRect.fromRectAndRadius(bounds, Radius.zero), outline.deflate(1), stroke);
     canvas.restore();
@@ -175,7 +188,7 @@ class _NavigationIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     final ColorFilter? tint;
     if (selected) {
-      tint = ColorFilter.mode(UiKitTheme.of(context).accent, BlendMode.srcIn);
+      tint = const ColorFilter.mode(WorkoutColors.accent, BlendMode.srcIn);
     } else if (icon == UiKitNavigationIcon.workouts) {
       tint = const ColorFilter.mode(Color(0xC3FFFFFF), BlendMode.srcIn);
     } else {

@@ -25,53 +25,32 @@ by `build_runner`.
 
 ## Local UIKit screenshot tests
 
-Use the Flutter SDK pinned in `.fvmrc` through FVM. From the project root, capture
-or compare the Today card with these commands.
+Add scenarios as each new screen and its components are implemented. Use the
+same scenario name for both checks. In the paths below, `<owner>` means
+`components/<WidgetClass>` or `pages/<PageClass>`, using the production Dart
+class name with its original capitalization.
 
-```sh
-make uikit-capture UIKIT_TEST=test/uikit/today_card_golden_test.dart
-make uikit-compare UIKIT_TEST=test/uikit/today_card_golden_test.dart
-```
+| Check | Test location | Reference committed to Git | Output under `build/uikit-goldens/` |
+| --- | --- | --- | --- |
+| Flutter regression | `test/uikit/regression/<scenario>_golden_test.dart` | `test/uikit/regression/goldens/<owner>/<scenario>.png` | `regression/<owner>/<scenario>/` |
+| Device against Figma | `integration_test/uikit/<scenario>_device_test.dart` | `test/uikit/figma/<owner>/<scenario>.png` and sibling `<scenario>.json` | `figma/<owner>/<scenario>/<platform>/<device>/` |
 
-Full screens live in `test/uikit/.goldens/pages/<PageClass>/`. Components live in
-`test/uikit/.goldens/components/<WidgetClass>/`. The folder uses the exact Dart
-class name, including capitalization. Each scenario keeps its own filename prefix.
-Give every Figma state its own scenario, reference and comparison in the owning
-widget folder. Include the Figma node ID in the state test and run all variants
-together, e.g. `--plain-name "UiKitSetRow active_set_"` in the active workout suite.
-Register each capture in `uiKitGoldenFolder` in `test/uikit/local_uikit_goldens.dart`.
-For example, `test/uikit/.goldens/components/UiKitBottomNavigation/home_nav_figma.png` is compared
-with the production navigation widget. A comparison writes
-`home_nav_comparison.png` with Figma on the left. A mismatch also writes
-`home_nav_flutter.png`, `home_nav_diff.png` and `home_nav_diff_overlay.png`.
+**Regression.** Render the production widget in a reproducible host environment
+using the Flutter SDK in `.fvmrc`. Pin fonts, logical viewport, pixel ratio,
+theme, text scale and scenario data. Compare pixels against the last reviewed
+Flutter capture. On mismatch write `actual.png` and `diff.png` to the output
+directory. Review the visual change before updating the regression reference.
 
-Each comparison PNG includes a diagnostic footer. Its sibling `*_comparison.json`
-contains the same measurements and up to three localized findings. The reporter
-uses Python 3 with Pillow and NumPy. Regenerate saved reports with
-`python3 tool/golden_report.py test/uikit/.goldens`.
-
-- The primary Figma score, `visual_error_pct`, is the percentage of pixels where the maximum absolute premultiplied RGBA channel difference exceeds 2 on the 0–255 scale. The tolerance comes from the gradient and backdrop-blur controls. A Figma golden passes when the dimensions match and at most 10% of its pixels exceed the channel tolerance. The layer report highlights individual regions above the same limit. The flat Flutter regression capture is still compared pixel for pixel.
-- `mismatch_pct` counts pixels with any differing premultiplied RGBA channel.
-- `rgb_mae_0_255` measures the mean absolute RGB channel error and
-  `rgba_delta_gt_16_pct` counts pixels with a channel deviation above 16.
-- Regions are 96 × 32 px tiles, clipped at the image boundary, ranked by total
-  absolute RGBA error. Coordinates are relative to the upper left of the capture.
-  Evidence includes the fraction of error at edges (neighbour contrast ≥ 12),
-  the gain after a local shift, or the spread of smooth colour residuals (P90−P10).
-  Glyph-like edges, gradients and shadows are visual hypotheses. Font identity
-  requires checking the Flutter style and Figma layer.
-- On a size mismatch the report gives both dimensions and leaves the percentage
-  null. Historical comparisons use their own composited panels.
-
-The home test uses the 393 × 2106 export of Figma frame `518:5600` at 1×.
-Remove rows 594–839 (the deferred Program section), then crop each reference
-using the rectangles in `test/uikit/today_card_golden_test.dart`. They exclude
-the OS status and home indicators and preserve each component’s backdrop.
-
-Git ignores `.goldens/`. Ordinary test runs skip these tests.
-
-The host test verifies the Flutter test renderer. For GPU-dependent glass
-effects, verify the target mobile renderer separately.
+**Device against Figma.** Export each design state from its exact Figma node.
+Record the node URL, logical dimensions and export scale in the sibling JSON.
+Capture the running application on Android, then add iOS coverage as its scenarios
+become available. Use the same reference on both platforms for a shared design.
+Match state, theme, text scale, backdrop and crop. Account for the device pixel
+ratio when mapping the capture to the export scale. Report a logical size mismatch
+before pixel comparison. Save `actual.png`, `comparison.png`, `diff.png` and
+`report.json` in the device output directory. Include the device, OS version,
+pixel ratio, text scale and comparison measurements in the report. Refresh the
+Figma reference only from a reviewed design export.
 
 Scroll profiling results, visual trade-offs, and upcoming experiments are tracked in the [rendering performance register](docs/performance/README.md).
 

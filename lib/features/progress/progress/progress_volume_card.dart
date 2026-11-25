@@ -6,6 +6,7 @@ import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class ProgressVolumeCard extends StatelessWidget {
   const ProgressVolumeCard({super.key, required this.summary, required this.averages});
   final ProgressSummary summary;
@@ -170,6 +171,7 @@ class ProgressVolumeCard extends StatelessWidget {
   String _compact(double v) => v >= 1000 ? '${journalMetricNumber(v / 1000)}K' : journalMetricNumber(v);
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _Grid extends CustomPainter {
   const _Grid(this.color);
   final Color color;

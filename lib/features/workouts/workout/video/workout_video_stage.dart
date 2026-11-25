@@ -5,6 +5,7 @@ import 'package:fitai/uikit/components/scaffold/ui_kit_scaffold.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class WorkoutVideoStage extends StatelessWidget {
   const WorkoutVideoStage({
     super.key,

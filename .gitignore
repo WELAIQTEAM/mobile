@@ -35,9 +35,6 @@ migrate_working_dir/
 /build/
 /coverage/
 
-# Local UIKit screenshots and pixel diffs
-/test/uikit/.goldens/
-
 # Symbolication related
 app.*.symbols
 

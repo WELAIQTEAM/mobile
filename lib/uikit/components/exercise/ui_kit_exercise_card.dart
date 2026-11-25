@@ -5,6 +5,7 @@ import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitExerciseCard extends StatelessWidget {
   const UiKitExerciseCard({super.key, required this.row});
 
@@ -17,6 +18,7 @@ class UiKitExerciseCard extends StatelessWidget {
   );
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitOverviewExerciseRow extends StatelessWidget {
   const UiKitOverviewExerciseRow({
     super.key,
@@ -89,6 +91,7 @@ class UiKitOverviewExerciseRow extends StatelessWidget {
   }
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitExerciseBadge extends StatelessWidget {
   const UiKitExerciseBadge({super.key, required this.label, this.useOverviewTypography = false});
   final bool useOverviewTypography;

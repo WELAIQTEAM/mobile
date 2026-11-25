@@ -9,8 +9,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter/widget_previews.dart';
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 typedef SetValueEditor = ({String label, bool decimal, ValueChanged<num> onChanged});
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitSetRow extends StatelessWidget {
   const UiKitSetRow({
     super.key,
@@ -220,6 +222,7 @@ Widget uiKitSkippedSetRowPreview() => const SizedBox(
   child: UiKitSetRow.skipped(number: 3, target: '72 кг × 10', firstValue: '72', secondValue: '10'),
 );
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitSetRowHeader extends StatelessWidget {
   const UiKitSetRowHeader({super.key});
 
@@ -241,6 +244,7 @@ class UiKitSetRowHeader extends StatelessWidget {
   }
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitSetLog extends StatelessWidget {
   const UiKitSetLog({
     super.key,
@@ -288,6 +292,7 @@ class UiKitSetLog extends StatelessWidget {
   );
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _UiKitSetActions extends StatelessWidget {
   const _UiKitSetActions({this.showRest = false, this.restLabel = 'Отдых', this.onRest, required this.onAddSet});
 
@@ -356,6 +361,7 @@ class _UiKitSetActions extends StatelessWidget {
   }
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _SetColumns extends StatelessWidget {
   const _SetColumns({
     required this.height,
@@ -406,6 +412,7 @@ class _SetColumns extends StatelessWidget {
   );
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _WorkoutListColumns extends StatelessWidget {
   const _WorkoutListColumns({
     required this.number,
@@ -451,6 +458,7 @@ class _WorkoutListColumns extends StatelessWidget {
   );
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _WorkoutListSetHeader extends StatelessWidget {
   const _WorkoutListSetHeader({required this.firstColumnLabel, required this.secondColumnLabel});
   final String firstColumnLabel, secondColumnLabel;
@@ -467,6 +475,7 @@ class _WorkoutListSetHeader extends StatelessWidget {
   }
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _WorkoutListSetRow extends StatelessWidget {
   const _WorkoutListSetRow({required this.row});
   final UiKitSetRow row;
@@ -628,6 +637,7 @@ class _WorkoutListSetRow extends StatelessWidget {
   }
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _InlineSetValue extends StatefulWidget {
   const _InlineSetValue({required this.text, required this.editor, required this.style});
   final String text;
@@ -700,6 +710,7 @@ class _InlineSetValueState extends State<_InlineSetValue> {
   }
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _DashedSetBorder extends CustomPainter {
   const _DashedSetBorder(this.color);
   final Color color;
@@ -722,6 +733,7 @@ class _DashedSetBorder extends CustomPainter {
   bool shouldRepaint(_DashedSetBorder oldDelegate) => oldDelegate.color != color;
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _WorkoutListSetActions extends StatelessWidget {
   const _WorkoutListSetActions({
     required this.showRest,
@@ -794,6 +806,7 @@ class _WorkoutListSetActions extends StatelessWidget {
   }
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _SetNumberField extends StatelessWidget {
   const _SetNumberField({
     required this.value,

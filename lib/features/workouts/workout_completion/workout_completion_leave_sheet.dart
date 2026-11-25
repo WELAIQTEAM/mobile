@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 enum WorkoutCompletionExit { save, leave }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 Future<WorkoutCompletionExit?> showWorkoutCompletionLeaveSheet(BuildContext context) =>
     showUiKitModalBottomSheet<WorkoutCompletionExit>(
       context: context,

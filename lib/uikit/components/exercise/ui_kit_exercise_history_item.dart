@@ -3,6 +3,7 @@ import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitExerciseHistoryItem extends StatelessWidget {
   const UiKitExerciseHistoryItem({
     super.key,

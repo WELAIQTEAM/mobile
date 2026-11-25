@@ -4,6 +4,7 @@ import 'package:fitai/uikit/components/button/ui_kit_icon_button.dart';
 import 'package:flutter/material.dart';
 
 /// Common navigation bar with a circular back button and optional actions.
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitAppBar extends StatelessWidget implements PreferredSizeWidget {
   const UiKitAppBar({
     super.key,

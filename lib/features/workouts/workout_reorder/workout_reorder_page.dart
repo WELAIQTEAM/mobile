@@ -180,6 +180,7 @@ class _WorkoutReorderPageState extends State<WorkoutReorderPage>
 
 typedef _DragItem = ({String group, int index});
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _InnerHandle extends StatelessWidget {
   const _InnerHandle({
     required this.group,

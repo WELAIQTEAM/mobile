@@ -6,6 +6,7 @@ import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class ExerciseHistoryChart extends StatelessWidget {
   const ExerciseHistoryChart({super.key, required this.exercise, this.reps});
   final ExerciseProgress exercise;
@@ -146,6 +147,7 @@ class ExerciseHistoryChart extends StatelessWidget {
   }
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _Tag extends StatelessWidget {
   const _Tag(this.text, this.change);
   final double change;
@@ -179,6 +181,7 @@ class _Tag extends StatelessWidget {
   }
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _Trend extends CustomPainter {
   _Trend(this.values, this.min, this.max, this.gold, this.light, this.grid);
   final List<double> values;

@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 @immutable
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitProgressSegment {
   const UiKitProgressSegment({required this.percent, this.weight = 1})
     : assert(percent >= 0 && percent <= 100),
@@ -18,6 +19,7 @@ class UiKitProgressSegment {
   final double weight;
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitSegmentedProgress extends StatelessWidget {
   const UiKitSegmentedProgress({
     super.key,

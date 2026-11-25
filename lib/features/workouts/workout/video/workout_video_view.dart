@@ -15,6 +15,7 @@ import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class WorkoutVideoView extends StatefulWidget {
   const WorkoutVideoView({super.key, required this.viewModel, required this.setsForExercise});
 

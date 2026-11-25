@@ -34,6 +34,7 @@ class _WorkoutCompletionPageState extends State<WorkoutCompletionPage>
   );
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class WorkoutCompletionLayout extends StatelessWidget {
   const WorkoutCompletionLayout({
     super.key,

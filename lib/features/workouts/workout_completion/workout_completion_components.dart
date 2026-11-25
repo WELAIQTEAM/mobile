@@ -7,6 +7,7 @@ import 'package:flutter/cupertino.dart' show CupertinoSwitch;
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class CompletionRing extends StatelessWidget {
   const CompletionRing({super.key, required this.done, required this.total, this.showLabel = true});
   final int done, total;
@@ -61,6 +62,7 @@ class CompletionRing extends StatelessWidget {
   }
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _RingPainter extends CustomPainter {
   const _RingPainter(this.done, this.total, this.gold, this.track);
   final int done, total;
@@ -106,6 +108,7 @@ class _RingPainter extends CustomPainter {
       old.done != done || old.total != total || old.gold != gold || old.track != track;
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class CompletionMetrics extends StatelessWidget {
   const CompletionMetrics({super.key, required this.time, required this.volume, required this.reps});
   final String time;
@@ -140,6 +143,7 @@ class CompletionMetrics extends StatelessWidget {
   }
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class CompletionRecords extends StatelessWidget {
   const CompletionRecords({super.key, required this.records});
   final List<CompletionBest> records;
@@ -183,6 +187,7 @@ class CompletionRecords extends StatelessWidget {
   }
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class CompletionMuscles extends StatelessWidget {
   const CompletionMuscles({super.key, required this.muscles, this.label = 'TRAINED TODAY'});
   final String label;
@@ -252,6 +257,7 @@ Widget completionPreview() => const Material(
   ),
 );
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class CompletionStatsToggle extends StatelessWidget {
   const CompletionStatsToggle({super.key, required this.value, required this.onChanged});
   final bool value;

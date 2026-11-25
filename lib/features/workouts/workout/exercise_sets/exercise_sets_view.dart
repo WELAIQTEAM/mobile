@@ -8,6 +8,7 @@ import 'package:fitai/uikit/components/workout/ui_kit_set_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class ExerciseSetsView extends StatelessWidget {
   const ExerciseSetsView({
     super.key,

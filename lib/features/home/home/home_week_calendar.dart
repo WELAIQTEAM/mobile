@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:fitai/uikit/theme/ui_kit_theme.dart';
+import 'package:fitai/uikit/theme/workout_design.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
@@ -19,13 +19,12 @@ class HomeWeekCalendar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = UiKitTheme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text('THIS WEEK', style: theme.text.sectionTitle),
+          child: Text('THIS WEEK', style: WorkoutText.sectionTitle),
         ),
         const SizedBox(height: 12),
         SizedBox(
@@ -48,11 +47,9 @@ class HomeWeekCalendar extends StatelessWidget {
                       width: 44,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: active ? theme.accent : theme.calendarSurface,
+                          color: active ? WorkoutColors.accent : WorkoutColors.day,
                           borderRadius: BorderRadius.circular(22),
-                          boxShadow: active
-                              ? [BoxShadow(color: theme.accent.withValues(alpha: .55), blurRadius: 11)]
-                              : null,
+                          boxShadow: active ? [BoxShadow(color: WorkoutColors.dayGlow, blurRadius: 8)] : null,
                         ),
                         child: Material(
                           type: MaterialType.transparency,
@@ -66,11 +63,15 @@ class HomeWeekCalendar extends StatelessWidget {
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Text(weekday, style: theme.text.calendarWeekday(active)),
+                                  Text(weekday, style: active ? WorkoutText.selectedWeekday : WorkoutText.weekday),
                                   const SizedBox(height: 4),
                                   Text(
                                     '${date.day}',
-                                    style: theme.text.calendarNumber(selected: active, past: past),
+                                    style: active
+                                        ? WorkoutText.selectedDate
+                                        : past
+                                        ? WorkoutText.pastDate
+                                        : WorkoutText.date,
                                   ),
                                   const SizedBox(height: 4),
                                   Container(
@@ -79,7 +80,7 @@ class HomeWeekCalendar extends StatelessWidget {
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
                                       color: hasWorkout(date)
-                                          ? (active ? theme.onGold : theme.accent)
+                                          ? (active ? WorkoutColors.black : WorkoutColors.accent)
                                           : Colors.transparent,
                                     ),
                                   ),

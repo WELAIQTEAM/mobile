@@ -24,6 +24,7 @@ class OverviewStage {
   final List<Widget> cards;
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class WorkoutOverviewLayout extends StatelessWidget {
   const WorkoutOverviewLayout({
     super.key,
@@ -236,6 +237,7 @@ class WorkoutOverviewLayout extends StatelessWidget {
   }
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _StageTrack extends StatelessWidget {
   const _StageTrack({required this.stages});
   final List<OverviewStage> stages;

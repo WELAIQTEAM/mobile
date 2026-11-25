@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 /// Tracks when the keyed title scrolls above the top inset.
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class ScrollTitleObserver extends StatefulWidget {
   const ScrollTitleObserver({super.key, required this.topInset, required this.builder});
   final double topInset;

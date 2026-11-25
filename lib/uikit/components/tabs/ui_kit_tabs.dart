@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
 /// A controlled, equally spaced single-selection tab strip.
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitTabs<T> extends StatelessWidget {
   const UiKitTabs({super.key, required this.items, required this.selected, required this.onSelected});
 

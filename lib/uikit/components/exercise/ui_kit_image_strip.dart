@@ -2,6 +2,7 @@ import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitImageStrip extends StatelessWidget {
   const UiKitImageStrip({
     super.key,

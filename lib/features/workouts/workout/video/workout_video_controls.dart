@@ -9,6 +9,7 @@ import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class WorkoutVideoHeader extends StatelessWidget {
   const WorkoutVideoHeader({
     super.key,
@@ -116,6 +117,7 @@ class WorkoutVideoHeader extends StatelessWidget {
 
 typedef VideoExerciseChip = ({String badge, String label, bool current});
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class WorkoutVideoTitle extends StatelessWidget {
   const WorkoutVideoTitle({super.key, required this.caption, required this.title, required this.chips});
   final String caption, title;
@@ -195,6 +197,7 @@ class WorkoutVideoTitle extends StatelessWidget {
   }
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class WorkoutVideoDock extends StatelessWidget {
   const WorkoutVideoDock({super.key, required this.summary, required this.logLabel, this.onLog, this.loading = false});
   final String summary, logLabel;
@@ -238,6 +241,7 @@ class WorkoutVideoDock extends StatelessWidget {
   }
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class WorkoutVideoModeSelector extends StatelessWidget {
   const WorkoutVideoModeSelector({super.key, this.technique = false, this.onSelect});
   final bool technique;

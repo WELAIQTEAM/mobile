@@ -3,6 +3,7 @@ import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitTitleSubtitle extends StatelessWidget {
   const UiKitTitleSubtitle({super.key, required this.title, required this.subtitle});
 

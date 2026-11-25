@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitSheetAction<T> {
   const UiKitSheetAction({
     required this.value,
@@ -25,6 +26,7 @@ class UiKitSheetAction<T> {
   final bool enabled;
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 Future<T?> showUiKitActionSheet<T>({
   required BuildContext context,
   required Widget header,
@@ -42,6 +44,7 @@ Future<T?> showUiKitActionSheet<T>({
   ),
 );
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitActionSheet<T> extends StatelessWidget {
   const UiKitActionSheet({super.key, required this.header, required this.actions, required this.onSelected});
 
@@ -64,6 +67,7 @@ class UiKitActionSheet<T> extends StatelessWidget {
   );
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitSheetActions<T> extends StatelessWidget {
   const UiKitSheetActions({super.key, required this.actions, required this.onSelected});
 
@@ -103,6 +107,7 @@ class UiKitSheetActions<T> extends StatelessWidget {
   }
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitSheetActionTile<T> extends StatelessWidget {
   const UiKitSheetActionTile({
     super.key,

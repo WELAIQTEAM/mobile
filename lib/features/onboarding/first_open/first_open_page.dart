@@ -131,6 +131,7 @@ class _FirstOpenPageState extends State<FirstOpenPage>
   );
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _FeatureSlide extends StatelessWidget {
   const _FeatureSlide({
     required this.icon,

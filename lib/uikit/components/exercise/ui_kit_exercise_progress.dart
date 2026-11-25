@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
 /// Exercise summary with a compact history and optional change indicator.
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitExerciseProgress extends StatelessWidget {
   const UiKitExerciseProgress({
     super.key,

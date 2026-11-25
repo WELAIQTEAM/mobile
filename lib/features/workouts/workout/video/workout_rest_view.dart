@@ -6,6 +6,7 @@ import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class WorkoutRestView extends StatelessWidget {
   const WorkoutRestView({
     super.key,
@@ -80,6 +81,7 @@ class WorkoutRestView extends StatelessWidget {
   }
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _RestClock extends StatelessWidget {
   const _RestClock({required this.seconds, required this.duration});
   final int seconds, duration;
@@ -132,6 +134,7 @@ class _RestClock extends StatelessWidget {
   }
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _NextCard extends StatelessWidget {
   const _NextCard({required this.item});
   final WorkoutRestNext item;

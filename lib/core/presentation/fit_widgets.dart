@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'package:fitai/core/presentation/fit_theme.dart';
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class FitCard extends StatelessWidget {
   const FitCard({
     super.key,
@@ -26,6 +27,7 @@ class FitCard extends StatelessWidget {
   );
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class FitImage extends StatelessWidget {
   const FitImage({
     super.key,

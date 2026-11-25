@@ -177,6 +177,7 @@ class _WorkoutReplaceExercisePageState extends State<WorkoutReplaceExercisePage>
   );
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _AlternativesSkeleton extends StatelessWidget {
   const _AlternativesSkeleton();
 

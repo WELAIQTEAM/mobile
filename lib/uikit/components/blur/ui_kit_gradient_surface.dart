@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
 /// A gradient fill with a narrow highlight and a 1 px gradient stroke.
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitGradientSurface extends StatelessWidget {
   const UiKitGradientSurface({
     super.key,
@@ -31,6 +32,7 @@ class UiKitGradientSurface extends StatelessWidget {
   );
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _SurfacePainter extends CustomPainter {
   const _SurfacePainter(this.radius, this.panel, this.rimColor, this.solidRimColor);
   final double radius;

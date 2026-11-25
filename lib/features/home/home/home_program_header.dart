@@ -1,8 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:fitai/gen/assets.gen.dart';
-import 'package:fitai/uikit/components/chip/ui_kit_chip.dart';
-import 'package:fitai/uikit/theme/ui_kit_theme.dart';
+import 'package:fitai/uikit/theme/workout_design.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
@@ -26,7 +25,7 @@ class HomeProgramHeader extends StatelessWidget {
           ),
           child: _ProgramDetails(titleKey: titleKey),
         );
-        final background = UiKitTheme.of(context).background;
+        const background = WorkoutColors.background;
         return Stack(
           children: [
             Positioned.fill(child: ColoredBox(color: background)),
@@ -70,25 +69,24 @@ class _ProgramDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = UiKitTheme.of(context).text;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 12,
       children: [
-        Text('YOUR PROGRAM · WEEK 1 OF 12', style: text.programEyebrow),
-        Text('FULL BODY\nSTRENGTH', key: titleKey, style: text.programTitle),
+        Text('YOUR PROGRAM · WEEK 1 OF 12', style: WorkoutText.programEyebrow),
+        Text('FULL BODY\nSTRENGTH', key: titleKey, style: WorkoutText.programTitle),
         Text(
           'A structured program with exercises and a plan. Follow it weekly and we will tailor it to your progress.',
-          style: text.programDescription,
+          style: WorkoutText.programDescription,
         ),
         const Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
-            UiKitChip(label: '12 weeks', variant: UiKitChipVariant.outlined),
-            UiKitChip(label: '3× per week', variant: UiKitChipVariant.outlined),
-            UiKitChip(label: 'Gym', variant: UiKitChipVariant.outlined),
+            _ProgramChip('12 weeks'),
+            _ProgramChip('3× per week'),
+            _ProgramChip('Gym'),
           ],
         ),
       ],
@@ -103,3 +101,21 @@ Widget programHeaderPreview() => const Material(
     child: HomeProgramHeader(insets: EdgeInsets.zero),
   ),
 );
+
+class _ProgramChip extends StatelessWidget {
+  const _ProgramChip(this.label);
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: WorkoutColors.chipFill,
+      border: Border.all(color: WorkoutColors.chipBorder),
+      borderRadius: BorderRadius.circular(100),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+      child: Text(label, style: WorkoutText.pillLabel),
+    ),
+  );
+}

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:shimmer/shimmer.dart';
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitShimmer extends StatelessWidget {
   const UiKitShimmer({super.key, required this.child});
 
@@ -26,6 +27,7 @@ class UiKitShimmer extends StatelessWidget {
   }
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitShimmerBlock extends StatelessWidget {
   const UiKitShimmerBlock({super.key, this.width, required this.height, this.radius = 8});
 

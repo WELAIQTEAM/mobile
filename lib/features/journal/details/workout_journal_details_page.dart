@@ -57,6 +57,7 @@ class _WorkoutJournalDetailsPageState extends State<WorkoutJournalDetailsPage>
   );
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class JournalDetailsLayout extends StatelessWidget {
   const JournalDetailsLayout({
     super.key,
@@ -288,6 +289,7 @@ class JournalDetailsLayout extends StatelessWidget {
   }
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class JournalMetrics extends StatelessWidget {
   const JournalMetrics({super.key, required this.state});
   final WorkoutJournalDetailsViewState state;

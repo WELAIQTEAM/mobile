@@ -24,6 +24,7 @@ extension ProgressPeriodLabel on ProgressPeriod {
   };
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class ProgressPeriodTabs extends StatelessWidget {
   const ProgressPeriodTabs({super.key, required this.period, required this.onSelect});
   final ProgressPeriod period;
@@ -74,6 +75,7 @@ class ProgressPeriodTabs extends StatelessWidget {
   }
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class ProgressMetrics extends StatelessWidget {
   const ProgressMetrics({super.key, required this.stats});
   final ProgressStatistics stats;
@@ -90,6 +92,7 @@ class ProgressMetrics extends StatelessWidget {
   }
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class ProgressMetricStrip extends StatelessWidget {
   const ProgressMetricStrip({super.key, required this.items});
   final List<(String, String)> items;
@@ -127,6 +130,7 @@ class ProgressMetricStrip extends StatelessWidget {
   }
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class ProgressRecordCard extends StatelessWidget {
   const ProgressRecordCard({
     super.key,
@@ -179,6 +183,7 @@ class ProgressRecordCard extends StatelessWidget {
   }
 }
 
+@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class ProgressExerciseList extends StatelessWidget {
   const ProgressExerciseList({
     super.key,
