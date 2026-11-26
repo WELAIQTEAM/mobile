@@ -37,6 +37,9 @@ class ExerciseSetsView extends StatelessWidget {
       final exercise = workout.exercises[exerciseIndex].planned;
       final sets = exercise.sessionSets;
       final selected = exerciseIndex == workout.exerciseIndex;
+      final exerciseSkipped =
+          workout.workout?.executions.where((entry) => entry.plannedExerciseId == exercise.id).lastOrNull?.outcome ==
+          'skipped';
       final extraSets = [
         for (final execution in workout.workout?.executions ?? [])
           if (execution.plannedExerciseId == exercise.id)
@@ -76,7 +79,11 @@ class ExerciseSetsView extends StatelessWidget {
                 }
                 final done =
                     recorded?.outcome == WorkoutSetOutcome.performed ||
-                    (recorded == null && selected && workout.showsRecordedSet && i == workout.setNumber - 1);
+                    (!exerciseSkipped &&
+                        recorded == null &&
+                        selected &&
+                        workout.showsRecordedSet &&
+                        i == workout.setNumber - 1);
                 final current = selected && i == workout.setNumber - 1 && workout.phase == WorkoutPhase.set;
                 final input = workout.setInputs[planned.id];
                 final minReps = planned.minReps;
@@ -113,7 +120,7 @@ class ExerciseSetsView extends StatelessWidget {
                         : '${input?.repetitions ?? workout.repetitions}',
                   );
                 }
-                if (listStyle && recorded?.outcome == WorkoutSetOutcome.skipped) {
+                if (listStyle && (exerciseSkipped || recorded?.outcome == WorkoutSetOutcome.skipped)) {
                   return UiKitSetRow.skipped(
                     key: ValueKey('${exercise.id}:${planned.id}'),
                     listStyle: true,

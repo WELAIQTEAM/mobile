@@ -1,14 +1,13 @@
 import 'package:fitai/core/utils/mvp_extensions.dart';
 import 'package:fitai/features/workouts/workout_completion/workout_completion_components.dart';
-import 'package:fitai/features/workouts/workout_completion/workout_completion_leave_sheet.dart';
 import 'package:fitai/features/workouts/workout_completion/workout_completion_initial_params.dart';
 import 'package:fitai/features/workouts/workout_completion/workout_completion_presentation_view_state.dart';
 import 'package:fitai/features/workouts/workout_completion/workout_completion_view_model.dart';
 import 'package:fitai/uikit/components/app_bar/ui_kit_app_bar.dart';
 import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
-import 'package:fitai/uikit/components/button/ui_kit_button.dart';
+import 'package:fitai/uikit/components/button/workout_action_button.dart';
 import 'package:fitai/uikit/components/scaffold/ui_kit_scaffold.dart';
-import 'package:fitai/uikit/theme/ui_kit_theme.dart';
+import 'package:fitai/uikit/theme/workout_design.dart';
 import 'package:flutter/material.dart';
 
 class WorkoutCompletionPage extends StatefulWidget with HasInitialParams {
@@ -25,7 +24,7 @@ class _WorkoutCompletionPageState extends State<WorkoutCompletionPage>
   Widget build(BuildContext context) => stateObserver(
     builder: (context, state) => WorkoutCompletionLayout(
       state: state,
-      onClose: viewModel.dismiss,
+      onClose: viewModel.requestExit,
       onShare: viewModel.share,
       onReview: viewModel.review,
       onCountChanged: viewModel.setCountInStats,
@@ -34,7 +33,6 @@ class _WorkoutCompletionPageState extends State<WorkoutCompletionPage>
   );
 }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class WorkoutCompletionLayout extends StatelessWidget {
   const WorkoutCompletionLayout({
     super.key,
@@ -51,23 +49,18 @@ class WorkoutCompletionLayout extends StatelessWidget {
   final VoidCallback onClose, onReview, onSave;
   @override
   Widget build(BuildContext context) {
-    final theme = UiKitTheme.of(context);
-    Future<void> confirmClose() async {
-      final action = await showWorkoutCompletionLeaveSheet(context);
-      if (!context.mounted) return;
-      if (action == WorkoutCompletionExit.save) onSave();
-      if (action == WorkoutCompletionExit.leave) onClose();
-    }
-
     return PopScope(
-      canPop: !state.saving,
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !state.saving) onClose();
+      },
       child: UiKitScaffold(
-        backgroundColor: theme.workoutHeaderSurface,
+        backgroundColor: WorkoutColors.header,
         appBar: UiKitAppBar(
           toolbarHeight: 56,
           leadingWidth: 76,
-          backgroundColor: theme.workoutHeaderSurface,
-          onBack: state.saving ? null : confirmClose,
+          backgroundColor: WorkoutColors.header,
+          onBack: state.saving ? null : onClose,
           backButton: Padding(
             padding: const EdgeInsets.only(top: 12),
             child: SizedBox.square(
@@ -75,7 +68,7 @@ class WorkoutCompletionLayout extends StatelessWidget {
               child: UiKitGradientSurface(
                 child: IconButton(
                   tooltip: 'Close',
-                  onPressed: state.saving ? null : confirmClose,
+                  onPressed: state.saving ? null : onClose,
                   icon: const Icon(Icons.close, size: 16),
                 ),
               ),
@@ -118,10 +111,10 @@ class WorkoutCompletionLayout extends StatelessWidget {
               child: Column(
                 spacing: 6,
                 children: [
-                  if (state.eyebrow.isNotEmpty) Text(state.eyebrow.toUpperCase(), style: theme.text.videoEyebrow),
-                  Text('WORKOUT COMPLETE', textAlign: TextAlign.center, style: theme.text.completionTitle),
+                  if (state.eyebrow.isNotEmpty) Text(state.eyebrow.toUpperCase(), style: WorkoutText.finishEyebrow),
+                  Text('WORKOUT COMPLETE', textAlign: TextAlign.center, style: WorkoutText.completionTitle),
                   if (state.subtitle.isNotEmpty)
-                    Text(state.subtitle, textAlign: TextAlign.center, style: theme.text.completionSubtitle),
+                    Text(state.subtitle, textAlign: TextAlign.center, style: WorkoutText.finishDescription),
                 ],
               ),
             ),
@@ -139,14 +132,26 @@ class WorkoutCompletionLayout extends StatelessWidget {
                   const SizedBox(height: 52),
                   CompletionStatsToggle(value: state.countInStats, onChanged: state.saving ? null : onCountChanged),
                   const SizedBox(height: 24),
-                  UiKitButton.glowing(
+                  WorkoutActionButton(
+                    glowRadius: 24,
                     label: 'Save workout',
                     height: 52,
                     loading: state.saving,
                     onPressed: state.canSave ? onSave : null,
                   ),
                   const SizedBox(height: 12),
-                  UiKitButton.glass(label: 'Review & edit log', onPressed: state.saving ? null : onReview),
+                  Material(
+                    color: WorkoutColors.panel,
+                    shape: const StadiumBorder(side: BorderSide(color: WorkoutColors.panelBorder)),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: state.canSave ? onReview : null,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 52),
+                        child: Center(child: Text('REVIEW & EDIT LOG', style: WorkoutText.secondaryAction)),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),

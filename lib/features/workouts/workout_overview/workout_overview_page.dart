@@ -88,7 +88,6 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
                   'in_progress' => viewModel.openActiveWorkout,
                   _ => null,
                 },
-          onAdd: busy ? null : viewModel.addExercise,
           onBack: viewModel.navigateBack,
           onRefresh: viewModel.load,
         );

@@ -24,6 +24,7 @@ class UiKitExerciseItem extends StatelessWidget {
     this.titleMaxLines,
     this.titlePrefix,
     this.subtitleLeading,
+    this.onSubtitleTap,
   });
 
   final String title;
@@ -43,6 +44,7 @@ class UiKitExerciseItem extends StatelessWidget {
   final int? titleMaxLines;
   final Widget? titlePrefix;
   final Widget? subtitleLeading;
+  final VoidCallback? onSubtitleTap;
 
   @override
   Widget build(BuildContext context) {
@@ -95,12 +97,15 @@ class UiKitExerciseItem extends StatelessWidget {
                   if (subtitle.isNotEmpty) ...[
                     if (subtitleSpacing > 0) SizedBox(height: subtitleSpacing),
                     if (subtitleLeading case final leading?)
-                      Row(
-                        children: [
-                          leading,
-                          const SizedBox(width: 4),
-                          Flexible(child: Text(subtitle, style: subtitleStyle ?? text.s14.w400.secondary)),
-                        ],
+                      InkWell(
+                        onTap: onSubtitleTap,
+                        child: Row(
+                          children: [
+                            leading,
+                            const SizedBox(width: 4),
+                            Flexible(child: Text(subtitle, style: subtitleStyle ?? text.s14.w400.secondary)),
+                          ],
+                        ),
                       )
                     else
                       Text(subtitle, style: subtitleStyle ?? text.s14.w400.secondary),

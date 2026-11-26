@@ -4,9 +4,9 @@ import 'package:fitai/core/presentation/scroll_title_observer.dart';
 import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/app_bar/ui_kit_app_bar.dart';
 import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
-import 'package:fitai/uikit/components/button/ui_kit_button.dart';
+import 'package:fitai/uikit/components/button/workout_action_button.dart';
 import 'package:fitai/uikit/components/scaffold/ui_kit_scaffold.dart';
-import 'package:fitai/uikit/theme/ui_kit_theme.dart';
+import 'package:fitai/uikit/theme/workout_design.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
@@ -24,7 +24,6 @@ class OverviewStage {
   final List<Widget> cards;
 }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class WorkoutOverviewLayout extends StatelessWidget {
   const WorkoutOverviewLayout({
     super.key,
@@ -37,7 +36,6 @@ class WorkoutOverviewLayout extends StatelessWidget {
     required this.onRefresh,
     required this.startLabel,
     this.onStart,
-    this.onAdd,
   });
   final String title, eyebrow, startLabel;
   final String? description;
@@ -45,15 +43,15 @@ class WorkoutOverviewLayout extends StatelessWidget {
   final List<OverviewStage> stages;
   final VoidCallback onBack;
   final RefreshCallback onRefresh;
-  final VoidCallback? onStart, onAdd;
+  final VoidCallback? onStart;
 
   @override
   Widget build(BuildContext context) {
-    final theme = UiKitTheme.of(context);
     const toolbarHeight = 68.0;
     return ScrollTitleObserver(
       topInset: MediaQuery.paddingOf(context).top,
       builder: (titleKey, showToolbar) => UiKitScaffold(
+        backgroundColor: WorkoutColors.background,
         appBar: PreferredSize(
           preferredSize: const Size.fromHeight(toolbarHeight),
           child: ValueListenableBuilder<bool>(
@@ -67,7 +65,7 @@ class WorkoutOverviewLayout extends StatelessWidget {
                       title.toUpperCase(),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.text.collapsedProgramTitle,
+                      style: WorkoutText.workoutRowTitle,
                     )
                   : null,
               leadingWidth: 76,
@@ -83,35 +81,23 @@ class WorkoutOverviewLayout extends StatelessWidget {
                   icon: Assets.uikit.iconActiveBack.svg(
                     width: 20,
                     height: 20,
-                    colorFilter: ColorFilter.mode(theme.textPrimary, BlendMode.srcIn),
+                    colorFilter: ColorFilter.mode(WorkoutColors.white, BlendMode.srcIn),
                   ),
                 ),
               ),
             ),
           ),
         ),
-        bottomNavigationBar: ClipRect(
-          child: SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.only(left: 16, right: 16, top: 4, bottom: 20),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  UiKitButton.glowing(
-                    label: startLabel,
-                    height: 52,
-                    onPressed: onStart,
-                    leading: Assets.uikit.playTriangle.svg(width: 16, height: 16),
-                  ),
-                  const SizedBox(height: 12),
-                  UiKitButton.glass(
-                    label: 'Add exercise',
-                    onPressed: onAdd,
-                    leading: Assets.uikit.iconActivePlus.svg(width: 16, height: 16),
-                  ),
-                ],
-              ),
+        extendBody: true,
+        bottomNavigationBar: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.only(left: 16, right: 16, top: 4, bottom: 20),
+            child: WorkoutActionButton(
+              label: startLabel,
+              glowRadius: 24,
+              onPressed: onStart,
+              leading: Assets.uikit.playTriangle.svg(width: 16, height: 16),
             ),
           ),
         ),
@@ -146,10 +132,10 @@ class WorkoutOverviewLayout extends StatelessWidget {
                                       begin: Alignment.topCenter,
                                       end: Alignment.bottomCenter,
                                       colors: [
-                                        theme.background.withValues(alpha: .45),
-                                        theme.background.withValues(alpha: 0),
-                                        theme.background.withValues(alpha: .35),
-                                        theme.background,
+                                        WorkoutColors.background.withValues(alpha: .45),
+                                        WorkoutColors.background.withValues(alpha: 0),
+                                        WorkoutColors.background.withValues(alpha: .35),
+                                        WorkoutColors.background,
                                       ],
                                       stops: const [0, .25, .55, 1],
                                     ),
@@ -166,8 +152,8 @@ class WorkoutOverviewLayout extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           spacing: 12,
                           children: [
-                            Text(eyebrow.toUpperCase(), style: theme.text.overviewEyebrow),
-                            Text(title.toUpperCase(), key: titleKey, style: theme.text.overviewTitle),
+                            Text(eyebrow.toUpperCase(), style: WorkoutText.overviewEyebrow),
+                            Text(title.toUpperCase(), key: titleKey, style: WorkoutText.overviewTitle),
                             Wrap(
                               spacing: 8,
                               runSpacing: 8,
@@ -176,7 +162,7 @@ class WorkoutOverviewLayout extends StatelessWidget {
                                   UiKitGradientSurface(
                                     child: Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
-                                      child: Text(label, style: theme.text.pillLabel),
+                                      child: Text(label, style: WorkoutText.pillLabel),
                                     ),
                                   ),
                               ],
@@ -194,7 +180,7 @@ class WorkoutOverviewLayout extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: 8,
                       children: [
-                        if (description?.isNotEmpty == true) Text(description!, style: theme.text.programDescription),
+                        if (description?.isNotEmpty == true) Text(description!, style: WorkoutText.programDescription),
                         if (stages.isNotEmpty) _StageTrack(stages: stages),
                       ],
                     ),
@@ -202,20 +188,20 @@ class WorkoutOverviewLayout extends StatelessWidget {
                 ),
                 SliverPadding(
                   padding: sides.copyWith(top: 28),
-                  sliver: SliverToBoxAdapter(child: Text('EXERCISES', style: theme.text.sectionTitle)),
+                  sliver: SliverToBoxAdapter(child: Text('EXERCISES', style: WorkoutText.sectionTitle)),
                 ),
                 if (stages.isEmpty)
                   SliverPadding(
                     padding: sides.copyWith(top: 20),
                     sliver: SliverToBoxAdapter(
-                      child: Text('No exercises in this workout yet', style: theme.text.caption),
+                      child: Text('No exercises in this workout yet', style: WorkoutText.caption),
                     ),
                   ),
                 for (final stage in stages) ...[
                   SliverPadding(
                     padding: sides.copyWith(top: 20, bottom: 8),
                     sliver: SliverToBoxAdapter(
-                      child: Text(stage.sectionTitle.toUpperCase(), style: theme.text.phaseLabel),
+                      child: Text(stage.sectionTitle.toUpperCase(), style: WorkoutText.phaseLabel),
                     ),
                   ),
                   SliverPadding(
@@ -227,7 +213,7 @@ class WorkoutOverviewLayout extends StatelessWidget {
                     ),
                   ),
                 ],
-                const SliverToBoxAdapter(child: SizedBox(height: 28)),
+                SliverToBoxAdapter(child: SizedBox(height: insets.bottom + 28)),
               ],
             ),
           );
@@ -237,13 +223,11 @@ class WorkoutOverviewLayout extends StatelessWidget {
   }
 }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _StageTrack extends StatelessWidget {
   const _StageTrack({required this.stages});
   final List<OverviewStage> stages;
   @override
   Widget build(BuildContext context) {
-    final theme = UiKitTheme.of(context);
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
@@ -264,50 +248,46 @@ class _StageTrack extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       for (var i = start; i < math.min(start + 3, stages.length); i++) ...[
-                        if (i > start) const SizedBox(width: 8),
+                        if (i > start) ...[
+                          const SizedBox(width: 8),
+                          Container(width: 1, color: WorkoutColors.white.withValues(alpha: .1)),
+                          const SizedBox(width: 8),
+                        ],
                         Expanded(
-                          child: Container(
-                            padding: EdgeInsets.only(left: i == start ? 0 : 8),
-                            decoration: BoxDecoration(
-                              border: i == start
-                                  ? null
-                                  : Border(left: BorderSide(color: theme.textPrimary.withValues(alpha: .1))),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text((i + 1).toString().padLeft(2, '0'), style: theme.text.stageNumber),
-                                const SizedBox(height: 8),
-                                SizedBox(
-                                  height: 6,
-                                  width: double.infinity,
-                                  child: LayoutBuilder(
-                                    builder: (context, box) => Row(
-                                      spacing: math.min(4.0, box.maxWidth / (2 * math.max(1, stages[i].exerciseCount))),
-                                      children: [
-                                        for (var j = 0; j < stages[i].exerciseCount; j++)
-                                          Expanded(
-                                            child: DecoratedBox(
-                                              decoration: BoxDecoration(
-                                                color: theme.textPrimary.withValues(alpha: .16),
-                                                borderRadius: BorderRadius.circular(3),
-                                              ),
-                                              child: const SizedBox.expand(),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text((i + 1).toString().padLeft(2, '0'), style: WorkoutText.stageNumber),
+                              const SizedBox(height: 8),
+                              SizedBox(
+                                height: 6,
+                                width: double.infinity,
+                                child: LayoutBuilder(
+                                  builder: (context, box) => Row(
+                                    spacing: math.min(4.0, box.maxWidth / (2 * math.max(1, stages[i].exerciseCount))),
+                                    children: [
+                                      for (var j = 0; j < stages[i].exerciseCount; j++)
+                                        Expanded(
+                                          child: DecoratedBox(
+                                            decoration: BoxDecoration(
+                                              color: WorkoutColors.white.withValues(alpha: .16),
+                                              borderRadius: BorderRadius.circular(3),
                                             ),
+                                            child: const SizedBox.expand(),
                                           ),
-                                      ],
-                                    ),
+                                        ),
+                                    ],
                                   ),
                                 ),
-                                const SizedBox(height: 8),
-                                Text(stages[i].title.toUpperCase(), style: theme.text.overviewStageTitle),
-                                Text(
-                                  stages[i].summary ??
-                                      '${stages[i].exerciseCount} ${stages[i].exerciseCount == 1 ? 'exercise' : 'exercises'}',
-                                  style: theme.text.stageCaption,
-                                ),
-                              ],
-                            ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(stages[i].title.toUpperCase(), style: WorkoutText.stageTitle),
+                              Text(
+                                stages[i].summary ??
+                                    '${stages[i].exerciseCount} ${stages[i].exerciseCount == 1 ? 'exercise' : 'exercises'}',
+                                style: WorkoutText.caption,
+                              ),
+                            ],
                           ),
                         ),
                       ],

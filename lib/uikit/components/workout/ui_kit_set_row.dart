@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:fitai/uikit/components/button/ui_kit_icon_button.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
+import 'package:fitai/uikit/theme/workout_design.dart';
 import 'package:flutter/cupertino.dart' show CupertinoActivityIndicator;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -31,6 +32,8 @@ class UiKitSetRow extends StatelessWidget {
     this.wasSkipped = false,
     this.showDuration = false,
     this.durationSeconds,
+    this.firstChanged = false,
+    this.secondChanged = false,
     this.onEditFirst,
     this.onEditSecond,
   }) : journalEntry = false,
@@ -47,6 +50,8 @@ class UiKitSetRow extends StatelessWidget {
     required this.secondValue,
     this.listStyle = false,
     this.journalEntry = false,
+    this.firstChanged = false,
+    this.secondChanged = false,
     this.onEditFirst,
     this.onEditSecond,
     this.onComplete,
@@ -72,6 +77,8 @@ class UiKitSetRow extends StatelessWidget {
     this.secondValue,
     this.listStyle = false,
     this.journalEntry = false,
+    this.firstChanged = false,
+    this.secondChanged = false,
     this.onEditFirst,
     this.onEditSecond,
     this.onComplete,
@@ -90,6 +97,7 @@ class UiKitSetRow extends StatelessWidget {
        onWeightChanged = null;
 
   final bool journalEntry;
+  final bool firstChanged, secondChanged;
   final SetValueEditor? onEditFirst, onEditSecond;
   final bool listStyle;
   final bool isCurrent;
@@ -276,7 +284,7 @@ class UiKitSetLog extends StatelessWidget {
       else
         const UiKitSetRowHeader(),
       const SizedBox(height: 4),
-      if (listStyle) ClipRect(child: Column(spacing: 4, children: rows)) else Column(spacing: 8, children: rows),
+      if (listStyle) Column(spacing: 4, children: rows) else Column(spacing: 8, children: rows),
       SizedBox(height: listStyle ? 12 : 8),
       if (listStyle)
         _WorkoutListSetActions(
@@ -434,6 +442,7 @@ class _WorkoutListColumns extends StatelessWidget {
       return SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         physics: width == constraints.maxWidth ? const NeverScrollableScrollPhysics() : null,
+        clipBehavior: width == constraints.maxWidth ? Clip.none : Clip.hardEdge,
         child: SizedBox(
           width: width,
           child: Padding(
@@ -458,13 +467,12 @@ class _WorkoutListColumns extends StatelessWidget {
   );
 }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _WorkoutListSetHeader extends StatelessWidget {
   const _WorkoutListSetHeader({required this.firstColumnLabel, required this.secondColumnLabel});
   final String firstColumnLabel, secondColumnLabel;
   @override
   Widget build(BuildContext context) {
-    final style = UiKitTheme.of(context).text.workoutSetColumn;
+    final style = WorkoutText.setColumn;
     return _WorkoutListColumns(
       number: Text('SET', textAlign: TextAlign.center, style: style),
       target: Text('TARGET', style: style),
@@ -475,46 +483,46 @@ class _WorkoutListSetHeader extends StatelessWidget {
   }
 }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _WorkoutListSetRow extends StatelessWidget {
   const _WorkoutListSetRow({required this.row});
   final UiKitSetRow row;
 
   @override
   Widget build(BuildContext context) {
-    final theme = UiKitTheme.of(context);
     final skipped = row.isSkipped || row.wasSkipped;
     final enabled = row.isActive && !row.isBusy;
     final canLog = enabled && !row.isLogging;
-    Widget value(String? text, [SetValueEditor? editor]) {
-      final muted = theme.textSecondary.withValues(alpha: skipped ? .75 : .5);
-      final style = theme.text.workoutSetValue.copyWith(
+    Widget value(String? text, [SetValueEditor? editor, bool changed = false]) {
+      final muted = WorkoutColors.muted.withValues(alpha: skipped ? .75 : .5);
+      final style = WorkoutText.featuredExerciseTitle.copyWith(
         color: skipped || text == null && !row.isDone
             ? muted
             : row.isDone
-            ? theme.glassText
-            : theme.textSecondary,
+            ? WorkoutColors.white
+            : WorkoutColors.muted,
       );
       final radius = BorderRadius.circular(12);
       return SizedBox(
         height: 36,
         child: CustomPaint(
-          foregroundPainter: skipped ? _DashedSetBorder(theme.glassText.withValues(alpha: .14)) : null,
+          foregroundPainter: skipped && !changed ? _DashedSetBorder(WorkoutColors.white.withValues(alpha: .14)) : null,
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: skipped
                   ? null
-                  : theme.glassText.withValues(
+                  : WorkoutColors.white.withValues(
                       alpha: row.isDone
                           ? .04
                           : text != null
                           ? .06
                           : .02,
                     ),
-              border: skipped
+              border: changed
+                  ? Border.all(color: WorkoutColors.accent, width: 1.5)
+                  : skipped
                   ? null
                   : Border.all(
-                      color: theme.glassText.withValues(
+                      color: WorkoutColors.white.withValues(
                         alpha: row.isDone
                             ? .06
                             : text != null
@@ -537,31 +545,31 @@ class _WorkoutListSetRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 4),
       decoration: BoxDecoration(
-        color: row.isCurrent ? theme.accent.withValues(alpha: .07) : Colors.transparent,
+        color: row.isCurrent ? WorkoutColors.accent.withValues(alpha: .07) : Colors.transparent,
         borderRadius: BorderRadius.circular(12),
       ),
       child: _WorkoutListColumns(
         number: Text(
           '${row.number}',
           textAlign: TextAlign.center,
-          style: theme.text.workoutSetNumber.copyWith(
+          style: WorkoutText.pillLabel.copyWith(
             color: row.isCurrent
-                ? theme.accent
+                ? WorkoutColors.accent
                 : row.isDone
-                ? theme.glassText
+                ? WorkoutColors.white
                 : skipped && !row.journalEntry
-                ? theme.textSecondary.withValues(alpha: .6)
-                : theme.textSecondary,
+                ? WorkoutColors.muted.withValues(alpha: .6)
+                : WorkoutColors.muted,
           ),
         ),
         target: Text(
           skipped ? 'Skipped' : row.target,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: theme.text.workoutSetTarget.copyWith(color: skipped ? theme.textSecondary.withAlpha(178) : null),
+          style: WorkoutText.caption.copyWith(color: skipped ? WorkoutColors.muted.withValues(alpha: .7) : null),
         ),
         first: row.isDone || row.isSkipped
-            ? value(row.firstValue, row.onEditFirst)
+            ? value(row.firstValue, row.onEditFirst, row.firstChanged)
             : row.showDuration
             ? value(row.durationSeconds?.toString())
             : _SetNumberField(
@@ -573,7 +581,7 @@ class _WorkoutListSetRow extends StatelessWidget {
                 showEmptyAsDash: true,
               ),
         second: row.isDone || row.isSkipped
-            ? value(row.secondValue, row.onEditSecond)
+            ? value(row.secondValue, row.onEditSecond, row.secondChanged)
             : _SetNumberField(
                 value: row.repetitions!,
                 enabled: enabled,
@@ -585,17 +593,19 @@ class _WorkoutListSetRow extends StatelessWidget {
         action: Container(
           height: 36,
           decoration: BoxDecoration(
-            color: row.isDone ? theme.accent : theme.glassText.withValues(alpha: skipped ? .04 : .03),
+            color: row.isDone ? WorkoutColors.accent : WorkoutColors.white.withValues(alpha: skipped ? .04 : .03),
             borderRadius: BorderRadius.circular(12),
             border: row.isDone
                 ? null
                 : Border.all(
                     color: row.isCurrent
-                        ? theme.accent.withValues(alpha: .6)
-                        : theme.glassText.withValues(alpha: skipped ? .14 : .18),
+                        ? WorkoutColors.accent.withValues(alpha: .6)
+                        : WorkoutColors.white.withValues(alpha: skipped ? .14 : .18),
                     width: 1.5,
                   ),
-            boxShadow: row.isDone ? [BoxShadow(color: theme.accent.withValues(alpha: .45), blurRadius: 10)] : null,
+            boxShadow: row.isDone
+                ? [BoxShadow(color: WorkoutColors.accent.withValues(alpha: .45), blurRadius: 10)]
+                : null,
           ),
           child: Material(
             color: Colors.transparent,
@@ -613,7 +623,7 @@ class _WorkoutListSetRow extends StatelessWidget {
                     : 'Log set ${row.number}',
                 child: Center(
                   child: row.isLogging
-                      ? CupertinoActivityIndicator(radius: 8, color: theme.accent)
+                      ? CupertinoActivityIndicator(radius: 8, color: WorkoutColors.accent)
                       : row.isDone
                       ? Assets.uikit.iconActiveCheck.svg(
                           width: 16,
@@ -624,7 +634,6 @@ class _WorkoutListSetRow extends StatelessWidget {
                       ? Assets.uikit.iconActiveSkip.svg(
                           width: 16,
                           height: 16,
-                          colorFilter: ColorFilter.mode(theme.textSecondary, BlendMode.srcIn),
                         )
                       : const SizedBox.shrink(),
                 ),
@@ -721,7 +730,8 @@ class _DashedSetBorder extends CustomPainter {
     final path = Path()..addRRect(RRect.fromRectAndRadius(bounds, const Radius.circular(11.5)));
     final paint = Paint()
       ..color = color
-      ..style = PaintingStyle.stroke;
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
     for (final metric in path.computeMetrics()) {
       for (var offset = 0.0; offset < metric.length; offset += 7) {
         canvas.drawPath(metric.extractPath(offset, math.min(offset + 4, metric.length)), paint);
@@ -733,7 +743,6 @@ class _DashedSetBorder extends CustomPainter {
   bool shouldRepaint(_DashedSetBorder oldDelegate) => oldDelegate.color != color;
 }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _WorkoutListSetActions extends StatelessWidget {
   const _WorkoutListSetActions({
     required this.showRest,
@@ -750,7 +759,6 @@ class _WorkoutListSetActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = UiKitTheme.of(context);
     Widget button({required String label, required Widget icon, required VoidCallback? onTap, bool subdued = false}) =>
         Expanded(
           child: Material(
@@ -773,8 +781,8 @@ class _WorkoutListSetActions extends StatelessWidget {
                       child: Text(
                         label,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.text.workoutSetAction.copyWith(
-                          color: subdued ? theme.glassText.withValues(alpha: .5) : null,
+                        style: WorkoutText.pillLabel.copyWith(
+                          color: subdued ? WorkoutColors.white.withValues(alpha: .5) : null,
                         ),
                       ),
                     ),
@@ -835,12 +843,12 @@ class _SetNumberField extends StatelessWidget {
         label: label,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: listStyle ? theme.glassText.withValues(alpha: showDash ? .02 : .06) : theme.surface,
+            color: listStyle ? WorkoutColors.white.withValues(alpha: showDash ? .02 : .06) : theme.surface,
             border: listStyle
                 ? Border.all(
                     color: highlighted
-                        ? theme.accent.withValues(alpha: .6)
-                        : theme.glassText.withValues(alpha: showDash ? .04 : .08),
+                        ? WorkoutColors.accent.withValues(alpha: .6)
+                        : WorkoutColors.white.withValues(alpha: showDash ? .04 : .08),
                   )
                 : null,
             borderRadius: BorderRadius.circular(listStyle ? 12 : 8),
@@ -855,14 +863,14 @@ class _SetNumberField extends StatelessWidget {
             textAlign: TextAlign.center,
             textAlignVertical: TextAlignVertical.center,
             style: listStyle
-                ? theme.text.workoutSetValue.copyWith(color: theme.textSecondary)
+                ? WorkoutText.featuredExerciseTitle.copyWith(color: WorkoutColors.muted)
                 : (enabled ? theme.text.s16.w400.primary : theme.text.s16.w400.secondary).copyWith(height: 1),
             scrollPadding: const EdgeInsets.only(bottom: 100),
             decoration: InputDecoration(
               isCollapsed: true,
               hintText: showDash ? '—' : null,
               hintStyle: showDash
-                  ? theme.text.workoutSetValue.copyWith(color: theme.textSecondary.withValues(alpha: .5))
+                  ? WorkoutText.featuredExerciseTitle.copyWith(color: WorkoutColors.muted.withValues(alpha: .5))
                   : null,
               contentPadding: const EdgeInsets.symmetric(horizontal: 4),
               filled: false,
@@ -870,7 +878,7 @@ class _SetNumberField extends StatelessWidget {
               enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide(color: theme.accent),
+                borderSide: BorderSide(color: WorkoutColors.accent),
               ),
               disabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
             ),

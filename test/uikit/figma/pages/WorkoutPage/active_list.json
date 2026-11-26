@@ -1,0 +1,18 @@
+{
+  "node": "https://www.figma.com/design/PxzyqtTWYvbCEzOHRrswtM/Fitness--Copy-?node-id=848-79720",
+  "logicalSize": [
+    393,
+    2409
+  ],
+  "exportScale": 1,
+  "systemChromeHeight": 44,
+  "components": [
+    "components/WorkoutListAppBar/expanded",
+    "components/UiKitActiveExerciseCard/warmup",
+    "components/UiKitActiveSuperset/first",
+    "components/UiKitSetRow/done",
+    "components/UiKitSetRow/skipped",
+    "components/UiKitSetRow/current",
+    "components/UiKitSetRow/future"
+  ]
+}

@@ -4,7 +4,7 @@ import 'package:fitai/core/presentation/fit_theme.dart';
 import 'package:fitai/features/workouts/workout/list/workout_list_app_bar.dart';
 import 'package:fitai/features/workouts/workout/video/workout_video_controls.dart';
 import 'package:fitai/features/workouts/workout/workout_finish_sheet.dart';
-import 'package:fitai/uikit/components/button/ui_kit_button.dart';
+import 'package:fitai/uikit/components/button/workout_action_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,7 +29,7 @@ void main() {
     );
     showWorkoutFinishSheet(tester.element(find.byType(Scaffold)), 1);
     await tester.pumpAndSettle();
-    final button = tester.getRect(find.widgetWithText(UiKitButton, 'FINISH WORKOUT'));
+    final button = tester.getRect(find.widgetWithText(WorkoutActionButton, 'FINISH WORKOUT'));
     final boundary = tester.renderObject<RenderRepaintBoundary>(find.byKey(frame));
     await tester.runAsync(() async {
       final image = await boundary.toImage();

@@ -1,9 +1,8 @@
 import 'package:fitai/uikit/components/exercise/ui_kit_exercise_item.dart';
-import 'package:fitai/uikit/theme/ui_kit_theme.dart';
+import 'package:fitai/uikit/theme/workout_design.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitSheetExerciseHeader extends StatelessWidget {
   const UiKitSheetExerciseHeader({
     super.key,
@@ -20,25 +19,23 @@ class UiKitSheetExerciseHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = UiKitTheme.of(context);
-    final text = theme.text;
     final caption = label;
     return UiKitExerciseItem(
       title: title.toUpperCase(),
       subtitle: description,
       image: image,
       imageSize: 64,
-      imageBackgroundColor: theme.glassText.withValues(alpha: .06),
+      imageBackgroundColor: WorkoutColors.white.withValues(alpha: .06),
       imageRadius: 16,
       imageSpacing: 12,
-      titleStyle: text.sheetDisplay,
-      subtitleStyle: text.caption,
+      titleStyle: WorkoutText.sheetTitle,
+      subtitleStyle: WorkoutText.caption,
       subtitleSpacing: 4,
       titlePrefix: caption == null
           ? null
           : Padding(
               padding: const EdgeInsets.only(bottom: 4),
-              child: Text(caption.toUpperCase(), style: text.workoutDay),
+              child: Text(caption.toUpperCase(), style: WorkoutText.workoutDay),
             ),
     );
   }

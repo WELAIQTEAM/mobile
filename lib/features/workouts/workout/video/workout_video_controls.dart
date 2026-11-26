@@ -1,15 +1,14 @@
-import 'dart:ui';
+import 'package:fitai/uikit/components/blur/ui_kit_bounded_blur.dart';
 
 import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/app_bar/ui_kit_app_bar.dart';
 import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
-import 'package:fitai/uikit/components/button/ui_kit_button.dart';
+import 'package:fitai/uikit/components/button/workout_action_button.dart';
 import 'package:fitai/uikit/components/progress/ui_kit_workout_progress.dart';
-import 'package:fitai/uikit/theme/ui_kit_theme.dart';
+import 'package:fitai/uikit/theme/workout_design.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class WorkoutVideoHeader extends StatelessWidget {
   const WorkoutVideoHeader({
     super.key,
@@ -31,7 +30,6 @@ class WorkoutVideoHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = UiKitTheme.of(context);
     Widget control(Widget icon, String label, VoidCallback? tap) => SizedBox.square(
       dimension: 44,
       child: UiKitGradientSurface(
@@ -60,9 +58,9 @@ class WorkoutVideoHeader extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.baseline,
                       textBaseline: TextBaseline.alphabetic,
                       children: [
-                        Text(elapsed, style: theme.text.workoutRowTitle),
+                        Text(elapsed, style: WorkoutText.date),
                         const SizedBox(width: 6),
-                        Text('· $done / $total sets', style: theme.text.videoCounter),
+                        Text('· $done / $total sets', style: WorkoutText.videoCounter),
                       ],
                     ),
                   ),
@@ -72,16 +70,16 @@ class WorkoutVideoHeader extends StatelessWidget {
             actions: [
               SizedBox(
                 width: 91,
-                child: UiKitButton.glowing(label: 'Finish', height: 44, onPressed: onFinish),
+                child: WorkoutActionButton(glowRadius: 18, label: 'Finish', height: 44, onPressed: onFinish),
               ),
               SizedBox(width: spacing),
               control(
                 Assets.uikit.iconExerciseMore.svg(
                   width: 20,
                   height: 20,
-                  colorFilter: ColorFilter.mode(theme.glassText, BlendMode.srcIn),
+                  colorFilter: ColorFilter.mode(WorkoutColors.white, BlendMode.srcIn),
                 ),
-                'Exercise actions',
+                'Workout settings',
                 onMore,
               ),
             ],
@@ -100,9 +98,9 @@ class WorkoutVideoHeader extends StatelessWidget {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(2),
                       color: switch (segment) {
-                        WorkoutSegmentState.highlighted => theme.accent,
-                        WorkoutSegmentState.partial => theme.accent.withValues(alpha: .45),
-                        WorkoutSegmentState.waiting => theme.glassText.withValues(alpha: .18),
+                        WorkoutSegmentState.highlighted => WorkoutColors.accent,
+                        WorkoutSegmentState.partial => WorkoutColors.accent.withValues(alpha: .45),
+                        WorkoutSegmentState.waiting => WorkoutColors.white.withValues(alpha: .18),
                       },
                     ),
                   ),
@@ -117,14 +115,12 @@ class WorkoutVideoHeader extends StatelessWidget {
 
 typedef VideoExerciseChip = ({String badge, String label, bool current});
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class WorkoutVideoTitle extends StatelessWidget {
   const WorkoutVideoTitle({super.key, required this.caption, required this.title, required this.chips});
   final String caption, title;
   final List<VideoExerciseChip> chips;
   @override
   Widget build(BuildContext context) {
-    final theme = UiKitTheme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -134,15 +130,15 @@ class WorkoutVideoTitle extends StatelessWidget {
               Assets.uikit.iconLoop.svg(
                 width: 14,
                 height: 14,
-                colorFilter: ColorFilter.mode(theme.accent, BlendMode.srcIn),
+                colorFilter: ColorFilter.mode(WorkoutColors.accent, BlendMode.srcIn),
               ),
               const SizedBox(width: 6),
             ],
-            Expanded(child: Text(caption.toUpperCase(), style: theme.text.videoEyebrow)),
+            Expanded(child: Text(caption.toUpperCase(), style: WorkoutText.workoutDay)),
           ],
         ),
         const SizedBox(height: 4),
-        Text(title.toUpperCase(), maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.text.featuredTitle),
+        Text(title.toUpperCase(), maxLines: 2, overflow: TextOverflow.ellipsis, style: WorkoutText.featuredTitle),
         if (chips.isNotEmpty) ...[
           const SizedBox(height: 12),
           SingleChildScrollView(
@@ -151,15 +147,15 @@ class WorkoutVideoTitle extends StatelessWidget {
               spacing: 8,
               children: [
                 for (final (index, item) in chips.indexed) ...[
-                  if (index > 0) Icon(Icons.arrow_forward, size: 14, color: theme.textSecondary),
+                  if (index > 0) Icon(Icons.arrow_forward, size: 14, color: WorkoutColors.muted),
                   DecoratedBox(
                     decoration: BoxDecoration(
-                      color: (item.current ? theme.accent : theme.glassText).withValues(
+                      color: (item.current ? WorkoutColors.accent : WorkoutColors.white).withValues(
                         alpha: item.current ? .18 : .06,
                       ),
                       borderRadius: BorderRadius.circular(100),
                       border: Border.all(
-                        color: (item.current ? theme.accent : theme.glassText).withValues(
+                        color: (item.current ? WorkoutColors.accent : WorkoutColors.white).withValues(
                           alpha: item.current ? .5 : .12,
                         ),
                       ),
@@ -175,14 +171,14 @@ class WorkoutVideoTitle extends StatelessWidget {
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: item.current ? theme.accent : theme.glassText.withValues(alpha: .15),
+                              color: item.current ? WorkoutColors.accent : WorkoutColors.white.withValues(alpha: .15),
                             ),
                             child: Text(
                               item.badge,
-                              style: item.current ? theme.text.videoBadgeActive : theme.text.videoBadge,
+                              style: item.current ? WorkoutText.activeVideoBadge : WorkoutText.videoBadge,
                             ),
                           ),
-                          Text(item.label, style: item.current ? theme.text.videoChipLabel : theme.text.videoInactiveChipLabel),
+                          Text(item.label, style: item.current ? WorkoutText.pillLabel : WorkoutText.inactiveChip),
                         ],
                       ),
                     ),
@@ -197,7 +193,6 @@ class WorkoutVideoTitle extends StatelessWidget {
   }
 }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class WorkoutVideoDock extends StatelessWidget {
   const WorkoutVideoDock({super.key, required this.summary, required this.logLabel, this.onLog, this.loading = false});
   final String summary, logLabel;
@@ -205,34 +200,31 @@ class WorkoutVideoDock extends StatelessWidget {
   final bool loading;
   @override
   Widget build(BuildContext context) {
-    final theme = UiKitTheme.of(context);
     return Padding(
       padding: const EdgeInsets.only(left: 17, right: 9, top: 8, bottom: 8),
       child: Row(
         spacing: 12,
         children: [
-          Icon(Icons.keyboard_arrow_up, size: 18, color: theme.glassText),
+          Icon(Icons.keyboard_arrow_up, size: 18, color: WorkoutColors.white),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(summary, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.text.videoDockTitle),
-                Text('Tap to open log', style: theme.text.s12.w400.secondary),
+                Text(summary, maxLines: 1, overflow: TextOverflow.ellipsis, style: WorkoutText.featuredExerciseTitle),
+                Text('Tap to open log', style: WorkoutText.caption),
               ],
             ),
           ),
-          ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 82),
-            child: UiKitButton(
+          SizedBox(
+            width: 82,
+            child: WorkoutActionButton(
               label: logLabel,
               onPressed: onLog,
               loading: loading,
               height: 48,
-              borderRadius: 100,
-              glow: true,
-              width: UiKitButtonWidth.content,
-              labelStyle: theme.text.videoLogButton,
+              glowRadius: 16,
+              labelStyle: WorkoutText.videoLogAction,
             ),
           ),
         ],
@@ -241,20 +233,17 @@ class WorkoutVideoDock extends StatelessWidget {
   }
 }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class WorkoutVideoModeSelector extends StatelessWidget {
   const WorkoutVideoModeSelector({super.key, this.technique = false, this.onSelect});
   final bool technique;
   final ValueChanged<bool>? onSelect;
   @override
   Widget build(BuildContext context) {
-    final theme = UiKitTheme.of(context);
     return ClipRRect(
       borderRadius: BorderRadius.circular(100),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+      child: UiKitBoundedBlur(
         child: Material(
-          shape: StadiumBorder(side: BorderSide(color: theme.glassText.withValues(alpha: .1))),
+          shape: StadiumBorder(side: BorderSide(color: WorkoutColors.white.withValues(alpha: .1))),
           color: Colors.black.withValues(alpha: .4),
           child: Padding(
             padding: const EdgeInsets.all(4),
@@ -264,7 +253,7 @@ class WorkoutVideoModeSelector extends StatelessWidget {
               children: [
                 for (final option in [false, true])
                   Material(
-                    color: theme.glassText.withValues(alpha: option == technique ? .16 : 0),
+                    color: WorkoutColors.white.withValues(alpha: option == technique ? .16 : 0),
                     borderRadius: BorderRadius.circular(100),
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(
@@ -279,12 +268,12 @@ class WorkoutVideoModeSelector extends StatelessWidget {
                               height: 6,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: option ? theme.actionDestructive.withValues(alpha: .55) : theme.accent,
+                                color: option ? WorkoutColors.destructive.withValues(alpha: .55) : WorkoutColors.accent,
                               ),
                             ),
                             Text(
                               option ? 'Technique' : 'Overview',
-                              style: option == technique ? theme.text.videoBadge : theme.text.videoInactiveMode,
+                              style: option == technique ? WorkoutText.videoBadge : WorkoutText.inactiveMode,
                             ),
                           ],
                         ),

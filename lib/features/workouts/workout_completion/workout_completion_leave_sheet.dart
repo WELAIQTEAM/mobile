@@ -1,55 +1,68 @@
 import 'package:fitai/uikit/components/bottom_sheet/ui_kit_bottom_sheet_surface.dart';
 import 'package:fitai/uikit/components/bottom_sheet/ui_kit_modal_bottom_sheet.dart';
-import 'package:fitai/uikit/components/button/ui_kit_button.dart';
-import 'package:fitai/uikit/theme/ui_kit_theme.dart';
+import 'package:fitai/uikit/components/button/workout_action_button.dart';
+import 'package:fitai/uikit/theme/workout_design.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/widget_previews.dart';
 
-enum WorkoutCompletionExit { save, leave }
+Future<bool?> showWorkoutCompletionLeaveSheet(BuildContext context) => showUiKitModalBottomSheet<bool>(
+  context: context,
+  barrierColor: WorkoutColors.sheetBarrier,
+  barrierBlurSigma: 4,
+  waitForDismissal: true,
+  isScrollControlled: true,
+  backgroundColor: Colors.transparent,
+  builder: (context) => WorkoutCompletionLeaveSheet(
+    onSave: () => Navigator.pop(context, true),
+    onCancel: () => Navigator.pop(context, false),
+  ),
+);
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
-Future<WorkoutCompletionExit?> showWorkoutCompletionLeaveSheet(BuildContext context) =>
-    showUiKitModalBottomSheet<WorkoutCompletionExit>(
-      context: context,
-      barrierColor: UiKitTheme.of(context).actionSheetBarrier,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) {
-        final t = UiKitTheme.of(context);
-        return UiKitBottomSheet(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SizedBox(height: 8),
-              Text('NOT SAVED YET', textAlign: TextAlign.center, style: t.text.videoEyebrow),
-              const SizedBox(height: 8),
-              Text('LEAVE WITHOUT SAVING?', textAlign: TextAlign.center, style: t.text.sectionTitle),
-              const SizedBox(height: 8),
-              Text(
-                'Your workout stays open. You can finish it when you’re ready.',
-                textAlign: TextAlign.center,
-                style: t.text.completionSubtitle,
-              ),
-              const SizedBox(height: 28),
-              UiKitButton.glowing(
-                label: 'Save workout',
-                height: 52,
-                onPressed: () => Navigator.of(context).pop(WorkoutCompletionExit.save),
-              ),
-              const SizedBox(height: 12),
-              UiKitButton.glass(
-                label: 'Back to workout',
-                onPressed: () => Navigator.of(context).pop(WorkoutCompletionExit.leave),
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                height: 38,
-                child: TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: Text('Cancel', style: t.text.completionBody),
-                ),
-              ),
-            ],
+class WorkoutCompletionLeaveSheet extends StatelessWidget {
+  const WorkoutCompletionLeaveSheet({super.key, required this.onSave, required this.onCancel});
+  final VoidCallback onSave, onCancel;
+  @override
+  Widget build(BuildContext context) => UiKitBottomSheet(
+    color: WorkoutColors.actionSheet,
+    handleSpacing: 28,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('NOT SAVED YET', textAlign: TextAlign.center, style: WorkoutText.finishEyebrow),
+        const SizedBox(height: 8),
+        const Text('LEAVE WITHOUT SAVING?', textAlign: TextAlign.center, style: WorkoutText.sectionTitle),
+        const SizedBox(height: 8),
+        Text(
+          'Your workout stays open until you save it. You can review and edit the log after saving.',
+          textAlign: TextAlign.center,
+          style: WorkoutText.finishDescription,
+        ),
+        const SizedBox(height: 28),
+        WorkoutActionButton(label: 'Save workout', glowRadius: 24, onPressed: onSave),
+        const SizedBox(height: 12),
+        Semantics(
+          button: true,
+          enabled: false,
+          child: Container(
+            alignment: Alignment.center,
+            constraints: const BoxConstraints(minHeight: 52),
+            decoration: ShapeDecoration(
+              shape: StadiumBorder(side: BorderSide(color: WorkoutColors.destructive.withValues(alpha: .22))),
+              color: WorkoutColors.destructive.withValues(alpha: .07),
+            ),
+            child: Text('DISCARD WORKOUT', style: WorkoutText.disabledDiscard),
           ),
-        );
-      },
-    );
+        ),
+        const SizedBox(height: 12),
+        TextButton(
+          style: TextButton.styleFrom(minimumSize: const Size(0, 38), tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+          onPressed: onCancel,
+          child: Text('Cancel', style: WorkoutText.restCardTitle),
+        ),
+      ],
+    ),
+  );
+}
+
+@Preview(name: 'Leave workout summary')
+Widget leaveWorkoutPreview() => WorkoutCompletionLeaveSheet(onSave: () {}, onCancel: () {});

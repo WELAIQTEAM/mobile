@@ -41,6 +41,14 @@ class _Repo extends Fake implements WorkoutRepository {
 class _Nav extends Fake implements WorkoutCompletionNavigator {
   final results = <WorkoutCompletionResult?>[];
   final errors = <DisplayableError>[];
+  final choice = Completer<bool?>();
+  int exitSheets = 0;
+  @override
+  Future<bool?> confirmExit() {
+    exitSheets++;
+    return choice.future;
+  }
+
   @override
   void close([WorkoutCompletionResult? result]) => results.add(result);
   @override
@@ -83,10 +91,10 @@ void main() {
     expect(repo.calls, 1);
     expect(nav.results, [null, WorkoutCompletionResult.review]);
   });
-  test('Only Save posts finish, once even with repeated taps', () async {
+  test('Concurrent Save and Review finish once and keep the first destination', () async {
     vm.setCountInStats(false);
     final first = vm.save();
-    await vm.save();
+    await vm.review();
     expect(vm.state.saving, isTrue);
     vm.dismiss();
     expect(nav.results, isEmpty);
@@ -95,6 +103,26 @@ void main() {
     expect(repo.calls, 1);
     expect(nav.results, [WorkoutCompletionResult.saved]);
   });
+  test('Cancel and repeated back presses keep completion open without finishing', () async {
+    final exit = vm.requestExit();
+    await vm.requestExit();
+    nav.choice.complete(false);
+    await exit;
+    expect(nav.exitSheets, 1);
+    expect(repo.calls, 0);
+    expect(nav.results, isEmpty);
+  });
+  test('Save from the leave sheet waits for a successful finish', () async {
+    final exit = vm.requestExit();
+    nav.choice.complete(true);
+    await Future<void>.delayed(Duration.zero);
+    expect(repo.calls, 1);
+    expect(nav.results, isEmpty);
+    repo.response.complete(right(finished));
+    await exit;
+    expect(nav.results, [WorkoutCompletionResult.saved]);
+  });
+
   test('A lost response can be retried without finishing twice', () async {
     repo.response.complete(left(const ApiError(type: ApiErrorType.timeout)));
     await vm.save();

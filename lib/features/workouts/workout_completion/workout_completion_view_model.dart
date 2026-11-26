@@ -145,6 +145,19 @@ class WorkoutCompletionViewModel extends AppCubit<WorkoutCompletionViewState> {
     }
   }
 
+  bool _exitSheetOpen = false;
+  Future<void> requestExit() async {
+    if (_exitSheetOpen || state.saving || _saved) return;
+    _exitSheetOpen = true;
+    try {
+      final choice = await _navigator.confirmExit();
+      if (isClosed || state.saving || _saved) return;
+      if (choice == true) await save();
+    } finally {
+      _exitSheetOpen = false;
+    }
+  }
+
   void dismiss() {
     if (!state.saving) _navigator.close();
   }

@@ -1,0 +1,12 @@
+{
+  "node": "https://www.figma.com/design/PxzyqtTWYvbCEzOHRrswtM/Fitness--Copy-?node-id=848-81472",
+  "logicalSize": [
+    393,
+    852
+  ],
+  "exportScale": 1,
+  "systemChromeHeight": 44,
+  "components": [
+    "components/WorkoutSettingsSheet/video"
+  ]
+}

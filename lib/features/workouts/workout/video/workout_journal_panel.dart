@@ -1,13 +1,13 @@
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
+import 'package:fitai/uikit/components/blur/ui_kit_bounded_blur.dart';
 
 import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
-import 'package:fitai/uikit/theme/ui_kit_theme.dart';
+import 'package:fitai/uikit/theme/workout_design.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class WorkoutJournalHeader extends StatelessWidget {
   const WorkoutJournalHeader({
     super.key,
@@ -22,7 +22,6 @@ class WorkoutJournalHeader extends StatelessWidget {
   final VoidCallback onClose;
   @override
   Widget build(BuildContext context) {
-    final text = UiKitTheme.of(context).text;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -46,9 +45,9 @@ class WorkoutJournalHeader extends StatelessWidget {
                 '${title.toUpperCase()} · $elapsed',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: text.videoEyebrow,
+                style: WorkoutText.workoutDay,
               ),
-              Text('WORKOUT LOG', maxLines: 1, overflow: TextOverflow.ellipsis, style: text.collapsedProgramTitle),
+              Text('WORKOUT LOG', maxLines: 1, overflow: TextOverflow.ellipsis, style: WorkoutText.journalTitle),
             ],
           ),
         ),
@@ -60,11 +59,11 @@ class WorkoutJournalHeader extends StatelessWidget {
             Text.rich(
               TextSpan(
                 text: '$done',
-                style: text.journalDone,
-                children: [TextSpan(text: ' / $total', style: text.journalTotal)],
+                style: WorkoutText.journalDone,
+                children: [TextSpan(text: ' / $total', style: WorkoutText.journalTotal)],
               ),
             ),
-            Text('sets', style: text.caption),
+            Text('sets', style: WorkoutText.caption),
           ],
         ),
       ],
@@ -74,7 +73,6 @@ class WorkoutJournalHeader extends StatelessWidget {
 
 typedef JournalBuilder = Widget Function(VoidCallback close);
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class WorkoutJournalPanel extends StatefulWidget {
   const WorkoutJournalPanel({
     super.key,
@@ -115,7 +113,6 @@ class _WorkoutJournalPanelState extends State<WorkoutJournalPanel> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = UiKitTheme.of(context);
     final scale = MediaQuery.textScalerOf(context);
     final dockHeight = WorkoutJournalPanel.dockHeight(context);
     final insets = widget.insets;
@@ -141,7 +138,7 @@ class _WorkoutJournalPanelState extends State<WorkoutJournalPanel> {
               final headerHeight = lerpDouble(dockHeight, openHeight, t)!;
               void close() => _settle(minSize);
               final radius = 32 * (1 - t);
-              final background = theme.workoutHeaderSurface.withValues(alpha: fade);
+              final background = WorkoutColors.header.withValues(alpha: fade);
               return PopScope(
                 canPop: t == 0,
                 onPopInvokedWithResult: (didPop, _) {
@@ -161,7 +158,11 @@ class _WorkoutJournalPanelState extends State<WorkoutJournalPanel> {
                         fit: StackFit.expand,
                         children: [
                           // Keep the video backdrop outside the fading dock contents and the scroll viewport.
-                          if (t < 1) UiKitGradientSurface(radius: radius, child: const SizedBox.expand()),
+                          if (t < 1)
+                            UiKitBoundedBlur(
+                              sigma: UiKitBoundedBlur.defaultSigma * (1 - t),
+                              child: UiKitGradientSurface(radius: radius, child: const SizedBox.expand()),
+                            ),
                           ColoredBox(
                             color: background,
                             child: RawScrollbar(
@@ -170,7 +171,7 @@ class _WorkoutJournalPanelState extends State<WorkoutJournalPanel> {
                               interactive: false,
                               thickness: 3,
                               radius: const Radius.circular(2),
-                              thumbColor: theme.glassText.withValues(alpha: .25),
+                              thumbColor: WorkoutColors.white.withValues(alpha: .25),
                               padding: EdgeInsets.only(top: headerHeight + 6, right: 2, bottom: 6),
                               child: CustomScrollView(
                                 controller: scroll,
@@ -237,7 +238,6 @@ class _WorkoutJournalPanelState extends State<WorkoutJournalPanel> {
   }
 }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _JournalHeaderDelegate extends SliverPersistentHeaderDelegate {
   const _JournalHeaderDelegate(this.height, this.child);
   final double height;

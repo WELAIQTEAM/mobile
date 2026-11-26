@@ -1,11 +1,9 @@
 import 'package:fitai/gen/assets.gen.dart';
-import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_exercise_card.dart';
-import 'package:fitai/uikit/theme/ui_kit_theme.dart';
+import 'package:fitai/uikit/theme/workout_design.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitOverviewSuperset extends StatelessWidget {
   const UiKitOverviewSuperset({super.key, required this.label, required this.rows, this.onSwap, this.trailing});
 
@@ -16,15 +14,13 @@ class UiKitOverviewSuperset extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = UiKitTheme.of(context);
     final swap = onSwap;
     final loop = Assets.uikit.iconLoop.svg(
       width: 14,
       height: 14,
-      colorFilter: ColorFilter.mode(theme.accent, BlendMode.srcIn),
+      colorFilter: ColorFilter.mode(WorkoutColors.accent, BlendMode.srcIn),
     );
-    return UiKitGradientSurface(
-      radius: 20,
+    return WorkoutExerciseSurface(
       child: Padding(
         padding: const EdgeInsets.only(left: 1, top: 13, right: 1, bottom: 1),
         child: Column(
@@ -54,13 +50,13 @@ class UiKitOverviewSuperset extends StatelessWidget {
                       child: loop,
                     ),
                   const SizedBox(width: 4),
-                  Expanded(child: Text(label.toUpperCase(), style: theme.text.supersetTitle)),
+                  Expanded(child: Text(label.toUpperCase(), style: WorkoutText.supersetLabel)),
                   ?trailing,
                 ],
               ),
             ),
             for (var i = 0; i < rows.length; i++) ...[
-              if (i > 0) Divider(height: 1, thickness: 1, color: theme.glassDivider),
+              if (i > 0) Divider(height: 1, thickness: 1, color: WorkoutColors.divider),
               rows[i],
             ],
           ],

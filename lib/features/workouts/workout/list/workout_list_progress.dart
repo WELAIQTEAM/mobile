@@ -4,11 +4,20 @@ import 'package:fitai/features/workouts/workout/workout_presentation_view_state.
 import 'package:fitai/uikit/components/progress/ui_kit_workout_progress.dart';
 
 extension WorkoutListProgress on WorkoutViewState {
-  Map<String, WorkoutSetOutcome> get listSetOutcomes => {
-    for (final execution in workout?.executions ?? const <WorkoutExerciseExecution>[])
-      for (final set in execution.sets)
-        if (set.plannedSetId != null) set.plannedSetId!: set.outcome,
-  };
+  Map<String, WorkoutSetOutcome> get listSetOutcomes {
+    final skipped = {
+      for (final entry in workout?.executions ?? const <WorkoutExerciseExecution>[])
+        if (entry.outcome == 'skipped') entry.plannedExerciseId,
+    };
+    return {
+      for (final item in exercises)
+        if (skipped.contains(item.planned.id))
+          for (final set in item.planned.sessionSets) set.id: WorkoutSetOutcome.skipped,
+      for (final execution in workout?.executions ?? const <WorkoutExerciseExecution>[])
+        for (final set in execution.sets)
+          if (set.plannedSetId != null) set.plannedSetId!: set.outcome,
+    };
+  }
 
   ({String elapsed, int done, int total, List<WorkoutSegmentState> segments}) progressForList(
     Map<String, WorkoutSetOutcome> outcomes,

@@ -11,11 +11,10 @@ import 'package:fitai/features/workouts/workout/video/workout_video_details.dart
 import 'package:fitai/features/workouts/workout/video/workout_video_stage.dart';
 import 'package:fitai/features/workouts/workout/workout_presentation_view_state.dart';
 import 'package:fitai/features/workouts/workout/workout_view_model.dart';
-import 'package:fitai/uikit/theme/ui_kit_theme.dart';
+import 'package:fitai/uikit/theme/workout_design.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class WorkoutVideoView extends StatefulWidget {
   const WorkoutVideoView({super.key, required this.viewModel, required this.setsForExercise});
 
@@ -47,7 +46,6 @@ class _WorkoutVideoViewState extends State<WorkoutVideoView> {
   Widget build(BuildContext context) => BlocBuilder<WorkoutViewModel, WorkoutViewState>(
     bloc: viewModel,
     builder: (context, state) {
-      final theme = UiKitTheme.of(context);
       final resting = state.phase == WorkoutPhase.rest;
       final item = state.exercises.elementAtOrNull(state.exerciseIndex);
       final instruction = item?.exercise.instructionText?.trim() ?? '';
@@ -102,7 +100,7 @@ class _WorkoutVideoViewState extends State<WorkoutVideoView> {
           segments: progress.segments,
           onBack: viewModel.showWorkoutList,
           onFinish: state.isBusy ? null : viewModel.finishFromMenu,
-          onMore: state.isBusy || item == null ? null : () => viewModel.showExerciseActions(state.exerciseIndex),
+          onMore: state.isBusy || item == null ? null : viewModel.showWorkoutSettings,
         ),
         title: WorkoutVideoTitle(caption: details.caption, title: state.exerciseName, chips: details.chips),
         mode: WorkoutVideoModeSelector(
@@ -161,6 +159,7 @@ class _WorkoutVideoViewState extends State<WorkoutVideoView> {
               key: ValueKey(state.exercises[index].planned.id),
               videoUrl: state.exercises[index].exercise.videoUrl,
               autoplay: true,
+              soundEnabled: state.soundEnabled,
               isActive: index == state.exerciseIndex,
               isPlaying: index == state.exerciseIndex && !resting,
               background: true,
@@ -178,7 +177,10 @@ class _WorkoutVideoViewState extends State<WorkoutVideoView> {
                     constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .28),
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.all(16),
-                      child: Text(instruction, style: theme.text.s16.w400.primary),
+                      child: Text(
+                        instruction,
+                        style: WorkoutText.programDescription.copyWith(color: WorkoutColors.white),
+                      ),
                     ),
                   ),
                 ),

@@ -1,12 +1,12 @@
 import 'dart:ui';
+import 'package:fitai/uikit/components/blur/ui_kit_bounded_blur.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:fitai/features/workouts/workout/video/workout_rest_next.dart';
-import 'package:fitai/uikit/components/button/ui_kit_button.dart';
-import 'package:fitai/uikit/theme/ui_kit_theme.dart';
+import 'package:fitai/uikit/components/button/workout_action_button.dart';
+import 'package:fitai/uikit/theme/workout_design.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class WorkoutRestView extends StatelessWidget {
   const WorkoutRestView({
     super.key,
@@ -25,7 +25,6 @@ class WorkoutRestView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = UiKitTheme.of(context);
     return Column(
       children: [
         Expanded(
@@ -45,14 +44,14 @@ class WorkoutRestView extends StatelessWidget {
                       children: [
                         for (final delta in [-15, 15])
                           Material(
-                            color: theme.glassText.withValues(alpha: .08),
-                            shape: StadiumBorder(side: BorderSide(color: theme.glassText.withValues(alpha: .14))),
+                            color: WorkoutColors.white.withValues(alpha: .08),
+                            shape: StadiumBorder(side: BorderSide(color: WorkoutColors.white.withValues(alpha: .14))),
                             clipBehavior: Clip.antiAlias,
                             child: InkWell(
                               onTap: onAdjust == null ? null : () => onAdjust!(delta),
                               child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 19, vertical: 10),
-                                child: Text(delta < 0 ? '−15s' : '+15s', style: theme.text.videoChipLabel),
+                                padding: const EdgeInsets.symmetric(horizontal: 19, vertical: 10.5),
+                                child: Text(delta < 0 ? '−15s' : '+15s', style: WorkoutText.pillLabel),
                               ),
                             ),
                           ),
@@ -65,13 +64,12 @@ class WorkoutRestView extends StatelessWidget {
           ),
         ),
         if (next case final item?) _NextCard(item: item),
-        if (next == null && !retry) Text('Up next · Finish workout', style: theme.text.supersetTitle),
-        if (retry) Text('Не удалось завершить тренировку', style: theme.text.workoutExerciseTitle),
+        if (next == null && !retry) Text('Up next · Finish workout', style: WorkoutText.supersetLabel),
+        if (retry) Text('Не удалось завершить тренировку', style: WorkoutText.featuredExerciseTitle),
         const SizedBox(height: 12),
-        UiKitButton(
-          glow: true,
-          borderRadius: 100,
-          labelStyle: theme.text.restSkip,
+        WorkoutActionButton(
+          glowRadius: 16,
+          labelStyle: WorkoutText.restSkip,
           label: retry ? 'Повторить завершение' : 'Skip rest',
           height: 52,
           onPressed: onSkip,
@@ -81,7 +79,6 @@ class WorkoutRestView extends StatelessWidget {
   }
 }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _RestClock extends StatelessWidget {
   const _RestClock({required this.seconds, required this.duration});
   final int seconds, duration;
@@ -89,12 +86,13 @@ class _RestClock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = UiKitTheme.of(context);
     final fraction = duration <= 0 ? 1.0 : (1 - seconds / duration).clamp(0.0, 1.0);
     Widget arc(Color color, Color track) => CircularProgressIndicator(
       value: fraction,
       strokeWidth: 8,
       strokeAlign: 0,
+      strokeCap: StrokeCap.butt,
+      trackGap: 0,
       color: color,
       backgroundColor: track,
     );
@@ -112,9 +110,9 @@ class _RestClock extends StatelessWidget {
                   children: [
                     ImageFiltered(
                       imageFilter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
-                      child: arc(theme.accent.withValues(alpha: .4), Colors.transparent),
+                      child: arc(WorkoutColors.accent.withValues(alpha: .4), Colors.transparent),
                     ),
-                    arc(theme.accent, theme.glassText.withValues(alpha: .12)),
+                    arc(WorkoutColors.accent, WorkoutColors.white.withValues(alpha: .12)),
                   ],
                 ),
               ),
@@ -123,9 +121,9 @@ class _RestClock extends StatelessWidget {
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('REST', style: theme.text.restSection),
-              Text(_time(seconds), style: theme.text.restCountdown),
-              Text('of ${_time(duration)}', style: theme.text.restCaption),
+              Text('REST', style: WorkoutText.restSection),
+              Text(_time(seconds), style: WorkoutText.restCountdown),
+              Text('of ${_time(duration)}', style: WorkoutText.restCaption),
             ],
           ),
         ],
@@ -134,26 +132,23 @@ class _RestClock extends StatelessWidget {
   }
 }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _NextCard extends StatelessWidget {
   const _NextCard({required this.item});
   final WorkoutRestNext item;
   @override
   Widget build(BuildContext context) {
-    final theme = UiKitTheme.of(context);
     final images = item.images.take(2).toList(growable: false);
     return ClipRRect(
       borderRadius: BorderRadius.circular(20),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+      child: UiKitBoundedBlur(
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: theme.restCardSurface,
+            color: WorkoutColors.restSurface,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: theme.glassText.withValues(alpha: .12)),
+            border: Border.all(color: WorkoutColors.white.withValues(alpha: .12)),
           ),
           child: Padding(
-            padding: const EdgeInsets.only(left: 11, right: 17, top: 10, bottom: 10),
+            padding: const EdgeInsets.only(left: 11, right: 17, top: 11, bottom: 11),
             child: Row(
               spacing: 12,
               children: [
@@ -171,18 +166,18 @@ class _NextCard extends StatelessWidget {
                               height: 44,
                               padding: const EdgeInsets.all(2),
                               decoration: BoxDecoration(
-                                color: theme.workoutHeaderSurface,
+                                color: WorkoutColors.header,
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(10),
                                 child: url == null || url.isEmpty
-                                    ? Icon(Icons.fitness_center, size: 18, color: theme.textSecondary)
+                                    ? Icon(Icons.fitness_center, size: 18, color: WorkoutColors.restMuted)
                                     : Image(
                                         image: CachedNetworkImageProvider(url),
                                         fit: BoxFit.cover,
                                         errorBuilder: (_, _, _) =>
-                                            Icon(Icons.fitness_center, size: 18, color: theme.textSecondary),
+                                            Icon(Icons.fitness_center, size: 18, color: WorkoutColors.restMuted),
                                       ),
                               ),
                             ),
@@ -198,13 +193,13 @@ class _NextCard extends StatelessWidget {
                     children: [
                       Text(
                         item.label.toUpperCase(),
-                        style: theme.text.supersetTitle,
+                        style: WorkoutText.supersetLabel,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      Text(item.title, style: theme.text.restCardTitle, maxLines: 2, overflow: TextOverflow.ellipsis),
+                      Text(item.title, style: WorkoutText.restCardTitle, maxLines: 2, overflow: TextOverflow.ellipsis),
                       if (item.detail.isNotEmpty)
-                        Text(item.detail, style: theme.text.restCaption, maxLines: 2, overflow: TextOverflow.ellipsis),
+                        Text(item.detail, style: WorkoutText.restCaption, maxLines: 2, overflow: TextOverflow.ellipsis),
                     ],
                   ),
                 ),

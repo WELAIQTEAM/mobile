@@ -1,3 +1,4 @@
+export 'package:fitai/uikit/components/blur/ui_kit_bounded_blur.dart';
 export 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
 export 'package:fitai/uikit/components/bottom_sheet/ui_kit_modal_bottom_sheet.dart';
 export 'package:fitai/uikit/components/bottom_sheet/ui_kit_action_sheet.dart';
@@ -32,3 +33,6 @@ export 'package:fitai/uikit/components/exercise/ui_kit_sheet_exercise_header.dar
 export 'package:fitai/uikit/components/workout/ui_kit_workout_card.dart';
 export 'package:fitai/uikit/components/exercise/ui_kit_active_exercise_card.dart';
 export 'package:fitai/uikit/components/progress/ui_kit_workout_progress.dart';
+export 'package:fitai/uikit/components/button/workout_action_button.dart';
+export 'package:fitai/uikit/theme/workout_design.dart';
+export 'package:fitai/uikit/components/exercise/exercise_note_sheet.dart';

@@ -48,8 +48,10 @@ class UiKitBottomNavigation extends StatelessWidget {
             borderRadius: radius,
             child: UiKitBlurredSurface(
               blur: blur,
+              boundedBlur: selectedIndex == 0,
               tint: WorkoutColors.glass,
               child: CustomPaint(
+                isComplex: selectedIndex == 0,
                 foregroundPainter: const _TabRim(),
                 child: Container(
                   height: 64,

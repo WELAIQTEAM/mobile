@@ -1,3 +1,12 @@
+import 'package:fitai/features/workouts/workout/list/workout_list_progress.dart';
+import 'package:fitai/features/workouts/workout/video/journal_exercise_history.dart';
+import 'package:fitai/features/workouts/domain/use_cases/skip_workout_exercise_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/select_workout_exercise_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/update_workout_execution_notes_use_case.dart';
+import 'package:fitai/features/workouts/workout/video/workout_settings_sheet.dart';
+import 'package:fitai/features/workouts/rest_duration/rest_duration_initial_params.dart';
+import 'package:fitai/features/catalog/domain/use_cases/get_catalog_exercises_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/add_planned_exercise_use_case.dart';
 import 'dart:async';
 import 'package:fitai/features/journal/details/workout_journal_details_initial_params.dart';
 import 'package:dartz/dartz.dart';
@@ -24,6 +33,10 @@ import 'package:fitai/features/workouts/domain/model/workout_set_execution.dart'
 import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
 import 'package:fitai/features/workouts/domain/model/workout_overview_content.dart';
 
+class _Catalog extends Fake implements GetCatalogExercisesUseCase {}
+
+class _Add extends Fake implements AddPlannedExerciseUseCase {}
+
 class _Navigator extends Fake implements WorkoutNavigator {
   final opened = Completer<WorkoutCompletionInitialParams>();
   final result = Completer<WorkoutCompletionResult?>();
@@ -45,6 +58,28 @@ class _Navigator extends Fake implements WorkoutNavigator {
   @override
   void openCompletedWorkout(String id, {JournalDetailsMode mode = JournalDetailsMode.history}) {
     historical = id;
+  }
+}
+
+class _SettingsNavigator extends _Navigator {
+  final initialSound = <bool>[];
+  RestDurationInitialParams? restParams;
+
+  @override
+  Future<WorkoutSettingsAction?> showSettings(
+    int seconds,
+    bool soundEnabled,
+    void Function(bool) onSoundChanged,
+  ) async {
+    initialSound.add(soundEnabled);
+    onSoundChanged(false);
+    return WorkoutSettingsAction.rest;
+  }
+
+  @override
+  Future<Duration?> chooseRestDuration(RestDurationInitialParams params) async {
+    restParams = params;
+    return null;
   }
 }
 
@@ -130,10 +165,48 @@ void main() {
       _Overview(),
       _Remove(),
       _Update(),
+      _Catalog(),
+      _Add(),
+      _FakeJournalExerciseHistory(),
+      _FakeSkipWorkoutExerciseUseCase(),
+      _FakeSelectWorkoutExerciseUseCase(),
+      _FakeUpdateWorkoutExecutionNotesUseCase(),
     );
     addTearDown(vm.close);
     return vm;
   }
+
+  test('Skipping an exercise marks each unlogged set as skipped', () {
+    final workout = Workout(
+      id: 'test',
+      title: 'Test',
+      status: 'in_progress',
+      plan: [for (final item in exercises) item.planned],
+      executions: [
+        WorkoutExerciseExecution(
+          id: 'skip',
+          plannedExerciseId: exercises.first.planned.id,
+          actualExerciseId: exercises.first.exercise.id,
+          outcome: 'skipped',
+          sets: const [],
+        ),
+      ],
+    );
+    final state = WorkoutPresentationViewState.initial(
+      WorkoutInitialParams(exercises: exercises, workoutId: workout.id),
+    ).copyWith(workout: workout);
+    expect(state.listSetOutcomes, {'0-0': WorkoutSetOutcome.skipped, '0-1': WorkoutSetOutcome.skipped});
+  });
+
+  test('Video settings remember sound and open rest for the selected exercise', () async {
+    final nav = _SettingsNavigator();
+    final vm = resting(1, 0, navigator: nav);
+    await vm.showWorkoutSettings();
+    expect(nav.restParams?.exerciseName, 'Press');
+    expect(vm.state.soundEnabled, false);
+    await vm.showWorkoutSettings();
+    expect(nav.initialSound, [true, false]);
+  });
 
   for (final (i, j, label, title, nextI, nextJ) in [
     (0, 0, 'Up next · Set 2 of 2', 'Squat', 0, 1),
@@ -204,3 +277,11 @@ void main() {
     expect(resting(3, 1).restNext, isNull);
   });
 }
+
+class _FakeJournalExerciseHistory extends Fake implements JournalExerciseHistory {}
+
+class _FakeSkipWorkoutExerciseUseCase extends Fake implements SkipWorkoutExerciseUseCase {}
+
+class _FakeSelectWorkoutExerciseUseCase extends Fake implements SelectWorkoutExerciseUseCase {}
+
+class _FakeUpdateWorkoutExecutionNotesUseCase extends Fake implements UpdateWorkoutExecutionNotesUseCase {}

@@ -1,0 +1,17 @@
+{
+  "node": "https://www.figma.com/design/PxzyqtTWYvbCEzOHRrswtM/Fitness--Copy-?node-id=848-79553",
+  "logicalSize": [
+    393,
+    1467
+  ],
+  "exportScale": 1,
+  "systemChromeHeight": 44,
+  "components": [
+    "components/WorkoutOverviewLayout/hero",
+    "components/WorkoutOverviewLayout/stages",
+    "components/UiKitExerciseCard/single",
+    "components/UiKitOverviewSuperset/first_superset",
+    "components/UiKitOverviewExerciseRow/badged",
+    "components/WorkoutActionButton/start"
+  ]
+}

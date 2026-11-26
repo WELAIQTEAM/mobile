@@ -3,13 +3,11 @@ import 'dart:ui' show lerpDouble;
 import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/app_bar/ui_kit_app_bar.dart';
 import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
-import 'package:fitai/uikit/components/glass/ui_kit_glass_panel.dart';
 import 'package:fitai/uikit/components/progress/ui_kit_workout_progress.dart';
-import 'package:fitai/uikit/theme/ui_kit_theme.dart';
+import 'package:fitai/uikit/theme/workout_design.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class WorkoutListAppBar extends SliverPersistentHeaderDelegate {
   const WorkoutListAppBar({
     required this.insets,
@@ -42,7 +40,6 @@ class WorkoutListAppBar extends SliverPersistentHeaderDelegate {
 
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
-    final theme = UiKitTheme.of(context);
     final fraction = (shrinkOffset / (maxExtent - minExtent)).clamp(0.0, 1.0);
     final t = MediaQuery.disableAnimationsOf(context) ? fraction : Curves.easeInOut.transform(fraction);
     double mix(double from, double to) => lerpDouble(from, to, t)!;
@@ -55,7 +52,7 @@ class WorkoutListAppBar extends SliverPersistentHeaderDelegate {
     final backIcon = Assets.uikit.iconActiveBack.svg(
       width: 20,
       height: 20,
-      colorFilter: ColorFilter.mode(Color.lerp(theme.textPrimary, theme.onGold, t)!, BlendMode.srcIn),
+      colorFilter: ColorFilter.mode(Color.lerp(WorkoutColors.white, WorkoutColors.compactInk, t)!, BlendMode.srcIn),
     );
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -63,15 +60,7 @@ class WorkoutListAppBar extends SliverPersistentHeaderDelegate {
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: corners,
-          gradient: LinearGradient(
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-            transform: const UiKitSurfaceGradientTransform(xFactor: .8, yFactor: .6),
-            colors: [
-              Color.lerp(theme.workoutHeaderSurface, theme.goldLight, t)!,
-              Color.lerp(theme.workoutHeaderSurface, theme.goldDark, t)!,
-            ],
-          ),
+          color: Color.lerp(WorkoutColors.header, WorkoutColors.accent, t),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: .65 * t),
@@ -117,7 +106,7 @@ class WorkoutListAppBar extends SliverPersistentHeaderDelegate {
                           child: const UiKitGradientSurface(child: SizedBox.expand()),
                         ),
                         Material(
-                          color: theme.onGold.withValues(alpha: .14 * t),
+                          color: WorkoutColors.compactInk.withValues(alpha: .14 * t),
                           shape: const CircleBorder(),
                           clipBehavior: Clip.antiAlias,
                           child: IconButton(tooltip: 'Back', onPressed: onBack, icon: backIcon),
@@ -135,13 +124,13 @@ class WorkoutListAppBar extends SliverPersistentHeaderDelegate {
                             borderRadius: BorderRadius.circular(100),
                             boxShadow: [
                               BoxShadow(
-                                color: theme.accent.withValues(alpha: .4 * (1 - t)),
+                                color: WorkoutColors.accent.withValues(alpha: .4 * (1 - t)),
                                 blurRadius: 18 * (1 - t),
                               ),
                             ],
                           ),
                           child: Material(
-                            color: Color.lerp(theme.accent, theme.onGold, t),
+                            color: Color.lerp(WorkoutColors.accent, WorkoutColors.compactInk, t),
                             borderRadius: BorderRadius.circular(100),
                             clipBehavior: Clip.antiAlias,
                             child: InkWell(
@@ -151,11 +140,11 @@ class WorkoutListAppBar extends SliverPersistentHeaderDelegate {
                                   fit: BoxFit.scaleDown,
                                   child: Text(
                                     'FINISH',
-                                    style: TextStyle.lerp(theme.text.featuredAction, theme.text.compactFinish, t)
+                                    style: TextStyle.lerp(WorkoutText.featuredAction, WorkoutText.compactFinish, t)
                                         ?.copyWith(
                                           color: Color.lerp(
-                                            theme.text.featuredAction.color,
-                                            theme.accent,
+                                            WorkoutText.featuredAction.color,
+                                            WorkoutColors.accent,
                                             t,
                                           )?.withValues(alpha: onFinish == null ? .5 : 1),
                                         ),

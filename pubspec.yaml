@@ -137,6 +137,8 @@ flutter:
     - assets/uikit/drag_handle.svg
     - assets/uikit/icon_check.svg
     - assets/uikit/icon_skipped_set.svg
+    - assets/uikit/icon_workout_discard.svg
+    - assets/uikit/icon_workout_sound.svg
     - assets/uikit/icon_close.svg
     - assets/uikit/icon_more.svg
     - assets/uikit/icon_reorder.svg
@@ -160,6 +162,7 @@ flutter:
     - assets/uikit/icon_active_pen.svg
     - assets/uikit/icon_active_back.svg
     - assets/uikit/icon_active_check.svg
+    - assets/uikit/icon_skip_exercise.svg
     - assets/uikit/icon_active_skip.svg
     - assets/uikit/icon_active_rest.svg
     - assets/uikit/icon_active_add_set.svg

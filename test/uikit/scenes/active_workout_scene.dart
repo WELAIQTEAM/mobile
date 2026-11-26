@@ -1,0 +1,329 @@
+import 'package:fitai/uikit/components/exercise/exercise_note_sheet.dart';
+import 'package:fitai/features/workouts/workout/workout_finish_sheet.dart';
+import 'package:fitai/features/workouts/workout/video/journal_exercise_sheet.dart';
+import 'package:fitai/features/workouts/workout/video/journal_exercise_history.dart';
+import 'package:fitai/features/journal/domain/model/workout_history_set.dart';
+import 'package:fitai/features/workouts/workout/video/workout_settings_sheet.dart';
+import 'package:fitai/uikit/components/progress/ui_kit_workout_progress.dart';
+import 'package:fitai/features/workouts/domain/model/exercise.dart';
+import 'package:fitai/features/workouts/domain/model/planned_exercise.dart';
+import 'package:fitai/features/workouts/domain/model/planned_set.dart';
+import 'package:fitai/features/workouts/domain/model/workout.dart';
+import 'package:fitai/features/workouts/domain/model/workout_exercise_execution.dart';
+import 'package:fitai/features/workouts/domain/model/workout_overview_content.dart';
+import 'package:fitai/features/workouts/domain/model/workout_set_execution.dart';
+import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
+import 'package:fitai/features/workouts/workout/exercise_sets/exercise_sets_presentation_view_state.dart';
+import 'package:fitai/features/workouts/workout/exercise_sets/exercise_sets_view_model.dart';
+import 'package:fitai/features/workouts/workout/list/workout_list_view.dart';
+import 'package:fitai/features/workouts/workout/workout_initial_params.dart';
+import 'package:fitai/features/workouts/workout/workout_presentation_view_state.dart';
+import 'package:fitai/features/workouts/workout/workout_view_model.dart';
+
+import 'dart:ui' as ui;
+import 'package:fitai/features/workouts/domain/model/workout_progress.dart';
+import 'package:fitai/features/workouts/workout/video/workout_rest_next.dart';
+import 'package:fitai/features/workouts/workout/video/workout_video_view.dart';
+import 'package:fitai/core/presentation/fit_theme.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+
+class _WorkoutActions extends Fake implements WorkoutViewModel {
+  _WorkoutActions(this.state, [this.context]);
+  final BuildContext? context;
+  @override
+  Future<void> finishFromMenu() async {
+    await showWorkoutFinishSheet(context!, 2);
+  }
+
+  @override
+  Future<void> editJournalExerciseNote(int index, String? label) async {
+    final item = state.exercises[index];
+    await editJournalNote(
+      context!,
+      initial: '',
+      label: label ?? item.exercise.name,
+      image: CachedNetworkImageProvider(item.exercise.imageUrl!),
+    );
+  }
+
+  @override
+  Future<void> showJournalExerciseActions(int index, String? label) async {
+    await showJournalExerciseSheet(
+      context!,
+      state.exercises[index],
+      label,
+      () async => (
+        sessions: [
+          for (var i = 0; i < 5; i++)
+            ExerciseSession(
+              '$i',
+              DateTime(2026, 11, 20 - i * 7),
+              [
+                'Legs & glutes · Week 3',
+                'Legs & glutes · Week 2',
+                'Legs & glutes · Week 1',
+                'Legs & glutes · Intro',
+                'First session',
+              ][i],
+              [
+                for (var j = 0; j < 3; j++)
+                  WorkoutHistorySet(
+                    id: '$i-$j',
+                    outcome: i == 0 && j == 2 ? WorkoutSetOutcome.skipped : WorkoutSetOutcome.performed,
+                    weightKg: [72, 68, 66, 64, 60][i],
+                    repetitions: i == 3 && j == 2 ? 8 : 10,
+                  ),
+              ],
+            ),
+        ],
+        bestWorkoutId: '0',
+      ),
+      hasNote: false,
+    );
+  }
+
+  @override
+  Future<void> showWorkoutSettings() async {
+    await showWorkoutSettingsSheet(
+      context!,
+      restSeconds: state.exercises[state.exerciseIndex].planned.restSeconds,
+      soundEnabled: state.soundEnabled,
+      onSoundChanged: (_) {},
+    );
+  }
+
+  @override
+  final WorkoutViewState state;
+  @override
+  WorkoutRestNext? get restNext => WorkoutRestNext.from(
+    state,
+    const WorkoutResumeProgress(exerciseIndex: 4, setIndex: 0, weightKg: 72, repetitions: 15),
+  );
+  @override
+  Future<void> selectExercise(int index) async {}
+  @override
+  Stream<WorkoutViewState> get stream => const Stream.empty();
+}
+
+class _ExerciseLog extends Fake implements ExerciseSetsViewModel {
+  _ExerciseLog(this.state);
+  @override
+  final ExerciseSetsViewState state;
+  @override
+  Stream<ExerciseSetsViewState> get stream => const Stream.empty();
+}
+
+enum WorkoutSceneMode {
+  list,
+  video,
+  journal,
+  journalActions,
+  rest,
+  settings,
+  finishVideo,
+  finishList,
+  noteEditor,
+  noteSaved,
+}
+
+Future<Widget> activeWorkoutScene(
+  Map<String, ImageProvider> photos, {
+  WorkoutSceneMode mode = WorkoutSceneMode.list,
+}) async {
+  final video = mode != WorkoutSceneMode.list && mode != WorkoutSceneMode.finishList;
+  final journal =
+      mode == WorkoutSceneMode.journal ||
+      mode == WorkoutSceneMode.journalActions ||
+      mode == WorkoutSceneMode.noteEditor ||
+      mode == WorkoutSceneMode.noteSaved;
+  final resting = mode == WorkoutSceneMode.rest;
+  final (workout, exercises) = await buildWorkoutSceneData(
+    photos,
+    video: video,
+    journal: journal,
+    resting: resting,
+    savedNote: mode == WorkoutSceneMode.noteSaved,
+  );
+  final state = WorkoutPresentationViewState(
+    params: WorkoutInitialParams(workoutId: workout.id, workoutTitle: workout.title, exercises: exercises),
+    workout: workout,
+    exerciseIndex: video && !resting ? 1 : 3,
+    setIndex: resting
+        ? 2
+        : video
+        ? 1
+        : 0,
+    phase: resting ? WorkoutPhase.rest : WorkoutPhase.set,
+    isCollapsed: false,
+    seconds: resting ? 112 : 0,
+    restDuration: resting ? 135 : 0,
+    showsRecordedSet: resting,
+  );
+
+  Widget videoPage(BuildContext context) => WorkoutVideoView(
+    viewModel: _WorkoutActions(state, context),
+    setsForExercise: (id) => _ExerciseLog(ExerciseSetsPresentationViewState.initial(id, state)),
+  );
+  Widget page(BuildContext context) => video
+      ? videoPage(context)
+      : WorkoutListView(
+          state: state,
+          viewModel: _WorkoutActions(state, context),
+          onOpenExercise: (_) {},
+          setsForExercise: (id) => _ExerciseLog(ExerciseSetsPresentationViewState.initial(id, state)),
+        );
+  final modal = [
+    WorkoutSceneMode.noteEditor,
+    WorkoutSceneMode.settings,
+    WorkoutSceneMode.journalActions,
+    WorkoutSceneMode.finishVideo,
+    WorkoutSceneMode.finishList,
+  ].contains(mode);
+  return Builder(
+    builder: (context) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(
+        padding: EdgeInsets.only(top: 44, bottom: mode == WorkoutSceneMode.noteEditor ? 0 : 34),
+        viewInsets: mode == WorkoutSceneMode.noteEditor ? const EdgeInsets.only(bottom: 305) : EdgeInsets.zero,
+      ),
+      child: Theme(
+        data: fitTheme(),
+        child: modal
+            ? Navigator(onGenerateRoute: (_) => MaterialPageRoute<void>(builder: page))
+            : Builder(builder: page),
+      ),
+    ),
+  );
+}
+
+const activeListSize = Size(393, 2409);
+const activeScrolledSize = Size(393, 852);
+
+Future<void> scrollWorkout(WidgetTester tester) async {
+  final scroll = tester
+      .state<ScrollableState>(
+        find.descendant(of: find.byType(CustomScrollView), matching: find.byType(Scrollable)).first,
+      )
+      .position;
+  scroll.jumpTo(67);
+  await tester.pump();
+  final progress = tester.widget<UiKitWorkoutProgress>(find.byType(UiKitWorkoutProgress));
+  expect(progress.collapse, closeTo(.5, .01));
+  scroll.jumpTo(1017);
+  await tester.pumpAndSettle();
+  expect(tester.widget<UiKitWorkoutProgress>(find.byType(UiKitWorkoutProgress)).collapse, 1);
+}
+
+Future<(Workout, List<WorkoutExercise>)> buildWorkoutSceneData(
+  Map<String, ImageProvider> photos, {
+  bool video = false,
+  bool journal = false,
+  bool resting = false,
+  bool savedNote = false,
+  DateTime? completedAt,
+}) async {
+  final completed = completedAt != null;
+  final start = completedAt ?? DateTime.utc(2026);
+  final items = [
+    ('cat_cow', 'Cat-cow', 'warmup', null, 45, 5, null, 0),
+    ('deadlift', 'Romanian deadlift', 'working', 72, null, 10, 'a', 135),
+    ('goblet', 'Goblet squat', 'working', 60, null, 10, 'a', 135),
+    ('squat_hold', 'Squat hold', 'working', null, null, 15, null, 135),
+    ('kickback', 'Cable kickback', 'working', 72, null, 10, 'b', 105),
+    ('abductor', resting ? 'Abductor' : 'Abductor machine', 'working', 60, null, resting ? 15 : 10, 'b', 135),
+    ('stretch', 'Stretching', 'cooldown', null, 120, 3, null, 0),
+  ];
+  final exercises = <WorkoutExercise>[];
+  final executions = <WorkoutExerciseExecution>[];
+  for (final (id, title, kind, kg, seconds, reps, superset, rest) in items) {
+    final planned = PlannedExercise(
+      id: id,
+      exerciseId: id,
+      position: exercises.length,
+      restSeconds: rest,
+      supersetId: superset,
+      sets: [
+        for (var i = 0; i < (kind == 'working' ? 3 : 1); i++)
+          PlannedSet(
+            id: '$id-$i',
+            position: i,
+            kind: kind,
+            targetDurationSec: seconds,
+            targetWeightKg: kg,
+            minReps: reps,
+          ),
+      ],
+    );
+    final url = 'https://workout.invalid/$id';
+    exercises.add(
+      WorkoutExercise(
+        planned,
+        Exercise(
+          id: id,
+          name: title,
+          measurementType: completed && seconds != null ? 'duration' : 'reps',
+          categoryId: 0,
+          muscles: const [],
+          imageUrl: url,
+          videoUrl: video ? '$url.mp4' : null,
+          instructionText: 'Keep your back straight.',
+        ),
+      ),
+    );
+    final recordedSets = planned.sets.where((set) {
+      if (completed) return true;
+      if (resting) return kind == 'warmup' || id == 'squat_hold' || (id == 'goblet' && set.position == 0);
+      if (kind == 'warmup') return true;
+      return superset == 'a' && (!video || journal || set.position != (id == 'deadlift' ? 1 : 2));
+    });
+    if (recordedSets.isNotEmpty) {
+      executions.add(
+        WorkoutExerciseExecution(
+          id: id,
+          plannedExerciseId: id,
+          notes: savedNote && id == 'deadlift'
+              ? 'Keep back flat, bar close to legs. Straps after set 2  grip gives out first. Seat/rack on 4. If lower back tightens, drop to 68 kg.'
+              : null,
+          actualExerciseId: id,
+          outcome: 'performed',
+          sets: [
+            for (final set in recordedSets)
+              WorkoutSetExecution(
+                id: set.id,
+                plannedSetId: set.id,
+                kind: kind,
+                weightKg: kg,
+                repetitions: reps,
+                durationSec: seconds,
+                outcome: (!completed || superset == 'a') && (!video || journal) && set.position == 2
+                    ? WorkoutSetOutcome.skipped
+                    : WorkoutSetOutcome.performed,
+              ),
+          ],
+        ),
+      );
+    }
+
+    final codec = await ui.instantiateImageCodec((photos[id]! as MemoryImage).bytes);
+    final frame = await codec.getNextFrame();
+    codec.dispose();
+    PaintingBinding.instance.imageCache.putIfAbsent(
+      CachedNetworkImageProvider(url),
+      () => OneFrameImageStreamCompleter(Future.value(ImageInfo(image: frame.image))),
+    );
+  }
+  final workout = Workout(
+    id: 'test',
+    title: 'Legs & glutes',
+    status: completed ? 'finished' : 'in_progress',
+    exercises: [for (final item in exercises) item.exercise],
+    startedAt: start,
+    finishedAt: start.add(
+      completed ? const Duration(minutes: 52, seconds: 18) : const Duration(minutes: 18, seconds: 24),
+    ),
+    plan: [for (final e in exercises) e.planned],
+    executions: executions,
+  );
+  return (workout, exercises);
+}

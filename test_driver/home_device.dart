@@ -5,7 +5,8 @@ import 'package:integration_test/integration_test_driver_extended.dart';
 
 Future<void> main() async {
   final device = Platform.environment['HOME_GOLDEN_DEVICE'] ?? 'android_device';
-  final directory = Directory('build/uikit-goldens/figma/pages/HomePage/home/android/$device');
+  final scenario = Platform.environment['UIKIT_SCENARIO'] ?? 'pages/HomePage/home';
+  final directory = Directory('build/uikit-goldens/figma/$scenario/android/$device');
   await directory.create(recursive: true);
   await integrationDriver(
     onScreenshot: (name, png, [args]) async {

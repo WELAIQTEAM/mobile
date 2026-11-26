@@ -2,6 +2,13 @@ import 'package:fitai/gen/fonts.gen.dart';
 import 'package:flutter/widgets.dart';
 
 abstract final class WorkoutColors {
+  static const restSurface = Color(0xCC14171B);
+  static const restMuted = Color(0xFF8F9DAC);
+  static const header = Color(0xFF0B0A07);
+  static const compactInk = Color(0xFF131619);
+  static const actionSheet = Color(0xE0111316);
+  static const destructive = Color(0xFFFF5C5E);
+  static const sheetBarrier = Color(0x8C000000);
   static const background = Color(0xFF0C0A07);
   static const accent = Color(0xFF6ED1F5);
   static const panel = Color(0xFF15171B);
@@ -24,6 +31,57 @@ abstract final class WorkoutColors {
 }
 
 abstract final class WorkoutText {
+  static final restCountdown = programTitle.copyWith(height: 77 / 64);
+  static final restSection = phaseLabel.copyWith(color: WorkoutColors.restMuted);
+  static final restCaption = caption.copyWith(color: WorkoutColors.restMuted);
+  static final restCardTitle = featuredExerciseTitle.copyWith(fontSize: 14, height: 18 / 14);
+  static final restSkip = featuredAction.copyWith(fontSize: 18, height: 22 / 18, letterSpacing: 0);
+  static final historyLink = restCardTitle.copyWith(color: WorkoutColors.accent);
+  static final historyEyebrow = workoutDay.copyWith(color: WorkoutColors.muted, letterSpacing: .96);
+  static final historyUnit = compactFinish.copyWith(color: WorkoutColors.muted, fontSize: 14);
+  static final disabledDiscard = secondaryAction.copyWith(color: WorkoutColors.destructive.withValues(alpha: .45));
+  static final completionCount = programTitle.copyWith(fontSize: 72);
+  static final completionTotal = journalTitle.copyWith(color: WorkoutColors.muted);
+  static final completionTitle = sectionTitle.copyWith(fontSize: 44, height: 1);
+  static final finishEyebrow = workoutDay.copyWith(letterSpacing: .96);
+  static final finishDescription = caption.copyWith(fontSize: 14, height: 18 / 14);
+  static final quickSetting = pillLabel.copyWith(color: const Color(0xD9FFFFFF));
+  static final videoCounter = pillLabel.copyWith(color: white70);
+  static final inactiveChip = pillLabel.copyWith(color: const Color(0x99FFFFFF));
+  static final videoBadge = featuredTag.copyWith(color: WorkoutColors.white, letterSpacing: 0);
+  static final activeVideoBadge = videoBadge.copyWith(color: WorkoutColors.black);
+  static final inactiveMode = videoBadge.copyWith(color: const Color(0x99FFFFFF));
+  static final videoLogAction = compactFinish.copyWith(letterSpacing: .16);
+  static final noteInput = programDescription.copyWith(fontSize: 16, height: 1.5, color: WorkoutColors.white);
+  static final noteHint = noteInput.copyWith(color: WorkoutColors.muted);
+  static final noteBody = noteInput.copyWith(fontSize: 14, height: 20 / 14);
+  static final journalHero = sectionTitle.copyWith(fontSize: 48, height: 58 / 48);
+  static final journalWeekday = setColumn.copyWith(letterSpacing: 0);
+  static final journalPastDay = stageTitle.copyWith(color: WorkoutColors.muted);
+  static final journalFutureDay = stageTitle.copyWith(color: const Color(0x40FFFFFF));
+  static final journalSelectedDay = stageTitle.copyWith(color: WorkoutColors.black);
+  static final journalEditHint = caption.copyWith(color: const Color(0xCCFFFFFF));
+  static final journalTitle = sectionTitle.copyWith(fontSize: 28, height: 34 / 28);
+  static final journalDone = date.copyWith(color: WorkoutColors.accent);
+  static final journalTotal = compactFinish.copyWith(color: WorkoutColors.muted);
+  static final progressTitle = programEyebrow.copyWith(color: white70, height: 15 / 12);
+  static const white70 = Color(0xB3FFFFFF);
+  static final compactFinish = featuredAction.copyWith(fontSize: 16, height: 19 / 16, letterSpacing: 0);
+  static final setsDone = programTitle.copyWith(fontSize: 28, height: 34 / 28, color: WorkoutColors.accent);
+  static final setsTotal = featuredAction.copyWith(color: WorkoutColors.muted, letterSpacing: 0);
+  static final setColumn = featuredTag.copyWith(color: WorkoutColors.muted);
+  static final roundCount = featuredTag.copyWith(color: const Color(0xD9FFFFFF), letterSpacing: 0);
+  static final skippedRounds = caption.copyWith(fontSize: 10, height: 1.3);
+  static final sheetTitle = sectionTitle.copyWith(height: 1);
+  static final destructiveAction = featuredExerciseTitle.copyWith(color: WorkoutColors.destructive);
+  static final overviewTitle = programTitle.copyWith(fontSize: 60, height: 1);
+  static final overviewEyebrow = programEyebrow.copyWith(height: 15 / 12);
+  static final phaseLabel = weekday.copyWith(letterSpacing: 1.2);
+  static final stageNumber = featuredTag.copyWith(color: WorkoutColors.muted, letterSpacing: .4);
+  static final stageTitle = featuredAction.copyWith(color: WorkoutColors.white, letterSpacing: 0);
+  static final supersetLabel = sectionAction.copyWith(letterSpacing: .48);
+  static final secondaryAction = featuredAction.copyWith(color: WorkoutColors.white);
+
   static const programEyebrow = TextStyle(
     fontFamily: FontFamily.onest,
     fontSize: 12,

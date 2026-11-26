@@ -19,7 +19,9 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.fitai.fitai"
+        val visualTest = providers.gradleProperty("target").orNull?.contains("integration_test/uikit/") == true
+        applicationId = if (visualTest) "com.fitai.fitai.visualtest" else "com.fitai.fitai"
+        manifestPlaceholders["fitaiAppLabel"] = if (visualTest) "FitAI UIKit" else "FitAI"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = providers.gradleProperty("fitai.mobileMinSdk").get().toInt()

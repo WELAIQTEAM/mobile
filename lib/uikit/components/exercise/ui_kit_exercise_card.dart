@@ -1,24 +1,44 @@
 import 'package:fitai/gen/assets.gen.dart';
-import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_exercise_item.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
+import 'package:fitai/uikit/theme/workout_design.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitExerciseCard extends StatelessWidget {
   const UiKitExerciseCard({super.key, required this.row});
 
   final UiKitOverviewExerciseRow row;
 
   @override
-  Widget build(BuildContext context) => UiKitGradientSurface(
-    radius: 20,
+  Widget build(BuildContext context) => WorkoutExerciseSurface(
     child: Padding(padding: const EdgeInsets.all(1), child: row),
   );
 }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
+class WorkoutExerciseSurface extends StatelessWidget {
+  const WorkoutExerciseSurface({
+    super.key,
+    required this.child,
+    this.radius = 20,
+    this.borderColor = WorkoutColors.panelBorder,
+  });
+  final double radius;
+  final Color borderColor;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: WorkoutColors.panel,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(radius),
+      side: BorderSide(color: borderColor),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: child,
+  );
+}
+
 class UiKitOverviewExerciseRow extends StatelessWidget {
   const UiKitOverviewExerciseRow({
     super.key,
@@ -64,24 +84,30 @@ class UiKitOverviewExerciseRow extends StatelessWidget {
                 imageSize: 56,
                 imageRadius: 16,
                 imageSpacing: 12,
-                titleStyle: useOverviewTypography ? theme.text.workoutSetValue : theme.text.workoutExerciseTitle,
-                subtitleStyle: useOverviewTypography ? theme.text.stageCaption : theme.text.caption,
+                imageBackgroundColor: useOverviewTypography ? WorkoutColors.white.withValues(alpha: .06) : null,
+                titleStyle: useOverviewTypography ? WorkoutText.featuredExerciseTitle : theme.text.workoutExerciseTitle,
+                subtitleStyle: useOverviewTypography ? WorkoutText.caption : theme.text.caption,
                 subtitleSpacing: 4,
                 titleMaxLines: 1,
-                trailing: trailing ?? (onActions == null
-                    ? null
-                    : IconButton(
-                        tooltip: 'Exercise actions',
-                        onPressed: onActions,
-                        constraints: const BoxConstraints(minWidth: 40, minHeight: 44),
-                        padding: EdgeInsets.zero,
-                        alignment: Alignment.centerRight,
-                        icon: Assets.uikit.iconExerciseMore.svg(
-                          width: 20,
-                          height: 20,
-                          colorFilter: ColorFilter.mode(theme.textSecondary, BlendMode.srcIn),
-                        ),
-                      )),
+                trailing:
+                    trailing ??
+                    (onActions == null
+                        ? null
+                        : IconButton(
+                            tooltip: 'Exercise actions',
+                            onPressed: onActions,
+                            constraints: const BoxConstraints(minWidth: 40, minHeight: 44),
+                            padding: EdgeInsets.zero,
+                            alignment: Alignment.centerRight,
+                            icon: Assets.uikit.iconExerciseMore.svg(
+                              width: 20,
+                              height: 20,
+                              colorFilter: ColorFilter.mode(
+                                useOverviewTypography ? WorkoutColors.muted : theme.textSecondary,
+                                BlendMode.srcIn,
+                              ),
+                            ),
+                          )),
               ),
             ),
           ],
@@ -91,7 +117,6 @@ class UiKitOverviewExerciseRow extends StatelessWidget {
   }
 }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitExerciseBadge extends StatelessWidget {
   const UiKitExerciseBadge({super.key, required this.label, this.useOverviewTypography = false});
   final bool useOverviewTypography;
@@ -102,8 +127,10 @@ class UiKitExerciseBadge extends StatelessWidget {
     return Container(
       constraints: const BoxConstraints(minWidth: 32, minHeight: 24),
       decoration: BoxDecoration(
-        color: theme.mutedGold.withValues(alpha: .16),
-        border: Border.all(color: theme.mutedGold.withValues(alpha: .4)),
+        color: (useOverviewTypography ? WorkoutColors.accent : theme.mutedGold).withValues(alpha: .16),
+        border: Border.all(
+          color: (useOverviewTypography ? WorkoutColors.accent : theme.mutedGold).withValues(alpha: .4),
+        ),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Align(
@@ -111,7 +138,7 @@ class UiKitExerciseBadge extends StatelessWidget {
         heightFactor: 1,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Text(label, style: useOverviewTypography ? theme.text.overviewExerciseBadge : theme.exerciseBadgeText),
+          child: Text(label, style: useOverviewTypography ? WorkoutText.sectionAction : theme.exerciseBadgeText),
         ),
       ),
     );

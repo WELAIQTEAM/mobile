@@ -1,3 +1,10 @@
+import 'package:fitai/features/workouts/workout/video/journal_exercise_sheet.dart';
+import 'package:fitai/features/workouts/workout/video/journal_exercise_history.dart';
+import 'package:fitai/uikit/components/exercise/exercise_note_sheet.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:fitai/features/progress/exercise_progress/exercise_progress_initial_params.dart';
+import 'package:fitai/features/workouts/workout/video/workout_settings_sheet.dart';
+import 'package:fitai/features/workouts/workout_overview/workout_exercise_picker.dart';
 import 'package:fitai/features/workouts/workout/workout_finish_sheet.dart';
 import 'package:fitai/features/workouts/workout_completion/workout_completion_initial_params.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
@@ -19,6 +26,43 @@ class WorkoutNavigator {
 
   final AppNavigator _navigator;
 
+  Future<WorkoutSettingsAction?> showSettings(int restSeconds, bool soundEnabled, void Function(bool) onSoundChanged) =>
+      _navigator.showSheet(
+        (context) => showWorkoutSettingsSheet(
+          context,
+          restSeconds: restSeconds,
+          soundEnabled: soundEnabled,
+          onSoundChanged: onSoundChanged,
+        ),
+      );
+
+  Future<JournalExerciseAction?> showJournalActions(
+    WorkoutExercise exercise,
+    String? label,
+    Future<JournalHistory> Function() load, {
+    required bool hasNote,
+  }) => _navigator.showSheet((context) => showJournalExerciseSheet(context, exercise, label, load, hasNote: hasNote));
+
+  Future<String?> editExerciseNote(String initial, WorkoutExercise item, String? label) {
+    final url = item.exercise.imageUrl;
+    return _navigator.showSheet(
+      (context) => editJournalNote(
+        context,
+        initial: initial,
+        label: label ?? item.exercise.name,
+        image: url == null || url.isEmpty ? null : CachedNetworkImageProvider(url),
+      ),
+    );
+  }
+
+  Future<void> openExerciseProgress(WorkoutExercise exercise) => _navigator.push<void>(
+    ExerciseProgressRoute.path,
+    extra: ExerciseProgressInitialParams(exerciseId: exercise.exercise.id, exerciseName: exercise.exercise.name),
+  );
+
+  Future<String?> pickExercise(LoadExercisePage load) =>
+      _navigator.showSheet((context) => showWorkoutExercisePicker(context, load));
+
   Future<Duration?> chooseRestDuration(RestDurationInitialParams params) =>
       _navigator.push<Duration>(RestDurationRoute.path, extra: params);
 
@@ -32,10 +76,11 @@ class WorkoutNavigator {
   Future<Workout?> replaceExercise(WorkoutReplaceExerciseInitialParams params) =>
       _navigator.push<Workout>(WorkoutReplaceExerciseRoute.path, extra: params);
 
-  Future<Workout?> reorderExercises(String workoutId, List<WorkoutExercise> exercises, {String workoutTitle = ''}) => _navigator.push<Workout>(
-    WorkoutReorderRoute.path,
-    extra: WorkoutReorderInitialParams(workoutId: workoutId, workoutTitle: workoutTitle, exercises: exercises),
-  );
+  Future<Workout?> reorderExercises(String workoutId, List<WorkoutExercise> exercises, {String workoutTitle = ''}) =>
+      _navigator.push<Workout>(
+        WorkoutReorderRoute.path,
+        extra: WorkoutReorderInitialParams(workoutId: workoutId, workoutTitle: workoutTitle, exercises: exercises),
+      );
 
   void openWorkoutDetails(String workoutId) {
     if (_navigator.canPop) {

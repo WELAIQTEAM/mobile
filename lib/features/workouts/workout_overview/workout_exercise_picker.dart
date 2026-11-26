@@ -1,7 +1,17 @@
+import 'package:fitai/uikit/components/bottom_sheet/ui_kit_modal_bottom_sheet.dart';
 import 'package:fitai/features/catalog/domain/model/catalog.dart';
 import 'package:flutter/material.dart';
 
 typedef LoadExercisePage = Future<List<CatalogExerciseSummary>?> Function(String query, int offset, int limit);
+
+Future<String?> showWorkoutExercisePicker(BuildContext context, LoadExercisePage load) =>
+    showUiKitModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      waitForDismissal: true,
+      builder: (context) => WorkoutExercisePicker(load: load, onSelected: (id) => Navigator.of(context).pop(id)),
+    );
 
 @Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class WorkoutExercisePicker extends StatefulWidget {

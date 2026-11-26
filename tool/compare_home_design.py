@@ -45,22 +45,22 @@ def compare(reference, actual, directory, capture, mask_top=0, omit_indicator=Fa
     print(f'{directory}: RGB MAE {report["rgbMae"]:.2f}, delta >16 {report["deltaOver16Pct"]:.2f}%')
 
 
-def main(device):
-    owner = Path('pages/HomePage/home')
+def main(device, scenario):
+    owner = Path(scenario)
     directory = OUTPUT / owner / 'android' / device
     frame = metadata((REFERENCES / owner).with_suffix('.json'))
     capture = metadata(directory / 'capture.json')
     source = Image.open((REFERENCES / owner).with_suffix('.png')).convert('RGB')
     if list(source.size) != frame['logicalSize']:
         raise ValueError('Unexpected Figma export dimensions')
-    start, end = frame['excludedRows']
+    start, end = frame.get('excludedRows', (0, 0))
     reference = Image.new('RGB', (source.width, source.height - end + start))
     reference.paste(source.crop((0, 0, source.width, start)))
     reference.paste(source.crop((0, end, source.width, source.height)), (0, start))
     actual = Image.new('RGB', reference.size)
     covered = 0
     for index, offset in enumerate(capture['offsets']):
-        sample = Image.open(directory / f'home_{index}.png').convert('RGB')
+        sample = Image.open(directory / f'{owner.name}_{index}.png').convert('RGB')
         if sample.width != capture['physicalWidth']:
             raise ValueError('Unexpected device screenshot width')
         height = round(sample.height * source.width / sample.width)
@@ -75,7 +75,8 @@ def main(device):
     compare(reference, actual, directory, capture, frame['systemChromeHeight'], True)
     for component in frame['components']:
         path = REFERENCES / component
-        x, y, w, h = metadata(path.with_suffix('.json'))['sourceRect']
+        component_meta = metadata(path.with_suffix('.json'))
+        x, y, w, h = component_meta.get('actualRect', component_meta['sourceRect'])
         if y >= end:
             y -= end - start
         crop = actual.crop((x, y, x + w, y + h))
@@ -86,4 +87,6 @@ def main(device):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('device', help='device directory written by the integration test driver')
-    main(parser.parse_args().device)
+    parser.add_argument('--scenario', default='pages/HomePage/home')
+    args = parser.parse_args()
+    main(args.device, args.scenario)

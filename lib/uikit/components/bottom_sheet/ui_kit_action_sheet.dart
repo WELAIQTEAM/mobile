@@ -2,12 +2,11 @@ import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/bottom_sheet/ui_kit_bottom_sheet_surface.dart';
 import 'package:fitai/uikit/components/bottom_sheet/ui_kit_modal_bottom_sheet.dart';
 import 'package:fitai/uikit/components/glass/ui_kit_glass_panel.dart';
-import 'package:fitai/uikit/theme/ui_kit_theme.dart';
+import 'package:fitai/uikit/theme/workout_design.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitSheetAction<T> {
   const UiKitSheetAction({
     required this.value,
@@ -26,7 +25,6 @@ class UiKitSheetAction<T> {
   final bool enabled;
 }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 Future<T?> showUiKitActionSheet<T>({
   required BuildContext context,
   required Widget header,
@@ -35,8 +33,9 @@ Future<T?> showUiKitActionSheet<T>({
   context: context,
   backgroundColor: Colors.transparent,
   isScrollControlled: true,
-  barrierColor: UiKitTheme.of(context).actionSheetBarrier,
+  barrierColor: WorkoutColors.sheetBarrier,
   waitForDismissal: true,
+  barrierBlurSigma: 4,
   builder: (context) => UiKitActionSheet<T>(
     header: header,
     actions: actions,
@@ -44,7 +43,6 @@ Future<T?> showUiKitActionSheet<T>({
   ),
 );
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitActionSheet<T> extends StatelessWidget {
   const UiKitActionSheet({super.key, required this.header, required this.actions, required this.onSelected});
 
@@ -54,6 +52,8 @@ class UiKitActionSheet<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => UiKitBottomSheet(
+    color: WorkoutColors.actionSheet,
+    boundedBlur: true,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -67,7 +67,6 @@ class UiKitActionSheet<T> extends StatelessWidget {
   );
 }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitSheetActions<T> extends StatelessWidget {
   const UiKitSheetActions({super.key, required this.actions, required this.onSelected});
 
@@ -76,18 +75,17 @@ class UiKitSheetActions<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = UiKitTheme.of(context);
     if (actions.isEmpty) return const SizedBox.shrink();
 
     final radius = BorderRadius.circular(24);
     return Material(
-      color: theme.glassText.withValues(alpha: .05),
+      color: WorkoutColors.white.withValues(alpha: .05),
       borderRadius: radius,
       clipBehavior: Clip.antiAlias,
       child: CustomPaint(
         foregroundPainter: UiKitSurfaceRimPainter(
           corners: radius,
-          color: theme.glassText.withValues(alpha: .07),
+          color: WorkoutColors.white.withValues(alpha: .07),
         ),
         child: Padding(
           padding: const EdgeInsets.all(1),
@@ -107,7 +105,6 @@ class UiKitSheetActions<T> extends StatelessWidget {
   }
 }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitSheetActionTile<T> extends StatelessWidget {
   const UiKitSheetActionTile({
     super.key,
@@ -122,8 +119,7 @@ class UiKitSheetActionTile<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = UiKitTheme.of(context);
-    final iconColor = action.destructive ? theme.actionDestructive : theme.accent;
+    final iconColor = action.destructive ? WorkoutColors.destructive : WorkoutColors.accent;
     final description = action.description;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -158,11 +154,11 @@ class UiKitSheetActionTile<T> extends StatelessWidget {
                       children: [
                         Text(
                           action.label,
-                          style: action.destructive ? theme.destructiveTileText : theme.text.workoutExerciseTitle,
+                          style: action.destructive ? WorkoutText.destructiveAction : WorkoutText.featuredExerciseTitle,
                         ),
                         if (description != null) ...[
                           const SizedBox(height: 2),
-                          Text(description, style: theme.text.caption),
+                          Text(description, style: WorkoutText.caption),
                         ],
                       ],
                     ),
@@ -172,7 +168,7 @@ class UiKitSheetActionTile<T> extends StatelessWidget {
                     Assets.uikit.iconActionChevron.svg(
                       width: 18,
                       height: 18,
-                      colorFilter: ColorFilter.mode(theme.textSecondary, BlendMode.srcIn),
+                      colorFilter: ColorFilter.mode(WorkoutColors.muted, BlendMode.srcIn),
                     ),
                   ],
                 ],
@@ -180,7 +176,7 @@ class UiKitSheetActionTile<T> extends StatelessWidget {
             ),
           ),
         ),
-        if (showDivider) Divider(height: 1, thickness: 1, color: theme.glassText.withValues(alpha: .07)),
+        if (showDivider) Divider(height: 1, thickness: 1, color: WorkoutColors.white.withValues(alpha: .07)),
       ],
     );
   }

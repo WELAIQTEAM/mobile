@@ -18,6 +18,7 @@ class ExerciseVideo extends StatefulWidget {
     this.isPlaying = true,
     this.isActive = true,
     this.background = false,
+    this.soundEnabled = true,
   });
 
   final String? videoUrl;
@@ -25,6 +26,7 @@ class ExerciseVideo extends StatefulWidget {
   final bool isPlaying;
   final bool isActive;
   final bool background;
+  final bool soundEnabled;
 
   @override
   State<ExerciseVideo> createState() => _ExerciseVideoState();
@@ -68,6 +70,9 @@ class _ExerciseVideoState extends State<ExerciseVideo> {
         final url = widget.videoUrl;
         if (url != null && url.isNotEmpty) getIt<ExerciseVideoCache>().cacheCurrent(url);
       }
+      if (oldWidget.soundEnabled != widget.soundEnabled && _controller?.value.isInitialized == true) {
+        unawaited(_controller!.setVolume(widget.soundEnabled ? 1 : 0));
+      }
       if (!widget.autoplay || oldWidget.isPlaying == widget.isPlaying) return;
       final controller = _controller;
       if (controller?.value.isInitialized == true) {
@@ -110,7 +115,14 @@ class _ExerciseVideoState extends State<ExerciseVideo> {
     final cached = await cache.cached(uri.toString());
     if (!mounted || requestId != _requestId) return;
     final fresh = cached != null && cached.validTill.isAfter(DateTime.now());
-    debugLog(fresh ? 'Видео: воспроизведение из кеша' : cached == null ? 'Видео: кеш отсутствует' : 'Видео: кеш устарел', 'ExerciseVideo');
+    debugLog(
+      fresh
+          ? 'Видео: воспроизведение из кеша'
+          : cached == null
+          ? 'Видео: кеш отсутствует'
+          : 'Видео: кеш устарел',
+      'ExerciseVideo',
+    );
     _fallbackFile = cached == null ? null : File(cached.file.path);
     if (!fresh && widget.isActive) cache.cacheCurrent(uri.toString());
     await _startController(
@@ -127,6 +139,8 @@ class _ExerciseVideoState extends State<ExerciseVideo> {
       if (!controller.value.isInitialized) await controller.initialize();
       if (!mounted || _controller != controller || requestId != _requestId) return;
       await controller.setLooping(true);
+      if (!mounted || _controller != controller || requestId != _requestId) return;
+      await controller.setVolume(widget.soundEnabled ? 1 : 0);
       if (!mounted || _controller != controller || requestId != _requestId) return;
       controller.addListener(_onVideoChanged);
       if (!widget.autoplay || widget.isPlaying) await controller.play();
@@ -217,10 +231,7 @@ class _ExerciseVideoState extends State<ExerciseVideo> {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          if (initialized)
-            VideoPlayer(controller!)
-          else
-            ColoredBox(color: UiKitTheme.of(context).surface),
+          if (initialized) VideoPlayer(controller!) else ColoredBox(color: UiKitTheme.of(context).surface),
           if (_loading)
             const _VideoLoading()
           else if (_error)

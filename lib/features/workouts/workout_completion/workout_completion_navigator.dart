@@ -1,3 +1,4 @@
+import 'package:fitai/features/workouts/workout_completion/workout_completion_leave_sheet.dart';
 import 'dart:ui' show Rect;
 import 'package:share_plus/share_plus.dart';
 import 'package:fitai/core/navigation/app_navigator.dart';
@@ -9,6 +10,8 @@ import 'package:fitai/features/workouts/workout_completion/workout_completion_in
 class WorkoutCompletionNavigator {
   const WorkoutCompletionNavigator(this._navigator);
   final AppNavigator _navigator;
+  Future<bool?> confirmExit() => _navigator.showSheet(showWorkoutCompletionLeaveSheet);
+
   void close([WorkoutCompletionResult? result]) {
     if (_navigator.canPop) {
       _navigator.pop(result);

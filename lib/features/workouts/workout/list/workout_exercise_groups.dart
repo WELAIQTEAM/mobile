@@ -7,10 +7,9 @@ import 'package:fitai/features/workouts/workout/exercise_sets/exercise_sets_view
 import 'package:fitai/features/workouts/workout/workout_presentation_view_state.dart';
 import 'package:fitai/features/workouts/workout/workout_view_model.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_active_exercise_card.dart';
-import 'package:fitai/uikit/theme/ui_kit_theme.dart';
+import 'package:fitai/uikit/theme/workout_design.dart';
 import 'package:flutter/material.dart';
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class WorkoutExerciseGroups extends StatelessWidget {
   const WorkoutExerciseGroups({
     super.key,
@@ -30,7 +29,6 @@ class WorkoutExerciseGroups extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final groups = groupWorkoutExercises(state.exercises);
-    final theme = UiKitTheme.of(context);
     final outcomes = state.listSetOutcomes;
     return SliverList.builder(
       itemCount: groups.length,
@@ -54,7 +52,7 @@ class WorkoutExerciseGroups extends StatelessWidget {
               if (firstInSection) ...[
                 Text(
                   group.section == 'Main' ? 'MAIN WORKOUT' : group.section.toUpperCase(),
-                  style: theme.text.workoutSection,
+                  style: WorkoutText.phaseLabel,
                 ),
                 const SizedBox(height: 8),
               ],
@@ -65,10 +63,10 @@ class WorkoutExerciseGroups extends StatelessWidget {
                   spacing: 6,
                   children: [
                     DecoratedBox(
-                      decoration: BoxDecoration(color: theme.accent, shape: BoxShape.circle),
+                      decoration: BoxDecoration(color: WorkoutColors.accent, shape: BoxShape.circle),
                       child: const SizedBox.square(dimension: 6),
                     ),
-                    Text('Now · on video', style: theme.text.journalOnVideo),
+                    Text('Now · on video', style: WorkoutText.sectionAction),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -88,7 +86,7 @@ class WorkoutExerciseGroups extends StatelessWidget {
     final number = group.number!;
     var completedRounds = 0;
     var skippedRounds = 0;
-    if (rounds != null) {
+    if (journal && rounds != null) {
       for (var round = 0; round < rounds; round++) {
         final results = [
           for (final sets in plannedSets) outcomes[sets[round].id],
@@ -104,25 +102,39 @@ class WorkoutExerciseGroups extends StatelessWidget {
       skippedLabel: skippedRounds > 0 ? '$skippedRounds skipped' : null,
       exercises: [
         for (var i = 0; i < group.exercises.length; i++)
-          _exercise(group.start + i, badge: '${supersetLetter(number)}${i + 1}'),
+          _exercise(group.start + i, groupNumber: number, badge: '${supersetLetter(number)}${i + 1}'),
       ],
     );
   }
 
-  UiKitActiveExerciseCard _exercise(int index, {String? badge}) {
+  UiKitActiveExerciseCard _exercise(int index, {String? badge, int? groupNumber}) {
     final item = state.exercises[index];
     final seconds = item.planned.restSeconds;
     final imageUrl = item.exercise.imageUrl;
 
+    final note =
+        state.workout?.executions.where((e) => e.plannedExerciseId == item.planned.id).firstOrNull?.notes ??
+        item.planned.notes;
     return UiKitActiveExerciseCard(
       title: item.exercise.name,
       image: imageUrl == null || imageUrl.isEmpty ? null : CachedNetworkImageProvider(imageUrl),
       badge: badge,
       insideGroup: badge != null,
       current: index == state.exerciseIndex && state.phase == WorkoutPhase.set,
-      noteLabel: item.planned.notes?.trim().isNotEmpty == true ? item.planned.notes! : 'Add a note',
+      note: note,
+      onNote: state.isBusy
+          ? null
+          : () =>
+                viewModel.editJournalExerciseNote(index, groupNumber == null ? null : 'Superset $groupNumber · $badge'),
       onTap: state.isBusy ? null : () => onOpenExercise(index),
-      onActions: state.isBusy ? null : () => viewModel.showExerciseActions(index),
+      onActions: state.isBusy
+          ? null
+          : () => journal
+                ? viewModel.showJournalExerciseActions(
+                    index,
+                    groupNumber == null ? null : 'Superset $groupNumber · $badge',
+                  )
+                : viewModel.showExerciseActions(index),
       log: ExerciseSetsView(
         viewModel: setsForExercise(item.planned.id),
         listStyle: true,

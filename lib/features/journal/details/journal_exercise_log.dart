@@ -7,10 +7,10 @@ import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
 import 'package:fitai/features/workouts/domain/model/workout_overview_content.dart';
 import 'package:fitai/uikit/components/workout/ui_kit_set_row.dart';
 import 'package:flutter/material.dart';
+import 'package:fitai/uikit/theme/workout_design.dart';
 
 typedef EditJournalSet = void Function(WorkoutSetExecution set, JournalValues value);
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class JournalExerciseLog extends StatelessWidget {
   const JournalExerciseLog({super.key, required this.state, required this.item, required this.onChange});
   final WorkoutJournalDetailsViewState state;
@@ -24,7 +24,7 @@ class JournalExerciseLog extends StatelessWidget {
     final distance = type == 'distance_duration';
     final seconds = item.planned.restSeconds;
     final planned = {for (final s in item.planned.sets) s.id: s};
-    UiKitSetRow row(int index) {
+    Widget row(int index) {
       final set = sets[index], target = planned[set.plannedSetId];
       final v = state.values(set);
       final skipped = v.outcome == WorkoutSetOutcome.skipped;
@@ -48,8 +48,9 @@ class JournalExerciseLog extends StatelessWidget {
               sets.where((s) => state.values(s).outcome == WorkoutSetOutcome.performed).length == 1 &&
                   state.executionFor(item).outcome != 'skipped');
       final build = skipped ? UiKitSetRow.skipped : UiKitSetRow.completed;
-      return build(
-        key: ValueKey(set.id),
+      final row = build(
+        firstChanged: timed ? v.seconds != set.durationSec : v.weight != set.weightKg,
+        secondChanged: distance ? v.distance != set.distanceM : v.reps != set.repetitions,
         number: index + 1,
         listStyle: true,
         journalEntry: true,
@@ -74,6 +75,7 @@ class JournalExerciseLog extends StatelessWidget {
             ? null
             : () => onChange(set, edited(outcome: skipped ? WorkoutSetOutcome.performed : WorkoutSetOutcome.skipped)),
       );
+      return _JournalSwipeRow(key: ValueKey(set.id), child: row, enabled: !state.saving);
     }
 
     return UiKitSetLog(
@@ -87,6 +89,70 @@ class JournalExerciseLog extends StatelessWidget {
       onAddSet: null,
     );
   }
+}
+
+class _JournalSwipeRow extends StatefulWidget {
+  const _JournalSwipeRow({super.key, required this.child, required this.enabled});
+  final Widget child;
+  final bool enabled;
+  @override
+  State<_JournalSwipeRow> createState() => _JournalSwipeRowState();
+}
+
+class _JournalSwipeRowState extends State<_JournalSwipeRow> {
+  double offset = 0;
+  bool dragging = false;
+  static const extent = 88.0;
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onHorizontalDragStart: widget.enabled ? (_) => setState(() => dragging = true) : null,
+    onHorizontalDragUpdate: widget.enabled
+        ? (d) => setState(() => offset = (offset - d.delta.dx).clamp(0, extent))
+        : null,
+    onHorizontalDragCancel: () => setState(() {
+      dragging = false;
+      offset = 0;
+    }),
+    onHorizontalDragEnd: widget.enabled
+        ? (d) => setState(() {
+            dragging = false;
+            final velocity = d.primaryVelocity ?? 0;
+            offset = velocity.abs() > 250 ? (velocity < 0 ? extent : 0) : (offset > extent / 2 ? extent : 0);
+          })
+        : null,
+    child: ClipRect(
+      child: Stack(
+        alignment: Alignment.centerRight,
+        children: [
+          if (offset > 0)
+            Positioned(
+              right: 0,
+              child: Semantics(
+                button: true,
+                enabled: false,
+                child: Container(
+                  width: 80,
+                  height: 40,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: WorkoutColors.destructive.withValues(alpha: .45),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text('Delete', style: WorkoutText.restCardTitle),
+                ),
+              ),
+            ),
+          TweenAnimationBuilder<double>(
+            duration: dragging ? Duration.zero : const Duration(milliseconds: 180),
+            tween: Tween(end: offset),
+            builder: (_, value, child) => Transform.translate(offset: Offset(-value, 0), child: child),
+            child: ColoredBox(color: WorkoutColors.panel, child: widget.child),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 String _target(PlannedSet? p) {
@@ -103,20 +169,4 @@ String _target(PlannedSet? p) {
           ? '${p.minReps}–${p.maxReps}'
           : '${p.minReps ?? p.maxReps}${p.targetWeightKg == null && p.targetDurationSec == null ? ' reps' : ''}',
   ].join(' × ');
-}
-
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
-Future<String?> editJournalNote(BuildContext context, {required String initial}) {
-  var text = initial;
-  return showDialog<String>(
-    context: context,
-    builder: (dialog) => AlertDialog(
-      title: const Text('Exercise note'),
-      content: TextFormField(initialValue: initial, autofocus: true, maxLines: 3, onChanged: (v) => text = v),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(dialog), child: const Text('Cancel')),
-        TextButton(onPressed: () => Navigator.pop(dialog, text), child: const Text('Apply')),
-      ],
-    ),
-  );
 }

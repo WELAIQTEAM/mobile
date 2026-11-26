@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:fitai/uikit/components/blur/ui_kit_bounded_blur.dart';
 
 import 'package:fitai/uikit/components/glass/ui_kit_glass_panel.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
@@ -7,7 +8,17 @@ import 'package:flutter/widget_previews.dart';
 
 @Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitBottomSheet extends StatelessWidget {
-  const UiKitBottomSheet({super.key, required this.child});
+  const UiKitBottomSheet({
+    super.key,
+    required this.child,
+    this.color,
+    this.boundedBlur = false,
+    this.handleSpacing = 20,
+  });
+  final double handleSpacing;
+  final bool boundedBlur;
+
+  final Color? color;
 
   final Widget child;
 
@@ -15,6 +26,8 @@ class UiKitBottomSheet extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(left: 8, right: 8, bottom: 8),
     child: UiKitBottomSheetSurface(
+      color: color,
+      boundedBlur: boundedBlur,
       child: SafeArea(
         top: false,
         bottom: false,
@@ -23,7 +36,7 @@ class UiKitBottomSheet extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const UiKitBottomSheetHandle(),
+              UiKitBottomSheetHandle(spacing: handleSpacing),
               child,
             ],
           ),
@@ -35,10 +48,11 @@ class UiKitBottomSheet extends StatelessWidget {
 
 @Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitBottomSheetSurface extends StatelessWidget {
-  const UiKitBottomSheetSurface({super.key, required this.child, this.color});
+  const UiKitBottomSheetSurface({super.key, required this.child, this.color, this.boundedBlur = false});
 
   final Widget child;
   final Color? color;
+  final bool boundedBlur;
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +65,8 @@ class UiKitBottomSheetSurface extends StatelessWidget {
     );
     return UiKitGlassPanel.frosted(
       radius: 36,
-      blurSigma: 20,
+      boundedBlur: boundedBlur,
+      blurSigma: boundedBlur ? UiKitBoundedBlur.defaultSigma : 20,
       tint: color ?? theme.controlSheetSurface,
       fill: gradient([.10, .03, .06], [0, .5, 1]),
       rim: LinearGradient(
@@ -71,12 +86,13 @@ class UiKitBottomSheetSurface extends StatelessWidget {
 
 @Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitBottomSheetHandle extends StatelessWidget {
-  const UiKitBottomSheetHandle({super.key});
+  const UiKitBottomSheetHandle({super.key, this.spacing = 20});
+  final double spacing;
 
   @override
   Widget build(BuildContext context) => Center(
     child: Container(
-      margin: const EdgeInsets.only(top: 9, bottom: 20),
+      margin: EdgeInsets.only(top: 9, bottom: spacing),
       width: 40,
       height: 5,
       decoration: BoxDecoration(

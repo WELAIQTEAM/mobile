@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'package:fitai/uikit/components/blur/ui_kit_bounded_blur.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
@@ -16,6 +17,7 @@ class UiKitGlassPanel extends StatelessWidget {
     this.borderColor,
   }) : _frosted = false,
        _blurSigma = 0,
+       boundedBlur = false,
        _gradientOpacity = 1,
        _innerShadow = null,
        _innerGlow = null,
@@ -31,6 +33,7 @@ class UiKitGlassPanel extends StatelessWidget {
     this.tint,
     this.borderColor,
     this._blurSigma = 14,
+    this.boundedBlur = false,
     this._gradientOpacity = 1,
     this._shadows = const [],
     this._innerShadow,
@@ -45,6 +48,7 @@ class UiKitGlassPanel extends StatelessWidget {
   final Color? tint;
   final Color? borderColor;
   final bool _frosted;
+  final bool boundedBlur;
   final double _blurSigma;
   final double _gradientOpacity;
   final BoxShadow? _innerShadow, _innerGlow;
@@ -86,23 +90,26 @@ class UiKitGlassPanel extends StatelessWidget {
 
     if (_frosted) {
       final corners = BorderRadius.circular(radius);
+      final panel = CustomPaint(
+        foregroundPainter: UiKitSurfaceRimPainter(
+          corners: corners,
+          gradient: _rim,
+          innerShadow: _innerShadow,
+          innerGlow: _innerGlow,
+          color: borderColor,
+        ),
+        child: surface,
+      );
       return DecoratedBox(
         decoration: BoxDecoration(borderRadius: corners, boxShadow: _shadows),
         child: ClipRRect(
           borderRadius: corners,
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: _blurSigma, sigmaY: _blurSigma),
-            child: CustomPaint(
-              foregroundPainter: UiKitSurfaceRimPainter(
-                corners: corners,
-                gradient: _rim,
-                innerShadow: _innerShadow,
-                innerGlow: _innerGlow,
-                color: borderColor,
-              ),
-              child: surface,
-            ),
-          ),
+          child: boundedBlur
+              ? UiKitBoundedBlur(sigma: _blurSigma, child: panel)
+              : BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: _blurSigma, sigmaY: _blurSigma),
+                  child: panel,
+                ),
         ),
       );
     }
@@ -173,8 +180,7 @@ Widget uiKitFrostedGlassPanelPreview() => const ColoredBox(
 
 @Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitSurfaceGradientTransform extends GradientTransform {
-  const UiKitSurfaceGradientTransform({this.xFactor = .7, this.yFactor = .7})
-    : assert(xFactor != 0 || yFactor != 0);
+  const UiKitSurfaceGradientTransform({this.xFactor = .7, this.yFactor = .7}) : assert(xFactor != 0 || yFactor != 0);
 
   final double xFactor, yFactor;
 

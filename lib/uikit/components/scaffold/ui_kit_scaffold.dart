@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 /// Supplies the space occupied by system UI and surrounding navigation.
 /// The body decides where to apply these insets. A local bottom navigation bar
-/// is laid out outside the body, so it does not contribute to the bottom inset.
+/// contributes its measured height when the body extends behind it.
 @Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitScaffold extends StatelessWidget {
   const UiKitScaffold({
@@ -10,6 +10,7 @@ class UiKitScaffold extends StatelessWidget {
     required this.bodyBuilder,
     this.appBar,
     this.bottomNavigationBar,
+    this.extendBody = false,
     this.backgroundColor,
     this.resizeToAvoidBottomInset,
   });
@@ -17,6 +18,7 @@ class UiKitScaffold extends StatelessWidget {
   final Widget Function(BuildContext context, EdgeInsets insets) bodyBuilder;
   final PreferredSizeWidget? appBar;
   final Widget? bottomNavigationBar;
+  final bool extendBody;
   final Color? backgroundColor;
   final bool? resizeToAvoidBottomInset;
 
@@ -33,10 +35,18 @@ class UiKitScaffold extends StatelessWidget {
     return Scaffold(
       backgroundColor: backgroundColor,
       resizeToAvoidBottomInset: resizeToAvoidBottomInset,
+      extendBody: extendBody,
       extendBodyBehindAppBar: appBar != null,
       appBar: appBar,
       bottomNavigationBar: bottomNavigationBar,
-      body: Builder(builder: (context) => bodyBuilder(context, insets)),
+      body: Builder(
+        builder: (context) => bodyBuilder(
+          context,
+          extendBody && bottomNavigationBar != null
+              ? insets.copyWith(bottom: MediaQuery.paddingOf(context).bottom)
+              : insets,
+        ),
+      ),
     );
   }
 }

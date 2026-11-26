@@ -1,3 +1,4 @@
+import 'package:fitai/uikit/components/exercise/exercise_note_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:fitai/features/journal/details/journal_exercise_log.dart';
 import 'package:dartz/dartz.dart';
@@ -162,6 +163,43 @@ void main() {
     expect(repo.note, 'new');
     expect(vm.state.showSave, false);
     expect(vm.state.mode, JournalDetailsMode.history);
+  });
+  testWidgets('Cancel preserves the note and Delete returns an empty string', (tester) async {
+    String? result = 'initial';
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async {
+                result = await editJournalNote(context, initial: 'Original', label: 'Superset 1 · A1');
+              },
+              child: const Text('Open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), 'Draft');
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(result, isNull);
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete note'));
+    await tester.pumpAndSettle();
+    expect(result, '');
+  });
+  test('Deleting an existing note sends an empty string on save', () async {
+    repo.note = 'Keep back flat';
+    final vm = editor(JournalDetailsMode.history);
+    vm.changeNote(repo.workout.executions.single, '');
+    expect(repo.note, 'Keep back flat');
+    await vm.save();
+    expect(repo.note, '');
+    expect(vm.state.showSave, false);
   });
   test('Review offers Save immediately and opens sharing without another finish', () async {
     final vm = editor(JournalDetailsMode.review, empty: true);

@@ -26,6 +26,7 @@ abstract class WorkoutViewState {
   bool get isBusy;
   bool get canRetryFinish;
   bool get showsList;
+  bool get soundEnabled;
   Map<String, ({int? weight, int? repetitions})> get setInputs;
   Map<String, List<({int id, int weight, int repetitions})>> get extraSetInputs;
 }
@@ -44,6 +45,7 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     this.showsRecordedSet = false,
     this.canRetryFinish = false,
     this.showsList = true,
+    this.soundEnabled = true,
     this.operationResult = const FutureResult<void>.empty(),
     this.setInputs = const {},
     this.extraSetInputs = const {},
@@ -82,6 +84,8 @@ class WorkoutPresentationViewState implements WorkoutViewState {
   final bool canRetryFinish;
   @override
   final bool showsList;
+  @override
+  final bool soundEnabled;
   @override
   final int exerciseIndex;
   final int setIndex;
@@ -135,6 +139,7 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     bool? showsRecordedSet,
     bool? canRetryFinish,
     bool? showsList,
+    bool? soundEnabled,
     FutureResult<void>? operationResult,
     Map<String, ({int? weight, int? repetitions})>? setInputs,
     Map<String, List<({int id, int weight, int repetitions})>>? extraSetInputs,
@@ -151,6 +156,7 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     showsRecordedSet: showsRecordedSet ?? this.showsRecordedSet,
     canRetryFinish: canRetryFinish ?? this.canRetryFinish,
     showsList: showsList ?? this.showsList,
+    soundEnabled: soundEnabled ?? this.soundEnabled,
     operationResult: operationResult ?? this.operationResult,
     setInputs: setInputs ?? this.setInputs,
     extraSetInputs: extraSetInputs ?? this.extraSetInputs,

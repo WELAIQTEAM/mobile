@@ -1,11 +1,12 @@
 import 'dart:math' as math;
-import 'package:fitai/features/journal/journal_typography.dart';
+import 'package:fitai/uikit/theme/workout_design.dart';
 import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/bottom_sheet/ui_kit_action_sheet.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_sheet_exercise_header.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:fitai/core/utils/mvp_extensions.dart';
 import 'package:fitai/features/journal/details/journal_exercise_log.dart';
+import 'package:fitai/uikit/components/exercise/exercise_note_sheet.dart';
 import 'package:fitai/features/journal/details/journal_share_view.dart';
 import 'package:fitai/features/journal/details/workout_journal_details_initial_params.dart';
 import 'package:fitai/features/journal/details/workout_journal_details_presentation_view_state.dart';
@@ -16,10 +17,9 @@ import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
 import 'package:fitai/features/workouts/presentation/workout_exercise_group.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_active_exercise_card.dart';
 import 'package:fitai/uikit/components/app_bar/ui_kit_app_bar.dart';
-import 'package:fitai/uikit/components/button/ui_kit_button.dart';
+import 'package:fitai/uikit/components/button/workout_action_button.dart';
 import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
 import 'package:fitai/uikit/components/scaffold/ui_kit_scaffold.dart';
-import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:fitai/features/journal/details/journal_summary_format.dart';
 
@@ -57,7 +57,6 @@ class _WorkoutJournalDetailsPageState extends State<WorkoutJournalDetailsPage>
   );
 }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class JournalDetailsLayout extends StatelessWidget {
   const JournalDetailsLayout({
     super.key,
@@ -75,7 +74,7 @@ class JournalDetailsLayout extends StatelessWidget {
   final void Function(WorkoutExerciseExecution, String) onNote;
   @override
   Widget build(BuildContext context) {
-    final theme = UiKitTheme.of(context), w = state.workout;
+    final w = state.workout;
     final review = state.mode == JournalDetailsMode.review;
     final date = w?.startedAt ?? w?.finishedAt ?? w?.scheduledDate;
     final label = [
@@ -85,7 +84,7 @@ class JournalDetailsLayout extends StatelessWidget {
     return PopScope(
       canPop: !state.saving,
       child: UiKitScaffold(
-        backgroundColor: theme.workoutHeaderSurface,
+        backgroundColor: WorkoutColors.header,
         appBar: UiKitAppBar(
           onBack: state.saving ? null : onBack,
           toolbarHeight: 70,
@@ -99,15 +98,15 @@ class JournalDetailsLayout extends StatelessWidget {
               constraints: const BoxConstraints.tightFor(width: 44, height: 44),
             ),
           ),
-          backgroundColor: theme.workoutHeaderSurface,
+          backgroundColor: WorkoutColors.header,
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(label, style: theme.text.videoEyebrow, maxLines: 1, overflow: TextOverflow.ellipsis),
+              Text(label, style: WorkoutText.workoutDay, maxLines: 1, overflow: TextOverflow.ellipsis),
               Text(
                 review ? 'REVIEW LOG' : (w?.title ?? 'Workout').toUpperCase(),
-                style: theme.text.collapsedProgramTitle,
+                style: WorkoutText.journalTitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -132,13 +131,6 @@ class JournalDetailsLayout extends StatelessWidget {
                               image: image == null || image.isEmpty ? null : CachedNetworkImageProvider(image),
                             ),
                             actions: [
-                              UiKitSheetAction(
-                                value: 'add',
-                                label: 'Add exercise',
-                                description: 'Log a movement you didn’t track',
-                                iconAsset: Assets.uikit.iconActivePlus.path,
-                                enabled: false,
-                              ),
                               UiKitSheetAction(
                                 value: 'share',
                                 label: 'Share workout',
@@ -184,15 +176,22 @@ class JournalDetailsLayout extends StatelessWidget {
                     const SizedBox(height: 16),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                      decoration: BoxDecoration(color: theme.glassDivider, borderRadius: BorderRadius.circular(14)),
+                      decoration: BoxDecoration(
+                        color: WorkoutColors.white.withValues(alpha: .04),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                       child: Row(
-                        spacing: 10,
+                        spacing: 8,
                         children: [
-                          Icon(Icons.edit_outlined, size: 14, color: theme.accent),
+                          Assets.uikit.iconActivePen.svg(
+                            width: 16,
+                            height: 16,
+                            colorFilter: const ColorFilter.mode(WorkoutColors.accent, BlendMode.srcIn),
+                          ),
                           Expanded(
                             child: Text(
                               'Tap any number to fix weight or reps. Skipped sets aren’t counted, tick them if you did them.',
-                              style: theme.text.journalEditHint,
+                              style: WorkoutText.journalEditHint,
                             ),
                           ),
                         ],
@@ -204,15 +203,11 @@ class JournalDetailsLayout extends StatelessWidget {
                       const SizedBox(height: 20),
                       Text(
                         groups[i].section == 'Main' ? 'MAIN WORKOUT' : groups[i].section.toUpperCase(),
-                        style: theme.text.workoutSection,
+                        style: WorkoutText.historyEyebrow,
                       ),
                     ],
                     const SizedBox(height: 8),
                     _group(context, groups[i]),
-                  ],
-                  if (!review) ...[
-                    const SizedBox(height: 28),
-                    const UiKitButton.glass(label: '+  Add exercise', onPressed: null),
                   ],
                 ],
               ),
@@ -228,16 +223,12 @@ class JournalDetailsLayout extends StatelessWidget {
                       duration: const Duration(milliseconds: 240),
                       curve: Curves.easeOutCubic,
                       offset: state.showSave ? Offset.zero : const Offset(0, 1),
-                      child: ColoredBox(
-                        color: theme.workoutHeaderSurface,
-                        child: Padding(
-                          padding: EdgeInsets.only(left: 16, right: 16, top: 14, bottom: insets.bottom + 8),
-                          child: UiKitButton.glowing(
-                            label: review ? 'Save workout' : 'Save changes',
-                            height: 52,
-                            onPressed: state.saving ? null : onSave,
-                            loading: state.saving,
-                          ),
+                      child: Padding(
+                        padding: EdgeInsets.only(left: 16, right: 16, top: 14, bottom: insets.bottom + 8),
+                        child: WorkoutActionButton(
+                          label: review ? 'Save workout' : 'Save changes',
+                          onPressed: state.saving ? null : onSave,
+                          loading: state.saving,
                         ),
                       ),
                     ),
@@ -256,13 +247,19 @@ class JournalDetailsLayout extends StatelessWidget {
       final e = state.executionFor(item);
       final note = state.note(e), image = item.exercise.imageUrl;
       Future<void> editNote() async {
-        final n = await editJournalNote(context, initial: note);
+        final n = await editJournalNote(
+          context,
+          initial: note,
+          label: badge == null ? item.exercise.name : 'Superset ${g.number} · $badge',
+          image: image == null || image.isEmpty ? null : CachedNetworkImageProvider(image),
+        );
         if (n != null && context.mounted) onNote(e, n);
       }
 
       return UiKitActiveExerciseCard(
         title: item.exercise.name,
-        noteLabel: note.isEmpty ? 'Add a note' : note,
+        note: note,
+        onNote: state.saving ? null : editNote,
         image: image == null || image.isEmpty ? null : CachedNetworkImageProvider(image),
         badge: badge,
         insideGroup: badge != null,
@@ -282,6 +279,7 @@ class JournalDetailsLayout extends StatelessWidget {
     ).where((v) => v).length;
     return UiKitActiveSuperset(
       title: 'Superset $number · $rounds rounds',
+      showTitleWithCount: true,
       roundsLabel: done < rounds ? '$done / $rounds rounds' : null,
       skippedLabel: done < rounds ? '${rounds - done} skipped' : null,
       exercises: [for (final (i, item) in g.exercises.indexed) card(item, '${supersetLetter(number)}${i + 1}')],
@@ -289,15 +287,18 @@ class JournalDetailsLayout extends StatelessWidget {
   }
 }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class JournalMetrics extends StatelessWidget {
   const JournalMetrics({super.key, required this.state});
   final WorkoutJournalDetailsViewState state;
   @override
   Widget build(BuildContext context) {
-    final t = UiKitTheme.of(context), m = state.metrics;
-    return UiKitGradientSurface(
-      radius: 20,
+    final m = state.metrics;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: WorkoutColors.panel,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: WorkoutColors.panelBorder),
+      ),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 13),
         child: IntrinsicHeight(
@@ -309,17 +310,17 @@ class JournalMetrics extends StatelessWidget {
                 (journalMetricNumber(m.volume), 'kg volume'),
                 ('${m.reps}', 'Reps'),
               ].indexed) ...[
-                if (i > 0) VerticalDivider(width: 1, color: t.glassDivider),
+                if (i > 0) VerticalDivider(width: 1, color: WorkoutColors.divider),
                 Expanded(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: Text(metric.$1, style: t.text.stageTitle),
+                        child: Text(metric.$1, style: WorkoutText.stageTitle),
                       ),
                       const SizedBox(height: 2),
-                      Text(metric.$2, style: t.text.completionMetricCaption),
+                      Text(metric.$2, style: WorkoutText.skippedRounds),
                     ],
                   ),
                 ),

@@ -2,10 +2,9 @@ import 'dart:ui';
 import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
 import 'package:fitai/features/workouts/workout/video/workout_journal_panel.dart';
 import 'package:fitai/uikit/components/scaffold/ui_kit_scaffold.dart';
-import 'package:fitai/uikit/theme/ui_kit_theme.dart';
+import 'package:fitai/uikit/theme/workout_design.dart';
 import 'package:flutter/material.dart';
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class WorkoutVideoStage extends StatelessWidget {
   const WorkoutVideoStage({
     super.key,
@@ -24,19 +23,17 @@ class WorkoutVideoStage extends StatelessWidget {
   final Widget Function(EdgeInsets, Widget)? journalBuilder;
   @override
   Widget build(BuildContext context) {
-    final theme = UiKitTheme.of(context);
     return UiKitScaffold(
       bodyBuilder: (context, insets) => Stack(
         fit: StackFit.expand,
         children: [
-          video,
+          ImageFiltered(
+            enabled: rest != null,
+            imageFilter: ImageFilter.blur(sigmaX: 8, sigmaY: 8, tileMode: TileMode.clamp),
+            child: video,
+          ),
           if (rest != null) ...[
-            Positioned.fill(
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                child: ColoredBox(color: theme.workoutHeaderSurface.withValues(alpha: .72)),
-              ),
-            ),
+            ColoredBox(color: WorkoutColors.header.withValues(alpha: .72)),
             Positioned(
               left: 0,
               right: 0,
@@ -48,8 +45,8 @@ class WorkoutVideoStage extends StatelessWidget {
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      theme.workoutHeaderSurface.withValues(alpha: 0),
-                      theme.workoutHeaderSurface.withValues(alpha: .8),
+                      WorkoutColors.header.withValues(alpha: 0),
+                      WorkoutColors.header.withValues(alpha: .8),
                     ],
                   ),
                 ),
@@ -68,8 +65,8 @@ class WorkoutVideoStage extends StatelessWidget {
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      theme.workoutHeaderSurface.withValues(alpha: .8),
-                      theme.workoutHeaderSurface.withValues(alpha: 0),
+                      WorkoutColors.header.withValues(alpha: .8),
+                      WorkoutColors.header.withValues(alpha: 0),
                     ],
                   ),
                 ),

@@ -1,12 +1,10 @@
 import 'dart:ui' show lerpDouble;
-import 'package:fitai/uikit/theme/ui_kit_theme.dart';
+import 'package:fitai/uikit/theme/workout_design.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 enum WorkoutSegmentState { waiting, partial, highlighted }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitWorkoutScale extends StatelessWidget {
   const UiKitWorkoutScale({super.key, required this.segments, this.collapse = 0, this.currentIndex});
   final List<WorkoutSegmentState> segments;
@@ -15,7 +13,6 @@ class UiKitWorkoutScale extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = UiKitTheme.of(context);
     if (segments.isEmpty) return const SizedBox.shrink();
     return LayoutBuilder(
       builder: (_, box) {
@@ -29,13 +26,16 @@ class UiKitWorkoutScale extends StatelessWidget {
                   height: 6 - 2 * collapse,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(3),
+                    boxShadow: i == currentIndex && segments[i] == WorkoutSegmentState.highlighted
+                        ? [BoxShadow(color: WorkoutColors.accent.withValues(alpha: .6 * (1 - collapse)), blurRadius: 8)]
+                        : null,
                     color: Color.lerp(
                       switch (segments[i]) {
-                        WorkoutSegmentState.highlighted => theme.accent,
-                        WorkoutSegmentState.partial => theme.accent.withValues(alpha: .28),
-                        WorkoutSegmentState.waiting => theme.textPrimary.withValues(alpha: .16),
+                        WorkoutSegmentState.highlighted => WorkoutColors.accent,
+                        WorkoutSegmentState.partial => WorkoutColors.accent.withValues(alpha: .28),
+                        WorkoutSegmentState.waiting => WorkoutColors.white.withValues(alpha: .16),
                       },
-                      theme.onGold.withValues(
+                      WorkoutColors.compactInk.withValues(
                         alpha: i == currentIndex
                             ? 1
                             : segments[i] == WorkoutSegmentState.waiting
@@ -54,7 +54,6 @@ class UiKitWorkoutScale extends StatelessWidget {
   }
 }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitWorkoutProgress extends StatelessWidget {
   const UiKitWorkoutProgress({
     super.key,
@@ -71,15 +70,13 @@ class UiKitWorkoutProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = UiKitTheme.of(context);
-    final text = theme.text;
     final t = collapse;
-    final ink = theme.onGold;
-    final eyebrow = Color.lerp(theme.accent, ink.withValues(alpha: .72), t)!;
+    final ink = WorkoutColors.compactInk;
+    final eyebrow = Color.lerp(WorkoutColors.accent, ink.withValues(alpha: .72), t)!;
     final status = Container(
       decoration: BoxDecoration(
-        color: theme.accent.withValues(alpha: .16 * (1 - t)),
-        border: Border.all(color: theme.accent.withValues(alpha: .45 * (1 - t))),
+        color: WorkoutColors.accent.withValues(alpha: .16 * (1 - t)),
+        border: Border.all(color: WorkoutColors.accent.withValues(alpha: .45 * (1 - t))),
         borderRadius: BorderRadius.circular(100),
       ),
       padding: EdgeInsets.only(left: 10 * (1 - t), right: 12 * (1 - t), top: 6 * (1 - t), bottom: 6 * (1 - t)),
@@ -92,11 +89,11 @@ class UiKitWorkoutProgress extends StatelessWidget {
             height: 8,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Color.lerp(theme.accent, ink, t),
-              boxShadow: [BoxShadow(color: theme.accent.withValues(alpha: .9 * (1 - t)), blurRadius: 6)],
+              color: Color.lerp(WorkoutColors.accent, ink, t),
+              boxShadow: [BoxShadow(color: WorkoutColors.accent.withValues(alpha: .9 * (1 - t)), blurRadius: 6)],
             ),
           ),
-          Text('IN PROGRESS', style: text.workoutDay.copyWith(color: eyebrow)),
+          Text('IN PROGRESS', style: WorkoutText.workoutDay.copyWith(color: eyebrow)),
         ],
       ),
     );
@@ -127,7 +124,7 @@ class UiKitWorkoutProgress extends StatelessWidget {
                             title.toUpperCase(),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: text.workoutProgressTitle,
+                            style: WorkoutText.progressTitle,
                           ),
                         ),
                       ),
@@ -151,7 +148,11 @@ class UiKitWorkoutProgress extends StatelessWidget {
                           children: [
                             Text(
                               elapsed,
-                              style: TextStyle.lerp(text.workoutElapsed, text.compactElapsed.copyWith(color: ink), t),
+                              style: TextStyle.lerp(
+                                WorkoutText.programTitle,
+                                WorkoutText.sectionTitle.copyWith(color: ink),
+                                t,
+                              ),
                             ),
                             if (t > 0)
                               Opacity(
@@ -160,7 +161,7 @@ class UiKitWorkoutProgress extends StatelessWidget {
                                   padding: EdgeInsets.only(left: 10 * t),
                                   child: Text(
                                     '$completedSets / $totalSets sets',
-                                    style: text.pillLabel.copyWith(color: ink.withValues(alpha: .72)),
+                                    style: WorkoutText.pillLabel.copyWith(color: ink.withValues(alpha: .72)),
                                   ),
                                 ),
                               ),
@@ -186,11 +187,11 @@ class UiKitWorkoutProgress extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.baseline,
                           textBaseline: TextBaseline.alphabetic,
                           children: [
-                            Text('$completedSets', style: text.workoutSetsDone),
-                            Text('/ $totalSets', style: text.workoutSetsTotal),
+                            Text('$completedSets', style: WorkoutText.setsDone),
+                            Text('/ $totalSets', style: WorkoutText.setsTotal),
                           ],
                         ),
-                        Text(setsLabel, style: text.caption),
+                        Text(setsLabel, style: WorkoutText.caption),
                       ],
                     ),
                   ),

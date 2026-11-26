@@ -156,7 +156,7 @@ class WorkoutJournalDetailsViewModel extends AppCubit<WorkoutJournalDetailsViewS
             final note = snapshot.notes[e.id];
             if (note != null && note != (e.notes ?? '')) {
               final r = await _updateNotesUseCase
-                  .execute(workoutId: id, executionId: e.id, notes: note.isEmpty ? null : note)
+                  .execute(workoutId: id, executionId: e.id, notes: note)
                   .doOn(fail: (f) => showError(f.displayableError()));
               if (r.isFailure || isClosed) {
                 await _refreshDraft();
@@ -188,7 +188,9 @@ class WorkoutJournalDetailsViewModel extends AppCubit<WorkoutJournalDetailsViewS
         if (note != null && note != (e.notes ?? '')) notes[e.id] = note;
         for (final set in server.setsFor(item)) {
           final v = _current.edits[set.id] ?? _current.edits[set.plannedSetId];
-          if (v != null && v != valuesOf(set) && !(v.outcome == WorkoutSetOutcome.skipped && set.outcome == v.outcome)) {
+          if (v != null &&
+              v != valuesOf(set) &&
+              !(v.outcome == WorkoutSetOutcome.skipped && set.outcome == v.outcome)) {
             edits[set.id] = v;
           }
         }

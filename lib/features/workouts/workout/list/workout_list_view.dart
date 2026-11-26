@@ -5,9 +5,9 @@ import 'package:fitai/features/workouts/workout/exercise_sets/exercise_sets_view
 import 'package:fitai/features/workouts/workout/workout_presentation_view_state.dart';
 import 'package:fitai/features/workouts/workout/workout_view_model.dart';
 import 'package:fitai/uikit/components/scaffold/ui_kit_scaffold.dart';
+import 'package:fitai/uikit/theme/workout_design.dart';
 import 'package:flutter/material.dart';
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class WorkoutListView extends StatelessWidget {
   const WorkoutListView({
     super.key,
@@ -27,6 +27,7 @@ class WorkoutListView extends StatelessWidget {
     final outcomes = state.listSetOutcomes;
     final progress = state.progressForList(outcomes);
     return UiKitScaffold(
+      backgroundColor: WorkoutColors.background,
       bodyBuilder: (context, insets) => CustomScrollView(
         key: const PageStorageKey('active-workout-list'),
         slivers: [

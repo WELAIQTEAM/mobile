@@ -1,0 +1,12 @@
+{
+  "node": "https://www.figma.com/design/PxzyqtTWYvbCEzOHRrswtM/Fitness--Copy-?node-id=848-82293",
+  "logicalSize": [
+    393,
+    2478
+  ],
+  "systemChromeHeight": 44,
+  "exportScale": 1,
+  "components": [
+    "components/JournalMetrics/review"
+  ]
+}

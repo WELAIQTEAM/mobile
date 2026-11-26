@@ -38,11 +38,13 @@ Future<T?> showUiKitModalBottomSheet<T>({
   bool useRootNavigator = false,
   bool? showDragHandle,
   bool waitForDismissal = false,
+  double barrierBlurSigma = _SheetBackdropBlur.maxSigma,
 }) async {
   final navigator = Navigator.of(context, rootNavigator: useRootNavigator);
   final localizations = MaterialLocalizations.of(context);
   final route = _BlurredBottomSheetRoute<T>(
     builder: builder,
+    barrierBlurSigma: barrierBlurSigma,
     capturedThemes: InheritedTheme.capture(from: context, to: navigator.context),
     isScrollControlled: isScrollControlled,
     barrierLabel: localizations.scrimLabel,
@@ -59,6 +61,7 @@ Future<T?> showUiKitModalBottomSheet<T>({
 
 class _BlurredBottomSheetRoute<T> extends ModalBottomSheetRoute<T> {
   _BlurredBottomSheetRoute({
+    this.barrierBlurSigma = _SheetBackdropBlur.maxSigma,
     required super.builder,
     required super.isScrollControlled,
     super.capturedThemes,
@@ -72,12 +75,14 @@ class _BlurredBottomSheetRoute<T> extends ModalBottomSheetRoute<T> {
     super.enableDrag,
   });
 
+  final double barrierBlurSigma;
+
   @override
   Widget buildModalBarrier() => AnimatedBuilder(
     animation: animation!,
     child: super.buildModalBarrier(),
     builder: (context, child) => _SheetBackdropBlur(
-      sigma: offstage ? 0 : _SheetBackdropBlur.maxSigma * Curves.easeOut.transform(animation!.value.clamp(0.0, 1.0)),
+      sigma: offstage ? 0 : barrierBlurSigma * Curves.easeOut.transform(animation!.value.clamp(0.0, 1.0)),
       child: child!,
     ),
   );
