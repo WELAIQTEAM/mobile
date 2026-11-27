@@ -4,7 +4,7 @@ import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/app_bar/ui_kit_app_bar.dart';
 import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
 import 'package:fitai/uikit/components/progress/ui_kit_workout_progress.dart';
-import 'package:fitai/uikit/theme/workout_design.dart';
+import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -30,8 +30,8 @@ class WorkoutListAppBar extends SliverPersistentHeaderDelegate {
   final VoidCallback onBack;
   final VoidCallback? onFinish;
 
-  double get _expandedProgress => 18 + textScale.scale(15) + textScale.scale(64);
-  double get _compactProgress => 4 + textScale.scale(15) + textScale.scale(38);
+  double get _expandedProgress => 14 + textScale.scale(14) + textScale.scale(64);
+  double get _compactProgress => 4 + textScale.scale(14) + textScale.scale(32);
 
   @override
   double get maxExtent => insets.top + 134 + _expandedProgress;
@@ -40,19 +40,20 @@ class WorkoutListAppBar extends SliverPersistentHeaderDelegate {
 
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+    final theme = UiKitTheme.of(context);
     final fraction = (shrinkOffset / (maxExtent - minExtent)).clamp(0.0, 1.0);
     final t = MediaQuery.disableAnimationsOf(context) ? fraction : Curves.easeInOut.transform(fraction);
     double mix(double from, double to) => lerpDouble(from, to, t)!;
     final overlay = t > .55 ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light;
     final side = mix(16, 20);
     final top = insets.top;
-    final finishWidth = mix(91, 72);
+    const finishWidth = 91.0;
     final buttonTop = mix(12, 8 + (_compactProgress - 44) / 2);
     final corners = BorderRadius.vertical(bottom: Radius.circular(28 * t));
     final backIcon = Assets.uikit.iconActiveBack.svg(
       width: 20,
       height: 20,
-      colorFilter: ColorFilter.mode(Color.lerp(WorkoutColors.white, WorkoutColors.compactInk, t)!, BlendMode.srcIn),
+      colorFilter: ColorFilter.mode(Color.lerp(theme.colors.textMain, theme.colors.textOnAccent, t)!, BlendMode.srcIn),
     );
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -60,10 +61,10 @@ class WorkoutListAppBar extends SliverPersistentHeaderDelegate {
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: corners,
-          color: Color.lerp(WorkoutColors.header, WorkoutColors.accent, t),
+          color: Color.lerp(theme.colors.bgMain, theme.colors.bgAccent, t),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: .65 * t),
+              color: theme.colors.textOnAccent.withValues(alpha: .65 * t),
               offset: Offset(0, 12 * t),
               blurRadius: 30 * t,
             ),
@@ -106,7 +107,7 @@ class WorkoutListAppBar extends SliverPersistentHeaderDelegate {
                           child: const UiKitGradientSurface(child: SizedBox.expand()),
                         ),
                         Material(
-                          color: WorkoutColors.compactInk.withValues(alpha: .14 * t),
+                          color: theme.colors.textOnAccent.withValues(alpha: .14 * t),
                           shape: const CircleBorder(),
                           clipBehavior: Clip.antiAlias,
                           child: IconButton(tooltip: 'Back', onPressed: onBack, icon: backIcon),
@@ -118,19 +119,19 @@ class WorkoutListAppBar extends SliverPersistentHeaderDelegate {
                     Center(
                       child: SizedBox(
                         width: finishWidth,
-                        height: mix(44, 36),
+                        height: 44,
                         child: DecoratedBox(
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(100),
                             boxShadow: [
                               BoxShadow(
-                                color: WorkoutColors.accent.withValues(alpha: .4 * (1 - t)),
+                                color: theme.colors.bgAccent.withValues(alpha: .4 * (1 - t)),
                                 blurRadius: 18 * (1 - t),
                               ),
                             ],
                           ),
                           child: Material(
-                            color: Color.lerp(WorkoutColors.accent, WorkoutColors.compactInk, t),
+                            color: Color.lerp(theme.colors.bgAccent, theme.colors.bgSecondary, t),
                             borderRadius: BorderRadius.circular(100),
                             clipBehavior: Clip.antiAlias,
                             child: InkWell(
@@ -140,14 +141,13 @@ class WorkoutListAppBar extends SliverPersistentHeaderDelegate {
                                   fit: BoxFit.scaleDown,
                                   child: Text(
                                     'FINISH',
-                                    style: TextStyle.lerp(WorkoutText.featuredAction, WorkoutText.compactFinish, t)
-                                        ?.copyWith(
-                                          color: Color.lerp(
-                                            WorkoutText.featuredAction.color,
-                                            WorkoutColors.accent,
-                                            t,
-                                          )?.withValues(alpha: onFinish == null ? .5 : 1),
-                                        ),
+                                    style: TextStyle.lerp(theme.type.h4.onAccent, theme.type.h4.main, t)?.copyWith(
+                                      color: Color.lerp(
+                                        theme.colors.textOnAccent,
+                                        theme.colors.textMain,
+                                        t,
+                                      )?.withValues(alpha: onFinish == null ? .5 : 1),
+                                    ),
                                   ),
                                 ),
                               ),

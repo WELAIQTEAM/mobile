@@ -7,7 +7,7 @@ import 'package:fitai/features/workouts/workout/exercise_sets/exercise_sets_view
 import 'package:fitai/features/workouts/workout/workout_presentation_view_state.dart';
 import 'package:fitai/features/workouts/workout/workout_view_model.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_active_exercise_card.dart';
-import 'package:fitai/uikit/theme/workout_design.dart';
+import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 
 class WorkoutExerciseGroups extends StatelessWidget {
@@ -28,6 +28,7 @@ class WorkoutExerciseGroups extends StatelessWidget {
   final bool journal;
   @override
   Widget build(BuildContext context) {
+    final theme = UiKitTheme.of(context);
     final groups = groupWorkoutExercises(state.exercises);
     final outcomes = state.listSetOutcomes;
     return SliverList.builder(
@@ -42,9 +43,9 @@ class WorkoutExerciseGroups extends StatelessWidget {
             right: insets.right + 16,
             top: index == 0
                 ? (journal ? 0 : 4)
-                : firstInSection
-                ? 20
-                : 8,
+                : journal
+                ? (firstInSection ? 20 : 8)
+                : 24,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -52,7 +53,7 @@ class WorkoutExerciseGroups extends StatelessWidget {
               if (firstInSection) ...[
                 Text(
                   group.section == 'Main' ? 'MAIN WORKOUT' : group.section.toUpperCase(),
-                  style: WorkoutText.phaseLabel,
+                  style: theme.type.overline.secondary,
                 ),
                 const SizedBox(height: 8),
               ],
@@ -63,10 +64,10 @@ class WorkoutExerciseGroups extends StatelessWidget {
                   spacing: 6,
                   children: [
                     DecoratedBox(
-                      decoration: BoxDecoration(color: WorkoutColors.accent, shape: BoxShape.circle),
+                      decoration: BoxDecoration(color: theme.colors.bgAccent, shape: BoxShape.circle),
                       child: const SizedBox.square(dimension: 6),
                     ),
-                    Text('Now · on video', style: WorkoutText.sectionAction),
+                    Text('Now · on video', style: theme.type.caption.accent),
                   ],
                 ),
                 const SizedBox(height: 8),

@@ -28,12 +28,14 @@ class ProgressStatistics {
     ProgressSummary summary,
   ) => ProgressStatistics._inRange(history, catalog, summary.range, summary.chart);
 
-  static int allTimeRecords(List<WorkoutHistory> history, DateTime end) => ProgressStatistics._inRange(
+  static int allTimeRecords(List<WorkoutHistory> history, DateTime end) => allTime(history, end).records;
+
+  static ProgressStatistics allTime(List<WorkoutHistory> history, DateTime end) => ProgressStatistics._inRange(
     history,
     const [],
     ProgressRange(fromMs: null, toMs: end.millisecondsSinceEpoch),
     const [],
-  ).records;
+  );
 
   factory ProgressStatistics._inRange(
     List<WorkoutHistory> history,

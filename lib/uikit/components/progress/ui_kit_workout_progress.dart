@@ -1,5 +1,6 @@
 import 'dart:ui' show lerpDouble;
-import 'package:fitai/uikit/theme/workout_design.dart';
+
+import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
@@ -13,6 +14,7 @@ class UiKitWorkoutScale extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = UiKitTheme.of(context);
     if (segments.isEmpty) return const SizedBox.shrink();
     return LayoutBuilder(
       builder: (_, box) {
@@ -26,22 +28,15 @@ class UiKitWorkoutScale extends StatelessWidget {
                   height: 6 - 2 * collapse,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(3),
-                    boxShadow: i == currentIndex && segments[i] == WorkoutSegmentState.highlighted
-                        ? [BoxShadow(color: WorkoutColors.accent.withValues(alpha: .6 * (1 - collapse)), blurRadius: 8)]
-                        : null,
                     color: Color.lerp(
                       switch (segments[i]) {
-                        WorkoutSegmentState.highlighted => WorkoutColors.accent,
-                        WorkoutSegmentState.partial => WorkoutColors.accent.withValues(alpha: .28),
-                        WorkoutSegmentState.waiting => WorkoutColors.white.withValues(alpha: .16),
+                        WorkoutSegmentState.highlighted => theme.colors.bgAccent,
+                        WorkoutSegmentState.partial => theme.colors.bgAccentSubtle,
+                        WorkoutSegmentState.waiting => theme.colors.bgControlStrong,
                       },
-                      WorkoutColors.compactInk.withValues(
-                        alpha: i == currentIndex
-                            ? 1
-                            : segments[i] == WorkoutSegmentState.waiting
-                            ? .18
-                            : .85,
-                      ),
+                      segments[i] == WorkoutSegmentState.waiting
+                          ? theme.colors.textOnAccent.withValues(alpha: .18)
+                          : theme.colors.textOnAccent,
                       collapse,
                     ),
                   ),
@@ -70,13 +65,14 @@ class UiKitWorkoutProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = UiKitTheme.of(context);
     final t = collapse;
-    final ink = WorkoutColors.compactInk;
-    final eyebrow = Color.lerp(WorkoutColors.accent, ink.withValues(alpha: .72), t)!;
+    final ink = theme.colors.textOnAccent;
+    final eyebrow = TextStyle.lerp(theme.type.overline.accent, theme.type.overline.onAccent, t);
     final status = Container(
       decoration: BoxDecoration(
-        color: WorkoutColors.accent.withValues(alpha: .16 * (1 - t)),
-        border: Border.all(color: WorkoutColors.accent.withValues(alpha: .45 * (1 - t))),
+        color: Color.lerp(theme.colors.bgAccentSubtle, theme.transparent, t),
+        border: Border.all(color: Color.lerp(theme.colors.borderAccent, theme.transparent, t)!),
         borderRadius: BorderRadius.circular(100),
       ),
       padding: EdgeInsets.only(left: 10 * (1 - t), right: 12 * (1 - t), top: 6 * (1 - t), bottom: 6 * (1 - t)),
@@ -89,18 +85,18 @@ class UiKitWorkoutProgress extends StatelessWidget {
             height: 8,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Color.lerp(WorkoutColors.accent, ink, t),
-              boxShadow: [BoxShadow(color: WorkoutColors.accent.withValues(alpha: .9 * (1 - t)), blurRadius: 6)],
+              color: Color.lerp(theme.colors.textAccent, ink, t),
+              boxShadow: [BoxShadow(color: Color.lerp(theme.accentGlow.color, theme.transparent, t)!, blurRadius: 6)],
             ),
           ),
-          Text('IN PROGRESS', style: WorkoutText.workoutDay.copyWith(color: eyebrow)),
+          Text('IN PROGRESS', style: eyebrow),
         ],
       ),
     );
     return LayoutBuilder(
       builder: (context, bounds) {
         final scale = MediaQuery.textScalerOf(context);
-        final height = lerpDouble(18 + scale.scale(15) + scale.scale(64), 4 + scale.scale(15) + scale.scale(38), t)!;
+        final height = lerpDouble(14 + scale.scale(14) + scale.scale(64), 4 + scale.scale(14) + scale.scale(32), t)!;
         return SizedBox(
           height: height,
           child: Stack(
@@ -115,20 +111,6 @@ class UiKitWorkoutProgress extends StatelessWidget {
                       constraints: BoxConstraints(maxWidth: bounds.maxWidth * (.8 + .2 * t) - 12 * (1 - t)),
                       child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: status),
                     ),
-                    if (t < 1) ...[
-                      SizedBox(width: 12 * (1 - t)),
-                      Expanded(
-                        child: Opacity(
-                          opacity: 1 - t,
-                          child: Text(
-                            title.toUpperCase(),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: WorkoutText.progressTitle,
-                          ),
-                        ),
-                      ),
-                    ],
                   ],
                 ),
               ),
@@ -149,8 +131,8 @@ class UiKitWorkoutProgress extends StatelessWidget {
                             Text(
                               elapsed,
                               style: TextStyle.lerp(
-                                WorkoutText.programTitle,
-                                WorkoutText.sectionTitle.copyWith(color: ink),
+                                theme.type.programHero.main,
+                                theme.type.h2.onAccent,
                                 t,
                               ),
                             ),
@@ -161,7 +143,7 @@ class UiKitWorkoutProgress extends StatelessWidget {
                                   padding: EdgeInsets.only(left: 10 * t),
                                   child: Text(
                                     '$completedSets / $totalSets sets',
-                                    style: WorkoutText.pillLabel.copyWith(color: ink.withValues(alpha: .72)),
+                                    style: theme.type.caption.onAccent,
                                   ),
                                 ),
                               ),
@@ -187,11 +169,11 @@ class UiKitWorkoutProgress extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.baseline,
                           textBaseline: TextBaseline.alphabetic,
                           children: [
-                            Text('$completedSets', style: WorkoutText.setsDone),
-                            Text('/ $totalSets', style: WorkoutText.setsTotal),
+                            Text('$completedSets', style: theme.type.h2.accent),
+                            Text('/ $totalSets', style: theme.type.h4.secondary),
                           ],
                         ),
-                        Text(setsLabel, style: WorkoutText.caption),
+                        Text(setsLabel, style: theme.type.caption.secondary),
                       ],
                     ),
                   ),

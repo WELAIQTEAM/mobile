@@ -1,0 +1,14 @@
+{
+  "node": "https://www.figma.com/design/SyWOL2DT4qucmLpyXBNGtI/Fitness--Copy-?node-id=927-24019",
+  "logicalSize": [
+    393,
+    1172
+  ],
+  "exportScale": 2.7480916030534353,
+  "systemChromeHeight": 44,
+  "components": [
+    "components/UiKitExerciseCard/reorder",
+    "components/UiKitOverviewSuperset/reorder",
+    "components/UiKitButton/reorder_save"
+  ]
+}

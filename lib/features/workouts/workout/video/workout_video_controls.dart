@@ -224,7 +224,7 @@ class WorkoutVideoDock extends StatelessWidget {
               loading: loading,
               height: 48,
               glowRadius: 16,
-              labelStyle: WorkoutText.videoLogAction,
+
             ),
           ),
         ],

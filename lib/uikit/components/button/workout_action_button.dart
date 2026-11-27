@@ -1,5 +1,4 @@
-import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
-import 'package:fitai/uikit/theme/workout_design.dart';
+import 'package:fitai/uikit/components/button/ui_kit_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
@@ -10,64 +9,35 @@ class WorkoutActionButton extends StatelessWidget {
     required this.onPressed,
     this.leading,
     this.secondary = false,
+    this.retainAppearanceWhenDisabled = false,
     this.height = 52,
     this.labelStyle,
     this.loading = false,
-    this.glowRadius = 12,
+    this.glowRadius = 20,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final Widget? leading;
-  final bool secondary, loading;
+  final bool secondary, loading, retainAppearanceWhenDisabled;
   final double height;
   final TextStyle? labelStyle;
   final double glowRadius;
 
   @override
   Widget build(BuildContext context) {
-    final content = InkWell(
-      onTap: loading ? null : onPressed,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: height, minWidth: double.infinity),
-        child: loading
-            ? const Center(
-                child: SizedBox.square(
-                  dimension: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: WorkoutColors.black),
-                ),
-              )
-            : Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (leading != null) ...[leading!, const SizedBox(width: 8)],
-                  Flexible(
-                    child: Text(
-                      label.toUpperCase(),
-                      textAlign: TextAlign.center,
-                      style: labelStyle ?? (secondary ? WorkoutText.secondaryAction : WorkoutText.featuredAction),
-                    ),
-                  ),
-                ],
-              ),
-      ),
-    );
-    return Opacity(
-      opacity: onPressed == null && !loading ? .5 : 1,
-      child: secondary
-          ? UiKitGradientSurface(child: content)
-          : DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(100),
-                boxShadow: [BoxShadow(color: WorkoutColors.buttonGlow, blurRadius: glowRadius)],
-              ),
-              child: Material(
-                color: WorkoutColors.accent,
-                borderRadius: BorderRadius.circular(100),
-                clipBehavior: Clip.antiAlias,
-                child: content,
-              ),
-            ),
+    return UiKitButton(
+      label: label,
+      onPressed: onPressed,
+      height: height,
+      leading: leading,
+      leadingSpacing: 8,
+      loading: loading,
+      retainAppearanceWhenDisabled: retainAppearanceWhenDisabled,
+      labelStyle: labelStyle,
+      variant: secondary ? UiKitButtonVariant.secondary : UiKitButtonVariant.primary,
+      glow: !secondary && glowRadius > 0,
+      glowRadius: glowRadius,
     );
   }
 }

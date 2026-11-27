@@ -1,11 +1,10 @@
-import 'dart:ui' as ui;
-
 import 'package:fitai/gen/assets.gen.dart';
-import 'package:fitai/uikit/theme/ui_kit_colors.dart';
-import 'package:fitai/uikit/theme/workout_design.dart';
+import 'package:fitai/uikit/components/blur/ui_kit_blurred_surface.dart';
+import 'package:fitai/uikit/components/glass/ui_kit_glass_panel.dart';
+import 'package:fitai/uikit/components/ui_kit_preview_background.dart';
+import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
-import 'package:fitai/uikit/components/blur/ui_kit_blurred_surface.dart';
 
 enum UiKitNavigationIcon { workouts, journal, progress, profile }
 
@@ -33,6 +32,7 @@ class UiKitBottomNavigation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = UiKitTheme.of(context);
     final radius = BorderRadius.circular(32);
     return SafeArea(
       top: false,
@@ -40,19 +40,20 @@ class UiKitBottomNavigation extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.only(left: 16, right: 16, top: 8),
         child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: radius,
-            boxShadow: const [BoxShadow(color: Color(0x59000000), offset: Offset(0, 10), blurRadius: 12)],
-          ),
+          decoration: BoxDecoration(borderRadius: radius, boxShadow: [theme.navigationShadow]),
           child: ClipRRect(
             borderRadius: radius,
             child: UiKitBlurredSurface(
               blur: blur,
               boundedBlur: selectedIndex == 0,
-              tint: WorkoutColors.glass,
+              tint: theme.transparent,
               child: CustomPaint(
                 isComplex: selectedIndex == 0,
-                foregroundPainter: const _TabRim(),
+                foregroundPainter: UiKitSurfaceRimPainter(
+                  corners: radius,
+                  gradient: theme.glassRim,
+                  innerShadow: theme.glassHighlight,
+                ),
                 child: Container(
                   height: 64,
                   padding: const EdgeInsets.all(5),
@@ -74,51 +75,39 @@ class UiKitBottomNavigation extends StatelessWidget {
                                 child: DecoratedBox(
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(27),
-                                    boxShadow: i == selectedIndex
-                                        ? const [
-                                            BoxShadow(color: Color(0x40000000), offset: Offset(0, 4), blurRadius: 12),
-                                          ]
-                                        : null,
+                                    boxShadow: i == selectedIndex ? [theme.selectedTabShadow] : null,
                                   ),
                                   child: Material(
                                     clipBehavior: Clip.antiAlias,
-                                    borderRadius: BorderRadius.circular(27),
-                                    color: i == selectedIndex ? const Color(0x1AFFFFFF) : Colors.transparent,
-                                    child: Ink(
-                                      decoration: i == selectedIndex
-                                          ? BoxDecoration(
-                                              borderRadius: BorderRadius.circular(27),
-                                              gradient: const LinearGradient(
-                                                begin: Alignment.topCenter,
-                                                end: Alignment.bottomCenter,
-                                                colors: [Color(0x2EFFFFFF), Color(0x08FFFFFF)],
-                                              ),
-                                            )
-                                          : null,
-                                      child: CustomPaint(
-                                        foregroundPainter: i == selectedIndex ? const _TabRim(selected: true) : null,
-                                        child: InkWell(
-                                          onTap: destinations[i].enabled ? () => onSelected(i) : null,
-                                          child: Column(
-                                            mainAxisAlignment: MainAxisAlignment.center,
-                                            children: [
-                                              SizedBox.square(
-                                                dimension: 26,
-                                                child: _NavigationIcon(
-                                                  icon: destinations[i].icon,
-                                                  selected: i == selectedIndex,
-                                                ),
-                                              ),
-                                              const SizedBox(height: 2),
-                                              Text(
-                                                destinations[i].label,
-                                                style: i == selectedIndex ? WorkoutText.tabSelected : WorkoutText.tab,
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                              ),
-                                            ],
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(27),
+                                      side: i == selectedIndex
+                                          ? BorderSide(color: theme.colors.borderStrong)
+                                          : BorderSide.none,
+                                    ),
+                                    color: i == selectedIndex ? theme.colors.bgControlStrong : theme.transparent,
+                                    child: InkWell(
+                                      onTap: destinations[i].enabled ? () => onSelected(i) : null,
+                                      child: Column(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          SizedBox.square(
+                                            dimension: 26,
+                                            child: _NavigationIcon(
+                                              icon: destinations[i].icon,
+                                              selected: i == selectedIndex,
+                                            ),
                                           ),
-                                        ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            destinations[i].label,
+                                            style: i == selectedIndex
+                                                ? theme.type.caption.accent
+                                                : theme.type.caption.secondary,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ),
@@ -139,48 +128,6 @@ class UiKitBottomNavigation extends StatelessWidget {
   }
 }
 
-class _TabRim extends CustomPainter {
-  const _TabRim({this.selected = false});
-  final bool selected;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.isEmpty) return;
-    final bounds = Offset.zero & size;
-    final outline = RRect.fromRectAndRadius(bounds, Radius.circular(size.height / 2));
-    final normal = Offset(.7 / size.width, .7 / size.height);
-    final end = normal / normal.distanceSquared;
-    final stroke = Paint()
-      ..shader = ui.Gradient.linear(
-        Offset.zero,
-        end,
-        selected
-            ? const [Color(0x73FFFFFF), Color(0x14FFFFFF), Color(0x40FFFFFF)]
-            : const [Color(0xB3FFFFFF), Color(0x24FFFFFF), Color(0x0FFFFFFF), Color(0x73FFFFFF)],
-        selected ? const [0, .5, 1] : const [0, .3, .7, 1],
-      );
-    canvas.save();
-    canvas.clipRRect(outline);
-    for (final (dy, opacity, sigma) in [(1.0, selected ? .30 : .35, .25), if (!selected) (-1.0, .12, .5)]) {
-      final inset = Path()
-        ..fillType = PathFillType.evenOdd
-        ..addRect(bounds.inflate(3))
-        ..addRRect(outline.shift(Offset(0, dy)));
-      canvas.drawPath(
-        inset,
-        Paint()
-          ..color = Colors.white.withValues(alpha: opacity)
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, sigma),
-      );
-    }
-    canvas.drawDRRect(RRect.fromRectAndRadius(bounds, Radius.zero), outline.deflate(1), stroke);
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(_TabRim oldDelegate) => selected != oldDelegate.selected;
-}
-
 class _NavigationIcon extends StatelessWidget {
   const _NavigationIcon({required this.icon, required this.selected});
   final UiKitNavigationIcon icon;
@@ -188,14 +135,8 @@ class _NavigationIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ColorFilter? tint;
-    if (selected) {
-      tint = const ColorFilter.mode(WorkoutColors.accent, BlendMode.srcIn);
-    } else if (icon == UiKitNavigationIcon.workouts) {
-      tint = const ColorFilter.mode(Color(0xC3FFFFFF), BlendMode.srcIn);
-    } else {
-      tint = null;
-    }
+    final theme = UiKitTheme.of(context);
+    final tint = ColorFilter.mode(selected ? theme.colors.textAccent : theme.colors.textSecondary, BlendMode.srcIn);
     final asset = switch (icon) {
       UiKitNavigationIcon.workouts => Assets.uikit.navigation.workout,
       UiKitNavigationIcon.journal => Assets.uikit.navigation.journal,
@@ -218,8 +159,7 @@ Widget uiKitBottomNavigationJournalPreview() => _navigationPreview(1);
 @Preview(name: 'Bottom navigation - profile')
 Widget uiKitBottomNavigationProfilePreview() => _navigationPreview(3);
 
-Widget _navigationPreview(int selectedIndex) => ColoredBox(
-  color: UiKitColors.charcoal900,
+Widget _navigationPreview(int selectedIndex) => UiKitPreviewBackground(
   child: UiKitBottomNavigation(
     selectedIndex: selectedIndex,
     onSelected: (_) {},

@@ -1,7 +1,5 @@
-import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
 import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
-import 'package:fitai/uikit/theme/workout_design.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
@@ -35,60 +33,45 @@ class UiKitWorkoutCard extends StatelessWidget {
       onTap: onTap,
       child: Padding(
         padding: _completed
-            ? const EdgeInsets.all(17)
+            ? const EdgeInsets.symmetric(horizontal: 17, vertical: 19)
             : const EdgeInsets.only(left: 17, top: 13, right: 13, bottom: 13),
         child: Row(
           children: [
-            if (_completed) ...[
-              DecoratedBox(
-                decoration: BoxDecoration(color: theme.accent, shape: BoxShape.circle),
-                child: SizedBox.square(
-                  dimension: 44,
-                  child: Center(child: Assets.uikit.iconActiveCheck.svg(width: 20, height: 20)),
-                ),
-              ),
-              const SizedBox(width: 14),
-            ],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(day.toUpperCase(), style: _completed ? theme.text.completedWorkoutDay : WorkoutText.workoutDay),
-                  const SizedBox(height: 2),
+                  Text(day.toUpperCase(), style: _completed ? theme.type.overline.success : theme.type.overline.accent),
+                  SizedBox(height: _completed ? 2 : 4),
                   Text(
                     title.toUpperCase(),
-                    style: _completed ? theme.text.completedWorkoutTitle : WorkoutText.workoutRowTitle,
+                    style: _completed ? theme.type.h3.main : theme.type.h4.main,
                   ),
                   if (summary.isNotEmpty) ...[
-                    const SizedBox(height: 2),
-                    Text(summary, style: _completed ? theme.text.caption : WorkoutText.caption),
+                    SizedBox(height: _completed ? 2 : 4),
+                    Text(summary, style: theme.type.caption.secondary),
                   ],
                 ],
               ),
             ),
             const SizedBox(width: 12),
-            Assets.uikit.iconWorkoutChevron.svg(
+            (_completed ? Assets.uikit.iconActiveCheck : Assets.uikit.iconWorkoutChevron).svg(
               width: 20,
               height: 20,
-              colorFilter: ColorFilter.mode(_completed ? theme.textSecondary : WorkoutColors.muted, BlendMode.srcIn),
+              colorFilter: ColorFilter.mode(
+                _completed ? theme.colors.textSuccess : theme.colors.textSecondary,
+                BlendMode.srcIn,
+              ),
             ),
           ],
         ),
       ),
     );
-    if (_completed) {
-      return UiKitGradientSurface(
-        panel: true,
-        radius: 20,
-        solidRimColor: theme.accent.withValues(alpha: .45),
-        child: content,
-      );
-    }
     return Material(
-      color: WorkoutColors.panel,
+      color: theme.colors.bgSecondary,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: WorkoutColors.panelBorder),
+        side: BorderSide(color: theme.colors.borderMain),
       ),
       clipBehavior: Clip.antiAlias,
       child: content,

@@ -12,5 +12,6 @@ class FirstOpenNavigator {
     _navigator.showError(error);
   }
 
-  void openAuth() => _navigator.go(AuthEntryRoute.path, extra: const AuthEntryInitialParams());
+  void openAuth(AuthEntryAction action) =>
+      _navigator.go(AuthEntryRoute.path, extra: AuthEntryInitialParams(action: action));
 }

@@ -1,10 +1,12 @@
+import 'package:fitai/uikit/components/statistics/ui_kit_metric_strip.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:fitai/features/journal/details/journal_summary_format.dart';
 import 'package:fitai/features/progress/domain/model/progress_data.dart';
 import 'package:fitai/features/progress/domain/model/progress_period.dart';
 import 'package:fitai/features/progress/progress/progress_statistics.dart';
 import 'package:fitai/gen/assets.gen.dart';
-import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
+import 'package:fitai/features/progress/progress/progress_panel.dart';
+import 'package:fitai/uikit/components/tabs/ui_kit_tabs.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
@@ -24,58 +26,18 @@ extension ProgressPeriodLabel on ProgressPeriod {
   };
 }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class ProgressPeriodTabs extends StatelessWidget {
   const ProgressPeriodTabs({super.key, required this.period, required this.onSelect});
   final ProgressPeriod period;
   final ValueChanged<ProgressPeriod> onSelect;
   @override
-  Widget build(BuildContext context) {
-    final t = UiKitTheme.of(context);
-    return UiKitGradientSurface(
-      child: Padding(
-        padding: const EdgeInsets.all(5),
-        child: Row(
-          spacing: 4,
-          children: [
-            for (final p in ProgressPeriod.values)
-              Expanded(
-                child: Semantics(
-                  selected: p == period,
-                  button: true,
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 160),
-                    decoration: BoxDecoration(
-                      color: p == period ? t.accent : null,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: p == period
-                          ? [BoxShadow(color: t.accent.withValues(alpha: .45), blurRadius: 15)]
-                          : null,
-                    ),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(20),
-                      onTap: () => onSelect(p),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: Center(
-                          child: Text(
-                            p.label,
-                            style: p == period ? t.text.progressSelectedTab : t.text.progressInactiveTab,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => UiKitTabs<ProgressPeriod>(
+    items: {for (final p in ProgressPeriod.values) p: p.label},
+    selected: period,
+    onSelected: onSelect,
+  );
 }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class ProgressMetrics extends StatelessWidget {
   const ProgressMetrics({super.key, required this.stats});
   final ProgressStatistics stats;
@@ -92,45 +54,8 @@ class ProgressMetrics extends StatelessWidget {
   }
 }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
-class ProgressMetricStrip extends StatelessWidget {
-  const ProgressMetricStrip({super.key, required this.items});
-  final List<(String, String)> items;
-  @override
-  Widget build(BuildContext context) {
-    final t = UiKitTheme.of(context);
-    return UiKitGradientSurface(
-      radius: 20,
+typedef ProgressMetricStrip = UiKitMetricStrip;
 
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 13),
-        child: IntrinsicHeight(
-          child: Row(
-            children: [
-              for (final (i, m) in items.indexed) ...[
-                if (i > 0) VerticalDivider(color: t.glassDivider, width: 1),
-                Expanded(
-                  child: Column(
-                    spacing: 2,
-                    children: [
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(m.$1, style: t.text.stageTitle),
-                      ),
-                      Text(m.$2, style: t.text.completionMetricCaption),
-                    ],
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class ProgressRecordCard extends StatelessWidget {
   const ProgressRecordCard({
     super.key,
@@ -146,20 +71,19 @@ class ProgressRecordCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = UiKitTheme.of(context);
-    return UiKitGradientSurface(
-      radius: 24,
-      solidRimColor: t.accent.withValues(alpha: .45),
+    return ProgressPanel(
+      highlighted: true,
       child: InkWell(
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(17),
           child: Row(
-            spacing: 14,
+            spacing: 12,
             children: [
               CircleAvatar(
-                backgroundColor: t.accent,
+                backgroundColor: t.colors.bgAccent,
                 radius: 24,
-                child: Icon(Icons.emoji_events, size: 22, color: t.onGold),
+                child: Icon(Icons.emoji_events, size: 22, color: t.colors.textOnAccent),
               ),
               Expanded(
                 child: Column(
@@ -168,10 +92,10 @@ class ProgressRecordCard extends StatelessWidget {
                   children: [
                     Text(
                       '$count PERSONAL BEST${count == 1 ? '' : 'S'} ${period.interval.toUpperCase()}',
-                      style: t.text.videoEyebrow,
+                      style: t.type.overline.accent,
                     ),
-                    Text(record.title, style: t.text.videoDockTitle),
-                    Text(record.detail, style: t.text.caption),
+                    Text(record.title, style: t.type.body.main),
+                    Text(record.detail, style: t.type.caption.secondary),
                   ],
                 ),
               ),
@@ -183,7 +107,6 @@ class ProgressRecordCard extends StatelessWidget {
   }
 }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class ProgressExerciseList extends StatelessWidget {
   const ProgressExerciseList({
     super.key,
@@ -192,8 +115,10 @@ class ProgressExerciseList extends StatelessWidget {
     required this.count,
     required this.hasMore,
     required this.onToggle,
+    this.imageFor,
     required this.onOpen,
   });
+  final ImageProvider? Function(ExerciseProgress)? imageFor;
   final List<ExerciseProgress> items;
   final int count;
   final bool expanded, hasMore;
@@ -205,10 +130,9 @@ class ProgressExerciseList extends StatelessWidget {
     Widget arrow() => Assets.uikit.iconWorkoutChevron.svg(
       width: 20,
       height: 20,
-      colorFilter: ColorFilter.mode(t.textSecondary, BlendMode.srcIn),
+      colorFilter: ColorFilter.mode(t.colors.textSecondary, BlendMode.srcIn),
     );
-    return UiKitGradientSurface(
-      radius: 24,
+    return ProgressPanel(
       child: Column(
         children: [
           for (final e in items) ...[
@@ -223,13 +147,13 @@ class ProgressExerciseList extends StatelessWidget {
                       borderRadius: BorderRadius.circular(16),
                       child: SizedBox.square(
                         dimension: 56,
-                        child: e.imageUrl?.isNotEmpty == true
+                        child: imageFor?.call(e) != null || e.imageUrl?.isNotEmpty == true
                             ? Image(
-                                image: CachedNetworkImageProvider(e.imageUrl!),
+                                image: imageFor?.call(e) ?? CachedNetworkImageProvider(e.imageUrl!),
                                 fit: BoxFit.cover,
-                                errorBuilder: (_, _, _) => Icon(Icons.fitness_center, color: t.textSecondary),
+                                errorBuilder: (_, _, _) => Icon(Icons.fitness_center, color: t.colors.textSecondary),
                               )
-                            : Icon(Icons.fitness_center, color: t.textSecondary),
+                            : Icon(Icons.fitness_center, color: t.colors.textSecondary),
                       ),
                     ),
                     Expanded(
@@ -237,14 +161,14 @@ class ProgressExerciseList extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         spacing: 2,
                         children: [
-                          Text(e.name, style: t.text.videoDockTitle),
+                          Text(e.name, style: t.type.body.main),
                           Text(
                             [
                               if (e.firstValue != null && e.firstValue != e.lastValue)
                                 journalMetricNumber(e.firstValue!),
                               if (e.lastValue != null) '${journalMetricNumber(e.lastValue!)} ${e.metric.unit}',
                             ].join(' → '),
-                            style: t.text.caption,
+                            style: t.type.caption.secondary,
                           ),
                         ],
                       ),
@@ -253,11 +177,15 @@ class ProgressExerciseList extends StatelessWidget {
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(c.absolute < 0 ? Icons.arrow_drop_down : Icons.arrow_drop_up, size: 16, color: t.accent),
-                          Text(
-                            '${journalMetricNumber(c.absolute.abs())} ${e.metric.unit}',
-                            style: t.text.progressDelta,
+                          RotatedBox(
+                            quarterTurns: c.absolute < 0 ? 1 : 3,
+                            child: Assets.uikit.playTriangle.svg(
+                              width: 16,
+                              height: 16,
+                              colorFilter: ColorFilter.mode(t.colors.textAccent, BlendMode.srcIn),
+                            ),
                           ),
+                          Text('${journalMetricNumber(c.absolute.abs())} ${e.metric.unit}', style: t.type.body.accent),
                         ],
                       ),
                     arrow(),
@@ -265,16 +193,16 @@ class ProgressExerciseList extends StatelessWidget {
                 ),
               ),
             ),
-            Divider(height: 1, thickness: 1, color: t.glassDivider),
+            Divider(height: 1, thickness: 1, color: t.colors.borderMain),
           ],
           InkWell(
             onTap: onToggle,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 15),
+              padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 13),
               child: Row(
                 children: [
-                  Expanded(child: Text(expanded ? 'Most improved' : 'All exercises', style: t.text.completionBody)),
-                  Text('$count${hasMore ? '+' : ''}', style: t.text.caption),
+                  Expanded(child: Text(expanded ? 'Most improved' : 'All exercises', style: t.type.body.main)),
+                  Text('$count${hasMore ? '+' : ''}', style: t.type.caption.secondary),
                   const SizedBox(width: 8),
                   arrow(),
                 ],

@@ -2,7 +2,7 @@ import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/bottom_sheet/ui_kit_bottom_sheet_surface.dart';
 import 'package:fitai/uikit/components/bottom_sheet/ui_kit_modal_bottom_sheet.dart';
 import 'package:fitai/uikit/components/glass/ui_kit_glass_panel.dart';
-import 'package:fitai/uikit/theme/workout_design.dart';
+import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -31,9 +31,9 @@ Future<T?> showUiKitActionSheet<T>({
   required List<UiKitSheetAction<T>> actions,
 }) => showUiKitModalBottomSheet<T>(
   context: context,
-  backgroundColor: Colors.transparent,
+  backgroundColor: UiKitTheme.of(context).transparent,
   isScrollControlled: true,
-  barrierColor: WorkoutColors.sheetBarrier,
+  barrierColor: UiKitTheme.of(context).colors.bgOverlay,
   waitForDismissal: true,
   barrierBlurSigma: 4,
   builder: (context) => UiKitActionSheet<T>(
@@ -51,20 +51,23 @@ class UiKitActionSheet<T> extends StatelessWidget {
   final ValueChanged<T> onSelected;
 
   @override
-  Widget build(BuildContext context) => UiKitBottomSheet(
-    color: WorkoutColors.actionSheet,
-    boundedBlur: true,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        header,
-        if (actions.isNotEmpty) ...[
-          const SizedBox(height: 20),
-          UiKitSheetActions(actions: actions, onSelected: onSelected),
+  Widget build(BuildContext context) {
+    final theme = UiKitTheme.of(context);
+    return UiKitBottomSheet(
+      color: theme.colors.bgSecondary,
+      boundedBlur: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          header,
+          if (actions.isNotEmpty) ...[
+            const SizedBox(height: 20),
+            UiKitSheetActions(actions: actions, onSelected: onSelected),
+          ],
         ],
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }
 
 class UiKitSheetActions<T> extends StatelessWidget {
@@ -75,17 +78,18 @@ class UiKitSheetActions<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = UiKitTheme.of(context);
     if (actions.isEmpty) return const SizedBox.shrink();
 
     final radius = BorderRadius.circular(24);
     return Material(
-      color: WorkoutColors.white.withValues(alpha: .05),
+      color: theme.colors.bgControl,
       borderRadius: radius,
       clipBehavior: Clip.antiAlias,
       child: CustomPaint(
         foregroundPainter: UiKitSurfaceRimPainter(
           corners: radius,
-          color: WorkoutColors.white.withValues(alpha: .07),
+          color: theme.colors.borderMain,
         ),
         child: Padding(
           padding: const EdgeInsets.all(1),
@@ -119,7 +123,8 @@ class UiKitSheetActionTile<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final iconColor = action.destructive ? WorkoutColors.destructive : WorkoutColors.accent;
+    final theme = UiKitTheme.of(context);
+    final iconColor = action.destructive ? theme.colors.textError : theme.colors.textAccent;
     final description = action.description;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -129,7 +134,7 @@ class UiKitSheetActionTile<T> extends StatelessWidget {
           child: Opacity(
             opacity: action.enabled ? 1 : .45,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
               child: Row(
                 children: [
                   Container(
@@ -137,7 +142,7 @@ class UiKitSheetActionTile<T> extends StatelessWidget {
                     height: 40,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: iconColor.withValues(alpha: .12),
+                      color: action.destructive ? theme.colors.bgError : theme.colors.bgControl,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: SvgPicture.asset(
@@ -154,29 +159,21 @@ class UiKitSheetActionTile<T> extends StatelessWidget {
                       children: [
                         Text(
                           action.label,
-                          style: action.destructive ? WorkoutText.destructiveAction : WorkoutText.featuredExerciseTitle,
+                          style: action.destructive ? theme.type.body.error : theme.type.body.main,
                         ),
                         if (description != null) ...[
                           const SizedBox(height: 2),
-                          Text(description, style: WorkoutText.caption),
+                          Text(description, style: theme.type.caption.secondary),
                         ],
                       ],
                     ),
                   ),
-                  if (!action.destructive) ...[
-                    const SizedBox(width: 12),
-                    Assets.uikit.iconActionChevron.svg(
-                      width: 18,
-                      height: 18,
-                      colorFilter: ColorFilter.mode(WorkoutColors.muted, BlendMode.srcIn),
-                    ),
-                  ],
                 ],
               ),
             ),
           ),
         ),
-        if (showDivider) Divider(height: 1, thickness: 1, color: WorkoutColors.white.withValues(alpha: .07)),
+        if (showDivider) Divider(height: 1, thickness: 1, color: theme.colors.borderMain),
       ],
     );
   }

@@ -52,17 +52,23 @@ void main() {
       (find.byType(UiKitExerciseCard).first, 'UiKitExerciseCard/single'),
       (find.byType(UiKitOverviewSuperset).first, 'UiKitOverviewSuperset/first_superset'),
       (find.byType(WorkoutActionButton).first, 'WorkoutActionButton/start'),
+      (find.byType(WorkoutActionButton).last, 'WorkoutActionButton/overview_add'),
     ]);
     tester.view.physicalSize = const Size(393, 852);
     await tester.pumpAndSettle();
-    expect(find.text('ADD EXERCISE'), findsNothing);
-    final start = find.byType(WorkoutActionButton);
+    expect(find.text('ADD EXERCISE'), findsOneWidget);
+    final start = find.byType(WorkoutActionButton).first;
+    final add = find.byType(WorkoutActionButton).last;
+    final addInk = find.descendant(of: add, matching: find.byType(InkWell));
+    expect(tester.widget<InkWell>(addInk).onTap, isNull);
+    final addBounds = tester.getRect(add);
     final bounds = tester.getRect(start);
     final scroll = tester.state<ScrollableState>(find.byType(Scrollable).first).position;
-    expect(tester.getRect(find.byType(CustomScrollView)).bottom, greaterThan(bounds.bottom));
+    expect(tester.getRect(find.byType(CustomScrollView)).bottom, greaterThan(addBounds.bottom));
     scroll.jumpTo(scroll.maxScrollExtent);
     await tester.pumpAndSettle();
     expect(tester.getRect(start), bounds);
+    expect(tester.getRect(add), addBounds);
     expect(tester.getRect(find.byType(UiKitExerciseCard).last).bottom, lessThan(bounds.top));
   });
 }

@@ -1,3 +1,4 @@
+import 'package:fitai/features/auth/auth_entry/auth_entry_initial_params.dart';
 import 'package:fitai/core/presentation/app_cubit.dart';
 import 'package:fitai/core/utils/bloc_extensions.dart';
 import 'package:fitai/core/utils/either_extensions.dart';
@@ -10,40 +11,21 @@ class FirstOpenViewModel extends AppCubit<FirstOpenViewState> {
   FirstOpenViewModel(
     super.initialState,
     this._navigator,
-    this._completeFirstOpen,
+    this._completeFirstOpenUseCase,
   );
 
-  static const stepCount = 3;
-
   final FirstOpenNavigator _navigator;
-  final CompleteFirstOpenUseCase _completeFirstOpen;
+  final CompleteFirstOpenUseCase _completeFirstOpenUseCase;
 
   FirstOpenPresentationViewState get _current => state as FirstOpenPresentationViewState;
 
-  Future<void> onStepChanged(int step) async {
-    if (step < 0 || step >= stepCount) return;
-    emit(_current.copyWith(step: step));
-    if (step == stepCount - 1) {
-      await _completeFirstOpen
-          .execute()
-          .doOn(
-            fail: (failure) {
-              if (!isClosed) _navigator.showError(failure.displayableError());
-            },
-          )
-          .observeStatusChanges((result) {
-            if (!isClosed) emit(_current.copyWith(reachResult: result));
-          });
-    }
-  }
-
-  Future<void> onStartUsing() async {
+  Future<void> continueToAuth(AuthEntryAction action) async {
     if (_current.isOpeningAuth) return;
-    await _completeFirstOpen
+    await _completeFirstOpenUseCase
         .execute()
         .doOn(
           success: (_) {
-            if (!isClosed) _navigator.openAuth();
+            if (!isClosed) _navigator.openAuth(action);
           },
           fail: (failure) {
             if (!isClosed) _navigator.showError(failure.displayableError());

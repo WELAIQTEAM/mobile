@@ -16,7 +16,7 @@ import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_summary_card_shimmer.dart';
 import 'package:fitai/uikit/components/scaffold/ui_kit_scaffold.dart';
 import 'package:fitai/uikit/components/workout/ui_kit_workout_card.dart';
-import 'package:fitai/uikit/theme/workout_design.dart';
+import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 
 class HomePage extends StatefulWidget with HasInitialParams {
@@ -92,7 +92,6 @@ class _HomePageState extends State<HomePage>
   @override
   Widget build(BuildContext context) {
     return UiKitScaffold(
-      backgroundColor: WorkoutColors.background,
       bodyBuilder: (context, insets) {
         return stateObserver(
           builder: (context, state) {
@@ -123,7 +122,7 @@ class _HomePageState extends State<HomePage>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Could not load workouts', style: WorkoutText.caption),
+                          Text('Could not load workouts', style: UiKitTheme.of(context).type.caption.secondary),
                           TextButton(onPressed: viewModel.load, child: const Text('Retry')),
                         ],
                       ),
@@ -136,7 +135,7 @@ class _HomePageState extends State<HomePage>
                   SliverPadding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     sliver: SliverToBoxAdapter(
-                      child: Text('No workouts available', style: WorkoutText.caption),
+                      child: Text('No workouts available', style: UiKitTheme.of(context).type.caption.secondary),
                     ),
                   ),
                 if (state.recommendedWorkouts.isNotEmpty || state.otherWorkouts.isNotEmpty)

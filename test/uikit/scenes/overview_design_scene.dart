@@ -4,7 +4,7 @@ import 'package:fitai/uikit/components/exercise/ui_kit_exercise_card.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_overview_superset.dart';
 import 'package:flutter/material.dart';
 
-const overviewSize = Size(393, 1467);
+const overviewSize = Size(393, 1485);
 
 Map<String, ImageProvider> overviewPhotos(Map<String, dynamic> encoded) =>
     encoded.map((name, bytes) => MapEntry(name, MemoryImage(base64Decode(bytes as String))));

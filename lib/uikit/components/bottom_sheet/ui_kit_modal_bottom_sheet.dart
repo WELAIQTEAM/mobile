@@ -21,8 +21,8 @@ class UiKitModalBottomSheetPage<T> extends Page<T> {
       enableDrag: false,
       barrierLabel: localizations.scrimLabel,
       barrierOnTapHint: localizations.scrimOnTapHint(localizations.bottomSheetLabel),
-      modalBarrierColor: UiKitTheme.of(context).sheetBarrier,
-      backgroundColor: Colors.transparent,
+      modalBarrierColor: UiKitTheme.of(context).colors.bgOverlay,
+      backgroundColor: UiKitTheme.of(context).transparent,
     );
   }
 }
@@ -49,7 +49,7 @@ Future<T?> showUiKitModalBottomSheet<T>({
     isScrollControlled: isScrollControlled,
     barrierLabel: localizations.scrimLabel,
     barrierOnTapHint: localizations.scrimOnTapHint(localizations.bottomSheetLabel),
-    modalBarrierColor: barrierColor ?? UiKitTheme.of(context).sheetBarrier,
+    modalBarrierColor: barrierColor ?? UiKitTheme.of(context).colors.bgOverlay,
     backgroundColor: backgroundColor,
     shape: shape,
     showDragHandle: showDragHandle,
@@ -111,7 +111,7 @@ Widget uiKitBottomSheetBackdropPreview() => Stack(
     Positioned.fill(
       child: _SheetBackdropBlur(
         sigma: _SheetBackdropBlur.maxSigma,
-        child: ColoredBox(color: UiKitThemeData().sheetBarrier),
+        child: Builder(builder: (context) => ColoredBox(color: UiKitTheme.of(context).colors.bgOverlay)),
       ),
     ),
   ],

@@ -14,18 +14,18 @@ def metadata(path):
     return json.loads(path.read_text())
 
 
-def compare(reference, actual, directory, capture, mask_top=0, omit_indicator=False):
+def compare(reference, actual, directory, capture, mask_top=0, omit_indicator=False, scale=1):
     if actual.size != reference.size:
-        raise ValueError(f'Logical size mismatch: {actual.size} vs {reference.size}')
+        raise ValueError(f'Image size mismatch: {actual.size} vs {reference.size}')
     expected = np.asarray(reference.convert('RGB')).astype(int)
     measured = np.asarray(actual.convert('RGB')).astype(int)
     delta = abs(expected - measured)
     mask = np.ones(delta.shape[:2], dtype=bool)
     mask[:mask_top] = False
     if omit_indicator:
-        mask[-12:, 120:273] = False
+        mask[-round(12 * scale):, round(120 * scale):round(273 * scale)] = False
     visible = delta[mask]
-    report = dict(capture, logicalSize=list(reference.size), comparedPixels=int(mask.sum()),
+    report = dict(capture, logicalSize=[round(n / scale) for n in reference.size], physicalSize=list(reference.size), exportScale=scale, comparedPixels=int(mask.sum()),
                   strictMismatchPct=float(100 * (visible.max(axis=1) > 0).mean()),
                   deltaOver16Pct=float(100 * (visible.max(axis=1) > 16).mean()),
                   rgbMae=float(visible.mean()))
@@ -51,9 +51,20 @@ def main(device, scenario):
     frame = metadata((REFERENCES / owner).with_suffix('.json'))
     capture = metadata(directory / 'capture.json')
     source = Image.open((REFERENCES / owner).with_suffix('.png')).convert('RGB')
-    if list(source.size) != frame['logicalSize']:
+    scale = frame['exportScale']
+    def pixel(value):
+        return round(value * scale)
+
+    if scale != 1 and source.width != capture['physicalWidth']:
+        raise ValueError('Export the Figma frame at the native capture width')
+    # Figma can round the fractional last scanline up. Crop it on the same
+    # physical grid used to stitch the device capture.
+    expected_height = pixel(frame['logicalSize'][1])
+    if scale != 1 and source.height == expected_height + 1:
+        source = source.crop((0, 0, source.width, expected_height))
+    if list(source.size) != list(map(pixel, frame['logicalSize'])):
         raise ValueError('Unexpected Figma export dimensions')
-    start, end = frame.get('excludedRows', (0, 0))
+    start, end = map(pixel, frame.get('excludedRows', (0, 0)))
     reference = Image.new('RGB', (source.width, source.height - end + start))
     reference.paste(source.crop((0, 0, source.width, start)))
     reference.paste(source.crop((0, end, source.width, source.height)), (0, start))
@@ -64,24 +75,28 @@ def main(device, scenario):
         if sample.width != capture['physicalWidth']:
             raise ValueError('Unexpected device screenshot width')
         height = round(sample.height * source.width / sample.width)
-        y = round(offset)
+        y = pixel(offset)
         if y > covered:
             raise ValueError('Missing screenshot rows')
-        actual.paste(sample.resize((source.width, height), Image.Resampling.LANCZOS), (0, y))
+        if sample.width != source.width:
+            sample = sample.resize((source.width, height), Image.Resampling.LANCZOS)
+        actual.paste(sample, (0, y))
         covered = max(covered, y + height)
     if covered < reference.height:
         raise ValueError('Incomplete device capture')
     capture['device'] = device
-    compare(reference, actual, directory, capture, frame['systemChromeHeight'], True)
+    compare(reference, actual, directory, capture, pixel(frame['systemChromeHeight']), frame.get('systemIndicator', True), scale)
     for component in frame['components']:
         path = REFERENCES / component
         component_meta = metadata(path.with_suffix('.json'))
         x, y, w, h = component_meta.get('actualRect', component_meta['sourceRect'])
+        x, y, right, bottom = map(pixel, (x, y, x + w, y + h))
         if y >= end:
+            bottom -= end - start
             y -= end - start
-        crop = actual.crop((x, y, x + w, y + h))
+        crop = actual.crop((x, y, right, bottom))
         compare(Image.open(path.with_suffix('.png')), crop, OUTPUT / component / 'android' / device,
-                capture, max(0, frame['systemChromeHeight'] - y))
+                capture, max(0, pixel(frame['systemChromeHeight']) - y), scale=scale)
 
 
 if __name__ == '__main__':

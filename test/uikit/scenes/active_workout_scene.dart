@@ -197,7 +197,7 @@ Future<Widget> activeWorkoutScene(
   );
 }
 
-const activeListSize = Size(393, 2409);
+const activeListSize = Size(393, 2459);
 const activeScrolledSize = Size(393, 852);
 
 Future<void> scrollWorkout(WidgetTester tester) async {
@@ -206,11 +206,11 @@ Future<void> scrollWorkout(WidgetTester tester) async {
         find.descendant(of: find.byType(CustomScrollView), matching: find.byType(Scrollable)).first,
       )
       .position;
-  scroll.jumpTo(67);
+  scroll.jumpTo(68);
   await tester.pump();
   final progress = tester.widget<UiKitWorkoutProgress>(find.byType(UiKitWorkoutProgress));
   expect(progress.collapse, closeTo(.5, .01));
-  scroll.jumpTo(1017);
+  scroll.jumpTo(1009);
   await tester.pumpAndSettle();
   expect(tester.widget<UiKitWorkoutProgress>(find.byType(UiKitWorkoutProgress)).collapse, 1);
 }

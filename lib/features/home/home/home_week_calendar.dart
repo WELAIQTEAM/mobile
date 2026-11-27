@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:fitai/uikit/theme/workout_design.dart';
+import 'package:fitai/uikit/components/calendar/calendar_day_item.dart';
+import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
@@ -24,9 +25,9 @@ class HomeWeekCalendar extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text('THIS WEEK', style: WorkoutText.sectionTitle),
+          child: Text('THIS WEEK', style: UiKitTheme.of(context).type.h2.main),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         SizedBox(
           height: 76,
           child: LayoutBuilder(
@@ -42,54 +43,15 @@ class HomeWeekCalendar extends StatelessWidget {
                   final past = date.isBefore(DateUtils.dateOnly(today));
                   final weekday = const ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'][date.weekday - 1];
                   return Padding(
-                    padding: EdgeInsets.only(right: index % 7 == 6 ? 32 : gap),
-                    child: SizedBox(
-                      width: 44,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: active ? WorkoutColors.accent : WorkoutColors.day,
-                          borderRadius: BorderRadius.circular(22),
-                          boxShadow: active ? [BoxShadow(color: WorkoutColors.dayGlow, blurRadius: 8)] : null,
-                        ),
-                        child: Material(
-                          type: MaterialType.transparency,
-                          child: Semantics(
-                            selected: active,
-                            button: true,
-                            hint: DateUtils.isSameDay(date, today) ? 'Today' : null,
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(22),
-                              onTap: () => onSelected(date),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(weekday, style: active ? WorkoutText.selectedWeekday : WorkoutText.weekday),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    '${date.day}',
-                                    style: active
-                                        ? WorkoutText.selectedDate
-                                        : past
-                                        ? WorkoutText.pastDate
-                                        : WorkoutText.date,
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Container(
-                                    width: 5,
-                                    height: 5,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: hasWorkout(date)
-                                          ? (active ? WorkoutColors.black : WorkoutColors.accent)
-                                          : Colors.transparent,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
+                    padding: EdgeInsets.only(right: gap),
+                    child: CalendarDayItem(
+                      day: '${date.day}',
+                      weekday: weekday,
+                      isSelected: active,
+                      isToday: DateUtils.isSameDay(date, today),
+                      isPast: past,
+                      hasWorkout: hasWorkout(date),
+                      onTap: () => onSelected(date),
                     ),
                   );
                 },

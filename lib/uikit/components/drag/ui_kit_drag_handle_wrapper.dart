@@ -1,6 +1,6 @@
 import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_exercise_item.dart';
-import 'package:fitai/uikit/theme/ui_kit_colors.dart';
+import 'package:fitai/uikit/components/ui_kit_preview_background.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
@@ -23,7 +23,7 @@ class UiKitDragHandleWrapper extends StatelessWidget {
     final handle = Center(
       child: SvgPicture.asset(
         Assets.uikit.dragHandle.path,
-        colorFilter: ColorFilter.mode(theme.accent, BlendMode.srcIn),
+        colorFilter: ColorFilter.mode(theme.colors.textAccent, BlendMode.srcIn),
       ),
     );
 
@@ -41,8 +41,7 @@ class UiKitDragHandleWrapper extends StatelessWidget {
 }
 
 @Preview(name: 'Exercise with drag handle')
-Widget uiKitDragHandleWrapperPreview() => const ColoredBox(
-  color: UiKitColors.blueGray950,
+Widget uiKitDragHandleWrapperPreview() => const UiKitPreviewBackground(
   child: SizedBox(
     width: 361,
     child: UiKitDragHandleWrapper(

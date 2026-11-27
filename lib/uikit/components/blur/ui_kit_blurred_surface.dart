@@ -17,24 +17,17 @@ class UiKitBlurredSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
-    final surfaceColor = tint ?? theme.navigationSurface;
+    final surfaceColor = tint ?? theme.colors.bgControl;
     final fill = blur
         ? surfaceColor
         : Color.alphaBlend(
             surfaceColor,
-            Color.alphaBlend(Colors.black26, theme.background),
+            Color.alphaBlend(theme.colors.bgOverlay, theme.colors.bgMain),
           );
     final surface = ColoredBox(
       color: fill,
       child: DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0x29FFFFFF), Color(0x0AFFFFFF), Color(0x12FFFFFF)],
-            stops: [0, .45, 1],
-          ),
-        ),
+        decoration: BoxDecoration(gradient: theme.glassFill),
         child: boundedBlur ? RepaintBoundary(child: child) : child,
       ),
     );

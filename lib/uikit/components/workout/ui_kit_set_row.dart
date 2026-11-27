@@ -1,14 +1,13 @@
-import 'package:fitai/gen/assets.gen.dart';
 import 'dart:math' as math;
 
+import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/button/ui_kit_icon_button.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
-import 'package:fitai/uikit/theme/workout_design.dart';
 import 'package:flutter/cupertino.dart' show CupertinoActivityIndicator;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter/widget_previews.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 @Deprecated('Legacy FitAI UI. Replace during screen migration.')
 typedef SetValueEditor = ({String label, bool decimal, ValueChanged<num> onChanged});
@@ -28,7 +27,6 @@ class UiKitSetRow extends StatelessWidget {
     this.isBusy = false,
     this.isLogging = false,
     this.listStyle = false,
-    this.isCurrent = false,
     this.wasSkipped = false,
     this.showDuration = false,
     this.durationSeconds,
@@ -57,7 +55,6 @@ class UiKitSetRow extends StatelessWidget {
     this.onComplete,
   }) : showDuration = false,
        durationSeconds = null,
-       isCurrent = false,
        wasSkipped = false,
        isDone = true,
        isSkipped = false,
@@ -84,7 +81,6 @@ class UiKitSetRow extends StatelessWidget {
     this.onComplete,
   }) : showDuration = false,
        durationSeconds = null,
-       isCurrent = false,
        wasSkipped = false,
        isDone = false,
        isSkipped = true,
@@ -100,7 +96,6 @@ class UiKitSetRow extends StatelessWidget {
   final bool firstChanged, secondChanged;
   final SetValueEditor? onEditFirst, onEditSecond;
   final bool listStyle;
-  final bool isCurrent;
   final bool wasSkipped;
   final bool showDuration;
   final int? durationSeconds;
@@ -127,22 +122,22 @@ class UiKitSetRow extends StatelessWidget {
     Widget completedValue(String? text) => Opacity(
       opacity: text == null ? 0.2 : 1,
       child: DecoratedBox(
-        decoration: BoxDecoration(color: theme.successSurface, borderRadius: BorderRadius.circular(8)),
+        decoration: BoxDecoration(color: theme.colors.bgControl, borderRadius: BorderRadius.circular(8)),
         child: Center(
-          child: Text(text ?? '—', style: theme.successValueText, maxLines: 1, overflow: TextOverflow.ellipsis),
+          child: Text(text ?? '—', style: theme.type.body.success, maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
       ),
     );
     Widget skippedValue(String? text) => DecoratedBox(
       decoration: BoxDecoration(
-        color: theme.surface,
-        border: Border.all(color: theme.destructive),
+        color: theme.colors.bgSecondary,
+        border: Border.all(color: theme.colors.textError),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Center(
         child: Text(
           text ?? '—',
-          style: theme.text.s16.w400.primary.copyWith(color: theme.textMuted, height: 1),
+          style: theme.type.body.secondary,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -155,14 +150,14 @@ class UiKitSetRow extends StatelessWidget {
         number: Text(
           '$number',
           textAlign: TextAlign.center,
-          style: isSkipped ? theme.text.s14Muted : theme.text.s14.w400.primary,
+          style: isSkipped ? theme.type.bodySmall.secondary : theme.type.bodySmall.main,
         ),
         target: Text(
           target,
           textAlign: TextAlign.center,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: isSkipped ? theme.text.s14Muted : theme.text.s14.w400.primary,
+          style: isSkipped ? theme.type.bodySmall.secondary : theme.type.bodySmall.main,
         ),
         weight: isSkipped
             ? skippedValue(firstValue)
@@ -188,11 +183,11 @@ class UiKitSetRow extends StatelessWidget {
             ? SizedBox.square(
                 dimension: 28,
                 child: DecoratedBox(
-                  decoration: BoxDecoration(color: theme.surface, borderRadius: BorderRadius.circular(8)),
+                  decoration: BoxDecoration(color: theme.colors.bgSecondary, borderRadius: BorderRadius.circular(8)),
                   child: Center(
                     child: SvgPicture.asset(
                       Assets.uikit.iconSkippedSet.path,
-                      colorFilter: ColorFilter.mode(theme.textMuted, BlendMode.srcIn),
+                      colorFilter: ColorFilter.mode(theme.colors.textSecondary, BlendMode.srcIn),
                       excludeFromSemantics: true,
                     ),
                   ),
@@ -202,8 +197,8 @@ class UiKitSetRow extends StatelessWidget {
             ? SizedBox.square(
                 dimension: 28,
                 child: DecoratedBox(
-                  decoration: BoxDecoration(color: theme.successSurface, borderRadius: BorderRadius.circular(8)),
-                  child: Icon(Icons.check, size: 20, color: theme.success),
+                  decoration: BoxDecoration(color: theme.colors.bgControl, borderRadius: BorderRadius.circular(8)),
+                  child: Icon(Icons.check, size: 20, color: theme.colors.textSuccess),
                 ),
               )
             : UiKitIconButton(
@@ -236,7 +231,7 @@ class UiKitSetRowHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = UiKitTheme.of(context).text.s12.w400.secondary;
+    final style = UiKitTheme.of(context).type.caption.secondary;
     return _SetColumns(
       height: 16,
       number: OverflowBox(
@@ -283,7 +278,7 @@ class UiKitSetLog extends StatelessWidget {
         _WorkoutListSetHeader(firstColumnLabel: firstColumnLabel, secondColumnLabel: secondColumnLabel)
       else
         const UiKitSetRowHeader(),
-      const SizedBox(height: 4),
+      SizedBox(height: listStyle && rows.length > 1 ? 8 : 4),
       if (listStyle) Column(spacing: 4, children: rows) else Column(spacing: 8, children: rows),
       SizedBox(height: listStyle ? 12 : 8),
       if (listStyle)
@@ -315,7 +310,7 @@ class _UiKitSetActions extends StatelessWidget {
     Widget button({required Widget child, required VoidCallback? onTap, required double minWidth}) => ConstrainedBox(
       constraints: BoxConstraints(minWidth: minWidth, minHeight: 32),
       child: Material(
-        color: theme.surfaceSelected,
+        color: theme.colors.bgAccentSubtle,
         borderRadius: BorderRadius.circular(10),
         child: InkWell(
           onTap: onTap,
@@ -347,9 +342,12 @@ class _UiKitSetActions extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        SvgPicture.asset(Assets.uikit.iconRest.path),
+                        SvgPicture.asset(
+                          Assets.uikit.iconRest.path,
+                          colorFilter: ColorFilter.mode(theme.colors.textAccent, BlendMode.srcIn),
+                        ),
                         const SizedBox(width: 4),
-                        Text(restLabel, style: theme.text.s12.w400.accent),
+                        Text(restLabel, style: theme.type.caption.accent),
                       ],
                     ),
                   ),
@@ -358,7 +356,7 @@ class _UiKitSetActions extends StatelessWidget {
                 button(
                   minWidth: 112,
                   onTap: onAddSet,
-                  child: Text('Добавить подход', textAlign: TextAlign.center, style: theme.text.s12.w400.accent),
+                  child: Text('Добавить подход', textAlign: TextAlign.center, style: theme.type.caption.accent),
                 ),
               ],
             ),
@@ -423,12 +421,14 @@ class _SetColumns extends StatelessWidget {
 @Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _WorkoutListColumns extends StatelessWidget {
   const _WorkoutListColumns({
+    this.header = false,
     required this.number,
     required this.target,
     required this.first,
     required this.second,
     required this.action,
   });
+  final bool header;
   final Widget number;
   final Widget target;
   final Widget first;
@@ -446,10 +446,10 @@ class _WorkoutListColumns extends StatelessWidget {
         child: SizedBox(
           width: width,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
+            padding: EdgeInsets.symmetric(horizontal: header ? 4 : 0),
             child: Row(
               children: [
-                SizedBox(width: 22, child: number),
+                SizedBox(width: header ? 22 : 20, child: number),
                 const SizedBox(width: 8),
                 Expanded(child: target),
                 const SizedBox(width: 8),
@@ -472,9 +472,11 @@ class _WorkoutListSetHeader extends StatelessWidget {
   final String firstColumnLabel, secondColumnLabel;
   @override
   Widget build(BuildContext context) {
-    final style = WorkoutText.setColumn;
+    final theme = UiKitTheme.of(context);
+    final style = theme.type.overline.secondary;
     return _WorkoutListColumns(
-      number: Text('SET', textAlign: TextAlign.center, style: style),
+      header: true,
+      number: Text('SET', softWrap: false, overflow: TextOverflow.visible, style: style),
       target: Text('TARGET', style: style),
       first: Text(firstColumnLabel.toUpperCase(), textAlign: TextAlign.center, style: style),
       second: Text(secondColumnLabel, textAlign: TextAlign.center, style: style),
@@ -483,53 +485,47 @@ class _WorkoutListSetHeader extends StatelessWidget {
   }
 }
 
-class _WorkoutListSetRow extends StatelessWidget {
+class _WorkoutListSetRow extends StatefulWidget {
   const _WorkoutListSetRow({required this.row});
   final UiKitSetRow row;
 
   @override
+  State<_WorkoutListSetRow> createState() => _WorkoutListSetRowState();
+}
+
+class _WorkoutListSetRowState extends State<_WorkoutListSetRow> {
+  bool focused = false;
+
+  @override
   Widget build(BuildContext context) {
+    final row = widget.row;
+    final theme = UiKitTheme.of(context);
     final skipped = row.isSkipped || row.wasSkipped;
     final enabled = row.isActive && !row.isBusy;
+    final locked = !row.isActive && !row.isDone && !row.isSkipped;
     final canLog = enabled && !row.isLogging;
+    final editing = enabled && focused;
     Widget value(String? text, [SetValueEditor? editor, bool changed = false]) {
-      final muted = WorkoutColors.muted.withValues(alpha: skipped ? .75 : .5);
-      final style = WorkoutText.featuredExerciseTitle.copyWith(
-        color: skipped || text == null && !row.isDone
-            ? muted
-            : row.isDone
-            ? WorkoutColors.white
-            : WorkoutColors.muted,
-      );
+      final style = skipped || locked
+          ? theme.type.body.secondary.copyWith(color: theme.colors.textSecondary.withValues(alpha: locked ? .5 : .75))
+          : row.isDone || changed
+          ? theme.type.body.main
+          : theme.type.body.secondary;
       final radius = BorderRadius.circular(12);
       return SizedBox(
         height: 36,
         child: CustomPaint(
-          foregroundPainter: skipped && !changed ? _DashedSetBorder(WorkoutColors.white.withValues(alpha: .14)) : null,
+          foregroundPainter: skipped && !changed ? _DashedSetBorder(theme.colors.borderStrong) : null,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: skipped
-                  ? null
-                  : WorkoutColors.white.withValues(
-                      alpha: row.isDone
-                          ? .04
-                          : text != null
-                          ? .06
-                          : .02,
-                    ),
-              border: changed
-                  ? Border.all(color: WorkoutColors.accent, width: 1.5)
+              color: changed
+                  ? theme.colors.bgAccentSubtle
                   : skipped
                   ? null
-                  : Border.all(
-                      color: WorkoutColors.white.withValues(
-                        alpha: row.isDone
-                            ? .06
-                            : text != null
-                            ? .08
-                            : .04,
-                      ),
-                    ),
+                  : theme.colors.bgControl,
+              border: skipped && !changed
+                  ? null
+                  : Border.all(color: changed ? theme.colors.borderAccent : theme.colors.borderMain),
               borderRadius: radius,
             ),
             child: editor == null
@@ -542,100 +538,100 @@ class _WorkoutListSetRow extends StatelessWidget {
       );
     }
 
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      decoration: BoxDecoration(
-        color: row.isCurrent ? WorkoutColors.accent.withValues(alpha: .07) : Colors.transparent,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: _WorkoutListColumns(
-        number: Text(
-          '${row.number}',
-          textAlign: TextAlign.center,
-          style: WorkoutText.pillLabel.copyWith(
-            color: row.isCurrent
-                ? WorkoutColors.accent
-                : row.isDone
-                ? WorkoutColors.white
-                : skipped && !row.journalEntry
-                ? WorkoutColors.muted.withValues(alpha: .6)
-                : WorkoutColors.muted,
-          ),
+    return Focus(
+      canRequestFocus: false,
+      onFocusChange: (value) => setState(() => focused = value),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        decoration: BoxDecoration(
+          color: editing ? theme.colors.bgAccentSubtle : theme.transparent,
+          borderRadius: BorderRadius.circular(12),
         ),
-        target: Text(
-          skipped ? 'Skipped' : row.target,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: WorkoutText.caption.copyWith(color: skipped ? WorkoutColors.muted.withValues(alpha: .7) : null),
-        ),
-        first: row.isDone || row.isSkipped
-            ? value(row.firstValue, row.onEditFirst, row.firstChanged)
-            : row.showDuration
-            ? value(row.durationSeconds?.toString())
-            : _SetNumberField(
-                value: row.weight!,
-                enabled: enabled,
-                label: 'Вес подхода ${row.number}',
-                onChanged: row.onWeightChanged!,
-                listStyle: true,
-                showEmptyAsDash: true,
-              ),
-        second: row.isDone || row.isSkipped
-            ? value(row.secondValue, row.onEditSecond, row.secondChanged)
-            : _SetNumberField(
-                value: row.repetitions!,
-                enabled: enabled,
-                label: 'Повторения подхода ${row.number}',
-                onChanged: row.onRepetitionsChanged!,
-                listStyle: true,
-                highlighted: row.isCurrent,
-              ),
-        action: Container(
-          height: 36,
-          decoration: BoxDecoration(
-            color: row.isDone ? WorkoutColors.accent : WorkoutColors.white.withValues(alpha: skipped ? .04 : .03),
-            borderRadius: BorderRadius.circular(12),
-            border: row.isDone
-                ? null
-                : Border.all(
-                    color: row.isCurrent
-                        ? WorkoutColors.accent.withValues(alpha: .6)
-                        : WorkoutColors.white.withValues(alpha: skipped ? .14 : .18),
-                    width: 1.5,
-                  ),
-            boxShadow: row.isDone
-                ? [BoxShadow(color: WorkoutColors.accent.withValues(alpha: .45), blurRadius: 10)]
-                : null,
+        child: _WorkoutListColumns(
+          number: Text(
+            '${row.number}',
+            textAlign: TextAlign.center,
+            style: editing ? theme.type.body.accent : theme.type.body.secondary,
           ),
-          child: Material(
-            color: Colors.transparent,
-            borderRadius: BorderRadius.circular(12),
-            child: InkWell(
+          target: Text(
+            skipped ? 'Skipped' : row.target,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.type.caption.secondary,
+          ),
+          first: locked
+              ? value(null)
+              : row.isDone || row.isSkipped
+              ? value(row.firstValue, row.onEditFirst, row.firstChanged)
+              : row.showDuration
+              ? value(row.durationSeconds?.toString())
+              : _SetNumberField(
+                  value: row.weight!,
+                  enabled: enabled,
+                  label: 'Вес подхода ${row.number}',
+                  onChanged: row.onWeightChanged!,
+                  listStyle: true,
+                  showEmptyAsDash: true,
+                ),
+          second: locked
+              ? value(null)
+              : row.isDone || row.isSkipped
+              ? value(row.secondValue, row.onEditSecond, row.secondChanged)
+              : _SetNumberField(
+                  value: row.repetitions!,
+                  enabled: enabled,
+                  label: 'Повторения подхода ${row.number}',
+                  onChanged: row.onRepetitionsChanged!,
+                  listStyle: true,
+                ),
+          action: Container(
+            height: 36,
+            decoration: BoxDecoration(
+              color: row.isDone ? theme.colors.bgAccent : theme.colors.bgControl,
+              boxShadow: row.isDone ? [theme.compactAccentGlow] : null,
               borderRadius: BorderRadius.circular(12),
-              onTap: canLog || row.isDone || row.isSkipped ? row.onComplete : null,
-              child: Semantics(
-                button: row.onComplete != null,
-                enabled: row.onComplete != null && (canLog || row.isDone || row.isSkipped),
-                label: row.isLogging
-                    ? 'Saving set ${row.number}'
-                    : row.isDone
-                    ? 'Set ${row.number} completed'
-                    : 'Log set ${row.number}',
-                child: Center(
-                  child: row.isLogging
-                      ? CupertinoActivityIndicator(radius: 8, color: WorkoutColors.accent)
+              border: row.isDone
+                  ? null
+                  : Border.all(
+                      color: enabled || skipped ? theme.colors.borderStrong : theme.colors.borderMain,
+                      width: 1.5,
+                    ),
+            ),
+            child: Material(
+              color: theme.transparent,
+              borderRadius: BorderRadius.circular(12),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: canLog || row.isDone || row.isSkipped ? row.onComplete : null,
+                child: Semantics(
+                  button: row.onComplete != null,
+                  enabled: row.onComplete != null && (canLog || row.isDone || row.isSkipped),
+                  label: row.isLogging
+                      ? 'Saving set ${row.number}'
                       : row.isDone
-                      ? Assets.uikit.iconActiveCheck.svg(
-                          width: 16,
-                          height: 16,
-                          colorFilter: const ColorFilter.mode(Colors.black, BlendMode.srcIn),
-                        )
+                      ? 'Set ${row.number} completed'
                       : skipped
-                      ? Assets.uikit.iconActiveSkip.svg(
-                          width: 16,
-                          height: 16,
-                        )
-                      : const SizedBox.shrink(),
+                      ? 'Set ${row.number} skipped'
+                      : locked
+                      ? 'Set ${row.number} locked'
+                      : 'Log set ${row.number}',
+                  child: Center(
+                    child: row.isLogging
+                        ? CupertinoActivityIndicator(radius: 8, color: theme.colors.textAccent)
+                        : row.isDone
+                        ? Assets.uikit.iconActiveCheck.svg(
+                            width: 16,
+                            height: 16,
+                            colorFilter: ColorFilter.mode(theme.colors.textOnAccent, BlendMode.srcIn),
+                          )
+                        : skipped
+                        ? Assets.uikit.iconActiveSkip.svg(
+                            colorFilter: ColorFilter.mode(theme.colors.textSecondary, BlendMode.srcIn),
+                            width: 16,
+                            height: 16,
+                          )
+                        : const SizedBox.shrink(),
+                  ),
                 ),
               ),
             ),
@@ -733,8 +729,8 @@ class _DashedSetBorder extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1;
     for (final metric in path.computeMetrics()) {
-      for (var offset = 0.0; offset < metric.length; offset += 7) {
-        canvas.drawPath(metric.extractPath(offset, math.min(offset + 4, metric.length)), paint);
+      for (var offset = 0.0; offset < metric.length; offset += 6) {
+        canvas.drawPath(metric.extractPath(offset, math.min(offset + 3, metric.length)), paint);
       }
     }
   }
@@ -759,13 +755,14 @@ class _WorkoutListSetActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = UiKitTheme.of(context);
     Widget button({required String label, required Widget icon, required VoidCallback? onTap, bool subdued = false}) =>
         Expanded(
           child: Material(
-            color: const Color(0x0FFFFFFF),
+            color: theme.colors.bgControl,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(100),
-              side: const BorderSide(color: Color(0x1AFFFFFF)),
+              side: BorderSide(color: theme.colors.borderMain),
             ),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
@@ -781,9 +778,7 @@ class _WorkoutListSetActions extends StatelessWidget {
                       child: Text(
                         label,
                         overflow: TextOverflow.ellipsis,
-                        style: WorkoutText.pillLabel.copyWith(
-                          color: subdued ? WorkoutColors.white.withValues(alpha: .5) : null,
-                        ),
+                        style: subdued ? theme.type.caption.secondary : theme.type.caption.main,
                       ),
                     ),
                   ],
@@ -797,7 +792,14 @@ class _WorkoutListSetActions extends StatelessWidget {
         if (showRest) ...[
           button(
             label: restLabel,
-            icon: Opacity(opacity: restEnabled ? 1 : .5, child: Assets.uikit.iconActiveRest.svg(width: 14, height: 14)),
+            icon: Assets.uikit.iconActiveRest.svg(
+              width: 14,
+              height: 14,
+              colorFilter: ColorFilter.mode(
+                restEnabled ? theme.colors.textMain : theme.colors.textSecondary,
+                BlendMode.srcIn,
+              ),
+            ),
             onTap: onRest,
             subdued: !restEnabled,
           ),
@@ -805,7 +807,14 @@ class _WorkoutListSetActions extends StatelessWidget {
         ],
         button(
           label: 'Add set',
-          icon: Assets.uikit.iconActiveAddSet.svg(width: 14, height: 14),
+          icon: Assets.uikit.iconActiveAddSet.svg(
+            width: 14,
+            height: 14,
+            colorFilter: ColorFilter.mode(
+              onAddSet == null ? theme.colors.textSecondary : theme.colors.textMain,
+              BlendMode.srcIn,
+            ),
+          ),
           onTap: onAddSet,
           subdued: onAddSet == null,
         ),
@@ -822,11 +831,10 @@ class _SetNumberField extends StatelessWidget {
     required this.label,
     required this.onChanged,
     this.listStyle = false,
-    this.highlighted = false,
     this.showEmptyAsDash = false,
   });
   final bool listStyle;
-  final bool highlighted;
+
   final bool showEmptyAsDash;
   final int value;
   final bool enabled;
@@ -837,57 +845,77 @@ class _SetNumberField extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
     final showDash = listStyle && showEmptyAsDash && value == 0;
-    return SizedBox(
-      height: listStyle ? 36 : 28,
-      child: Semantics(
-        label: label,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: listStyle ? WorkoutColors.white.withValues(alpha: showDash ? .02 : .06) : theme.surface,
-            border: listStyle
-                ? Border.all(
-                    color: highlighted
-                        ? WorkoutColors.accent.withValues(alpha: .6)
-                        : WorkoutColors.white.withValues(alpha: showDash ? .04 : .08),
-                  )
-                : null,
-            borderRadius: BorderRadius.circular(listStyle ? 12 : 8),
-          ),
-          child: TextFormField(
-            key: ValueKey('$label-$enabled'),
-            initialValue: showDash ? '' : '$value',
-            enabled: enabled,
-            keyboardType: TextInputType.number,
-            expands: true,
-            maxLines: null,
-            textAlign: TextAlign.center,
-            textAlignVertical: TextAlignVertical.center,
-            style: listStyle
-                ? WorkoutText.featuredExerciseTitle.copyWith(color: WorkoutColors.muted)
-                : (enabled ? theme.text.s16.w400.primary : theme.text.s16.w400.secondary).copyWith(height: 1),
-            scrollPadding: const EdgeInsets.only(bottom: 100),
-            decoration: InputDecoration(
-              isCollapsed: true,
-              hintText: showDash ? '—' : null,
-              hintStyle: showDash
-                  ? WorkoutText.featuredExerciseTitle.copyWith(color: WorkoutColors.muted.withValues(alpha: .5))
-                  : null,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-              filled: false,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
-              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide(color: WorkoutColors.accent),
+    return Focus(
+      canRequestFocus: false,
+      child: Builder(
+        builder: (context) {
+          final highlighted = listStyle && Focus.of(context).hasFocus;
+          return SizedBox(
+            height: listStyle ? 36 : 28,
+            child: Semantics(
+              label: label,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: listStyle
+                      ? (highlighted ? theme.colors.bgAccentSubtle : theme.colors.bgControl)
+                      : theme.colors.bgSecondary,
+                  border: listStyle
+                      ? Border.all(
+                          color: highlighted ? theme.colors.borderAccent : theme.colors.borderMain,
+                          width: highlighted ? 1.5 : 1,
+                        )
+                      : null,
+                  borderRadius: BorderRadius.circular(listStyle ? 12 : 8),
+                ),
+                child: TextSelectionTheme(
+                  data: TextSelectionTheme.of(context).copyWith(
+                    cursorColor: theme.colors.textAccent,
+                    selectionHandleColor: theme.colors.textAccent,
+                    selectionColor: theme.colors.bgAccentSubtle,
+                  ),
+                  child: TextFormField(
+                    key: ValueKey('$label-$enabled'),
+                    initialValue: showDash ? '' : '$value',
+                    enabled: enabled,
+                    keyboardType: TextInputType.number,
+                    expands: true,
+                    maxLines: null,
+                    textAlign: TextAlign.center,
+                    textAlignVertical: TextAlignVertical.center,
+                    style: listStyle
+                        ? (highlighted ? theme.type.body.main : theme.type.body.secondary)
+                        : (enabled ? theme.type.body.main : theme.type.body.secondary),
+                    scrollPadding: const EdgeInsets.only(bottom: 100),
+                    decoration: InputDecoration(
+                      isCollapsed: true,
+                      hintText: showDash ? '—' : null,
+                      hintStyle: showDash ? theme.type.body.secondary : null,
+                      contentPadding: EdgeInsets.only(left: listStyle && !highlighted ? 7 : 4, right: 4),
+                      filled: false,
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: BorderSide.none,
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: listStyle ? BorderSide.none : BorderSide(color: theme.colors.borderAccent),
+                      ),
+                      disabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                    onChanged: (text) {
+                      final number = int.tryParse(text);
+                      if (number != null) onChanged(number);
+                    },
+                  ),
+                ),
               ),
-              disabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
             ),
-            onChanged: (text) {
-              final number = int.tryParse(text);
-              if (number != null) onChanged(number);
-            },
-          ),
-        ),
+          );
+        },
       ),
     );
   }
@@ -896,7 +924,7 @@ class _SetNumberField extends StatelessWidget {
 @Preview(name: 'Workout set rows')
 Widget uiKitSetRowPreview() => Builder(
   builder: (context) => Material(
-    color: UiKitTheme.of(context).surface,
+    color: UiKitTheme.of(context).colors.bgSecondary,
     child: SizedBox(
       width: 320,
       child: Column(

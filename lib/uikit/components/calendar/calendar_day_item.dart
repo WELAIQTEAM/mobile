@@ -1,3 +1,4 @@
+import 'package:fitai/uikit/components/ui_kit_preview_background.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
@@ -10,6 +11,8 @@ class CalendarDayItem extends StatelessWidget {
     required this.day,
     required this.isSelected,
     this.isToday = false,
+    this.isPast = false,
+    this.hasWorkout = false,
     this.onTap,
   });
 
@@ -17,56 +20,72 @@ class CalendarDayItem extends StatelessWidget {
   final String day;
   final bool isSelected;
   final bool isToday;
+  final bool isPast;
+  final bool hasWorkout;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
-    final textStyle = isSelected ? theme.text.s14.w600.primary : theme.text.s14Muted;
-
-    return Semantics(
-      button: onTap != null,
-      selected: isSelected,
-      hint: isToday ? 'Сегодня' : null,
-      child: GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: SizedBox(
-          width: 36,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(weekday, style: textStyle, textAlign: TextAlign.center),
-              const SizedBox(height: 2),
-              Container(
-                width: 36,
-                height: 40,
-                alignment: Alignment.center,
-                padding: const EdgeInsets.symmetric(horizontal: 2),
-                decoration: BoxDecoration(
-                  color: isSelected ? theme.surfaceSelected : theme.surface,
-                  borderRadius: BorderRadius.circular(8),
-                  border: isSelected ? Border.all(color: theme.accentBorder, width: 0.4) : null,
-                ),
-                child: SizedBox.expand(
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Text(day, style: textStyle, textAlign: TextAlign.center),
-                      if (isToday)
-                        Positioned(
-                          bottom: 7,
-                          child: Container(
-                            width: 12,
-                            height: 1,
-                            decoration: BoxDecoration(color: theme.accent, borderRadius: BorderRadius.circular(12)),
-                          ),
-                        ),
-                    ],
+    final colors = theme.colors;
+    final weekdayStyle = isSelected
+        ? theme.type.overline.onAccent
+        : isToday
+        ? theme.type.overline.accent
+        : theme.type.overline.secondary;
+    final radius = BorderRadius.circular(100);
+    final marker = isSelected ? colors.textOnAccent : colors.bgAccent;
+    return DecoratedBox(
+      decoration: BoxDecoration(borderRadius: radius, boxShadow: isSelected ? [theme.selectedDayGlow] : null),
+      child: Semantics(
+        button: onTap != null,
+        selected: isSelected,
+        hint: isToday ? 'Сегодня' : null,
+        child: Material(
+          color: isSelected ? colors.bgAccent : colors.bgSecondary,
+          shape: RoundedRectangleBorder(
+            borderRadius: radius,
+            side: isToday && !isSelected ? BorderSide(color: colors.borderAccent) : BorderSide.none,
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: SizedBox(
+              width: 44,
+              height: 76,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(weekday.toUpperCase(), style: weekdayStyle),
+                  const SizedBox(height: 4),
+                  Text(
+                    day,
+                    style: isSelected
+                        ? theme.type.h3.onAccent
+                        : isPast
+                        ? theme.type.h3.secondary
+                        : theme.type.h3.main,
                   ),
-                ),
+                  const SizedBox(height: 4),
+                  SizedBox.square(
+                    dimension: 8,
+                    child: hasWorkout
+                        ? Center(
+                            child: Container(
+                              width: isPast ? 6 : 8,
+                              height: isPast ? 6 : 8,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: isPast ? marker : null,
+                                border: isPast ? null : Border.all(color: marker),
+                              ),
+                            ),
+                          )
+                        : null,
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -76,8 +95,7 @@ class CalendarDayItem extends StatelessWidget {
 
 @Preview(name: 'Calendar day states')
 Widget calendarDayItemPreview() {
-  return const Material(
-    color: Colors.black,
+  return const UiKitPreviewBackground(
     child: Padding(
       padding: EdgeInsets.all(16),
       child: Row(

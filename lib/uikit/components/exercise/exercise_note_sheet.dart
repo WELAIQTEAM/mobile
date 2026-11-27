@@ -2,7 +2,7 @@ import 'package:fitai/uikit/components/bottom_sheet/ui_kit_bottom_sheet_surface.
 import 'package:fitai/uikit/components/bottom_sheet/ui_kit_modal_bottom_sheet.dart';
 import 'package:fitai/uikit/components/button/workout_action_button.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_sheet_exercise_header.dart';
-import 'package:fitai/uikit/theme/workout_design.dart';
+import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
@@ -14,8 +14,8 @@ Future<String?> editJournalNote(
 }) => showUiKitModalBottomSheet<String>(
   context: context,
   isScrollControlled: true,
-  backgroundColor: Colors.transparent,
-  barrierColor: WorkoutColors.sheetBarrier,
+  backgroundColor: UiKitTheme.of(context).transparent,
+  barrierColor: UiKitTheme.of(context).colors.bgOverlay,
   barrierBlurSigma: 4,
   builder: (_) => ExerciseNoteSheet(initial: initial, label: label, image: image),
 );
@@ -32,13 +32,14 @@ class _ExerciseNoteSheetState extends State<ExerciseNoteSheet> {
   late String text = widget.initial;
   @override
   Widget build(BuildContext context) {
+    final theme = UiKitTheme.of(context);
     final value = text.trim();
     final editing = widget.initial.trim().isNotEmpty;
     final clearing = editing && value.isEmpty;
     return Padding(
       padding: EdgeInsets.only(left: 8, right: 8, bottom: 8 + MediaQuery.viewInsetsOf(context).bottom),
       child: UiKitBottomSheetSurface(
-        color: WorkoutColors.actionSheet,
+        color: theme.colors.bgSecondary,
         child: SafeArea(
           top: false,
           child: SingleChildScrollView(
@@ -61,23 +62,23 @@ class _ExerciseNoteSheetState extends State<ExerciseNoteSheet> {
                   maxLines: 3,
                   minLines: 3,
                   textInputAction: TextInputAction.done,
-                  cursorColor: WorkoutColors.accent,
-                  style: WorkoutText.noteInput,
+                  cursorColor: theme.colors.textAccent,
+                  style: theme.type.body.main,
                   decoration: InputDecoration(
                     hintText: 'e.g. seat on 4, use straps, neutral grip',
-                    hintStyle: WorkoutText.noteHint,
+                    hintStyle: theme.type.body.secondary,
                     counterText: '${text.characters.length} / 140',
-                    counterStyle: WorkoutText.skippedRounds,
+                    counterStyle: theme.type.finePrint.secondary,
                     filled: true,
-                    fillColor: WorkoutColors.white.withValues(alpha: .04),
+                    fillColor: theme.colors.bgControl,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
-                      borderSide: const BorderSide(color: WorkoutColors.chipBorder),
+                      borderSide: BorderSide(color: theme.colors.borderMain),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
-                      borderSide: const BorderSide(color: WorkoutColors.accent),
+                      borderSide: BorderSide(color: theme.colors.borderAccent),
                     ),
                   ),
                   onChanged: (v) => setState(() => text = v),
@@ -92,7 +93,7 @@ class _ExerciseNoteSheetState extends State<ExerciseNoteSheet> {
                 if (editing && !clearing)
                   TextButton(
                     onPressed: () => Navigator.pop(context, ''),
-                    child: Text('Delete note', style: WorkoutText.destructiveAction),
+                    child: Text('Delete note', style: theme.type.body.error),
                   ),
                 const SizedBox(height: 21),
               ],

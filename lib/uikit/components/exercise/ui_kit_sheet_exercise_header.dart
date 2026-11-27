@@ -1,5 +1,5 @@
 import 'package:fitai/uikit/components/exercise/ui_kit_exercise_item.dart';
-import 'package:fitai/uikit/theme/workout_design.dart';
+import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
@@ -19,23 +19,24 @@ class UiKitSheetExerciseHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = UiKitTheme.of(context);
     final caption = label;
     return UiKitExerciseItem(
       title: title.toUpperCase(),
       subtitle: description,
       image: image,
       imageSize: 64,
-      imageBackgroundColor: WorkoutColors.white.withValues(alpha: .06),
+      imageBackgroundColor: theme.colors.bgControl,
       imageRadius: 16,
       imageSpacing: 12,
-      titleStyle: WorkoutText.sheetTitle,
-      subtitleStyle: WorkoutText.caption,
+      titleStyle: theme.type.h2.main,
+      subtitleStyle: theme.type.caption.secondary,
       subtitleSpacing: 4,
       titlePrefix: caption == null
           ? null
           : Padding(
               padding: const EdgeInsets.only(bottom: 4),
-              child: Text(caption.toUpperCase(), style: WorkoutText.workoutDay),
+              child: Text(caption.toUpperCase(), style: theme.type.overline.accent),
             ),
     );
   }

@@ -69,7 +69,7 @@ class WorkoutRestView extends StatelessWidget {
         const SizedBox(height: 12),
         WorkoutActionButton(
           glowRadius: 16,
-          labelStyle: WorkoutText.restSkip,
+
           label: retry ? 'Повторить завершение' : 'Skip rest',
           height: 52,
           onPressed: onSkip,

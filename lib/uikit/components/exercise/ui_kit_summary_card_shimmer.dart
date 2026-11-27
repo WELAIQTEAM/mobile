@@ -12,12 +12,12 @@ class UiKitSummaryCardShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      color: UiKitTheme.of(context).surface,
+      color: UiKitTheme.of(context).colors.bgSecondary,
       borderRadius: BorderRadius.circular(12),
     ),
     child: UiKitShimmer(
       child: UiKitSummaryCard(
-        backgroundColor: Colors.transparent,
+        backgroundColor: UiKitTheme.of(context).transparent,
         isPlaceholder: true,
         title: 'Тренировка',
         subtitle: 'Пн',

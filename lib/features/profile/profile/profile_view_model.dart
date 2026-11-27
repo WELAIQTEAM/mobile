@@ -1,3 +1,7 @@
+import 'package:fitai/features/profile/settings/profile_settings_initial_params.dart';
+import 'package:fitai/features/auth/domain/repositories/auth_repository.dart';
+import 'package:fitai/features/journal/domain/use_cases/load_workout_history_use_case.dart';
+import 'package:fitai/features/progress/progress/progress_statistics.dart';
 import 'package:fitai/core/domain/model/api_error.dart';
 import 'package:fitai/features/profile/presentation/profile_failure_displayable_error.dart';
 import 'package:fitai/core/presentation/app_cubit.dart';
@@ -10,8 +14,18 @@ import 'package:fitai/features/profile/profile/profile_navigator.dart';
 import 'package:fitai/features/profile/profile/profile_presentation_view_state.dart';
 
 class ProfileViewModel extends AppCubit<ProfileViewState> {
-  ProfileViewModel(super.initialState, this._navigator, this._getProfileUseCase, this._signOutUseCase);
+  ProfileViewModel(
+    super.initialState,
+    this._navigator,
+    this._getProfileUseCase,
+    this._signOutUseCase,
+    this._authRepository,
+    this._loadWorkoutHistoryUseCase,
+  );
 
+  final AuthRepository _authRepository;
+  final LoadWorkoutHistoryUseCase _loadWorkoutHistoryUseCase;
+  int _generation = 0;
   final ProfileNavigator _navigator;
   final GetProfileUseCase _getProfileUseCase;
   final SignOutUseCase _signOutUseCase;
@@ -19,6 +33,18 @@ class ProfileViewModel extends AppCubit<ProfileViewState> {
 
   @override
   void onInit() => load();
+
+  void openSettings(ProfileSection section) => _navigator.openSettings(
+    ProfileSettingsInitialParams(
+      section,
+      name: state.identity?.name,
+      photo: state.identity?.photo,
+      profile: state.profile,
+    ),
+  );
+  Future<void> requestSignOut() async {
+    if (await _navigator.confirmSignOut() == true && !isClosed) await signOut();
+  }
 
   Future<void> signOut() async {
     if (state.isSigningOut) return;
@@ -42,16 +68,49 @@ class ProfileViewModel extends AppCubit<ProfileViewState> {
   }
 
   Future<void> load() async {
+    final generation = ++_generation;
+    final end = DateTime.now();
+    bool active() => !isClosed && generation == _generation;
     emit(_current.copyWith(isLoading: true, hasError: false));
-    final result = await _getProfileUseCase.execute();
-    if (isClosed) return;
-    final error = result.getFailure();
-    if (error != null) {
-      final cancelled = error.error.type == ApiErrorType.cancelled;
-      emit(_current.copyWith(isLoading: false, hasError: !cancelled));
-      if (!cancelled) _navigator.showError(error.displayableError());
-      return;
-    }
-    emit(_current.copyWith(profile: result.getSuccess(), isLoading: false));
+    await Future.wait([
+      _getProfileUseCase.execute().doOn(
+        success: (profile) {
+          if (active()) emit(_current.copyWith(profile: profile));
+        },
+        fail: (failure) {
+          if (active() && failure.error.type != ApiErrorType.cancelled) {
+            emit(_current.copyWith(hasError: true));
+            _navigator.showError(failure.displayableError());
+          }
+        },
+      ),
+      _authRepository.profileIdentity().then((result) {
+        if (active()) emit(_current.copyWith(identity: result.getSuccess()));
+      }),
+      _loadWorkoutHistoryUseCase
+          .loadRange(0, end.millisecondsSinceEpoch)
+          .doOn(
+            success: (history) {
+              if (!active()) return;
+              final stats = ProgressStatistics.allTime(history, end);
+              final duration = history.fold(Duration.zero, (sum, w) => sum + w.duration);
+              emit(
+                _current.copyWith(
+                  stats: (
+                    workouts: stats.workouts,
+                    streak: stats.streak,
+                    records: stats.records,
+                    hours: duration.inHours,
+                  ),
+                ),
+              );
+            },
+            fail: (failure) {
+              if (active() && failure.error.type != ApiErrorType.cancelled) emit(_current.copyWith(hasError: true));
+            },
+          ),
+    ]).whenComplete(() {
+      if (active()) emit(_current.copyWith(isLoading: false));
+    });
   }
 }

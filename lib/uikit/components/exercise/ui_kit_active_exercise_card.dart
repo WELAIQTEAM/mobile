@@ -1,8 +1,8 @@
 import 'package:fitai/gen/assets.gen.dart';
-import 'package:fitai/uikit/components/exercise/ui_kit_exercise_item.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_exercise_card.dart';
+import 'package:fitai/uikit/components/exercise/ui_kit_exercise_item.dart';
 import 'package:fitai/uikit/components/workout/ui_kit_set_row.dart';
-import 'package:fitai/uikit/theme/workout_design.dart';
+import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
@@ -34,6 +34,7 @@ class UiKitActiveExerciseCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = UiKitTheme.of(context);
     final hasNote = note?.trim().isNotEmpty == true;
     final body = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -55,17 +56,17 @@ class UiKitActiveExerciseCard extends StatelessWidget {
                   subtitleLeading: Assets.uikit.iconActivePen.svg(
                     width: 12,
                     height: 12,
-                    colorFilter: ColorFilter.mode(WorkoutColors.muted, BlendMode.srcIn),
+                    colorFilter: ColorFilter.mode(theme.colors.textSecondary, BlendMode.srcIn),
                   ),
                   image: image,
-                  imageBackgroundColor: WorkoutColors.white.withValues(alpha: .06),
+                  imageBackgroundColor: theme.colors.bgControl,
                   imageSize: 48,
                   imageFilterQuality: FilterQuality.high,
                   imageRadius: 12,
                   imageSpacing: 12,
                   titleMaxLines: 1,
-                  titleStyle: WorkoutText.featuredExerciseTitle,
-                  subtitleStyle: WorkoutText.caption,
+                  titleStyle: theme.type.body.main,
+                  subtitleStyle: theme.type.caption.secondary,
                   subtitleSpacing: 4,
                   trailing: SizedBox(
                     width: 40,
@@ -78,7 +79,7 @@ class UiKitActiveExerciseCard extends StatelessWidget {
                       icon: Assets.uikit.iconExerciseMore.svg(
                         width: 20,
                         height: 20,
-                        colorFilter: ColorFilter.mode(WorkoutColors.muted, BlendMode.srcIn),
+                        colorFilter: ColorFilter.mode(theme.colors.textSecondary, BlendMode.srcIn),
                       ),
                     ),
                   ),
@@ -90,11 +91,11 @@ class UiKitActiveExerciseCard extends StatelessWidget {
         const SizedBox(height: 12),
         if (hasNote) ...[
           Material(
-            color: WorkoutColors.white.withValues(alpha: .04),
+            color: theme.colors.bgControl,
             clipBehavior: Clip.antiAlias,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(14),
-              side: const BorderSide(color: WorkoutColors.divider),
+              side: BorderSide(color: theme.colors.borderMain),
             ),
             child: InkWell(
               onTap: onNote,
@@ -106,10 +107,10 @@ class UiKitActiveExerciseCard extends StatelessWidget {
                     Assets.uikit.iconActivePen.svg(
                       width: 18,
                       height: 18,
-                      colorFilter: const ColorFilter.mode(WorkoutColors.accent, BlendMode.srcIn),
+                      colorFilter: ColorFilter.mode(theme.colors.textAccent, BlendMode.srcIn),
                     ),
                     const SizedBox(width: 8),
-                    Expanded(child: Text(note!, style: WorkoutText.noteBody)),
+                    Expanded(child: Text(note!, style: theme.type.bodySmall.main)),
                   ],
                 ),
               ),
@@ -123,8 +124,8 @@ class UiKitActiveExerciseCard extends StatelessWidget {
     if (insideGroup) return body;
 
     return WorkoutExerciseSurface(
-      radius: 24,
-      borderColor: current ? WorkoutColors.accent.withValues(alpha: .45) : WorkoutColors.panelBorder,
+      radius: 20,
+      borderColor: current ? theme.colors.borderAccent : theme.colors.borderMain,
       child: Padding(padding: const EdgeInsets.all(17), child: body),
     );
   }
@@ -146,15 +147,13 @@ class UiKitActiveSuperset extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = UiKitTheme.of(context);
     return WorkoutExerciseSurface(
-      borderColor: exercises.any((exercise) => exercise.current)
-          ? WorkoutColors.accent.withValues(alpha: .45)
-          : WorkoutColors.panelBorder,
-      radius: 24,
+      borderColor: exercises.any((exercise) => exercise.current) ? theme.colors.borderAccent : theme.colors.borderMain,
+      radius: 20,
       child: Padding(
         padding: const EdgeInsets.all(17),
         child: Column(
-          spacing: 16,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Wrap(
@@ -170,16 +169,16 @@ class UiKitActiveSuperset extends StatelessWidget {
                     Assets.uikit.iconLoop.svg(
                       width: 14,
                       height: 14,
-                      colorFilter: ColorFilter.mode(WorkoutColors.accent, BlendMode.srcIn),
+                      colorFilter: ColorFilter.mode(theme.colors.textAccent, BlendMode.srcIn),
                     ),
                     if (roundsLabel == null || showTitleWithCount)
-                      Flexible(child: Text(title.toUpperCase(), style: WorkoutText.supersetLabel)),
+                      Flexible(child: Text(title.toUpperCase(), style: theme.type.overline.accent)),
                   ],
                 ),
                 if (roundsLabel != null)
                   DecoratedBox(
                     decoration: BoxDecoration(
-                      color: WorkoutColors.white.withValues(alpha: .06),
+                      color: theme.colors.bgControl,
                       borderRadius: BorderRadius.circular(100),
                     ),
                     child: Padding(
@@ -187,16 +186,21 @@ class UiKitActiveSuperset extends StatelessWidget {
                       child: Wrap(
                         spacing: 4,
                         children: [
-                          Text(roundsLabel!, style: WorkoutText.roundCount),
-                          if (skippedLabel != null) Text('· $skippedLabel', style: WorkoutText.skippedRounds),
+                          Text(roundsLabel!, style: theme.type.caption.main),
+                          if (skippedLabel != null) Text('· $skippedLabel', style: theme.type.finePrint.secondary),
                         ],
                       ),
                     ),
                   ),
               ],
             ),
+            const SizedBox(height: 8),
             for (var i = 0; i < exercises.length; i++) ...[
-              if (i > 0) Divider(height: 1, thickness: 1, color: WorkoutColors.divider),
+              if (i > 0) ...[
+                const SizedBox(height: 16),
+                Divider(height: 1, thickness: 1, color: theme.colors.borderMain),
+                const SizedBox(height: 16),
+              ],
               exercises[i],
             ],
           ],

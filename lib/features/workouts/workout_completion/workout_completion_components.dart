@@ -1,3 +1,4 @@
+import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'dart:math' as math;
 import 'package:fitai/features/workouts/presentation/workout_muscle_images.dart';
 import 'package:fitai/features/workouts/workout_completion/workout_completion_presentation_view_state.dart';
@@ -183,11 +184,16 @@ class CompletionRecords extends StatelessWidget {
 }
 
 class CompletionMuscles extends StatelessWidget {
-  const CompletionMuscles({super.key, required this.muscles, this.label = 'TRAINED TODAY'});
+  const CompletionMuscles({super.key, required this.muscles, this.label = 'TRAINED TODAY'}) : _progress = false;
+  const CompletionMuscles.progress({super.key, required this.muscles})
+    : label = 'SHARE OF TOTAL VOLUME',
+      _progress = true;
+  final bool _progress;
   final String label;
   final List<CompletionMuscle> muscles;
   @override
   Widget build(BuildContext context) {
+    final theme = UiKitTheme.of(context);
     final images = muscleImagesForIds(muscles.take(2).map((m) => m.id));
     return Row(
       spacing: 16,
@@ -196,7 +202,10 @@ class CompletionMuscles extends StatelessWidget {
           width: 96,
           height: 112,
           clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(color: Colors.black.withValues(alpha: .3), borderRadius: BorderRadius.circular(16)),
+          decoration: BoxDecoration(
+            color: _progress ? theme.colors.bgMain : Colors.black.withValues(alpha: .3),
+            borderRadius: BorderRadius.circular(16),
+          ),
           child: Row(
             children: [
               for (final image in images)
@@ -214,21 +223,28 @@ class CompletionMuscles extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: WorkoutText.historyEyebrow),
+              Text(label, style: _progress ? theme.type.overline.secondary : WorkoutText.historyEyebrow),
               for (final (index, muscle) in muscles.take(3).indexed) ...[
-                const SizedBox(height: 10),
+                SizedBox(height: _progress ? 8 : 10),
                 Row(
                   children: [
-                    Expanded(child: Text(muscle.name, style: WorkoutText.restCardTitle)),
-                    Text('${(muscle.fraction * 100).round()}%', style: WorkoutText.caption),
+                    Expanded(
+                      child: Text(muscle.name, style: _progress ? theme.type.body.main : WorkoutText.restCardTitle),
+                    ),
+                    Text(
+                      '${(muscle.fraction * 100).round()}%',
+                      style: _progress ? theme.type.caption.secondary : WorkoutText.caption,
+                    ),
                   ],
                 ),
                 const SizedBox(height: 4),
                 LinearProgressIndicator(
                   value: muscle.fraction,
                   minHeight: 4,
-                  color: WorkoutColors.accent.withValues(alpha: [1.0, .7, .5][index]),
-                  backgroundColor: WorkoutColors.divider,
+                  color: (_progress ? theme.colors.bgAccent : WorkoutColors.accent).withValues(
+                    alpha: [1.0, .7, .5][index],
+                  ),
+                  backgroundColor: _progress ? theme.colors.borderStrong : WorkoutColors.divider,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ],

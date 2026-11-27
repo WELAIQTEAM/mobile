@@ -44,10 +44,12 @@ directory. Review the visual change before updating the regression reference.
 **Device against Figma.** Export each design state from its exact Figma node.
 Record the node URL, logical dimensions and export scale in the sibling JSON.
 Capture the running application on Android, then add iOS coverage as its scenarios
-become available. Use the same reference on both platforms for a shared design.
-Match state, theme, text scale, backdrop and crop. Account for the device pixel
-ratio when mapping the capture to the export scale. Report a logical size mismatch
-before pixel comparison. Save `actual.png`, `comparison.png`, `diff.png` and
+become available. Match state, theme, text scale, backdrop and crop. Export the
+Figma frame at the native capture width divided by the logical frame width.
+Keep both PNGs at their original resolution. After cropping the same region,
+verify that both width and height match in physical pixels before computing the
+diff. If either dimension differs, check the export scale and crop bounds.
+Save `actual.png`, `comparison.png`, `diff.png` and
 `report.json` in the device output directory. Include the device, OS version,
 pixel ratio, text scale and comparison measurements in the report. Refresh the
 Figma reference only from a reviewed design export.

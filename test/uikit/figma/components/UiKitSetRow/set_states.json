@@ -1,0 +1,17 @@
+{
+  "node": "https://www.figma.com/design/SyWOL2DT4qucmLpyXBNGtI/Fitness--Copy-?node-id=900-23808",
+  "logicalSize": [
+    391,
+    364
+  ],
+  "exportScale": 2.762148337595908,
+  "systemChromeHeight": 0,
+  "systemIndicator": false,
+  "components": [
+    "components/UiKitSetRow/variant_pending",
+    "components/UiKitSetRow/variant_active",
+    "components/UiKitSetRow/variant_done",
+    "components/UiKitSetRow/variant_skipped",
+    "components/UiKitSetRow/variant_locked"
+  ]
+}

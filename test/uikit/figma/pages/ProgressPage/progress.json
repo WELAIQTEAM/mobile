@@ -1,0 +1,17 @@
+{
+  "node": "https://www.figma.com/design/1bn14LSY3e0HBqLjtm3lOd/Fitness--Copy-?node-id=927-33108",
+  "logicalSize": [
+    393,
+    1517
+  ],
+  "exportScale": 2.7480916030534353,
+  "systemChromeHeight": 44,
+  "components": [
+    "components/ProgressPeriodTabs/month",
+    "components/ProgressVolumeCard/month",
+    "components/ProgressMetrics/month",
+    "components/ProgressRecordCard/month",
+    "components/ProgressExerciseList/month",
+    "components/CompletionMuscles/progress"
+  ]
+}

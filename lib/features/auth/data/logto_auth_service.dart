@@ -37,6 +37,15 @@ class LogtoAuthService implements AuthRepository {
   }
 
   @override
+  Future<Either<AuthFailure, ProfileIdentity?>> profileIdentity() =>
+      captureRepository<AuthFailure, ProfileIdentity?>(() async {
+        if (!isConfigured || !await _configuredClient.isAuthenticated) return null;
+        final claims = await _configuredClient.idTokenClaims;
+        if (claims == null) return null;
+        return (name: claims.name ?? claims.username, photo: claims.picture);
+      }, (error) => AuthFailure(AuthFailureType.session, error));
+
+  @override
   Future<Either<AuthFailure, String?>> currentSubject() => captureRepository<AuthFailure, String?>(() async {
     if (!isConfigured || !await _configuredClient.isAuthenticated) {
       return null;
@@ -58,17 +67,20 @@ class LogtoAuthService implements AuthRepository {
     final host = Uri.parse(_endpoints.logtoEndpoint).host;
     final elapsed = Stopwatch()..start();
     _logger.info('Logto sign-in started ($host).');
-    return captureRepository<AuthFailure, Unit>(() async {
-      await _configuredClient.signIn(
-        _endpoints.logtoRedirectUri,
-        firstScreen: register ? FirstScreen.register : FirstScreen.signIn,
-      );
-      _logger.info('Logto sign-in completed after ${elapsed.elapsedMilliseconds} ms ($host).');
-      return unit;
-    }, (error) {
-      _logger.warning('Logto sign-in failed after ${elapsed.elapsedMilliseconds} ms ($host, ${error.runtimeType}).');
-      return AuthFailure(AuthFailureType.signIn, error);
-    });
+    return captureRepository<AuthFailure, Unit>(
+      () async {
+        await _configuredClient.signIn(
+          _endpoints.logtoRedirectUri,
+          firstScreen: register ? FirstScreen.register : FirstScreen.signIn,
+        );
+        _logger.info('Logto sign-in completed after ${elapsed.elapsedMilliseconds} ms ($host).');
+        return unit;
+      },
+      (error) {
+        _logger.warning('Logto sign-in failed after ${elapsed.elapsedMilliseconds} ms ($host, ${error.runtimeType}).');
+        return AuthFailure(AuthFailureType.signIn, error);
+      },
+    );
   }
 
   @override

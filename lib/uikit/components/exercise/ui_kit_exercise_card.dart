@@ -1,7 +1,6 @@
 import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_exercise_item.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
-import 'package:fitai/uikit/theme/workout_design.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
@@ -21,22 +20,25 @@ class WorkoutExerciseSurface extends StatelessWidget {
     super.key,
     required this.child,
     this.radius = 20,
-    this.borderColor = WorkoutColors.panelBorder,
+    this.borderColor,
   });
   final double radius;
-  final Color borderColor;
+  final Color? borderColor;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: WorkoutColors.panel,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(radius),
-      side: BorderSide(color: borderColor),
-    ),
-    clipBehavior: Clip.antiAlias,
-    child: child,
-  );
+  Widget build(BuildContext context) {
+    final theme = UiKitTheme.of(context);
+    return Material(
+      color: theme.colors.bgSecondary,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(radius),
+        side: BorderSide(color: borderColor ?? theme.colors.borderMain),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: child,
+    );
+  }
 }
 
 class UiKitOverviewExerciseRow extends StatelessWidget {
@@ -49,6 +51,7 @@ class UiKitOverviewExerciseRow extends StatelessWidget {
     this.onTap,
     this.onActions,
     this.useOverviewTypography = true,
+    this.startPadding = 8,
     this.leading,
     this.trailing,
   });
@@ -58,6 +61,7 @@ class UiKitOverviewExerciseRow extends StatelessWidget {
   final ImageProvider? image;
   final String? badge;
   final bool useOverviewTypography;
+  final double startPadding;
   final Widget? leading, trailing;
   final VoidCallback? onTap;
   final VoidCallback? onActions;
@@ -69,7 +73,7 @@ class UiKitOverviewExerciseRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: EdgeInsets.only(left: startPadding, right: 12, top: 8, bottom: 8),
         child: Row(
           children: [
             if (leading != null || badgeLabel != null) ...[
@@ -84,9 +88,9 @@ class UiKitOverviewExerciseRow extends StatelessWidget {
                 imageSize: 56,
                 imageRadius: 16,
                 imageSpacing: 12,
-                imageBackgroundColor: useOverviewTypography ? WorkoutColors.white.withValues(alpha: .06) : null,
-                titleStyle: useOverviewTypography ? WorkoutText.featuredExerciseTitle : theme.text.workoutExerciseTitle,
-                subtitleStyle: useOverviewTypography ? WorkoutText.caption : theme.text.caption,
+                imageBackgroundColor: useOverviewTypography ? theme.colors.bgControl : null,
+                titleStyle: theme.type.body.main,
+                subtitleStyle: theme.type.caption.secondary,
                 subtitleSpacing: 4,
                 titleMaxLines: 1,
                 trailing:
@@ -103,7 +107,7 @@ class UiKitOverviewExerciseRow extends StatelessWidget {
                               width: 20,
                               height: 20,
                               colorFilter: ColorFilter.mode(
-                                useOverviewTypography ? WorkoutColors.muted : theme.textSecondary,
+                                theme.colors.textSecondary,
                                 BlendMode.srcIn,
                               ),
                             ),
@@ -127,9 +131,9 @@ class UiKitExerciseBadge extends StatelessWidget {
     return Container(
       constraints: const BoxConstraints(minWidth: 32, minHeight: 24),
       decoration: BoxDecoration(
-        color: (useOverviewTypography ? WorkoutColors.accent : theme.mutedGold).withValues(alpha: .16),
+        color: theme.colors.bgAccentSubtle,
         border: Border.all(
-          color: (useOverviewTypography ? WorkoutColors.accent : theme.mutedGold).withValues(alpha: .4),
+          color: theme.colors.borderAccent,
         ),
         borderRadius: BorderRadius.circular(8),
       ),
@@ -138,7 +142,7 @@ class UiKitExerciseBadge extends StatelessWidget {
         heightFactor: 1,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Text(label, style: useOverviewTypography ? WorkoutText.sectionAction : theme.exerciseBadgeText),
+          child: Text(label, style: theme.type.caption.accent),
         ),
       ),
     );

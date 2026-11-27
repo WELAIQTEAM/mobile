@@ -1,6 +1,7 @@
 import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/blur/ui_kit_blurred_surface.dart';
 import 'package:fitai/uikit/components/button/ui_kit_icon_button.dart';
+import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 
 /// Common navigation bar with a circular back button and optional actions.
@@ -15,7 +16,7 @@ class UiKitAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.actions = const [],
     this.bottom,
     this.toolbarHeight = kToolbarHeight,
-    this.backgroundColor = Colors.transparent,
+    this.backgroundColor,
     this.blur = false,
     this.tinted = false,
     this.backButton,
@@ -31,7 +32,7 @@ class UiKitAppBar extends StatelessWidget implements PreferredSizeWidget {
   final List<Widget> actions;
   final PreferredSizeWidget? bottom;
   final double toolbarHeight;
-  final Color backgroundColor;
+  final Color? backgroundColor;
   final bool blur;
   final bool tinted;
   final Widget? backButton;
@@ -43,11 +44,12 @@ class UiKitAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = UiKitTheme.of(context);
     final appBar = AppBar(
-      backgroundColor: backgroundColor,
+      backgroundColor: backgroundColor ?? theme.transparent,
       toolbarHeight: toolbarHeight,
       clipBehavior: clipBehavior,
-      surfaceTintColor: Colors.transparent,
+      surfaceTintColor: theme.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
       automaticallyImplyLeading: false,

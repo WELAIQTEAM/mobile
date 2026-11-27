@@ -1,3 +1,5 @@
+import 'package:fitai/features/profile/settings/profile_settings_initial_params.dart';
+import 'package:fitai/features/profile/settings/profile_settings_page.dart';
 import 'package:fitai/features/workouts/workout_completion/workout_completion_page.dart';
 import 'package:fitai/features/workouts/workout_completion/workout_completion_initial_params.dart';
 import 'package:fitai/core/navigation/main_navigation_shell.dart';
@@ -119,6 +121,13 @@ GoRouter createAppRouter() => GoRouter(
         ),
       ],
     ),
+    for (final section in ProfileSection.values)
+      GoRoute(
+        path: ProfileSettingsRoute.path(section.slug),
+        name: ProfileSettingsRoute.name(section.slug),
+        builder: (_, state) =>
+            ProfileSettingsPage(initialParams: ProfileSettingsInitialParams.fromRouteExtra(state.extra, section)),
+      ),
     GoRoute(
       path: ExerciseProgressRoute.path,
       name: ExerciseProgressRoute.name,

@@ -46,7 +46,7 @@ class UiKitSummaryCard extends StatelessWidget {
         child: GestureDetector(
           onTap: onTap,
           child: Container(
-            color: backgroundColor ?? theme.surface,
+            color: backgroundColor ?? theme.colors.bgSecondary,
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -69,7 +69,7 @@ class UiKitSummaryCard extends StatelessWidget {
                         flipX: true,
                         child: SvgPicture.asset(
                           Assets.uikit.chevronRight.path,
-                          colorFilter: ColorFilter.mode(theme.textPrimary, BlendMode.srcIn),
+                          colorFilter: ColorFilter.mode(theme.colors.textMain, BlendMode.srcIn),
                         ),
                       ),
                     ],

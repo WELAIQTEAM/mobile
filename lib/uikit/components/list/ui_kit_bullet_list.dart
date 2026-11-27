@@ -1,5 +1,5 @@
 import 'package:fitai/uikit/components/list/ui_kit_bullet_item.dart';
-import 'package:fitai/uikit/theme/ui_kit_colors.dart';
+import 'package:fitai/uikit/components/ui_kit_preview_background.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
@@ -13,7 +13,7 @@ class UiKitBulletList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = UiKitTheme.of(context).text;
+    final text = UiKitTheme.of(context).type;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -24,7 +24,7 @@ class UiKitBulletList extends StatelessWidget {
         ],
         if (footer != null) ...[
           if (items.isNotEmpty) const SizedBox(height: 4),
-          Text(footer!, style: text.s12Line20Muted),
+          Text(footer!, style: text.caption.secondary),
         ],
       ],
     );
@@ -32,8 +32,7 @@ class UiKitBulletList extends StatelessWidget {
 }
 
 @Preview(name: 'Bullet list')
-Widget uiKitBulletListPreview() => const ColoredBox(
-  color: UiKitColors.blueGray950,
+Widget uiKitBulletListPreview() => const UiKitPreviewBackground(
   child: Padding(
     padding: EdgeInsets.all(16),
     child: UiKitBulletList(

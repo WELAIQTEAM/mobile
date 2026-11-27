@@ -12,9 +12,9 @@ class ProgressChartPlaceholder extends StatelessWidget {
     height: compact ? 224 : 240,
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
-      color: UiKitTheme.of(context).surface,
+      color: UiKitTheme.of(context).colors.bgSecondary,
       borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: UiKitTheme.of(context).chartBorder),
+      border: Border.all(color: UiKitTheme.of(context).colors.borderMain),
     ),
     child: UiKitShimmer(
       child: Column(
@@ -137,7 +137,9 @@ class ProgressChartUpdating extends StatelessWidget {
     clipBehavior: Clip.none,
     children: [
       Positioned.fill(
-        child: CustomPaint(painter: _ChartGlow(UiKitTheme.of(context).accent, UiKitTheme.of(context).onGold)),
+        child: CustomPaint(
+          painter: _ChartGlow(UiKitTheme.of(context).colors.bgAccent, UiKitTheme.of(context).colors.bgSecondary),
+        ),
       ),
       AnimatedOpacity(
         opacity: updating ? .65 : 1,
@@ -146,7 +148,7 @@ class ProgressChartUpdating extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(24),
             boxShadow: [
-              BoxShadow(color: UiKitTheme.of(context).sheetBarrier, offset: const Offset(0, 14), blurRadius: 32),
+              UiKitTheme.of(context).panelShadow,
             ],
           ),
           child: child,

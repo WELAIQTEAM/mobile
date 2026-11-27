@@ -47,6 +47,6 @@ void configureDependencies() {
       (params, _) => AuthEntryPresentationViewState.initial(params, getIt<ApiEndpoints>().logtoAppId),
     )
     ..registerFactoryParam<AuthEntryViewModel, AuthEntryInitialParams, dynamic>(
-      (params, _) => AuthEntryViewModel(getIt(param1: params), getIt(), getIt()),
+      (params, _) => AuthEntryViewModel(getIt(param1: params), getIt(), getIt(), initialAction: params.action),
     );
 }

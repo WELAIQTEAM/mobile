@@ -1,3 +1,7 @@
+import 'package:fitai/features/profile/settings/profile_settings_initial_params.dart';
+import 'package:fitai/features/profile/settings/profile_settings_presentation_view_state.dart';
+import 'package:fitai/features/profile/settings/profile_settings_navigator.dart';
+import 'package:fitai/features/profile/settings/profile_settings_view_model.dart';
 import 'package:fitai/features/profile/profile/profile_initial_params.dart';
 import 'package:fitai/features/profile/profile/profile_navigator.dart';
 import 'package:fitai/features/profile/profile/profile_presentation_view_state.dart';
@@ -9,6 +13,15 @@ import 'package:fitai/features/profile/data/dio_profile_repository.dart';
 import 'package:fitai/features/profile/domain/repositories/profile_repository.dart';
 
 void configureDependencies() {
+  getIt
+    ..registerFactory<ProfileSettingsNavigator>(() => ProfileSettingsNavigator(getIt()))
+    ..registerFactoryParam<ProfileSettingsViewState, ProfileSettingsInitialParams, dynamic>(
+      (params, _) => ProfileSettingsPresentationViewState.initial(params),
+    )
+    ..registerFactoryParam<ProfileSettingsViewModel, ProfileSettingsInitialParams, dynamic>(
+      (params, _) => ProfileSettingsViewModel(getIt(param1: params), getIt()),
+    );
+
   if (!getIt.isRegistered<GetProfileUseCase>()) {
     getIt.registerFactory<GetProfileUseCase>(() => GetProfileUseCase(getIt()));
   }
@@ -27,7 +40,7 @@ void configureDependencies() {
   }
   if (!getIt.isRegistered<ProfileViewModel>()) {
     getIt.registerFactoryParam<ProfileViewModel, ProfileInitialParams, dynamic>(
-      (params, _) => ProfileViewModel(getIt(param1: params), getIt(), getIt(), getIt()),
+      (params, _) => ProfileViewModel(getIt(param1: params), getIt(), getIt(), getIt(), getIt(), getIt()),
     );
   }
   if (getIt.isRegistered<ProfileRepository>()) return;

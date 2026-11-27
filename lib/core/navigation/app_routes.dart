@@ -13,6 +13,11 @@ abstract final class ProfileRoute {
   static const name = 'profile';
 }
 
+abstract final class ProfileSettingsRoute {
+  static String path(String section) => '/profile/$section';
+  static String name(String section) => 'profile-$section';
+}
+
 abstract final class ProgressRoute {
   static const path = '/progress';
   static const name = 'progress';

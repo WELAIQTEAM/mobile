@@ -8,6 +8,13 @@ class MainNavigationShell extends StatelessWidget {
 
   final StatefulNavigationShell navigationShell;
 
+  static const destinations = [
+    UiKitNavigationDestination(label: 'Workout', icon: UiKitNavigationIcon.workouts),
+    UiKitNavigationDestination(label: 'Journal', icon: UiKitNavigationIcon.journal),
+    UiKitNavigationDestination(label: 'Progress', icon: UiKitNavigationIcon.progress),
+    UiKitNavigationDestination(label: 'Profile', icon: UiKitNavigationIcon.profile),
+  ];
+
   @override
   Widget build(BuildContext context) => Scaffold(
     extendBody: true,
@@ -15,17 +22,7 @@ class MainNavigationShell extends StatelessWidget {
     bottomNavigationBar: UiKitBottomNavigation(
       selectedIndex: navigationShell.currentIndex,
       onSelected: navigationShell.goBranch,
-      destinations: navigationShell.currentIndex != 3 ? const [
-        UiKitNavigationDestination(label: 'Workout', icon: UiKitNavigationIcon.workouts),
-        UiKitNavigationDestination(label: 'Journal', icon: UiKitNavigationIcon.journal),
-        UiKitNavigationDestination(label: 'Progress', icon: UiKitNavigationIcon.progress),
-        UiKitNavigationDestination(label: 'Profile', icon: UiKitNavigationIcon.profile),
-      ] : const [
-        UiKitNavigationDestination(label: 'Тренировки', icon: UiKitNavigationIcon.workouts),
-        UiKitNavigationDestination(label: 'Журнал', icon: UiKitNavigationIcon.journal),
-        UiKitNavigationDestination(label: 'Прогресс', icon: UiKitNavigationIcon.progress),
-        UiKitNavigationDestination(label: 'Профиль', icon: UiKitNavigationIcon.profile),
-      ],
+      destinations: destinations,
     ),
   );
 }

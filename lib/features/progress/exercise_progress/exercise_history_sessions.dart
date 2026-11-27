@@ -1,6 +1,6 @@
 import 'package:fitai/features/journal/details/journal_summary_format.dart';
 import 'package:fitai/features/progress/domain/model/progress_data.dart';
-import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
+import 'package:fitai/uikit/components/chip/ui_kit_chip.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
@@ -18,7 +18,6 @@ String historySetLabel({num? kg, int? reps, num? distance, int? seconds}) {
   return parts.join(' × ');
 }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class ExerciseHistorySession extends StatelessWidget {
   const ExerciseHistorySession({super.key, required this.sets, required this.best, required this.skipped});
   final List<ProgressSet> sets;
@@ -29,7 +28,7 @@ class ExerciseHistorySession extends StatelessWidget {
     final t = UiKitTheme.of(context), first = sets.first;
     final record = sets.any((set) => set.id == best?.setId);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -41,39 +40,32 @@ class ExerciseHistorySession extends StatelessWidget {
                   children: [
                     Text(
                       journalEditorDate(DateTime.fromMillisecondsSinceEpoch(first.workoutStartedAtMs)),
-                      style: t.text.completionBody,
+                      style: t.type.body.main,
                     ),
                     const SizedBox(height: 2),
-                    Text(first.workoutTitle, style: t.text.caption),
+                    Text(first.workoutTitle, style: t.type.caption.secondary),
                   ],
                 ),
               ),
-              if (record) _Pill(text: 'PERSONAL BEST', accent: true, badge: true),
+              if (record) const _PersonalBestBadge(),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           Wrap(
             spacing: 8,
             runSpacing: 6,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               for (final s in sets)
-                _Pill(
-                  text:
+                UiKitChip(
+                  label:
                       "${s.kind == 'warmup'
                           ? 'Warm-up · '
                           : s.kind == 'cooldown'
                           ? 'Cool-down · '
                           : ''}${historySetLabel(kg: s.weightKg, reps: s.reps, seconds: s.durationSec, distance: s.distanceM)}",
-                  accent:
-                      record &&
-                      (s.id == best?.setId ||
-                          (s.weightKg == best?.weightKg &&
-                              s.reps == best?.reps &&
-                              s.durationSec == best?.durationSec &&
-                              s.distanceM == best?.distanceM)),
                 ),
-              if (skipped > 0) Text('$skipped skipped', style: t.text.caption),
+              if (skipped > 0) Text('$skipped skipped', style: t.type.caption.secondary),
             ],
           ),
         ],
@@ -82,40 +74,25 @@ class ExerciseHistorySession extends StatelessWidget {
   }
 }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
-class _Pill extends StatelessWidget {
-  const _Pill({required this.text, required this.accent, this.badge = false});
-  final String text;
-  final bool accent, badge;
+class _PersonalBestBadge extends StatelessWidget {
+  const _PersonalBestBadge();
   @override
   Widget build(BuildContext context) {
     final t = UiKitTheme.of(context);
-    if (badge) {
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(24),
-          color: t.accent.withValues(alpha: .16),
-          border: Border.all(color: t.accentBorder),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.star, size: 12, color: t.accent),
-            const SizedBox(width: 4),
-            Text(text, style: t.text.programEyebrow),
-          ],
-        ),
-      );
-    }
-    return UiKitGradientSurface(
-      solidRimColor: accent ? t.accent.withValues(alpha: .45) : null,
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 13, vertical: 9),
-        child: Text(
-          text,
-          style: accent ? t.text.journalOnVideo : t.text.videoChipLabel,
-        ),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        color: t.colors.bgAccentSubtle,
+        border: Border.all(color: t.colors.borderAccent),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.star, size: 12, color: t.colors.textAccent),
+          const SizedBox(width: 4),
+          Text('PERSONAL BEST', style: t.type.overline.accent),
+        ],
       ),
     );
   }

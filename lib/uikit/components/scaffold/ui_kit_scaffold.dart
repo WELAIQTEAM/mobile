@@ -1,3 +1,4 @@
+import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 
 /// Supplies the space occupied by system UI and surrounding navigation.
@@ -33,7 +34,7 @@ class UiKitScaffold extends StatelessWidget {
     );
 
     return Scaffold(
-      backgroundColor: backgroundColor,
+      backgroundColor: backgroundColor ?? UiKitTheme.of(context).colors.bgMain,
       resizeToAvoidBottomInset: resizeToAvoidBottomInset,
       extendBody: extendBody,
       extendBodyBehindAppBar: appBar != null,

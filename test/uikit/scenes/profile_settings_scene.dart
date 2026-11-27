@@ -1,0 +1,58 @@
+import 'dart:async';
+import 'package:fitai/features/profile/profile/profile_layout.dart';
+import 'package:fitai/features/profile/settings/profile_confirmation_sheet.dart';
+import 'package:fitai/features/profile/settings/profile_settings_initial_params.dart';
+import 'package:fitai/features/profile/settings/profile_settings_layout.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'profile_scene.dart';
+
+const profileSettingsSize = Size(393, 852);
+const profileSettingsScenes = [
+  'edit',
+  'program',
+  'reminders',
+  'membership',
+  'privacy',
+  'units',
+  'agents',
+  'logout',
+  'delete',
+];
+Widget profileSettingsScene(String scene, ImageProvider photo) => Builder(
+  builder: (context) => MediaQuery(
+    data: MediaQuery.of(context).copyWith(padding: const EdgeInsets.only(top: 44, bottom: 34)),
+    child: Navigator(
+      onGenerateRoute: (_) => MaterialPageRoute<void>(
+        builder: (_) {
+          if (scene == 'logout') return profileScene(photo);
+          return ProfileSettingsLayout(
+            section: scene == 'delete' ? ProfileSection.privacy : ProfileSection.values.byName(scene),
+            onBack: () {},
+            onDelete: () {},
+            photo: photo,
+            name: 'Mark Peterson',
+            email: 'mark@mail.com',
+            birthday: '12 Mar 1990',
+            sex: 'Male',
+            height: '180 cm',
+            weight: '84 kg',
+            planTitle: 'Full body strength',
+            programWeek: 1,
+            subscription: 'Yearly · £59.99 · renews 12 Oct 2027',
+            connectedAgent: 'ChatGPT',
+            agentUpdate: '● Active · last update 2 days ago',
+          );
+        },
+      ),
+    ),
+  ),
+);
+Future<void> prepareProfileSheet(WidgetTester tester, String scene) async {
+  if (scene != 'delete' && scene != 'logout') return;
+  final context = tester.element(find.byType(scene == 'logout' ? ProfileLayout : ProfileSettingsLayout));
+  unawaited(
+    showProfileConfirmation(context, scene == 'logout' ? ProfileConfirmation.logout : ProfileConfirmation.delete),
+  );
+  await tester.pumpAndSettle();
+}

@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'package:fitai/features/auth/auth_entry/auth_entry_initial_params.dart';
 import 'package:fitai/core/presentation/app_cubit.dart';
 import 'package:fitai/core/utils/bloc_extensions.dart';
 import 'package:fitai/core/utils/either_extensions.dart';
@@ -7,7 +9,14 @@ import 'package:fitai/features/auth/domain/use_cases/sign_in_use_case.dart';
 import 'package:fitai/features/auth/presentation/auth_failure_displayable_error.dart';
 
 class AuthEntryViewModel extends AppCubit<AuthEntryViewState> {
-  AuthEntryViewModel(super.initialState, this._navigator, this._signIn);
+  AuthEntryViewModel(super.initialState, this._navigator, this._signIn, {this.initialAction});
+
+  final AuthEntryAction? initialAction;
+
+  @override
+  void onInit() {
+    if (initialAction != null) unawaited(_authenticate(register: initialAction == AuthEntryAction.register));
+  }
 
   final AuthEntryNavigator _navigator;
   final SignInUseCase _signIn;

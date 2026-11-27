@@ -1,7 +1,7 @@
 import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/chart/ui_kit_progress_chart.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_exercise_item.dart';
-import 'package:fitai/uikit/theme/ui_kit_colors.dart';
+import 'package:fitai/uikit/components/ui_kit_preview_background.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
@@ -34,7 +34,7 @@ class UiKitExerciseProgress extends StatelessWidget {
     return UiKitExerciseItem(
       title: title,
       subtitle: subtitle,
-      subtitleStyle: theme.text.s14Muted,
+      subtitleStyle: theme.type.bodySmall.secondary,
       image: image,
       imageSize: 68,
       onTap: onTap,
@@ -51,10 +51,10 @@ class UiKitExerciseProgress extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: isNegative ? theme.destructive.withValues(alpha: .2) : theme.progressSuccessSurface,
+                    color: isNegative ? theme.colors.bgError : theme.colors.bgControl,
                     borderRadius: BorderRadius.circular(100),
                   ),
-                  child: Text(changeLabel!, style: isNegative ? theme.progressNegativeText : theme.progressChangeText),
+                  child: Text(changeLabel!, style: isNegative ? theme.type.caption.error : theme.type.caption.success),
                 ),
               ),
           ],
@@ -65,8 +65,7 @@ class UiKitExerciseProgress extends StatelessWidget {
 }
 
 @Preview(name: 'Exercise progress')
-Widget uiKitExerciseProgressPreview() => ColoredBox(
-  color: UiKitColors.ink950,
+Widget uiKitExerciseProgressPreview() => UiKitPreviewBackground(
   child: SizedBox(
     width: 361,
     child: UiKitExerciseProgress(
@@ -80,8 +79,7 @@ Widget uiKitExerciseProgressPreview() => ColoredBox(
 );
 
 @Preview(name: 'Exercise progress without gain')
-Widget uiKitExerciseProgressDeclinePreview() => const ColoredBox(
-  color: UiKitColors.ink950,
+Widget uiKitExerciseProgressDeclinePreview() => const UiKitPreviewBackground(
   child: SizedBox(
     width: 361,
     child: UiKitExerciseProgress(title: 'Bench Press', subtitle: '70kg → 60kg', values: [9, 7, 6, 3]),

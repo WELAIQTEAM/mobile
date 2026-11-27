@@ -1,4 +1,4 @@
-import 'package:fitai/uikit/theme/ui_kit_colors.dart';
+import 'package:fitai/uikit/components/ui_kit_preview_background.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
@@ -19,18 +19,17 @@ class UiKitBulletItem extends StatelessWidget {
           padding: const EdgeInsets.only(left: 8, top: 8, right: 9),
           child: SizedBox.square(
             dimension: 4,
-            child: ColoredBox(color: theme.textPrimary),
+            child: ColoredBox(color: theme.colors.textMain),
           ),
         ),
-        Expanded(child: Text(text, style: theme.text.s14.w400.primary)),
+        Expanded(child: Text(text, style: theme.type.bodySmall.main)),
       ],
     );
   }
 }
 
 @Preview(name: 'Bullet item')
-Widget uiKitBulletItemPreview() => const ColoredBox(
-  color: UiKitColors.blueGray950,
+Widget uiKitBulletItemPreview() => const UiKitPreviewBackground(
   child: Padding(
     padding: EdgeInsets.all(16),
     child: UiKitBulletItem(text: 'Cat-cow'),

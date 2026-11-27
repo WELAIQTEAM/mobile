@@ -1,4 +1,5 @@
 import 'package:fitai/gen/assets.gen.dart';
+import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -34,54 +35,75 @@ class UiKitIconButton extends StatelessWidget {
     final theme = UiKitTheme.of(context);
     final (size, radius, background, iconColor) = switch (variant) {
       UiKitIconButtonVariant.circle => (
-        32.0, 100.0, theme.overlay, theme.textSecondary,
+        32.0,
+        100.0,
+        theme.transparent,
+        theme.colors.textMain,
       ),
       UiKitIconButtonVariant.accentCircle => (
-        32.0, 100.0, theme.surfaceSelected, theme.accent,
+        32.0,
+        100.0,
+        theme.colors.bgAccent,
+        theme.colors.textOnAccent,
       ),
       UiKitIconButtonVariant.plain => (
-        24.0, 12.0, Colors.transparent, theme.accent,
+        24.0,
+        12.0,
+        theme.transparent,
+        theme.colors.textAccent,
       ),
       UiKitIconButtonVariant.square => (
-        28.0, 8.0, theme.surface, theme.textSecondary,
+        36.0,
+        12.0,
+        theme.colors.bgControl,
+        theme.colors.textSecondary,
       ),
     };
-    final color = isSelected ? theme.accent : background;
-    final foreground = isSelected ? theme.textOnAccent : iconColor;
+    final disabled = onPressed == null && !loading && !isSelected;
+    final color = disabled
+        ? theme.colors.bgControl
+        : isSelected
+        ? theme.colors.bgAccent
+        : background;
+    final foreground = disabled
+        ? theme.colors.textDisabled
+        : isSelected
+        ? theme.colors.textOnAccent
+        : iconColor;
     final borderRadius = BorderRadius.circular(radius);
-    return Semantics(
+    final button = Semantics(
       button: true,
       label: label,
       enabled: onPressed != null && !loading,
       selected: isSelected,
-      child: Opacity(
-        opacity: onPressed == null && !isSelected && !loading ? 0.4 : 1,
-        child: SizedBox.square(
-          dimension: size,
-          child: Material(
-            color: color,
+      child: SizedBox.square(
+        dimension: size,
+        child: Material(
+          color: color,
+          borderRadius: borderRadius,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: loading ? null : onPressed,
             borderRadius: borderRadius,
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: loading ? null : onPressed,
-              borderRadius: borderRadius,
-              child: Center(
-                child: loading
-                    ? CupertinoActivityIndicator(radius: 10, color: foreground)
-                    : Transform.translate(
-                        offset: iconOffset,
-                        child: SvgPicture.asset(
-                          iconAsset,
-                          colorFilter: ColorFilter.mode(foreground, BlendMode.srcIn),
-                          excludeFromSemantics: true,
-                        ),
+            child: Center(
+              child: loading
+                  ? CupertinoActivityIndicator(radius: 10, color: foreground)
+                  : Transform.translate(
+                      offset: iconOffset,
+                      child: SvgPicture.asset(
+                        iconAsset,
+                        colorFilter: ColorFilter.mode(foreground, BlendMode.srcIn),
+                        excludeFromSemantics: true,
                       ),
-              ),
+                    ),
             ),
           ),
         ),
       ),
     );
+    return variant == UiKitIconButtonVariant.circle && !disabled && !isSelected
+        ? UiKitGradientSurface(child: button)
+        : button;
   }
 }
 

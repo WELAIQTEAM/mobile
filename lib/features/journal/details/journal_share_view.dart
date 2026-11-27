@@ -192,7 +192,7 @@ class _JournalShareViewState extends State<JournalShareView> {
                     variant: UiKitButtonVariant.glass,
                     height: 52,
                     borderRadius: 100,
-                    labelStyle: t.text.shareDone,
+
                   ),
                 ),
               ],

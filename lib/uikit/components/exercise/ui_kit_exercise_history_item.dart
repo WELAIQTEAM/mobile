@@ -1,4 +1,4 @@
-import 'package:fitai/uikit/theme/ui_kit_colors.dart';
+import 'package:fitai/uikit/components/ui_kit_preview_background.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
@@ -23,7 +23,9 @@ class UiKitExerciseHistoryItem extends StatelessWidget {
     final theme = UiKitTheme.of(context);
     return Container(
       constraints: const BoxConstraints(minHeight: 64),
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: theme.overlayBright, width: .4))),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: theme.colors.bgControlStrong, width: .4)),
+      ),
       child: Stack(
         clipBehavior: Clip.none,
         children: [
@@ -37,9 +39,9 @@ class UiKitExerciseHistoryItem extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(date, style: theme.text.s14.w600.primary),
+                      Text(date, style: theme.type.bodySmall.main),
                       const SizedBox(height: 2),
-                      Text(workout, style: theme.text.s12Muted),
+                      Text(workout, style: theme.type.caption.secondary),
                     ],
                   ),
                 ),
@@ -50,7 +52,7 @@ class UiKitExerciseHistoryItem extends StatelessWidget {
                     alignment: WrapAlignment.end,
                     spacing: 14,
                     runSpacing: 4,
-                    children: [for (final set in sets) Text(set, style: theme.text.s14.w400.primary)],
+                    children: [for (final set in sets) Text(set, style: theme.type.bodySmall.main)],
                   ),
                 ),
               ],
@@ -61,10 +63,10 @@ class UiKitExerciseHistoryItem extends StatelessWidget {
               top: -6,
               right: 0,
               child: DecoratedBox(
-                decoration: BoxDecoration(color: theme.accent, borderRadius: BorderRadius.circular(100)),
+                decoration: BoxDecoration(color: theme.colors.textAccent, borderRadius: BorderRadius.circular(100)),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  child: Text(bestLabel!, style: theme.historyBadgeText),
+                  child: Text(bestLabel!, style: theme.type.finePrint.onAccent),
                 ),
               ),
             ),
@@ -75,13 +77,26 @@ class UiKitExerciseHistoryItem extends StatelessWidget {
 }
 
 @Preview(name: 'Exercise history')
-Widget uiKitExerciseHistoryItemPreview() => const ColoredBox(
-  color: UiKitColors.ink950,
-  child: SizedBox(width: 361, child: UiKitExerciseHistoryItem(date: 'November 6', workout: 'Legs & Glutes', sets: ['35kg x 8', '35kg x 8', '35kg x 8'], bestLabel: 'Personal Best')),
+Widget uiKitExerciseHistoryItemPreview() => const UiKitPreviewBackground(
+  child: SizedBox(
+    width: 361,
+    child: UiKitExerciseHistoryItem(
+      date: 'November 6',
+      workout: 'Legs & Glutes',
+      sets: ['35kg x 8', '35kg x 8', '35kg x 8'],
+      bestLabel: 'Personal Best',
+    ),
+  ),
 );
 
 @Preview(name: 'Exercise history without record')
-Widget uiKitExerciseHistoryItemWithoutRecordPreview() => const ColoredBox(
-  color: UiKitColors.ink950,
-  child: SizedBox(width: 361, child: UiKitExerciseHistoryItem(date: 'November 4', workout: 'Legs & Glutes', sets: ['35kg x 8', '35kg x 8', '35kg x 8'])),
+Widget uiKitExerciseHistoryItemWithoutRecordPreview() => const UiKitPreviewBackground(
+  child: SizedBox(
+    width: 361,
+    child: UiKitExerciseHistoryItem(
+      date: 'November 4',
+      workout: 'Legs & Glutes',
+      sets: ['35kg x 8', '35kg x 8', '35kg x 8'],
+    ),
+  ),
 );

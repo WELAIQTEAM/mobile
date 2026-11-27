@@ -1,9 +1,7 @@
-import 'package:fitai/gen/assets.gen.dart';
-import 'package:fitai/uikit/theme/ui_kit_colors.dart';
+import 'package:fitai/uikit/components/ui_kit_preview_background.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 @immutable
 @Deprecated('Legacy FitAI UI. Replace during screen migration.')
@@ -45,7 +43,7 @@ class UiKitSegmentedProgress extends StatelessWidget {
           children: [
             Text.rich(
               TextSpan(
-                style: theme.text.s12.w600.primary,
+                style: theme.type.caption.main,
                 children: [
                   TextSpan(text: timeLabel),
                   const TextSpan(text: ' • '),
@@ -75,15 +73,10 @@ class UiKitSegmentedProgress extends StatelessWidget {
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(100),
                             child: ColoredBox(
-                              color: theme.overlayBright,
+                              color: theme.colors.bgControlStrong,
                               child: ClipRect(
                                 clipper: _ProgressClipper(segments[i].percent / 100),
-                                child: SvgPicture.asset(
-                                  Assets.uikit.progressFill.path,
-                                  fit: BoxFit.fill,
-                                  width: available * segments[i].weight / totalWeight,
-                                  height: 8,
-                                ),
+                                child: ColoredBox(color: theme.colors.bgAccent, child: const SizedBox.expand()),
                               ),
                             ),
                           ),
@@ -114,8 +107,7 @@ class _ProgressClipper extends CustomClipper<Rect> {
 }
 
 @Preview(name: 'Segmented progress')
-Widget uiKitSegmentedProgressPreview() => const ColoredBox(
-  color: UiKitColors.black24,
+Widget uiKitSegmentedProgressPreview() => const UiKitPreviewBackground(
   child: SizedBox(
     width: 361,
     child: UiKitSegmentedProgress(

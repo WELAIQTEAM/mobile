@@ -1,6 +1,6 @@
 import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_exercise_card.dart';
-import 'package:fitai/uikit/theme/workout_design.dart';
+import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
@@ -14,11 +14,12 @@ class UiKitOverviewSuperset extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = UiKitTheme.of(context);
     final swap = onSwap;
     final loop = Assets.uikit.iconLoop.svg(
       width: 14,
       height: 14,
-      colorFilter: ColorFilter.mode(WorkoutColors.accent, BlendMode.srcIn),
+      colorFilter: ColorFilter.mode(theme.colors.textAccent, BlendMode.srcIn),
     );
     return WorkoutExerciseSurface(
       child: Padding(
@@ -50,13 +51,14 @@ class UiKitOverviewSuperset extends StatelessWidget {
                       child: loop,
                     ),
                   const SizedBox(width: 4),
-                  Expanded(child: Text(label.toUpperCase(), style: WorkoutText.supersetLabel)),
+                  Expanded(child: Text(label.toUpperCase(), style: theme.type.overline.accent)),
                   ?trailing,
                 ],
               ),
             ),
+            const SizedBox(height: 8),
             for (var i = 0; i < rows.length; i++) ...[
-              if (i > 0) Divider(height: 1, thickness: 1, color: WorkoutColors.divider),
+              if (i > 0) const SizedBox(height: 8),
               rows[i],
             ],
           ],

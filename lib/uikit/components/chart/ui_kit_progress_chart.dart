@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:fitai/uikit/theme/ui_kit_colors.dart';
+import 'package:fitai/uikit/components/ui_kit_preview_background.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -93,7 +93,7 @@ class _UiKitSparklineState extends State<UiKitSparkline> with TickerProviderStat
         painter: _SparklinePainter(
           values: disableAnimations ? _to : _interpolatedValues(),
           reveal: disableAnimations ? 1 : Curves.easeOutCubic.transform(_reveal.value),
-          color: UiKitTheme.of(context).chartLine,
+          theme: UiKitTheme.of(context),
           showGrid: widget.showGrid,
         ),
         child: const SizedBox.expand(),
@@ -104,15 +104,16 @@ class _UiKitSparklineState extends State<UiKitSparkline> with TickerProviderStat
 
 @Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _SparklinePainter extends CustomPainter {
-  _SparklinePainter({required this.values, required this.reveal, required this.color, required this.showGrid});
+  _SparklinePainter({required this.values, required this.reveal, required this.theme, required this.showGrid});
   final List<double> values;
   final double reveal;
-  final Color color;
+  final UiKitThemeData theme;
   final bool showGrid;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (values.isEmpty || size.isEmpty) return;
+    final color = theme.colors.bgAccent;
     canvas.save();
     canvas.clipRect(Rect.fromLTWH(0, 0, size.width * reveal, size.height));
     final points = List.generate(
@@ -132,12 +133,7 @@ class _SparklinePainter extends CustomPainter {
       ..close();
     canvas.drawPath(
       fill,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [color.withValues(alpha: .18), color.withValues(alpha: 0)],
-        ).createShader(Offset.zero & size),
+      Paint()..shader = theme.chartFill.createShader(Offset.zero & size),
     );
     if (showGrid) {
       for (final point in points) {
@@ -145,7 +141,7 @@ class _SparklinePainter extends CustomPainter {
           point,
           Offset(point.dx, size.height),
           Paint()
-            ..color = color.withValues(alpha: .12)
+            ..color = theme.colors.borderMain
             ..strokeWidth = 1,
         );
       }
@@ -153,7 +149,7 @@ class _SparklinePainter extends CustomPainter {
     canvas.drawPath(
       line,
       Paint()
-        ..color = color.withValues(alpha: .55)
+        ..color = theme.accentGlow.color
         ..style = PaintingStyle.stroke
         ..strokeWidth = 5
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
@@ -172,7 +168,7 @@ class _SparklinePainter extends CustomPainter {
         point,
         4,
         Paint()
-          ..color = color.withValues(alpha: .5)
+          ..color = theme.accentGlow.color
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
       );
       canvas.drawCircle(point, showGrid ? 2.5 : 1.5, Paint()..color = color);
@@ -184,7 +180,7 @@ class _SparklinePainter extends CustomPainter {
   bool shouldRepaint(covariant _SparklinePainter oldDelegate) =>
       oldDelegate.values != values ||
       oldDelegate.reveal != reveal ||
-      oldDelegate.color != color ||
+      oldDelegate.theme != theme ||
       oldDelegate.showGrid != showGrid;
 }
 
@@ -211,24 +207,26 @@ class UiKitProgressChart extends StatelessWidget {
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: theme.chartBorder),
-        gradient: LinearGradient(
-          colors: [theme.background.withValues(alpha: .12), theme.accent.withValues(alpha: .12)],
-        ),
+        border: Border.all(color: theme.colors.borderMain),
+        gradient: theme.chartSurface,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: theme.text.s16.w600.primary),
-          _AnimatedPercentage(value: value, style: theme.text.s40.w600.accent),
-          Text(subtitle, style: theme.text.s12Muted),
+          Text(title, style: theme.type.body.main),
+          _AnimatedPercentage(value: value, style: theme.type.h1.accent),
+          Text(subtitle, style: theme.type.caption.secondary),
           SizedBox(height: 104, child: UiKitSparkline(values: values, showGrid: true)),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               for (final label in labels)
                 Flexible(
-                  child: Text(label.toUpperCase(), style: theme.chartLabelText, overflow: TextOverflow.ellipsis),
+                  child: Text(
+                    label.toUpperCase(),
+                    style: theme.type.finePrint.secondary,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
             ],
           ),
@@ -269,8 +267,7 @@ class _AnimatedPercentage extends StatelessWidget {
 }
 
 @Preview(name: 'Progress chart')
-Widget uiKitProgressChartPreview() => const ColoredBox(
-  color: UiKitColors.ink950,
+Widget uiKitProgressChartPreview() => const UiKitPreviewBackground(
   child: SizedBox(
     width: 360,
     child: UiKitProgressChart(
@@ -284,7 +281,6 @@ Widget uiKitProgressChartPreview() => const ColoredBox(
 );
 
 @Preview(name: 'Mini sparkline')
-Widget uiKitSparklinePreview() => const ColoredBox(
-  color: UiKitColors.ink950,
+Widget uiKitSparklinePreview() => const UiKitPreviewBackground(
   child: SizedBox(width: 104, height: 41, child: UiKitSparkline(values: [3, 5, 6, 9], showGrid: true)),
 );

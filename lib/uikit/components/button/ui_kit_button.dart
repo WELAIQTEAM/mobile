@@ -1,8 +1,6 @@
 import 'package:fitai/gen/assets.gen.dart';
-import 'dart:ui';
-
-import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
+import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
@@ -29,11 +27,13 @@ class UiKitButton extends StatelessWidget {
     this.width = UiKitButtonWidth.expanded,
     this.variant = UiKitButtonVariant.primary,
     this.loading = false,
+    this.retainAppearanceWhenDisabled = false,
     this.borderRadius,
     this.height,
     this.labelStyle,
     this.leadingSpacing = 4,
-    this.glow = false,
+    this.glow = true,
+    this.glowRadius,
   });
 
   const UiKitButton.glowing({
@@ -42,7 +42,7 @@ class UiKitButton extends StatelessWidget {
     required VoidCallback? onPressed,
     Widget? leading,
     bool loading = false,
-    double height = 56,
+    double height = 52,
   }) : this(
          key: key,
          label: label,
@@ -75,11 +75,13 @@ class UiKitButton extends StatelessWidget {
   final UiKitButtonWidth width;
   final UiKitButtonVariant variant;
   final bool loading;
+  final bool retainAppearanceWhenDisabled;
   final double? borderRadius;
   final double? height;
   final TextStyle? labelStyle;
   final double leadingSpacing;
   final bool glow;
+  final double? glowRadius;
 
   @override
   Widget build(BuildContext context) {
@@ -87,35 +89,33 @@ class UiKitButton extends StatelessWidget {
     final buttonHeight =
         height ??
         switch (size) {
-          UiKitButtonSize.standard => 48.0,
-          UiKitButtonSize.compact => 36.0,
-          UiKitButtonSize.small => 32.0,
-          UiKitButtonSize.extraSmall => 28.0,
+          UiKitButtonSize.standard => 52.0,
+          UiKitButtonSize.compact => 44.0,
+          UiKitButtonSize.small => 34.0,
+          UiKitButtonSize.extraSmall => 34.0,
         };
-    final (background, textStyle) = switch (variant) {
-      UiKitButtonVariant.primary => (
-        Colors.transparent,
-        size == UiKitButtonSize.standard ? theme.text.s14Line24.w600.onGradient : theme.text.s14.w600.onGradient,
-      ),
-      UiKitButtonVariant.secondary => (theme.surfaceSelected, theme.text.s12.w400.accent),
-      UiKitButtonVariant.text => (Colors.transparent, theme.text.s14.w400.accent),
-      UiKitButtonVariant.glass => (Colors.transparent, theme.text.glassButtonLabel),
-    };
-    final radius = BorderRadius.circular(
-      borderRadius ??
-          (variant == UiKitButtonVariant.secondary
-              ? 100
-              : size == UiKitButtonSize.standard
-              ? 20
-              : 12),
-    );
+    final disabled = onPressed == null && !loading && !retainAppearanceWhenDisabled;
+    final compactLabel = size == UiKitButtonSize.small || size == UiKitButtonSize.extraSmall;
+    final role = compactLabel ? theme.type.bodySmall : theme.type.h4;
+    final primary = variant == UiKitButtonVariant.primary;
+    final glass = variant == UiKitButtonVariant.secondary || variant == UiKitButtonVariant.glass;
+    final textStyle = disabled
+        ? role.disabled
+        : primary
+        ? role.onAccent
+        : role.main;
+    final radius = BorderRadius.circular(borderRadius ?? 100);
+    final background = variant == UiKitButtonVariant.text
+        ? theme.transparent
+        : disabled
+        ? theme.colors.bgControl
+        : primary
+        ? theme.colors.bgAccent
+        : theme.transparent;
 
     final button = Ink(
       decoration: BoxDecoration(
-        color: variant == UiKitButtonVariant.primary ? null : background,
-        gradient: variant == UiKitButtonVariant.primary
-            ? (size == UiKitButtonSize.compact ? theme.compactPrimaryGradient : theme.primaryGradient)
-            : null,
+        color: background,
         borderRadius: radius,
       ),
       child: InkWell(
@@ -123,12 +123,11 @@ class UiKitButton extends StatelessWidget {
         borderRadius: radius,
         child: Padding(
           padding: EdgeInsets.symmetric(
-            horizontal: switch (variant) {
-              UiKitButtonVariant.primary => 16,
-              UiKitButtonVariant.secondary => 10,
-              UiKitButtonVariant.text => 0,
-              UiKitButtonVariant.glass => 16,
-            },
+            horizontal: size == UiKitButtonSize.standard
+                ? 28
+                : compactLabel
+                ? 14
+                : 20,
           ),
           child: Stack(
             alignment: Alignment.center,
@@ -148,8 +147,8 @@ class UiKitButton extends StatelessWidget {
                     ],
                     Flexible(
                       child: Text(
-                        glow || variant == UiKitButtonVariant.glass ? label.toUpperCase() : label,
-                        style: labelStyle ?? (glow ? theme.text.glowingButtonLabel : textStyle),
+                        compactLabel ? label : label.toUpperCase(),
+                        style: disabled ? textStyle : labelStyle ?? textStyle,
                         textAlign: TextAlign.center,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -184,28 +183,18 @@ class UiKitButton extends StatelessWidget {
         constraints: BoxConstraints(
           minWidth: variant == UiKitButtonVariant.primary && size == UiKitButtonSize.compact ? 96 : 0,
         ),
-        child: Opacity(
-          opacity: onPressed == null && !loading ? 0.5 : 1,
-          child: Material(
-            color: Colors.transparent,
-            child: variant == UiKitButtonVariant.secondary
-                ? ClipRRect(
-                    borderRadius: radius,
-                    child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2), child: button),
-                  )
-                : button,
-          ),
-        ),
+        child: Material(type: MaterialType.transparency, child: button),
       ),
     );
-    if (variant == UiKitButtonVariant.glass) {
-      return UiKitGradientSurface(child: content);
+    if (glass && !disabled) {
+      return UiKitGradientSurface(radius: borderRadius ?? 100, child: content);
     }
-    return glow && onPressed != null
+    final shadow = size == UiKitButtonSize.standard ? theme.accentGlow : theme.compactAccentGlow;
+    return primary && glow && !disabled
         ? DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: radius,
-              boxShadow: [BoxShadow(color: theme.accent.withValues(alpha: .45), blurRadius: 17)],
+              boxShadow: [glowRadius == null ? shadow : shadow.copyWith(blurRadius: glowRadius)],
             ),
             child: content,
           )

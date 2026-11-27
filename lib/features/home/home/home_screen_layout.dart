@@ -1,7 +1,7 @@
 import 'package:fitai/core/presentation/scroll_title_observer.dart';
 import 'package:fitai/features/home/home/home_program_header.dart';
 import 'package:fitai/uikit/components/app_bar/ui_kit_app_bar.dart';
-import 'package:fitai/uikit/theme/workout_design.dart';
+import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 
 class HomeScreenLayout extends StatelessWidget {
@@ -59,7 +59,7 @@ class HomeScreenLayout extends StatelessWidget {
                 showBack: false,
                 onBack: null,
                 tinted: true,
-                title: Text('FULL BODY STRENGTH', style: WorkoutText.workoutRowTitle),
+                title: Text('FULL BODY STRENGTH', style: UiKitTheme.of(context).type.h3.main),
               ),
             ),
           ),

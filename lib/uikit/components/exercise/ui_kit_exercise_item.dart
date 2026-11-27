@@ -1,7 +1,7 @@
-import 'package:fitai/uikit/theme/ui_kit_colors.dart';
+import 'package:fitai/uikit/components/ui_kit_preview_background.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
-import 'package:flutter/widget_previews.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/widget_previews.dart';
 
 @Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitExerciseItem extends StatelessWidget {
@@ -49,12 +49,12 @@ class UiKitExerciseItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
-    final text = theme.text;
+    final text = theme.type;
     final placeholder = ColoredBox(
-      color: imageBackgroundColor == null ? theme.surface : Colors.transparent,
+      color: imageBackgroundColor == null ? theme.colors.bgSecondary : theme.transparent,
       child: SizedBox.square(
         dimension: imageSize,
-        child: Icon(Icons.fitness_center, color: theme.textSecondary),
+        child: Icon(Icons.fitness_center, color: theme.colors.textSecondary),
       ),
     );
     final thumbnail = image == null
@@ -90,7 +90,7 @@ class UiKitExerciseItem extends StatelessWidget {
                   ?titlePrefix,
                   Text(
                     title,
-                    style: titleStyle ?? text.s16.w600.primary,
+                    style: titleStyle ?? text.body.main,
                     maxLines: titleMaxLines,
                     overflow: titleMaxLines == null ? null : TextOverflow.ellipsis,
                   ),
@@ -103,12 +103,12 @@ class UiKitExerciseItem extends StatelessWidget {
                           children: [
                             leading,
                             const SizedBox(width: 4),
-                            Flexible(child: Text(subtitle, style: subtitleStyle ?? text.s14.w400.secondary)),
+                            Flexible(child: Text(subtitle, style: subtitleStyle ?? text.bodySmall.secondary)),
                           ],
                         ),
                       )
                     else
-                      Text(subtitle, style: subtitleStyle ?? text.s14.w400.secondary),
+                      Text(subtitle, style: subtitleStyle ?? text.bodySmall.secondary),
                   ],
                 ],
               ),
@@ -125,8 +125,7 @@ class UiKitExerciseItem extends StatelessWidget {
 }
 
 @Preview(name: 'Exercise item')
-Widget uiKitExerciseItemPreview() => const ColoredBox(
-  color: UiKitColors.blueGray950,
+Widget uiKitExerciseItemPreview() => const UiKitPreviewBackground(
   child: SizedBox(
     width: 320,
     child: UiKitExerciseItem(
@@ -138,8 +137,7 @@ Widget uiKitExerciseItemPreview() => const ColoredBox(
 );
 
 @Preview(name: 'Exercise without image')
-Widget uiKitExerciseItemWithoutImagePreview() => const ColoredBox(
-  color: UiKitColors.blueGray950,
+Widget uiKitExerciseItemWithoutImagePreview() => const UiKitPreviewBackground(
   child: SizedBox(
     width: 320,
     child: UiKitExerciseItem(title: 'Hip circles', subtitle: '1 min x 2 sets'),
@@ -149,17 +147,16 @@ Widget uiKitExerciseItemWithoutImagePreview() => const ColoredBox(
 @Preview(name: 'Exercise action sheet header')
 Widget uiKitExerciseActionHeaderPreview() => Builder(
   builder: (context) {
-    final text = UiKitTheme.of(context).text;
-    return ColoredBox(
-      color: UiKitColors.ink950,
+    final text = UiKitTheme.of(context).type;
+    return UiKitPreviewBackground(
       child: SizedBox(
         width: 333,
         child: UiKitExerciseItem(
           title: 'Goblet squat',
           subtitle: 'Choose an action for this exercise.',
           image: const AssetImage('assets/workout/bench_press.jpg'),
-          titleStyle: text.s24Line32.w700.primary,
-          subtitleStyle: text.s14Muted,
+          titleStyle: text.h3.main,
+          subtitleStyle: text.bodySmall.secondary,
           subtitleSpacing: 4,
           crossAxisAlignment: CrossAxisAlignment.end,
         ),

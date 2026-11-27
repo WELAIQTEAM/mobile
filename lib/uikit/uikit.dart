@@ -36,3 +36,6 @@ export 'package:fitai/uikit/components/progress/ui_kit_workout_progress.dart';
 export 'package:fitai/uikit/components/button/workout_action_button.dart';
 export 'package:fitai/uikit/theme/workout_design.dart';
 export 'package:fitai/uikit/components/exercise/exercise_note_sheet.dart';
+export 'package:fitai/uikit/theme/ui_kit_design_tokens.dart';
+export 'package:fitai/uikit/components/statistics/ui_kit_panel.dart';
+export 'package:fitai/uikit/components/statistics/ui_kit_metric_strip.dart';

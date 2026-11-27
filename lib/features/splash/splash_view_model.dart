@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fitai/core/presentation/app_cubit.dart';
 import 'package:fitai/core/utils/bloc_extensions.dart';
 import 'package:fitai/core/utils/either_extensions.dart';
@@ -8,10 +10,19 @@ import 'package:fitai/features/splash/splash_presentation_view_state.dart';
 import 'package:fitai/features/splash/presentation/resolve_launch_failure_displayable_error.dart';
 
 class SplashViewModel extends AppCubit<SplashViewState> {
-  SplashViewModel(super.initialState, this._navigator, this._resolveLaunch);
+  SplashViewModel(super.initialState, this._navigator, this._resolveLaunchUseCase);
 
   final SplashNavigator _navigator;
-  final ResolveLaunchDestinationUseCase _resolveLaunch;
+  final ResolveLaunchDestinationUseCase _resolveLaunchUseCase;
+
+  final _animationFinished = Completer<void>();
+
+  void onAnimationFinished() {
+    if (!_animationFinished.isCompleted) _animationFinished.complete();
+  }
+
+  @override
+  void onClose() => onAnimationFinished();
 
   SplashPresentationViewState get _current => state as SplashPresentationViewState;
 
@@ -19,8 +30,13 @@ class SplashViewModel extends AppCubit<SplashViewState> {
   void onInit() => resolveDestination();
 
   Future<void> resolveDestination() async {
-    await _resolveLaunch
+    if (_current.resolveResult.isPending) return;
+    await _resolveLaunchUseCase
         .execute()
+        .then((result) async {
+          await _animationFinished.future;
+          return result;
+        })
         .doOn(
           success: (destination) {
             if (!isClosed) _openDestination(destination);

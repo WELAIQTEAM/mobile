@@ -4,11 +4,11 @@ import 'package:fitai/features/home/home/home_week_calendar.dart';
 import 'package:fitai/features/home/home/home_workout_section.dart';
 import 'package:fitai/uikit/components/navigation/ui_kit_bottom_navigation.dart';
 import 'package:fitai/uikit/components/workout/ui_kit_workout_card.dart';
-import 'package:fitai/uikit/theme/workout_design.dart';
+import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 
 /// The design frame after removing the Program section and its trailing gap.
-const homeDesignSize = Size(393, 1860);
+const homeDesignSize = Size(393, 1852);
 
 class HomeDesignScene extends StatelessWidget {
   const HomeDesignScene({super.key});
@@ -21,7 +21,7 @@ class HomeDesignScene extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: WorkoutColors.background,
+    color: UiKitTheme.of(context).colors.bgMain,
     child: Stack(
       fit: StackFit.expand,
       children: [

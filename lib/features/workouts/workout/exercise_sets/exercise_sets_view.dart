@@ -145,7 +145,6 @@ class ExerciseSetsView extends StatelessWidget {
                   target: target.isEmpty ? '—' : target,
                   isActive: true,
                   listStyle: listStyle,
-                  isCurrent: current,
                   showDuration: showDuration,
                   durationSeconds: planned.targetDurationSec,
                   wasSkipped: recorded?.outcome == WorkoutSetOutcome.skipped,

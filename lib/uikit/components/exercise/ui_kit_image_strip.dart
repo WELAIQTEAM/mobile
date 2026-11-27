@@ -34,7 +34,7 @@ class UiKitImageStrip extends StatelessWidget {
             fit: BoxFit.cover,
             errorBuilder: (_, _, _) => SizedBox.square(
               dimension: height,
-              child: ColoredBox(color: theme.overlay),
+              child: ColoredBox(color: theme.colors.bgControl),
             ),
           ),
         ),

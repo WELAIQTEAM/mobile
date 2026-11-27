@@ -1,7 +1,7 @@
 import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/drag/ui_kit_drag_handle_wrapper.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_exercise_item.dart';
-import 'package:fitai/uikit/theme/ui_kit_colors.dart';
+import 'package:fitai/uikit/components/ui_kit_preview_background.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
@@ -66,13 +66,15 @@ class _UiKitSupersetState extends State<UiKitSuperset> {
     final onSwap = widget.onSwap;
     if (widget.readOnly) {
       return DecoratedBox(
-        decoration: BoxDecoration(border: Border(left: BorderSide(color: theme.accent, width: 2))),
+        decoration: BoxDecoration(
+          border: Border(left: BorderSide(color: theme.colors.textAccent, width: 2)),
+        ),
         child: Padding(
           padding: const EdgeInsets.only(left: 8),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(widget.label.toUpperCase(), style: theme.text.s10.w400.secondary),
+              Text(widget.label.toUpperCase(), style: theme.type.finePrint.secondary),
               const SizedBox(height: 8),
               for (var i = 0; i < items.length; i++) ...[
                 if (i > 0) const SizedBox(height: 20),
@@ -97,7 +99,7 @@ class _UiKitSupersetState extends State<UiKitSuperset> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(width: 2, child: ColoredBox(color: theme.accent)),
+          SizedBox(width: 2, child: ColoredBox(color: theme.colors.textAccent)),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -107,7 +109,7 @@ class _UiKitSupersetState extends State<UiKitSuperset> {
                   handleBuilder: widget.handleBuilder,
                   child: Padding(
                     padding: const EdgeInsets.only(left: 8),
-                    child: Text(widget.label.toUpperCase(), style: theme.text.s10.w400.secondary),
+                    child: Text(widget.label.toUpperCase(), style: theme.type.finePrint.secondary),
                   ),
                 ),
                 if (items.isNotEmpty)
@@ -139,7 +141,7 @@ class _UiKitSupersetState extends State<UiKitSuperset> {
                                         child: SvgPicture.asset(
                                           Assets.uikit.swapVertical.path,
                                           colorFilter: ColorFilter.mode(
-                                            theme.textSecondary,
+                                            theme.colors.textSecondary,
                                             BlendMode.srcIn,
                                           ),
                                           excludeFromSemantics: true,
@@ -157,9 +159,7 @@ class _UiKitSupersetState extends State<UiKitSuperset> {
                                 label: 'Поменять упражнения местами',
                                 child: GestureDetector(
                                   behavior: HitTestBehavior.opaque,
-                                  onTap: onSwap == null || items.length < 2
-                                      ? null
-                                      : () => _swap(i == 0 ? 0 : i - 1),
+                                  onTap: onSwap == null || items.length < 2 ? null : () => _swap(i == 0 ? 0 : i - 1),
                                   child: const SizedBox(width: 28, height: 60),
                                 ),
                               ),
@@ -178,7 +178,10 @@ class _UiKitSupersetState extends State<UiKitSuperset> {
                                     return FadeTransition(
                                       opacity: animation,
                                       child: SlideTransition(
-                                        position: Tween(begin: Offset(0, direction * 1.1), end: Offset.zero).animate(animation),
+                                        position: Tween(
+                                          begin: Offset(0, direction * 1.1),
+                                          end: Offset.zero,
+                                        ).animate(animation),
                                         child: child,
                                       ),
                                     );
@@ -213,8 +216,7 @@ class _UiKitSupersetState extends State<UiKitSuperset> {
 }
 
 @Preview(name: 'Superset')
-Widget uiKitSupersetPreview() => const ColoredBox(
-  color: UiKitColors.blueGray950,
+Widget uiKitSupersetPreview() => const UiKitPreviewBackground(
   child: SizedBox(
     width: 361,
     child: UiKitSuperset(
@@ -236,36 +238,40 @@ Widget uiKitSupersetPreview() => const ColoredBox(
 );
 
 @Preview(name: 'Superset with actions')
-Widget uiKitSupersetActionsPreview() => ColoredBox(
-  color: UiKitColors.blueGray950,
+Widget uiKitSupersetActionsPreview() => UiKitPreviewBackground(
   child: SizedBox(
     width: 361,
     child: UiKitSuperset(
       label: 'Superset 1 • 3 rounds',
       onSwap: (_) {},
       items: [
-        UiKitSupersetItemData(title: 'Romanian deadlift', subtitle: '10 reps', image: null,
-          trailing: SvgPicture.asset(Assets.uikit.iconMore.path)),
-        UiKitSupersetItemData(title: 'Goblet squat', subtitle: '12 reps', image: null,
-          trailing: SvgPicture.asset(Assets.uikit.iconMore.path)),
+        UiKitSupersetItemData(
+          title: 'Romanian deadlift',
+          subtitle: '10 reps',
+          image: null,
+          trailing: SvgPicture.asset(Assets.uikit.iconMore.path),
+        ),
+        UiKitSupersetItemData(
+          title: 'Goblet squat',
+          subtitle: '12 reps',
+          image: null,
+          trailing: SvgPicture.asset(Assets.uikit.iconMore.path),
+        ),
       ],
     ),
   ),
 );
 
 @Preview(name: 'Completed superset')
-Widget uiKitCompletedSupersetPreview() => const ColoredBox(
-  color: UiKitColors.ink950,
+Widget uiKitCompletedSupersetPreview() => const UiKitPreviewBackground(
   child: SizedBox(
     width: 361,
     child: UiKitSuperset(
       label: 'Суперсет 1 · 3 круга',
       readOnly: true,
       items: [
-        UiKitSupersetItemData(title: 'Romanian deadlift', subtitle: '', image: null,
-          details: Text('3 подхода')),
-        UiKitSupersetItemData(title: 'Goblet squat', subtitle: '', image: null,
-          details: Text('3 подхода')),
+        UiKitSupersetItemData(title: 'Romanian deadlift', subtitle: '', image: null, details: Text('3 подхода')),
+        UiKitSupersetItemData(title: 'Goblet squat', subtitle: '', image: null, details: Text('3 подхода')),
       ],
     ),
   ),

@@ -16,8 +16,8 @@ class UiKitShimmer extends StatelessWidget {
       label: 'Загрузка',
       child: ExcludeSemantics(
         child: Shimmer.fromColors(
-          baseColor: theme.shimmerBase,
-          highlightColor: theme.shimmerHighlight,
+          baseColor: theme.colors.bgSecondary,
+          highlightColor: Color.alphaBlend(theme.colors.bgControlStrong, theme.colors.bgSecondary),
           period: const Duration(milliseconds: 1400),
           enabled: !MediaQuery.disableAnimationsOf(context),
           child: child,
@@ -40,7 +40,7 @@ class UiKitShimmerBlock extends StatelessWidget {
     width: width,
     height: height,
     decoration: BoxDecoration(
-      color: UiKitTheme.of(context).shimmerBase,
+      color: UiKitTheme.of(context).colors.bgSecondary,
       borderRadius: BorderRadius.circular(radius),
     ),
   );

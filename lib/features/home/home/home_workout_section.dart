@@ -1,4 +1,4 @@
-import 'package:fitai/uikit/theme/workout_design.dart';
+import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
@@ -48,6 +48,7 @@ class _WorkoutSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = UiKitTheme.of(context);
     return SliverPadding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       sliver: SliverMainAxisGroup(
@@ -57,11 +58,11 @@ class _WorkoutSection extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 8),
               child: Row(
                 children: [
-                  Expanded(child: Text(title, style: WorkoutText.sectionTitle)),
+                  Expanded(child: Text(title, style: theme.type.h2.main)),
                   if (onAllWorkouts != null)
                     InkWell(
                       onTap: onAllWorkouts,
-                      child: Text('All workouts', style: WorkoutText.sectionAction),
+                      child: Text('All workouts', style: theme.type.caption.accent),
                     ),
                 ],
               ),

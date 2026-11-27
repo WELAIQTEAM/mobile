@@ -1,0 +1,98 @@
+import 'package:dartz/dartz.dart';
+import 'package:fitai/core/dependency_injection/get_it.dart';
+import 'package:fitai/core/navigation/app_navigator.dart';
+import 'package:fitai/core/navigation/app_routes.dart';
+import 'package:fitai/features/catalog/domain/model/catalog.dart';
+import 'package:fitai/features/catalog/domain/model/failures/get_catalog_muscles_failure.dart';
+import 'package:fitai/features/catalog/domain/use_cases/get_catalog_muscles_use_case.dart';
+import 'package:fitai/features/journal/domain/model/workout_history.dart';
+import 'package:fitai/features/journal/domain/model/failures/load_workout_history_failure.dart';
+import 'package:fitai/features/journal/domain/use_cases/load_workout_history_use_case.dart';
+import 'package:fitai/features/progress/dependency_injection/feature_component.dart' as progress;
+import 'package:fitai/features/progress/domain/model/failures/list_exercise_progress_sets_failure.dart';
+import 'package:fitai/features/progress/domain/model/failures/list_progress_exercises_failure.dart';
+import 'package:fitai/features/progress/domain/model/failures/load_exercise_progress_failure.dart';
+import 'package:fitai/features/progress/domain/model/failures/load_progress_summary_failure.dart';
+import 'package:fitai/features/progress/domain/model/progress_data.dart';
+import 'package:fitai/features/progress/domain/model/progress_period.dart';
+import 'package:fitai/features/progress/domain/repositories/progress_repository.dart';
+import 'package:fitai/features/progress/progress/progress_page.dart';
+import 'package:fitai/router.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class _Repository extends Fake implements ProgressRepository {
+  static const exercise = ExerciseProgress(
+    id: 'deadlift',
+    name: 'Romanian deadlift',
+    metric: ProgressMetric(type: 'weight', unit: 'kg'),
+    chart: [],
+  );
+  final requests = <(String, ProgressPeriod)>[];
+  @override
+  Future<Either<LoadProgressSummaryFailure, ProgressSummary>> summary(ProgressPeriod period) async =>
+      right(const ProgressSummary(range: ProgressRange(fromMs: 0, toMs: 1), totalLiftedKg: 0, chart: [], best: []));
+  @override
+  Future<Either<ListProgressExercisesFailure, ProgressPageData<ExerciseProgress>>> exercises(
+    ProgressPeriod period, {
+    String? cursor,
+  }) async => right(const ProgressPageData(items: [exercise]));
+  @override
+  Future<Either<LoadExerciseProgressFailure, ExerciseProgressDetails>> details(
+    String exerciseId,
+    ProgressPeriod period,
+  ) async {
+    requests.add((exerciseId, period));
+    return right(const ExerciseProgressDetails(exercise: exercise, workoutCount: 0));
+  }
+
+  @override
+  Future<Either<ListExerciseProgressSetsFailure, ProgressPageData<ProgressSet>>> sets(
+    String exerciseId,
+    ProgressPeriod period, {
+    String? cursor,
+  }) async => right(const ProgressPageData(items: []));
+}
+
+class _History extends Fake implements LoadWorkoutHistoryUseCase {
+  @override
+  Future<Either<LoadWorkoutHistoryFailure, List<WorkoutHistory>>> loadRange(int start, int end) async => right([]);
+}
+
+class _Muscles extends Fake implements GetCatalogMusclesUseCase {
+  @override
+  Future<Either<GetCatalogMusclesFailure, List<CatalogMuscle>>> execute() async => right([]);
+}
+
+void main() {
+  testWidgets('An exercise opens its own history, switches period and returns to Progress', (tester) async {
+    final router = createAppRouter();
+    final repository = _Repository();
+    getIt.pushNewScope();
+    addTearDown(getIt.popScope);
+    addTearDown(router.dispose);
+    progress.configureDependencies();
+    await getIt.unregister<ProgressRepository>();
+    getIt
+      ..registerSingleton<ProgressRepository>(repository)
+      ..registerSingleton<AppNavigator>(AppNavigator(router))
+      ..registerSingleton<LoadWorkoutHistoryUseCase>(_History())
+      ..registerSingleton<GetCatalogMusclesUseCase>(_Muscles());
+    router.go(ProgressRoute.path);
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+    final row = find.text('Romanian deadlift');
+    await tester.ensureVisible(row);
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, ExerciseProgressRoute.path);
+    expect(find.text('ROMANIAN DEADLIFT'), findsOneWidget);
+    await tester.tap(find.text('Week'));
+    await tester.pumpAndSettle();
+    expect(repository.requests, [('deadlift', ProgressPeriod.month), ('deadlift', ProgressPeriod.week)]);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProgressPage), findsOneWidget);
+    expect(router.state.uri.path, ProgressRoute.path);
+  });
+}

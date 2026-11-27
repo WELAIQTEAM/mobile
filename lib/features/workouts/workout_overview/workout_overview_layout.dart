@@ -6,7 +6,8 @@ import 'package:fitai/uikit/components/app_bar/ui_kit_app_bar.dart';
 import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
 import 'package:fitai/uikit/components/button/workout_action_button.dart';
 import 'package:fitai/uikit/components/scaffold/ui_kit_scaffold.dart';
-import 'package:fitai/uikit/theme/workout_design.dart';
+import 'package:fitai/uikit/theme/ui_kit_theme.dart';
+import 'package:fitai/uikit/components/chip/ui_kit_chip.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
@@ -47,11 +48,12 @@ class WorkoutOverviewLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = UiKitTheme.of(context);
     const toolbarHeight = 68.0;
     return ScrollTitleObserver(
       topInset: MediaQuery.paddingOf(context).top,
       builder: (titleKey, showToolbar) => UiKitScaffold(
-        backgroundColor: WorkoutColors.background,
+        backgroundColor: theme.colors.bgMain,
         appBar: PreferredSize(
           preferredSize: const Size.fromHeight(toolbarHeight),
           child: ValueListenableBuilder<bool>(
@@ -65,7 +67,7 @@ class WorkoutOverviewLayout extends StatelessWidget {
                       title.toUpperCase(),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: WorkoutText.workoutRowTitle,
+                      style: theme.type.h4.main,
                     )
                   : null,
               leadingWidth: 76,
@@ -81,7 +83,7 @@ class WorkoutOverviewLayout extends StatelessWidget {
                   icon: Assets.uikit.iconActiveBack.svg(
                     width: 20,
                     height: 20,
-                    colorFilter: ColorFilter.mode(WorkoutColors.white, BlendMode.srcIn),
+                    colorFilter: ColorFilter.mode(theme.colors.textMain, BlendMode.srcIn),
                   ),
                 ),
               ),
@@ -91,13 +93,28 @@ class WorkoutOverviewLayout extends StatelessWidget {
         extendBody: true,
         bottomNavigationBar: SafeArea(
           top: false,
-          child: Padding(
-            padding: const EdgeInsets.only(left: 16, right: 16, top: 4, bottom: 20),
-            child: WorkoutActionButton(
-              label: startLabel,
-              glowRadius: 24,
-              onPressed: onStart,
-              leading: Assets.uikit.playTriangle.svg(width: 16, height: 16),
+          child: ClipRect(
+            child: Padding(
+              padding: const EdgeInsets.only(left: 16, right: 16, top: 4, bottom: 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 12,
+                children: [
+                  WorkoutActionButton(
+                    label: startLabel,
+                    glowRadius: theme.accentGlow.blurRadius,
+                    onPressed: onStart,
+                    leading: Assets.uikit.playTriangle.svg(width: 16, height: 16),
+                  ),
+                  WorkoutActionButton(
+                    label: 'Add exercise',
+                    secondary: true,
+                    onPressed: null,
+                    retainAppearanceWhenDisabled: true,
+                    leading: Assets.uikit.iconActivePlus.svg(width: 16, height: 16),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -132,10 +149,10 @@ class WorkoutOverviewLayout extends StatelessWidget {
                                       begin: Alignment.topCenter,
                                       end: Alignment.bottomCenter,
                                       colors: [
-                                        WorkoutColors.background.withValues(alpha: .45),
-                                        WorkoutColors.background.withValues(alpha: 0),
-                                        WorkoutColors.background.withValues(alpha: .35),
-                                        WorkoutColors.background,
+                                        theme.colors.bgMain.withValues(alpha: .45),
+                                        theme.colors.bgMain.withValues(alpha: 0),
+                                        theme.colors.bgMain.withValues(alpha: .35),
+                                        theme.colors.bgMain,
                                       ],
                                       stops: const [0, .25, .55, 1],
                                     ),
@@ -147,24 +164,18 @@ class WorkoutOverviewLayout extends StatelessWidget {
                         ),
                       ),
                       Padding(
-                        padding: sides.copyWith(top: math.max(166, insets.top + 12), bottom: 10),
+                        padding: sides.copyWith(top: math.max(167, insets.top + 12), bottom: 10),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           spacing: 12,
                           children: [
-                            Text(eyebrow.toUpperCase(), style: WorkoutText.overviewEyebrow),
-                            Text(title.toUpperCase(), key: titleKey, style: WorkoutText.overviewTitle),
+                            Text(eyebrow.toUpperCase(), style: theme.type.overline.accent),
+                            Text(title.toUpperCase(), key: titleKey, style: theme.type.workoutHero.main),
                             Wrap(
                               spacing: 8,
                               runSpacing: 8,
                               children: [
-                                for (final label in chips)
-                                  UiKitGradientSurface(
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
-                                      child: Text(label, style: WorkoutText.pillLabel),
-                                    ),
-                                  ),
+                                for (final label in chips) UiKitChip(label: label),
                               ],
                             ),
                           ],
@@ -174,13 +185,13 @@ class WorkoutOverviewLayout extends StatelessWidget {
                   ),
                 ),
                 SliverPadding(
-                  padding: sides.copyWith(top: 12),
+                  padding: sides.copyWith(top: 16),
                   sliver: SliverToBoxAdapter(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 8,
+                      spacing: 12,
                       children: [
-                        if (description?.isNotEmpty == true) Text(description!, style: WorkoutText.programDescription),
+                        if (description?.isNotEmpty == true) Text(description!, style: theme.type.body.main),
                         if (stages.isNotEmpty) _StageTrack(stages: stages),
                       ],
                     ),
@@ -188,20 +199,20 @@ class WorkoutOverviewLayout extends StatelessWidget {
                 ),
                 SliverPadding(
                   padding: sides.copyWith(top: 28),
-                  sliver: SliverToBoxAdapter(child: Text('EXERCISES', style: WorkoutText.sectionTitle)),
+                  sliver: SliverToBoxAdapter(child: Text('EXERCISES', style: theme.type.h2.main)),
                 ),
                 if (stages.isEmpty)
                   SliverPadding(
                     padding: sides.copyWith(top: 20),
                     sliver: SliverToBoxAdapter(
-                      child: Text('No exercises in this workout yet', style: WorkoutText.caption),
+                      child: Text('No exercises in this workout yet', style: theme.type.caption.secondary),
                     ),
                   ),
-                for (final stage in stages) ...[
+                for (final (index, stage) in stages.indexed) ...[
                   SliverPadding(
-                    padding: sides.copyWith(top: 20, bottom: 8),
+                    padding: sides.copyWith(top: index == 0 ? 8 : 20, bottom: 8),
                     sliver: SliverToBoxAdapter(
-                      child: Text(stage.sectionTitle.toUpperCase(), style: WorkoutText.phaseLabel),
+                      child: Text(stage.sectionTitle.toUpperCase(), style: theme.type.overline.secondary),
                     ),
                   ),
                   SliverPadding(
@@ -209,7 +220,7 @@ class WorkoutOverviewLayout extends StatelessWidget {
                     sliver: SliverList.separated(
                       itemCount: stage.cards.length,
                       itemBuilder: (_, i) => stage.cards[i],
-                      separatorBuilder: (_, _) => const SizedBox(height: 8),
+                      separatorBuilder: (_, _) => const SizedBox(height: 12),
                     ),
                   ),
                 ],
@@ -228,14 +239,15 @@ class _StageTrack extends StatelessWidget {
   final List<OverviewStage> stages;
   @override
   Widget build(BuildContext context) {
+    final theme = UiKitTheme.of(context);
     return DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: const [BoxShadow(color: Color(0x66000000), offset: Offset(0, 14), blurRadius: 32)],
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [theme.panelShadow],
       ),
       child: UiKitGradientSurface(
         panel: true,
-        radius: 24,
+        radius: 20,
         child: Padding(
           padding: const EdgeInsets.all(17),
           child: Column(
@@ -250,14 +262,20 @@ class _StageTrack extends StatelessWidget {
                       for (var i = start; i < math.min(start + 3, stages.length); i++) ...[
                         if (i > start) ...[
                           const SizedBox(width: 8),
-                          Container(width: 1, color: WorkoutColors.white.withValues(alpha: .1)),
+                          Container(width: 1, color: theme.colors.borderMain),
                           const SizedBox(width: 8),
                         ],
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text((i + 1).toString().padLeft(2, '0'), style: WorkoutText.stageNumber),
+                              ConstrainedBox(
+                                constraints: const BoxConstraints(minHeight: 16),
+                                child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Text((i + 1).toString().padLeft(2, '0'), style: theme.type.overline.secondary),
+                                ),
+                              ),
                               const SizedBox(height: 8),
                               SizedBox(
                                 height: 6,
@@ -270,7 +288,7 @@ class _StageTrack extends StatelessWidget {
                                         Expanded(
                                           child: DecoratedBox(
                                             decoration: BoxDecoration(
-                                              color: WorkoutColors.white.withValues(alpha: .16),
+                                              color: theme.colors.bgControlStrong,
                                               borderRadius: BorderRadius.circular(3),
                                             ),
                                             child: const SizedBox.expand(),
@@ -281,11 +299,11 @@ class _StageTrack extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(height: 8),
-                              Text(stages[i].title.toUpperCase(), style: WorkoutText.stageTitle),
+                              Text(stages[i].title.toUpperCase(), style: theme.type.h4.main),
                               Text(
                                 stages[i].summary ??
                                     '${stages[i].exerciseCount} ${stages[i].exerciseCount == 1 ? 'exercise' : 'exercises'}',
-                                style: WorkoutText.caption,
+                                style: theme.type.caption.secondary,
                               ),
                             ],
                           ),

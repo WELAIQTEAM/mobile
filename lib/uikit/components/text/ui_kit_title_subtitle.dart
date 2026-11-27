@@ -1,4 +1,4 @@
-import 'package:fitai/uikit/theme/ui_kit_colors.dart';
+import 'package:fitai/uikit/components/ui_kit_preview_background.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter/widgets.dart';
@@ -12,13 +12,13 @@ class UiKitTitleSubtitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = UiKitTheme.of(context).text;
+    final text = UiKitTheme.of(context).type;
     return Text.rich(
       TextSpan(
-        style: text.s16.w600.primary,
+        style: text.body.main,
         children: [
           TextSpan(text: title),
-          TextSpan(text: ' • $subtitle', style: text.s14Muted),
+          TextSpan(text: ' • $subtitle', style: text.bodySmall.secondary),
         ],
       ),
     );
@@ -26,8 +26,7 @@ class UiKitTitleSubtitle extends StatelessWidget {
 }
 
 @Preview(name: 'Title and subtitle')
-Widget uiKitTitleSubtitlePreview() => const ColoredBox(
-  color: UiKitColors.blueGray950,
+Widget uiKitTitleSubtitlePreview() => const UiKitPreviewBackground(
   child: Padding(
     padding: EdgeInsets.all(16),
     child: UiKitTitleSubtitle(title: 'Legs & Gluts', subtitle: 'Mon'),

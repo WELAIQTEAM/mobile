@@ -3,11 +3,20 @@
 set -euo pipefail
 scenario=${1:?Expected home, overview or exercise_actions}
 serial=${2:?Expected an Android device serial}
+category=pages
 case "$scenario" in
+  set_states) category=components; owner=UiKitSetRow; defines=() ;;
   review|history|edited) owner=WorkoutJournalDetailsPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
   journal) owner=WorkoutJournalPage; defines=(--dart-define-from-file=test/uikit/scenes/completion_muscles.json) ;;
   summary|leave) owner=WorkoutCompletionPage; defines=(--dart-define-from-file=test/uikit/scenes/completion_muscles.json) ;;
+  exercise_progress) owner=ExerciseProgressPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
+  profile_settings) owner=ProfileSettingsPage; defines=(--dart-define-from-file=test/uikit/scenes/profile_photo.json) ;;
+  splash) owner=SplashPage; defines=() ;;
+  welcome) owner=FirstOpenPage; defines=() ;;
+  profile) owner=ProfilePage; defines=(--dart-define-from-file=test/uikit/scenes/profile_photo.json) ;;
+  progress) owner=ProgressPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json --dart-define-from-file=test/uikit/scenes/completion_muscles.json) ;;
   home) owner=HomePage; defines=() ;;
+  reorder) owner=WorkoutReorderPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
   overview|exercise_actions) owner=WorkoutOverviewPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
   active_list|active_scrolled) owner=WorkoutPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
   note_empty|note_filled|note_saved|workout_video|video_journal|video_journal_scrolled|workout_rest|video_actions|journal_exercise|journal_history|finish_list|finish_video)
@@ -34,6 +43,14 @@ if [[ "$package" != com.fitai.fitai.visualtest ]]; then
 fi
 model=$(adb -s "$serial" shell getprop ro.product.model | tr -d '\r' | tr ' -' '__')
 export HOME_GOLDEN_DEVICE="$model"
-export UIKIT_SCENARIO="pages/$owner/$scenario"
-fvm flutter drive --profile --no-pub -d "$serial" --target="$target" --driver=test_driver/home_device.dart --use-application-binary="$apk"
-python3 tool/compare_home_design.py "$model" --scenario "$UIKIT_SCENARIO"
+export UIKIT_SCENARIO="$category/$owner/$scenario"
+driver=test_driver/home_device.dart
+if [[ "$scenario" == profile_settings ]]; then driver=test_driver/profile_settings_device.dart; fi
+fvm flutter drive --profile --no-pub -d "$serial" --target="$target" --driver="$driver" --use-application-binary="$apk"
+if [[ "$scenario" == profile_settings ]]; then
+  for frame in edit program reminders membership privacy units agents logout delete; do
+    python3 tool/compare_home_design.py "$model" --scenario "pages/$owner/$frame"
+  done
+else
+  python3 tool/compare_home_design.py "$model" --scenario "$UIKIT_SCENARIO"
+fi

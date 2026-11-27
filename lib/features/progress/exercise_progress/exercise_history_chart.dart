@@ -1,12 +1,11 @@
 import 'dart:math' as math;
 import 'package:fitai/features/journal/details/journal_summary_format.dart';
 import 'package:fitai/features/progress/domain/model/progress_data.dart';
-import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
+import 'package:fitai/features/progress/progress/progress_panel.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class ExerciseHistoryChart extends StatelessWidget {
   const ExerciseHistoryChart({super.key, required this.exercise, this.reps});
   final ExerciseProgress exercise;
@@ -28,9 +27,7 @@ class ExerciseHistoryChart extends StatelessWidget {
       for (var i = 0; i < math.min(5, points.length); i++)
         date(points.length == 1 ? 0 : (i * (points.length - 1) / (math.min(5, points.length) - 1)).round()),
     ];
-    return UiKitGradientSurface(
-      radius: 24,
-      panel: true,
+    return ProgressPanel(
       child: Padding(
         padding: const EdgeInsets.only(left: 17, right: 17, top: 17, bottom: 13),
         child: Column(
@@ -38,9 +35,9 @@ class ExerciseHistoryChart extends StatelessWidget {
           children: [
             Text(
               unit == 'kg' ? 'BEST SET · WORKING WEIGHT' : 'BEST SET · ${unit.toUpperCase()}',
-              style: t.text.phaseLabel,
+              style: t.type.overline.secondary,
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 8),
             Row(
               children: [
                 Flexible(
@@ -49,8 +46,8 @@ class ExerciseHistoryChart extends StatelessWidget {
                     child: Text.rich(
                       TextSpan(
                         text: journalMetricNumber(latest),
-                        style: t.text.progressHero,
-                        children: [TextSpan(text: ' ${unit.toUpperCase()}', style: t.text.progressUnit)],
+                        style: t.type.progressHero.main,
+                        children: [TextSpan(text: ' ${unit.toUpperCase()}', style: t.type.h4.secondary)],
                       ),
                     ),
                   ),
@@ -63,7 +60,7 @@ class ExerciseHistoryChart extends StatelessWidget {
                   ),
               ],
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 8),
             Text(
               [
                 if (reps != null && unit == 'kg') '× $reps reps',
@@ -74,54 +71,71 @@ class ExerciseHistoryChart extends StatelessWidget {
                       ? 'up from'
                       : 'unchanged from'} ${journalMetricNumber(first)} $unit on ${date(0)}',
               ].join(' · '),
-              style: t.text.caption,
+              style: t.type.caption.secondary,
             ),
-            const SizedBox(height: 4),
-            Align(
-              alignment: values.length == 1 ? Alignment.center : Alignment.centerRight,
-              child: Transform.translate(
-                offset: Offset(0, 118 * (high - values.last) / (top - bottom)),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: t.accent,
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: [BoxShadow(color: t.accent.withValues(alpha: .5), blurRadius: 12)],
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    child: Text(
-                      '${journalMetricNumber(points.last.value)} ${unit.toUpperCase()}',
-                      style: t.text.progressBarLabel,
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            const SizedBox(height: 8),
             SizedBox(
-              height: 131,
-              child: Transform.translate(
-                offset: const Offset(0, -4),
-                child: Row(
-                  children: [
-                    Column(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.start,
+              height: 150,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned.fill(
+                    top: 19,
+                    child: Row(
                       children: [
-                        for (var i = 3; i >= 0; i--)
-                          Text(journalMetricNumber(bottom + i * step), style: t.text.progressAxisLabel),
+                        Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            for (var i = 3; i >= 0; i--)
+                              Text(journalMetricNumber(bottom + i * step), style: t.type.caption.secondary),
+                          ],
+                        ),
+                        const SizedBox(width: 15),
+                        Expanded(
+                          child: CustomPaint(
+                            size: Size.infinite,
+                            painter: _Trend(
+                              values,
+                              bottom,
+                              top,
+                              t.colors.bgAccent,
+                              t.chartPeak,
+                              t.colors.borderStrong,
+                              t.colors.textOnAccent,
+                            ),
+                          ),
+                        ),
                       ],
                     ),
-                    const SizedBox(width: 15),
-                    Expanded(
-                      child: CustomPaint(
-                        size: Size.infinite,
-                        painter: _Trend(values, bottom, top, t.accent, t.chartHighlight, t.glassDivider),
+                  ),
+                  Align(
+                    alignment: values.length == 1 ? Alignment.topCenter : Alignment.topRight,
+                    child: Transform.translate(
+                      offset: Offset(
+                        values.length == 1 ? 0 : 16,
+                        (19 + 6.5 + 118 * (top - values.last) / (top - bottom) - 35).clamp(0, 118).toDouble(),
+                      ),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: t.colors.bgAccent,
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: [t.compactAccentGlow],
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          child: Text(
+                            '${journalMetricNumber(points.last.value)} ${unit.toUpperCase()}',
+                            style: t.type.h4.onAccent,
+                          ),
+                        ),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
+            const SizedBox(height: 8),
             Padding(
               padding: const EdgeInsets.only(left: 24),
               child: Row(
@@ -133,7 +147,7 @@ class ExerciseHistoryChart extends StatelessWidget {
                         fit: BoxFit.scaleDown,
                         child: Text(
                           label,
-                          style: i == labels.length - 1 ? t.text.videoBadge : t.text.progressAxisLabel,
+                          style: i == labels.length - 1 ? t.type.caption.main : t.type.caption.secondary,
                         ),
                       ),
                     ),
@@ -147,7 +161,6 @@ class ExerciseHistoryChart extends StatelessWidget {
   }
 }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _Tag extends StatelessWidget {
   const _Tag(this.text, this.change);
   final double change;
@@ -156,10 +169,10 @@ class _Tag extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = UiKitTheme.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: t.accent.withValues(alpha: .12),
-        border: Border.all(color: t.accentBorder),
+        color: t.colors.bgAccentSubtle,
+        border: Border.all(color: t.colors.borderAccent),
         borderRadius: BorderRadius.circular(32),
       ),
       child: Row(
@@ -171,28 +184,27 @@ class _Tag extends StatelessWidget {
                 : change > 0
                 ? Icons.arrow_drop_up
                 : Icons.remove,
-            color: t.accent,
+            color: t.colors.bgAccent,
             size: 16,
           ),
-          Text(text, style: t.text.programEyebrow),
+          Text(text, style: t.type.overline.accent),
         ],
       ),
     );
   }
 }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _Trend extends CustomPainter {
-  _Trend(this.values, this.min, this.max, this.gold, this.light, this.grid);
+  _Trend(this.values, this.min, this.max, this.gold, this.light, this.grid, this.dot);
   final List<double> values;
   final double min, max;
-  final Color gold, light, grid;
+  final Color gold, light, grid, dot;
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width, h = size.height;
     final guide = Paint()
       ..color = grid
-      ..strokeWidth = .7;
+      ..strokeWidth = 1;
     for (var i = 0; i < 4; i++) {
       final y = 6.5 + (h - 13) * i / 3;
       for (double x = 0; x < w - 12; x += 6) {
@@ -265,7 +277,7 @@ class _Trend extends CustomPainter {
     canvas.drawPath(path, line);
     for (final p in points) {
       canvas.drawCircle(p, 3.5, Paint()..color = gold);
-      canvas.drawCircle(p, 2, Paint()..color = Colors.black);
+      canvas.drawCircle(p, 2, Paint()..color = dot);
     }
     canvas.drawCircle(points.last, 12, Paint()..color = gold.withValues(alpha: .18));
     canvas.drawCircle(points.last, 8, Paint()..color = gold.withValues(alpha: .35));
@@ -273,7 +285,8 @@ class _Trend extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Trend old) => old.values != values || old.gold != gold || old.grid != grid || old.light != light;
+  bool shouldRepaint(_Trend old) =>
+      old.values != values || old.gold != gold || old.grid != grid || old.light != light || old.dot != dot;
 }
 
 @Preview(name: 'Exercise history trend')
