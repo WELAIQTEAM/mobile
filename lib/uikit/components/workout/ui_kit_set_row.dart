@@ -1,3 +1,4 @@
+import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
 import 'dart:math' as math;
 
 import 'package:fitai/gen/assets.gen.dart';
@@ -27,6 +28,8 @@ class UiKitSetRow extends StatelessWidget {
     this.isBusy = false,
     this.isLogging = false,
     this.listStyle = false,
+    this.highlightCurrent = false,
+    this.firstValue,
     this.wasSkipped = false,
     this.showDuration = false,
     this.durationSeconds,
@@ -37,7 +40,6 @@ class UiKitSetRow extends StatelessWidget {
   }) : journalEntry = false,
        isDone = false,
        isSkipped = false,
-       firstValue = null,
        secondValue = null;
 
   const UiKitSetRow.completed({
@@ -53,7 +55,8 @@ class UiKitSetRow extends StatelessWidget {
     this.onEditFirst,
     this.onEditSecond,
     this.onComplete,
-  }) : showDuration = false,
+  }) : highlightCurrent = false,
+       showDuration = false,
        durationSeconds = null,
        wasSkipped = false,
        isDone = true,
@@ -79,7 +82,8 @@ class UiKitSetRow extends StatelessWidget {
     this.onEditFirst,
     this.onEditSecond,
     this.onComplete,
-  }) : showDuration = false,
+  }) : highlightCurrent = false,
+       showDuration = false,
        durationSeconds = null,
        wasSkipped = false,
        isDone = false,
@@ -92,6 +96,7 @@ class UiKitSetRow extends StatelessWidget {
        onRepetitionsChanged = null,
        onWeightChanged = null;
 
+  final bool highlightCurrent;
   final bool journalEntry;
   final bool firstChanged, secondChanged;
   final SetValueEditor? onEditFirst, onEditSecond;
@@ -504,7 +509,7 @@ class _WorkoutListSetRowState extends State<_WorkoutListSetRow> {
     final enabled = row.isActive && !row.isBusy;
     final locked = !row.isActive && !row.isDone && !row.isSkipped;
     final canLog = enabled && !row.isLogging;
-    final editing = enabled && focused;
+    final editing = enabled && (focused || row.highlightCurrent);
     Widget value(String? text, [SetValueEditor? editor, bool changed = false]) {
       final style = skipped || locked
           ? theme.type.body.secondary.copyWith(color: theme.colors.textSecondary.withValues(alpha: locked ? .5 : .75))
@@ -563,6 +568,8 @@ class _WorkoutListSetRowState extends State<_WorkoutListSetRow> {
               ? value(null)
               : row.isDone || row.isSkipped
               ? value(row.firstValue, row.onEditFirst, row.firstChanged)
+              : row.firstValue != null
+              ? value(row.firstValue, row.onEditFirst)
               : row.showDuration
               ? value(row.durationSeconds?.toString())
               : _SetNumberField(
@@ -756,37 +763,35 @@ class _WorkoutListSetActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
-    Widget button({required String label, required Widget icon, required VoidCallback? onTap, bool subdued = false}) =>
-        Expanded(
-          child: Material(
-            color: theme.colors.bgControl,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(100),
-              side: BorderSide(color: theme.colors.borderMain),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: onTap,
-              child: SizedBox(
-                height: 34,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    icon,
-                    const SizedBox(width: 4),
-                    Flexible(
-                      child: Text(
-                        label,
-                        overflow: TextOverflow.ellipsis,
-                        style: subdued ? theme.type.caption.secondary : theme.type.caption.main,
-                      ),
-                    ),
-                  ],
+    Widget button({required String label, required Widget icon, required VoidCallback? onTap, bool subdued = false}) {
+      final content = Material(
+        type: MaterialType.transparency,
+        shape: const StadiumBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: SizedBox(
+            height: 34,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                icon,
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Text(
+                    label,
+                    overflow: TextOverflow.ellipsis,
+                    style: subdued ? theme.type.caption.secondary : theme.type.caption.main,
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
-        );
+        ),
+      );
+      return Expanded(child: UiKitGradientSurface(boundedBlur: true, child: content));
+    }
+
     return Row(
       children: [
         if (showRest) ...[

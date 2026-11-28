@@ -71,8 +71,9 @@ class UiKitActionSheet<T> extends StatelessWidget {
 }
 
 class UiKitSheetActions<T> extends StatelessWidget {
-  const UiKitSheetActions({super.key, required this.actions, required this.onSelected});
+  const UiKitSheetActions({super.key, required this.actions, required this.onSelected, this.withChevrons = false});
 
+  final bool withChevrons;
   final List<UiKitSheetAction<T>> actions;
   final ValueChanged<T> onSelected;
 
@@ -81,7 +82,7 @@ class UiKitSheetActions<T> extends StatelessWidget {
     final theme = UiKitTheme.of(context);
     if (actions.isEmpty) return const SizedBox.shrink();
 
-    final radius = BorderRadius.circular(24);
+    final radius = BorderRadius.circular(withChevrons ? 20 : 24);
     return Material(
       color: theme.colors.bgControl,
       borderRadius: radius,
@@ -98,6 +99,7 @@ class UiKitSheetActions<T> extends StatelessWidget {
               for (var index = 0; index < actions.length; index++)
                 UiKitSheetActionTile(
                   action: actions[index],
+                  withChevrons: withChevrons,
                   showDivider: index < actions.length - 1,
                   onSelected: onSelected,
                 ),
@@ -115,11 +117,12 @@ class UiKitSheetActionTile<T> extends StatelessWidget {
     required this.action,
     required this.onSelected,
     this.showDivider = false,
+    this.withChevrons = false,
   });
 
   final UiKitSheetAction<T> action;
   final ValueChanged<T> onSelected;
-  final bool showDivider;
+  final bool showDivider, withChevrons;
 
   @override
   Widget build(BuildContext context) {
@@ -134,7 +137,7 @@ class UiKitSheetActionTile<T> extends StatelessWidget {
           child: Opacity(
             opacity: action.enabled ? 1 : .45,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              padding: EdgeInsets.symmetric(horizontal: withChevrons ? 16 : 12, vertical: 12),
               child: Row(
                 children: [
                   Container(
@@ -142,7 +145,11 @@ class UiKitSheetActionTile<T> extends StatelessWidget {
                     height: 40,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: action.destructive ? theme.colors.bgError : theme.colors.bgControl,
+                      color: action.destructive
+                          ? theme.colors.bgError
+                          : withChevrons
+                          ? theme.colors.bgAccentSubtle
+                          : theme.colors.bgControl,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: SvgPicture.asset(
@@ -168,6 +175,14 @@ class UiKitSheetActionTile<T> extends StatelessWidget {
                       ],
                     ),
                   ),
+                  if (withChevrons && !action.destructive) ...[
+                    const SizedBox(width: 12),
+                    Assets.uikit.iconActionChevron.svg(
+                      width: 18,
+                      height: 18,
+                      colorFilter: ColorFilter.mode(theme.colors.textSecondary, BlendMode.srcIn),
+                    ),
+                  ],
                 ],
               ),
             ),

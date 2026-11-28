@@ -1,3 +1,11 @@
+import 'package:fitai/features/journal/domain/model/workout_history_set.dart';
+import 'package:fitai/features/workouts/workout/exercise_sets/exercise_sets_view_model.dart';
+import 'package:fitai/features/workouts/workout/exercise_sets/exercise_sets_presentation_view_state.dart';
+import 'package:fitai/features/workouts/domain/use_cases/add_extra_workout_set_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/change_workout_set_input_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/log_workout_set_use_case.dart';
+import 'package:fitai/features/workouts/domain/model/failures/load_workout_overview_failure.dart';
+import 'package:fitai/core/presentation/displayable_error.dart';
 import 'package:fitai/features/workouts/workout/list/workout_list_progress.dart';
 import 'package:fitai/features/workouts/workout/video/journal_exercise_history.dart';
 import 'package:fitai/features/workouts/domain/use_cases/skip_workout_exercise_use_case.dart';
@@ -90,7 +98,13 @@ class _Get extends Fake implements GetWorkoutByIdUseCase {
   Future<Either<GetWorkoutByIdFailure, Workout>> execute(String id) async => right(workout);
 }
 
-class _Overview extends Fake implements LoadWorkoutOverviewUseCase {}
+class _Overview extends Fake implements LoadWorkoutOverviewUseCase {
+  _Overview(this.exercises);
+  final List<WorkoutExercise> exercises;
+  @override
+  Either<LoadWorkoutOverviewFailure, WorkoutOverviewContent> contentFor(Workout workout) =>
+      right(WorkoutOverviewContent(workout: workout, exercises: exercises));
+}
 
 class _Remove extends Fake implements RemovePlannedExerciseUseCase {}
 
@@ -118,7 +132,13 @@ void main() {
         Exercise(id: name, name: name, measurementType: 'reps', categoryId: 0, muscles: []),
       ),
   ];
-  WorkoutViewModel resting(int i, int j, {_Navigator? navigator}) {
+  WorkoutViewModel resting(
+    int i,
+    int j, {
+    _Navigator? navigator,
+    JournalExerciseHistory? history,
+    List<int>? recordedCounts,
+  }) {
     final workout = Workout(
       id: 'test',
       title: 'Test',
@@ -132,7 +152,7 @@ void main() {
             actualExerciseId: exercises[e].planned.exerciseId,
             outcome: 'performed',
             sets: [
-              for (var s = 0; s < (e < i ? 2 : j); s++)
+              for (var s = 0; s < (recordedCounts?[e] ?? (e < i ? 2 : j)); s++)
                 WorkoutSetExecution(
                   id: 'log-$e-$s',
                   plannedSetId: '$e-$s',
@@ -153,7 +173,7 @@ void main() {
           phase: WorkoutPhase.rest,
           seconds: 20,
           restDuration: 60,
-          showsRecordedSet: true,
+          showsRecordedSet: history == null,
         );
     final vm = WorkoutViewModel(
       state,
@@ -162,12 +182,12 @@ void main() {
       const ResolveWorkoutProgressUseCase(),
       const ResolveNextWorkoutExerciseUseCase(),
       _Cache(),
-      _Overview(),
+      _Overview(exercises),
       _Remove(),
       _Update(),
       _Catalog(),
       _Add(),
-      _FakeJournalExerciseHistory(),
+      history ?? _FakeJournalExerciseHistory(),
       _FakeSkipWorkoutExerciseUseCase(),
       _FakeSelectWorkoutExerciseUseCase(),
       _FakeUpdateWorkoutExecutionNotesUseCase(),
@@ -175,6 +195,35 @@ void main() {
     addTearDown(vm.close);
     return vm;
   }
+
+  test('History preloads once per exercise and recall changes only the current draft', () async {
+    final history = _FakeJournalExerciseHistory();
+    final vm = resting(0, 0, history: history);
+    vm.initialize();
+    expect(history.requests, exercises.map((e) => e.exercise.id));
+    await Future<void>.delayed(Duration.zero);
+    expect(vm.state.exerciseHistory.length, exercises.length);
+    final id = vm.state.exercises[vm.state.exerciseIndex].planned.id;
+    final sets = ExerciseSetsViewModel(
+      ExerciseSetsPresentationViewState.initial(id, vm.state),
+      vm,
+      _Log(),
+      const AddExtraWorkoutSetUseCase(),
+      const ChangeWorkoutSetInputUseCase(),
+    );
+    sets.initialize();
+    addTearDown(sets.close);
+    final executions = vm.state.workout!.executions;
+    final current = vm.state.exercises[vm.state.exerciseIndex].planned.sessionSets[vm.state.setNumber - 1].id;
+    sets.recallSet(
+      const WorkoutHistorySet(id: 'past', outcome: WorkoutSetOutcome.performed, weightKg: 62.5, repetitions: 8),
+    );
+    expect(vm.state.recalledMetrics[current]?.weightKg, 62.5);
+    expect(vm.state.setInputs[current]?.repetitions, 8);
+    expect(vm.state.recalledMetrics.keys, [current]);
+    expect(vm.state.workout!.executions, same(executions));
+    expect(history.requests.length, exercises.length);
+  });
 
   test('Skipping an exercise marks each unlogged set as skipped', () {
     final workout = Workout(
@@ -223,6 +272,16 @@ void main() {
       expect(vm.state.setNumber, nextJ + 1);
     });
   }
+  test('Rest after the last member previews and opens the first exercise of the next round', () async {
+    final vm = resting(3, 0, recordedCounts: [2, 2, 1, 0]);
+    expect(vm.restNext?.label, 'Up next · Superset 1 · round 2');
+    expect(vm.restNext?.title, 'Cable kickback + Abductor');
+    expect(vm.restNext?.detail, '60 kg × 15 · 60 kg × 15');
+    await vm.startNextSet();
+    expect(vm.state.exerciseIndex, 2);
+    expect(vm.state.setNumber, 2);
+  });
+
   test('Adjustments keep elapsed rest and advance at zero', () {
     final vm = resting(0, 0);
     vm.adjustRestTime(15);
@@ -278,7 +337,21 @@ void main() {
   });
 }
 
-class _FakeJournalExerciseHistory extends Fake implements JournalExerciseHistory {}
+class _Log extends Fake implements LogWorkoutSetUseCase {}
+
+class _FakeJournalExerciseHistory extends Fake implements JournalExerciseHistory {
+  final requests = <String>[];
+  @override
+  Future<JournalHistory> load(
+    String id,
+    String currentId,
+    DateTime before, {
+    void Function(DisplayableError)? onBestError,
+  }) async {
+    requests.add(id);
+    return (sessions: <ExerciseSession>[], bestWorkoutId: null);
+  }
+}
 
 class _FakeSkipWorkoutExerciseUseCase extends Fake implements SkipWorkoutExerciseUseCase {}
 

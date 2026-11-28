@@ -1,5 +1,6 @@
 import 'package:fitai/features/workouts/workout/video/workout_rest_view.dart';
-import 'package:fitai/features/workouts/workout/list/workout_exercise_groups.dart';
+import 'package:fitai/features/workouts/workout/video/current_exercise_journal.dart';
+import 'package:fitai/features/workouts/presentation/workout_exercise_group.dart';
 import 'package:fitai/features/workouts/workout/video/workout_journal_panel.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_input_target.dart';
 import 'package:fitai/features/workouts/presentation/exercise_video.dart';
@@ -11,7 +12,7 @@ import 'package:fitai/features/workouts/workout/video/workout_video_details.dart
 import 'package:fitai/features/workouts/workout/video/workout_video_stage.dart';
 import 'package:fitai/features/workouts/workout/workout_presentation_view_state.dart';
 import 'package:fitai/features/workouts/workout/workout_view_model.dart';
-import 'package:fitai/uikit/theme/workout_design.dart';
+import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -27,6 +28,7 @@ class WorkoutVideoView extends StatefulWidget {
 
 class _WorkoutVideoViewState extends State<WorkoutVideoView> {
   bool _technique = false;
+  bool _journalOpen = false;
   late final PageController _pageController;
   WorkoutViewModel get viewModel => widget.viewModel;
 
@@ -43,8 +45,12 @@ class _WorkoutVideoViewState extends State<WorkoutVideoView> {
   }
 
   @override
-  Widget build(BuildContext context) => BlocBuilder<WorkoutViewModel, WorkoutViewState>(
+  Widget build(BuildContext context) => BlocConsumer<WorkoutViewModel, WorkoutViewState>(
     bloc: viewModel,
+    listenWhen: (previous, next) =>
+        (previous.phase != next.phase || previous.canRetryFinish != next.canRetryFinish) &&
+        (next.phase == WorkoutPhase.rest || next.canRetryFinish),
+    listener: (_, _) => _journalOpen = false,
     builder: (context, state) {
       final resting = state.phase == WorkoutPhase.rest;
       final item = state.exercises.elementAtOrNull(state.exerciseIndex);
@@ -52,9 +58,17 @@ class _WorkoutVideoViewState extends State<WorkoutVideoView> {
       final technique = _technique && instruction.isNotEmpty;
       final details = state.videoDetails;
       final outcomes = state.listSetOutcomes;
-      final progress = state.progressForList(outcomes);
+      final progress = state.progressForList(outcomes, padMinutes: false);
       final set = item?.planned.sessionSets.elementAtOrNull(state.setNumber - 1);
+      final group = groupWorkoutExercises(
+        state.exercises,
+      ).where((g) => state.exerciseIndex >= g.start && state.exerciseIndex < g.start + g.exercises.length).firstOrNull;
+      final number = group?.number;
+      final offset = state.exerciseIndex - (group?.start ?? 0);
+      final groupLabel = number == null ? null : 'Superset $number · ${supersetLetter(number)}${offset + 1}';
+      final playVideo = !resting && !state.canRetryFinish && !_journalOpen && (ModalRoute.isCurrentOf(context) ?? true);
       return WorkoutVideoStage(
+        freezeBackdrop: _journalOpen && !resting && !state.canRetryFinish,
         rest: resting || state.canRetryFinish
             ? WorkoutRestView(
                 seconds: state.seconds,
@@ -69,35 +83,49 @@ class _WorkoutVideoViewState extends State<WorkoutVideoView> {
                     : viewModel.startNextSet,
               )
             : null,
-        journalBuilder: (insets, dock) => WorkoutJournalPanel(
-          insets: insets,
-          dock: dock,
-          headerBuilder: (close) => WorkoutJournalHeader(
-            title: state.workoutTitle,
-            elapsed: progress.elapsed,
-            done: progress.done,
-            total: progress.total,
-            onClose: close,
-          ),
-          groupsBuilder: (close) => WorkoutExerciseGroups(
-            state: state,
-            viewModel: viewModel,
-            setsForExercise: widget.setsForExercise,
+        journalBuilder: (insets, dock) => NotificationListener<DraggableScrollableNotification>(
+          onNotification: (notification) {
+            final open = notification.extent > notification.minExtent;
+            if (_journalOpen != open) setState(() => _journalOpen = open);
+            return false;
+          },
+          child: WorkoutJournalPanel(
             insets: insets,
-            journal: true,
-            onOpenExercise: (index) {
-              viewModel.selectExercise(index);
-              close();
-            },
+            dock: dock,
+            headerBuilder: (close) => WorkoutJournalHeader(
+              onMore: state.isBusy || item == null
+                  ? null
+                  : () => viewModel.showJournalExerciseActions(state.exerciseIndex, groupLabel),
+              done: progress.done,
+              total: progress.total,
+              onClose: close,
+            ),
+            content: item == null
+                ? const SizedBox.shrink()
+                : Padding(
+                    padding: EdgeInsets.only(left: insets.left + 16, right: insets.right + 16),
+                    child: CurrentExerciseJournal(
+                      key: ValueKey(item.planned.id),
+                      state: state,
+                      exercise: item,
+                      model: widget.setsForExercise(item.planned.id),
+                      groupLabel: groupLabel,
+                      nextHint: number != null && offset + 1 < group!.exercises.length
+                          ? 'Next: ${supersetLetter(number)}${offset + 2} ${group.exercises[offset + 1].exercise.name} — no rest inside a superset'
+                          : null,
+                      onRest: () => viewModel.chooseRestDuration(state.exerciseIndex),
+                      onNote: () => viewModel.editJournalExerciseNote(state.exerciseIndex, groupLabel),
+                    ),
+                  ),
           ),
         ),
-
         header: WorkoutVideoHeader(
           spacing: resting ? 12 : 8,
           elapsed: progress.elapsed,
           done: progress.done,
           total: progress.total,
           segments: progress.segments,
+          currentIndex: resting ? group?.start ?? state.exerciseIndex : state.exerciseIndex,
           onBack: viewModel.showWorkoutList,
           onFinish: state.isBusy ? null : viewModel.finishFromMenu,
           onMore: state.isBusy || item == null ? null : viewModel.showWorkoutSettings,
@@ -161,7 +189,7 @@ class _WorkoutVideoViewState extends State<WorkoutVideoView> {
               autoplay: true,
               soundEnabled: state.soundEnabled,
               isActive: index == state.exerciseIndex,
-              isPlaying: index == state.exerciseIndex && !resting,
+              isPlaying: index == state.exerciseIndex && playVideo,
               background: true,
             ),
           ),
@@ -179,7 +207,7 @@ class _WorkoutVideoViewState extends State<WorkoutVideoView> {
                       padding: const EdgeInsets.all(16),
                       child: Text(
                         instruction,
-                        style: WorkoutText.programDescription.copyWith(color: WorkoutColors.white),
+                        style: UiKitTheme.of(context).type.body.main,
                       ),
                     ),
                   ),

@@ -1,3 +1,5 @@
+import 'package:fitai/features/journal/domain/model/workout_history_set.dart';
+import 'package:fitai/features/workouts/workout/list/workout_list_progress.dart';
 import 'package:fitai/features/workouts/presentation/log_workout_set_failure_displayable_error.dart';
 import 'package:fitai/core/core.dart';
 import 'package:fitai/features/workouts/domain/model/change_workout_set_input_result.dart';
@@ -41,6 +43,7 @@ class ExerciseSetsViewModel extends AppCubit<ExerciseSetsViewState> with Subscri
     if (identical(previous.workout, next.workout) &&
         identical(previous.exercises, next.exercises) &&
         identical(previous.extraSetInputs, next.extraSetInputs) &&
+        identical(previous.recalledMetrics, next.recalledMetrics) &&
         identical(previous.setInputs, next.setInputs) &&
         previous.exerciseIndex == next.exerciseIndex &&
         previous.setNumber == next.setNumber &&
@@ -80,6 +83,24 @@ class ExerciseSetsViewModel extends AppCubit<ExerciseSetsViewState> with Subscri
     if (!identical(inputs, existingInputs)) _workout.updateExtraSetInputs(inputs);
   }
 
+  void recallSet(WorkoutHistorySet value) {
+    final workout = _current;
+    if (exerciseIndex < 0 ||
+        exerciseIndex != workout.exerciseIndex ||
+        workout.isBusy ||
+        workout.phase != WorkoutPhase.set ||
+        workout.showsRecordedSet) {
+      return;
+    }
+    final set = workout.exercises[exerciseIndex].planned.sessionSets.elementAtOrNull(workout.setIndex);
+    if (set == null ||
+        workout.listSetOutcomes.containsKey(set.id) ||
+        state.isLogging(PlannedWorkoutSetInputTarget(exerciseId, set.id))) {
+      return;
+    }
+    _workout.applyHistorySet(set.id, value);
+  }
+
   void changeSetInput(WorkoutSetInputTarget target, {int? weight, int? repetitions}) {
     if (_current.isBusy) return;
     final result = _changeSetInputUseCase.execute(
@@ -91,7 +112,10 @@ class ExerciseSetsViewModel extends AppCubit<ExerciseSetsViewState> with Subscri
       repetitions: repetitions,
     );
     if (result is ChangedPlannedWorkoutSetInput) {
-      _workout.updateSetInputs(result.inputs);
+      _workout.updateSetInputs(
+        result.inputs,
+        editedWeightId: weight != null && target is PlannedWorkoutSetInputTarget ? target.setId : null,
+      );
     } else if (result is ChangedExtraWorkoutSetInput) {
       _workout.updateExtraSetInputs(result.inputs);
     }
@@ -103,6 +127,7 @@ class ExerciseSetsViewModel extends AppCubit<ExerciseSetsViewState> with Subscri
     final extraInputs = workout.extraSetInputs;
 
     if (workout.isBusy || state.isLogging(target)) return;
+    final recalled = target is PlannedWorkoutSetInputTarget ? workout.recalledMetrics[target.setId] : null;
     final write = _logSetUseCase
         .execute(
           workout: workout.workout,
@@ -114,6 +139,9 @@ class ExerciseSetsViewModel extends AppCubit<ExerciseSetsViewState> with Subscri
           currentSetIndex: workout.setIndex,
           currentWeightKg: workout.weightKg,
           currentRepetitions: workout.repetitions,
+          recalledWeight: recalled?.weightKg,
+          recalledDuration: recalled?.durationSec,
+          recalledDistance: recalled?.distanceM,
           elapsedSeconds: workout.seconds,
           isCurrentSetRunning: workout.phase == WorkoutPhase.set,
         )

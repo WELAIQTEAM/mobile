@@ -181,9 +181,11 @@ class _ExerciseVideoState extends State<ExerciseVideo> {
       unawaited(_playFallback(controller!, _requestId));
       return;
     }
-    setState(() {
-      if (_controller?.value.hasError == true) _error = true;
-    });
+    if (controller?.value.hasError == true) {
+      if (!_error) setState(() => _error = true);
+    } else if (!widget.background) {
+      setState(() {});
+    }
   }
 
   @override

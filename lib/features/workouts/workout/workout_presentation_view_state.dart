@@ -1,12 +1,17 @@
+import 'package:fitai/features/workouts/workout/video/journal_exercise_history.dart';
 import 'package:fitai/core/utils/future_result.dart';
 import 'package:fitai/features/workouts/domain/model/planned_set.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:fitai/features/workouts/domain/model/workout_overview_content.dart';
 import 'package:fitai/features/workouts/workout/workout_initial_params.dart';
 
+typedef RecalledSetMetrics = ({num? weightKg, int? durationSec, num? distanceM, int revision});
+
 enum WorkoutPhase { set, rest }
 
 abstract class WorkoutViewState {
+  Map<String, JournalHistory> get exerciseHistory;
+  Map<String, RecalledSetMetrics> get recalledMetrics;
   String get workoutTitle;
   String get exerciseName;
   int get setNumber;
@@ -47,6 +52,8 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     this.showsList = true,
     this.soundEnabled = true,
     this.operationResult = const FutureResult<void>.empty(),
+    this.exerciseHistory = const {},
+    this.recalledMetrics = const {},
     this.setInputs = const {},
     this.extraSetInputs = const {},
   });
@@ -63,6 +70,10 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     );
   }
 
+  @override
+  final Map<String, JournalHistory> exerciseHistory;
+  @override
+  final Map<String, RecalledSetMetrics> recalledMetrics;
   @override
   final Map<String, ({int? weight, int? repetitions})> setInputs;
   @override
@@ -133,6 +144,8 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     int? seconds,
     int? restDuration,
     WorkoutPhase? phase,
+    Map<String, JournalHistory>? exerciseHistory,
+    Map<String, RecalledSetMetrics>? recalledMetrics,
     bool? isCollapsed,
     Workout? workout,
     bool? isExerciseListOpen,
@@ -150,6 +163,8 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     seconds: seconds ?? this.seconds,
     restDuration: restDuration ?? this.restDuration,
     phase: phase ?? this.phase,
+    exerciseHistory: exerciseHistory ?? this.exerciseHistory,
+    recalledMetrics: recalledMetrics ?? this.recalledMetrics,
     isCollapsed: isCollapsed ?? this.isCollapsed,
     workout: workout ?? this.workout,
     isExerciseListOpen: isExerciseListOpen ?? this.isExerciseListOpen,

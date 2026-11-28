@@ -2,6 +2,7 @@ import 'package:fitai/uikit/components/progress/ui_kit_workout_progress.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:fitai/gen/fonts.gen.dart';
+import 'package:fitai/features/workouts/workout/video/journal_exercise_sheet.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_active_exercise_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -12,8 +13,9 @@ import 'design_golden_binding.dart';
 
 void main() {
   DesignGoldenBinding();
-  for (final compact in [false, true]) {
-    final scenario = compact ? 'active_scrolled' : 'active_list';
+  for (final scenario in ['active_list', 'active_scrolled', 'list_exercise', 'list_sessions']) {
+    final history = scenario.startsWith('list_');
+    final compact = scenario != 'active_list';
     testWidgets('Active workout list $scenario', (tester) async {
       final original = goldenFileComparator;
       goldenFileComparator = DesignGoldenComparator('active_workout_golden_test.dart');
@@ -23,6 +25,7 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       for (final (family, asset) in [
+        if (history) ('MaterialIcons', 'fonts/MaterialIcons-Regular.otf'),
         (FontFamily.onest, 'assets/fonts/Onest.ttf'),
         (FontFamily.firaSansExtraCondensed, 'assets/fonts/FiraSansExtraCondensed-ExtraBold.ttf'),
       ]) {
@@ -31,7 +34,13 @@ void main() {
       final photos = overviewPhotos(
         jsonDecode(File('test/uikit/scenes/overview_photos.json').readAsStringSync()) as Map<String, dynamic>,
       );
-      final scene = await tester.runAsync(() => activeWorkoutScene(photos));
+      final scene = await tester.runAsync(
+        () => activeWorkoutScene(
+          photos,
+          historyThroughNovember13: scenario == 'list_exercise',
+          mode: history ? WorkoutSceneMode.listHistory : WorkoutSceneMode.list,
+        ),
+      );
       const key = ValueKey('active-workout');
       await tester.pumpWidget(
         MaterialApp(
@@ -39,22 +48,79 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      if (compact) await scrollWorkout(tester);
+      if (history) {
+        await openListHistory(tester, allSessions: true);
+        if (scenario == 'list_exercise') {
+          await tester.tap(find.byTooltip('Back to exercise'));
+          await tester.pumpAndSettle();
+        }
+        final sheet = find.byType(JournalExerciseSheet);
+        final group = find.ancestor(of: find.byType(AnimatedModalBarrier), matching: find.byType(BackdropGroup));
+        final strips = find.descendant(
+          of: group,
+          matching: find.byWidgetPredicate((widget) => widget is ClipRect && widget.clipper != null),
+        );
+        final viewport = tester.getRect(group);
+        final clips = tester.widgetList<ClipRect>(strips).map((widget) => widget.clipper!.getClip(viewport.size));
+        final center = tester.getCenter(sheet) - viewport.topLeft;
+        expect(clips.any((clip) => clip.contains(center)), isFalse);
+        for (final visible in [
+          const Offset(1, 1),
+          Offset(1, center.dy),
+          viewport.size.bottomRight(Offset.zero) - const Offset(1, 1),
+        ]) {
+          expect(clips.where((clip) => clip.contains(visible)), hasLength(1));
+        }
+        expect(
+          find.descendant(
+            of: sheet,
+            matching: find.byWidgetPredicate((widget) => widget is BackdropFilter && widget.enabled),
+          ),
+          findsNothing,
+          reason: 'Only the modal barrier needs to sample the workout behind the sheet.',
+        );
+      } else if (compact) {
+        await scrollWorkout(tester);
+      }
       final root = find.byKey(key);
       await expectLater(root, matchesGoldenFile('goldens/pages/WorkoutPage/$scenario.png'));
-      if (!compact) {
+      if (history) {
+        if (scenario == 'list_sessions') {
+          await tester.tap(find.byTooltip('Back to exercise'));
+          await tester.pumpAndSettle();
+          expect(find.text('See all sessions'), findsOneWidget);
+        }
+      } else if (!compact) {
         await compareComponents(tester, root, [
           (find.byType(UiKitActiveExerciseCard).first, 'UiKitActiveExerciseCard/warmup'),
           (find.byType(UiKitActiveSuperset).first, 'UiKitActiveSuperset/first'),
           for (final (key, status) in [
-            ('cat_cow:cat_cow-0', 'done'),
-            ('goblet:goblet-2', 'skipped'),
-            ('squat_hold:squat_hold-0', 'current'),
-            ('squat_hold:squat_hold-1', 'future'),
+            (const ValueKey('cat_cow:cat_cow-0'), 'done'),
+            (const ValueKey('goblet:goblet-2'), 'skipped'),
+            (const ValueKey<(String, String, int?)>(('squat_hold', 'squat_hold-0', null)), 'current'),
+            (const ValueKey<(String, String, int?)>(('squat_hold', 'squat_hold-1', null)), 'future'),
           ])
-            (find.byKey(ValueKey(key)), 'UiKitSetRow/$status'),
+            (find.byKey(key), 'UiKitSetRow/$status'),
         ]);
       } else {
+        final card = find.widgetWithText(UiKitActiveExerciseCard, 'Squat hold');
+        for (final label in ['Rest 2:15', 'Add set']) {
+          final button = find.descendant(of: card, matching: find.text(label));
+          final blur = find.ancestor(
+            of: button,
+            matching: find.byWidgetPredicate(
+              (widget) =>
+                  widget is BackdropFilter &&
+                  widget.enabled &&
+                  widget.filterConfig == const ImageFilterConfig.blur(sigmaX: 12, sigmaY: 12, bounded: true),
+            ),
+          );
+          expect(
+            find.descendant(of: card, matching: blur),
+            findsOneWidget,
+            reason: label,
+          );
+        }
         await tester.drag(find.byType(CustomScrollView), const Offset(0, 1300));
         await tester.pumpAndSettle();
         expect(tester.widget<UiKitWorkoutProgress>(find.byType(UiKitWorkoutProgress)).collapse, 0);

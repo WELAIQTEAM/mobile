@@ -22,6 +22,9 @@ class LogWorkoutSetUseCase {
     required int currentSetIndex,
     required int currentWeightKg,
     required int currentRepetitions,
+    num? recalledWeight,
+    int? recalledDuration,
+    num? recalledDistance,
     required int elapsedSeconds,
     required bool isCurrentSetRunning,
   }) async {
@@ -53,7 +56,9 @@ class LogWorkoutSetUseCase {
           outcome: WorkoutSetOutcome.performed,
           kind: set.kind,
           repetitions: input?.repetitions ?? (current ? currentRepetitions : set.minReps ?? 0),
-          weightKg: input?.weight ?? (current ? currentWeightKg : set.targetWeightKg?.round() ?? 0),
+          durationSec: recalledDuration,
+          distanceM: recalledDistance,
+          weightKg: recalledWeight ?? input?.weight ?? (current ? currentWeightKg : set.targetWeightKg?.round() ?? 0),
           startedAtMs: current && isCurrentSetRunning ? now - elapsedSeconds * 1000 : null,
           finishedAtMs: current && isCurrentSetRunning ? now : null,
         );

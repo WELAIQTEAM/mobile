@@ -1,4 +1,5 @@
 import 'package:fitai/features/workouts/workout/video/journal_exercise_sheet.dart';
+import 'package:fitai/features/workouts/presentation/exercise_video.dart';
 import 'dart:convert';
 import 'package:fitai/features/workouts/workout/video/workout_rest_view.dart';
 import 'dart:io';
@@ -6,6 +7,7 @@ import 'package:fitai/gen/fonts.gen.dart';
 import '../scenes/video_capture_scene.dart';
 import 'package:fitai/features/workouts/workout/video/workout_video_controls.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../scenes/active_workout_scene.dart';
@@ -43,7 +45,6 @@ void main() {
     'workout_rest',
     'video_actions',
     'journal_exercise',
-    'journal_history',
     'finish_video',
     'finish_list',
     'note_empty',
@@ -55,7 +56,7 @@ void main() {
       goldenFileComparator = DesignGoldenComparator('video_workout_golden_test.dart');
       addTearDown(() => goldenFileComparator = original);
       tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(393, 852);
+      tester.view.physicalSize = Size(393, scenario == 'video_journal' ? 1116 : 852);
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       for (final (family, asset) in [
@@ -68,11 +69,11 @@ void main() {
       final photos = overviewPhotos(
         jsonDecode(File('test/uikit/scenes/overview_photos.json').readAsStringSync()) as Map<String, dynamic>,
       );
-      final still = MemoryImage(
-        File(
-          'test/uikit/scenes/${scenario == 'workout_rest' ? 'workout_rest' : 'workout_video'}.jpg',
-        ).readAsBytesSync(),
-      );
+      final frame = switch (scenario) {
+        'workout_video' || 'workout_rest' => 'workout_video_overview.webp',
+        _ => 'workout_video.jpg',
+      };
+      final still = MemoryImage(File('test/uikit/scenes/$frame').readAsBytesSync());
       installStillVideo(still);
       final journal = scenario.startsWith('video_journal');
       final exerciseMenu = scenario.startsWith('journal_');
@@ -104,8 +105,17 @@ void main() {
       if (note) await openWorkoutNote(tester, scenario);
       if (finish) await openFinishConfirmation(tester, list: scenario == 'finish_list');
       if (scenario == 'video_actions') await openVideoSettings(tester);
-      if (exerciseMenu) await openJournalExercise(tester, expanded: scenario == 'journal_history');
+      if (exerciseMenu) await openJournalExercise(tester);
       if (journal) await openVideoJournal(tester, scrolled: scenario == 'video_journal_scrolled');
+      if (scenario == 'workout_video') {
+        for (final label in ['FINISH', 'LOG A1']) {
+          final paragraph = tester.renderObject<RenderParagraph>(find.text(label).hitTestable());
+          expect(paragraph.didExceedMaxLines, isFalse, reason: label);
+        }
+      }
+      bool activeVideoPlaying() =>
+          tester.widgetList<ExerciseVideo>(find.byType(ExerciseVideo)).singleWhere((video) => video.isActive).isPlaying;
+      if (journal || exerciseMenu || scenario == 'video_actions') expect(activeVideoPlaying(), isFalse);
       final root = find.byKey(key);
       await expectLater(root, matchesGoldenFile('goldens/pages/WorkoutPage/$scenario.png'));
       if (finish) {
@@ -114,23 +124,19 @@ void main() {
         expect(find.text('FINISH WORKOUT?'), findsNothing);
         expect(find.text('FINISH').hitTestable(), findsOneWidget);
       } else if (exerciseMenu) {
-        if (scenario == 'journal_history') {
-          final sheet = find.byType(JournalExerciseSheet);
-          final route = ModalRoute.of(tester.element(sheet));
-          final expandedHeight = tester.getSize(sheet).height;
-          await tester.tap(find.byTooltip('Back to exercise'));
-          await tester.pumpAndSettle();
-          expect(find.text('See all sessions'), findsOneWidget);
-          expect(ModalRoute.of(tester.element(sheet)), same(route));
-          expect(tester.getSize(sheet).height, lessThan(expandedHeight));
-        }
+        final sheet = find.byType(JournalExerciseSheet);
+        expect(find.descendant(of: sheet, matching: find.text('HISTORY')), findsNothing);
+        await tester.tap(find.text('Add note').hitTestable());
+        await tester.pumpAndSettle();
+        expect(sheet, findsNothing);
       } else if (journal) {
         await tester.tap(find.byTooltip('Collapse to video'));
         await tester.pumpAndSettle();
         expect(find.text('Tap to open log'), findsOneWidget);
+        expect(activeVideoPlaying(), isTrue);
       } else if (scenario == 'workout_rest') {
         expect(find.text('1:52'), findsOneWidget);
-        expect(find.text('Cable kickback + Abductor'), findsOneWidget);
+        expect(find.text('Romanian deadlift + Goblet squat'), findsOneWidget);
       } else if (scenario == 'video_actions') {
         await tester.tap(find.text('End without saving'));
         await tester.pumpAndSettle();
@@ -141,6 +147,7 @@ void main() {
         await tester.tap(find.text('Rest 2:15'));
         await tester.pumpAndSettle();
         expect(find.text('WORKOUT SETTINGS'), findsNothing);
+        expect(activeVideoPlaying(), isTrue);
       } else if (!note) {
         await compareComponents(tester, root, [
           (find.byType(WorkoutVideoTitle), 'WorkoutVideoTitle/superset'),

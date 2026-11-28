@@ -18,14 +18,14 @@ case "$scenario" in
   home) owner=HomePage; defines=() ;;
   reorder) owner=WorkoutReorderPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
   overview|exercise_actions) owner=WorkoutOverviewPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
-  active_list|active_scrolled) owner=WorkoutPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
-  note_empty|note_filled|note_saved|workout_video|video_journal|video_journal_scrolled|workout_rest|video_actions|journal_exercise|journal_history|finish_list|finish_video)
+  active_list|active_scrolled|list_exercise|list_sessions) owner=WorkoutPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
+  note_empty|note_filled|note_saved|workout_video|video_journal|video_journal_scrolled|workout_rest|video_actions|journal_exercise|finish_list|finish_video)
     owner=WorkoutPage
     fixture_dir=$(mktemp -d)
     trap 'rm -f "$fixture_dir/frame.json"; rmdir "$fixture_dir"' EXIT
-    still=workout_video
-    if [[ "$scenario" == workout_rest ]]; then still=workout_rest; fi
-    python3 -c 'import base64,json,sys; json.dump({"videoFrame":base64.b64encode(open(sys.argv[2],"rb").read()).decode()},open(sys.argv[1],"w"))' "$fixture_dir/frame.json" "test/uikit/scenes/$still.jpg"
+    still=workout_video.jpg
+    if [[ "$scenario" == workout_video || "$scenario" == workout_rest ]]; then still=workout_video_overview.webp; fi
+    python3 -c 'import base64,json,sys; json.dump({"videoFrame":base64.b64encode(open(sys.argv[2],"rb").read()).decode()},open(sys.argv[1],"w"))' "$fixture_dir/frame.json" "test/uikit/scenes/$still"
     defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json --dart-define-from-file="$fixture_dir/frame.json")
     ;;
   *) echo "Unknown scenario: $scenario" >&2; exit 2 ;;

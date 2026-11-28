@@ -34,6 +34,7 @@ class UiKitButton extends StatelessWidget {
     this.leadingSpacing = 4,
     this.glow = true,
     this.glowRadius,
+    this.minimumWidth,
   });
 
   const UiKitButton.glowing({
@@ -82,6 +83,7 @@ class UiKitButton extends StatelessWidget {
   final double leadingSpacing;
   final bool glow;
   final double? glowRadius;
+  final double? minimumWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -181,7 +183,7 @@ class UiKitButton extends StatelessWidget {
       width: width == UiKitButtonWidth.expanded ? double.infinity : null,
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          minWidth: variant == UiKitButtonVariant.primary && size == UiKitButtonSize.compact ? 96 : 0,
+          minWidth: minimumWidth ?? (variant == UiKitButtonVariant.primary && size == UiKitButtonSize.compact ? 96 : 0),
         ),
         child: Material(type: MaterialType.transparency, child: button),
       ),

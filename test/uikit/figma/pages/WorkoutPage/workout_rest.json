@@ -1,10 +1,10 @@
 {
-  "node": "https://www.figma.com/design/PxzyqtTWYvbCEzOHRrswtM/Fitness--Copy-?node-id=848-81342",
+  "node": "https://www.figma.com/design/1bn14LSY3e0HBqLjtm3lOd/Fitness--Copy-?node-id=1045-8317",
   "logicalSize": [
     393,
     852
   ],
-  "exportScale": 1,
+  "exportScale": 2.7480916030534353,
   "systemChromeHeight": 44,
   "components": [
     "components/WorkoutRestView/countdown",

@@ -93,6 +93,7 @@ class UiKitTypeScale {
 
   /// Local display treatment of the Workout program cover (64 px on a 64 px line).
   late final UiKitTypeRole progressHero = _heading(48, 58 / 48);
+  late final UiKitTypeRole restCountdown = _heading(64, 77 / 64);
   late final UiKitTypeRole programHero = _heading(64, 1);
   late final UiKitTypeRole reorderTitle = _heading(48, 1);
   late final UiKitTypeRole workoutHero = _heading(60, 1);

@@ -33,20 +33,23 @@ void captureVideoScenario(String scenario) {
       tester,
       binding,
       scene: await activeWorkoutScene(deviceOverviewPhotos(), mode: mode),
-      size: const Size(393, 852),
+      size: Size(393, scenario == 'video_journal' ? 1116 : 852),
       scenario: scenario,
       images: [still],
+      prepareAtBottom: scenario == 'video_journal',
       prepare: note
           ? (tester) => openWorkoutNote(tester, scenario)
           : finish
           ? (tester) => openFinishConfirmation(tester, list: scenario == 'finish_list')
           : exerciseMenu
-          ? (tester) => openJournalExercise(tester, expanded: scenario == 'journal_history')
+          ? (tester) => openJournalExercise(tester)
           : scenario == 'video_actions'
           ? openVideoSettings
           : journal
           ? (tester) => openVideoJournal(tester, scrolled: scenario == 'video_journal_scrolled')
           : null,
     );
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
   });
 }

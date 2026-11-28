@@ -13,6 +13,7 @@ Future<void> captureDesign(
   required String scenario,
   required List<ImageProvider> images,
   Future<void> Function(WidgetTester)? prepare,
+  bool prepareAtBottom = false,
 }) async {
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   final offset = ValueNotifier<double>(0);
@@ -51,7 +52,16 @@ Future<void> captureDesign(
   final context = tester.element(find.byWidget(scene));
   await Future.wait(images.map((image) => precacheImage(image, context)));
   await tester.pumpAndSettle();
+  if (prepareAtBottom) {
+    final view = tester.view.physicalSize;
+    offset.value = (size.height - view.height * size.width / view.width).clamp(0, size.height);
+    await tester.pumpAndSettle();
+  }
   await prepare?.call(tester);
+  if (prepareAtBottom) {
+    offset.value = 0;
+    await tester.pumpAndSettle();
+  }
   if (Platform.isAndroid) await binding.convertFlutterSurfaceToImage();
   final view = tester.view;
   final visibleHeight = view.physicalSize.height * size.width / view.physicalSize.width;

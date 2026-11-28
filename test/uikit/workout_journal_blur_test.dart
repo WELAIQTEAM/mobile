@@ -28,7 +28,7 @@ void main() {
                 insets: EdgeInsets.zero,
                 dock: const SizedBox(height: 64, width: double.infinity),
                 headerBuilder: (_) => const SizedBox.shrink(),
-                groupsBuilder: (_) => const SliverToBoxAdapter(child: SizedBox(height: 800)),
+                content: const SizedBox(height: 800),
               ),
             ],
           ),
@@ -56,7 +56,11 @@ void main() {
           image.dispose();
         }
       });
-      expect(contrast, greaterThan(100), reason: 'The gradient panel should preserve the contrast across the video edge.');
+      expect(
+        contrast,
+        greaterThan(100),
+        reason: 'The gradient panel should preserve the contrast across the video edge.',
+      );
     }
 
     await expectSharpVideoEdge();

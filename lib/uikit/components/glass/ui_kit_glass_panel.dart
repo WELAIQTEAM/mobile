@@ -91,6 +91,7 @@ class UiKitGlassPanel extends StatelessWidget {
           child: boundedBlur
               ? UiKitBoundedBlur(sigma: _blurSigma, child: panel)
               : BackdropFilter(
+                  enabled: _blurSigma > 0,
                   filter: ImageFilter.blur(sigmaX: _blurSigma, sigmaY: _blurSigma),
                   child: panel,
                 ),

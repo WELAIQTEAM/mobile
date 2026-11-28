@@ -13,9 +13,10 @@ extension WorkoutVideoDetails on WorkoutViewState {
     String target(PlannedSet? set) {
       if (set == null) return '';
       final input = setInputs[set.id];
-      if (set.targetDurationSec case final seconds?) return '$seconds s';
-      if (set.targetDistanceM case final meters?) return '$meters m';
-      final weight = input?.weight ?? set.targetWeightKg?.round();
+      final recalled = recalledMetrics[set.id];
+      if ((recalled?.durationSec ?? set.targetDurationSec) case final seconds?) return '$seconds s';
+      if ((recalled?.distanceM ?? set.targetDistanceM) case final meters?) return '$meters m';
+      final weight = recalled?.weightKg ?? input?.weight ?? set.targetWeightKg?.round();
       final reps = input?.repetitions ?? set.minReps ?? set.maxReps;
       final kg = weight == null || weight == 0 ? '' : '$weight kg';
       if (reps == null) return kg;

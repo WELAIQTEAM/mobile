@@ -57,6 +57,8 @@ class UiKitThemeData {
     blurRadius: 40,
   );
 
+  late final journalAccentGlow = colors.bgAccent.withValues(alpha: .16);
+  final journalCoolGlow = const Color(0x24383E43);
   late final splashGlow = RadialGradient(
     colors: [colors.bgAccent.withValues(alpha: .14), colors.bgAccent.withValues(alpha: 0)],
   );

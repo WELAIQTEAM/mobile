@@ -65,16 +65,16 @@ void installStillVideo(ImageProvider still) {
 Future<void> openVideoJournal(WidgetTester tester, {bool scrolled = false}) async {
   await tester.tap(find.text('Tap to open log'));
   await tester.pumpAndSettle();
-  expect(find.text('WORKOUT LOG'), findsOneWidget);
+  expect(find.text('HISTORY'), findsOneWidget);
   if (scrolled) {
     final scroll = tester
         .state<ScrollableState>(
           find.descendant(of: find.byType(DraggableScrollableSheet), matching: find.byType(Scrollable)).first,
         )
         .position;
-    scroll.jumpTo(915);
+    scroll.jumpTo(scroll.maxScrollExtent);
     await tester.pumpAndSettle();
-    expect(find.text('Squat hold').hitTestable(), findsOneWidget);
+    expect(find.text('First session').hitTestable(), findsOneWidget);
   }
 }
 
@@ -84,18 +84,17 @@ Future<void> openVideoSettings(WidgetTester tester) async {
   expect(find.text('WORKOUT SETTINGS'), findsOneWidget);
 }
 
-Future<void> openJournalExercise(WidgetTester tester, {required bool expanded}) async {
+Future<void> openJournalExercise(WidgetTester tester) async {
   await openVideoJournal(tester);
   await tester.tap(
-    find.descendant(of: find.byKey(const ValueKey('deadlift')), matching: find.byTooltip('Exercise actions')).first,
+    find.byTooltip('Exercise actions').hitTestable(),
   );
   await tester.pumpAndSettle();
-  expect(find.text('See all sessions'), findsOneWidget);
-  if (expanded) {
-    await tester.tap(find.text('See all sessions'));
-    await tester.pumpAndSettle();
-    expect(find.text('ALL SESSIONS · 5'), findsOneWidget);
-  }
+  expect(find.text('Add note').hitTestable(), findsOneWidget);
+  expect(find.text('Skip exercise').hitTestable(), findsOneWidget);
+  expect(find.text('Delete exercise').hitTestable(), findsOneWidget);
+  expect(find.text('See all sessions'), findsNothing);
+  expect(find.text('Replace exercise'), findsNothing);
 }
 
 Future<void> openFinishConfirmation(WidgetTester tester, {required bool list}) async {
@@ -107,15 +106,7 @@ Future<void> openFinishConfirmation(WidgetTester tester, {required bool list}) a
 
 Future<void> openWorkoutNote(WidgetTester tester, String scenario) async {
   await openVideoJournal(tester);
-  if (scenario == 'note_saved') {
-    final scroll = tester
-        .state<ScrollableState>(
-          find.descendant(of: find.byType(DraggableScrollableSheet), matching: find.byType(Scrollable)).first,
-        )
-        .position;
-    final rect = tester.getRect(find.byKey(const ValueKey('deadlift')).last);
-    scroll.jumpTo(scroll.pixels + rect.top - 97);
-  } else {
+  if (scenario != 'note_saved') {
     await tester.tap(
       find.descendant(of: find.byKey(const ValueKey('deadlift')), matching: find.text('Add a note')).first,
     );

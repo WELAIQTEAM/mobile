@@ -3,9 +3,9 @@ import 'package:fitai/uikit/components/blur/ui_kit_bounded_blur.dart';
 import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/app_bar/ui_kit_app_bar.dart';
 import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
-import 'package:fitai/uikit/components/button/workout_action_button.dart';
+import 'package:fitai/uikit/components/button/ui_kit_button.dart';
 import 'package:fitai/uikit/components/progress/ui_kit_workout_progress.dart';
-import 'package:fitai/uikit/theme/workout_design.dart';
+import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
@@ -18,10 +18,12 @@ class WorkoutVideoHeader extends StatelessWidget {
     required this.segments,
     required this.onBack,
     this.spacing = 8,
+    this.currentIndex,
     this.onFinish,
     this.onMore,
   });
   final double spacing;
+  final int? currentIndex;
   final String elapsed;
   final int done, total;
   final List<WorkoutSegmentState> segments;
@@ -30,6 +32,7 @@ class WorkoutVideoHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = UiKitTheme.of(context);
     Widget control(Widget icon, String label, VoidCallback? tap) => SizedBox.square(
       dimension: 44,
       child: UiKitGradientSurface(
@@ -58,9 +61,9 @@ class WorkoutVideoHeader extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.baseline,
                       textBaseline: TextBaseline.alphabetic,
                       children: [
-                        Text(elapsed, style: WorkoutText.date),
-                        const SizedBox(width: 6),
-                        Text('· $done / $total sets', style: WorkoutText.videoCounter),
+                        Text(elapsed, style: theme.type.h3.main),
+                        const SizedBox(width: 4),
+                        Text('· $done / $total sets', style: theme.type.caption.main),
                       ],
                     ),
                   ),
@@ -68,16 +71,19 @@ class WorkoutVideoHeader extends StatelessWidget {
               ],
             ),
             actions: [
-              SizedBox(
-                width: 91,
-                child: WorkoutActionButton(glowRadius: 18, label: 'Finish', height: 44, onPressed: onFinish),
+              UiKitButton(
+                label: 'Finish',
+                size: UiKitButtonSize.compact,
+                width: UiKitButtonWidth.content,
+                minimumWidth: 0,
+                onPressed: onFinish,
               ),
               SizedBox(width: spacing),
               control(
                 Assets.uikit.iconExerciseMore.svg(
                   width: 20,
                   height: 20,
-                  colorFilter: ColorFilter.mode(WorkoutColors.white, BlendMode.srcIn),
+                  colorFilter: ColorFilter.mode(theme.colors.textMain, BlendMode.srcIn),
                 ),
                 'Workout settings',
                 onMore,
@@ -89,19 +95,22 @@ class WorkoutVideoHeader extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
-            spacing: 3,
+            spacing: 4,
             children: [
-              for (final segment in segments)
+              for (final (index, segment) in segments.indexed)
                 Expanded(
                   child: Container(
                     height: 4,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(2),
-                      color: switch (segment) {
-                        WorkoutSegmentState.highlighted => WorkoutColors.accent,
-                        WorkoutSegmentState.partial => WorkoutColors.accent.withValues(alpha: .45),
-                        WorkoutSegmentState.waiting => WorkoutColors.white.withValues(alpha: .18),
-                      },
+                      boxShadow: index == currentIndex ? [theme.compactAccentGlow] : null,
+                      color: index == currentIndex
+                          ? theme.colors.bgAccentSubtle
+                          : switch (segment) {
+                              WorkoutSegmentState.highlighted => theme.colors.bgAccent,
+                              WorkoutSegmentState.partial => theme.colors.bgAccentSubtle,
+                              WorkoutSegmentState.waiting => theme.colors.bgControlStrong,
+                            },
                     ),
                   ),
                 ),
@@ -121,6 +130,7 @@ class WorkoutVideoTitle extends StatelessWidget {
   final List<VideoExerciseChip> chips;
   @override
   Widget build(BuildContext context) {
+    final theme = UiKitTheme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -130,15 +140,15 @@ class WorkoutVideoTitle extends StatelessWidget {
               Assets.uikit.iconLoop.svg(
                 width: 14,
                 height: 14,
-                colorFilter: ColorFilter.mode(WorkoutColors.accent, BlendMode.srcIn),
+                colorFilter: ColorFilter.mode(theme.colors.bgAccent, BlendMode.srcIn),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 4),
             ],
-            Expanded(child: Text(caption.toUpperCase(), style: WorkoutText.workoutDay)),
+            Expanded(child: Text(caption.toUpperCase(), style: theme.type.overline.accent)),
           ],
         ),
         const SizedBox(height: 4),
-        Text(title.toUpperCase(), maxLines: 2, overflow: TextOverflow.ellipsis, style: WorkoutText.featuredTitle),
+        Text(title.toUpperCase(), maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.type.h1.main),
         if (chips.isNotEmpty) ...[
           const SizedBox(height: 12),
           SingleChildScrollView(
@@ -147,23 +157,19 @@ class WorkoutVideoTitle extends StatelessWidget {
               spacing: 8,
               children: [
                 for (final (index, item) in chips.indexed) ...[
-                  if (index > 0) Icon(Icons.arrow_forward, size: 14, color: WorkoutColors.muted),
+                  if (index > 0) Icon(Icons.arrow_forward, size: 14, color: theme.colors.textSecondary),
                   DecoratedBox(
                     decoration: BoxDecoration(
-                      color: (item.current ? WorkoutColors.accent : WorkoutColors.white).withValues(
-                        alpha: item.current ? .18 : .06,
-                      ),
+                      color: item.current ? theme.colors.bgAccentSubtle : theme.colors.bgControl,
                       borderRadius: BorderRadius.circular(100),
                       border: Border.all(
-                        color: (item.current ? WorkoutColors.accent : WorkoutColors.white).withValues(
-                          alpha: item.current ? .5 : .12,
-                        ),
+                        color: item.current ? theme.colors.borderAccent : theme.colors.borderMain,
                       ),
                     ),
                     child: Padding(
                       padding: const EdgeInsets.only(left: 5, right: 13, top: 5, bottom: 5),
                       child: Row(
-                        spacing: 6,
+                        spacing: 4,
                         children: [
                           Container(
                             width: 20,
@@ -171,14 +177,14 @@ class WorkoutVideoTitle extends StatelessWidget {
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: item.current ? WorkoutColors.accent : WorkoutColors.white.withValues(alpha: .15),
+                              color: item.current ? theme.colors.bgAccent : theme.colors.bgControlStrong,
                             ),
                             child: Text(
                               item.badge,
-                              style: item.current ? WorkoutText.activeVideoBadge : WorkoutText.videoBadge,
+                              style: item.current ? theme.type.caption.onAccent : theme.type.caption.main,
                             ),
                           ),
-                          Text(item.label, style: item.current ? WorkoutText.pillLabel : WorkoutText.inactiveChip),
+                          Text(item.label, style: theme.type.caption.main),
                         ],
                       ),
                     ),
@@ -200,32 +206,30 @@ class WorkoutVideoDock extends StatelessWidget {
   final bool loading;
   @override
   Widget build(BuildContext context) {
+    final theme = UiKitTheme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(left: 17, right: 9, top: 8, bottom: 8),
+      padding: const EdgeInsets.only(left: 17, right: 9, top: 10, bottom: 10),
       child: Row(
         spacing: 12,
         children: [
-          Icon(Icons.keyboard_arrow_up, size: 18, color: WorkoutColors.white),
+          Icon(Icons.keyboard_arrow_up, size: 18, color: theme.colors.textMain),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(summary, maxLines: 1, overflow: TextOverflow.ellipsis, style: WorkoutText.featuredExerciseTitle),
-                Text('Tap to open log', style: WorkoutText.caption),
+                Text(summary, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.type.body.main),
+                Text('Tap to open log', style: theme.type.caption.secondary),
               ],
             ),
           ),
-          SizedBox(
-            width: 82,
-            child: WorkoutActionButton(
-              label: logLabel,
-              onPressed: onLog,
-              loading: loading,
-              height: 48,
-              glowRadius: 16,
-
-            ),
+          UiKitButton(
+            label: logLabel,
+            size: UiKitButtonSize.compact,
+            width: UiKitButtonWidth.content,
+            minimumWidth: 0,
+            onPressed: onLog,
+            loading: loading,
           ),
         ],
       ),
@@ -239,41 +243,42 @@ class WorkoutVideoModeSelector extends StatelessWidget {
   final ValueChanged<bool>? onSelect;
   @override
   Widget build(BuildContext context) {
+    final theme = UiKitTheme.of(context);
     return ClipRRect(
       borderRadius: BorderRadius.circular(100),
       child: UiKitBoundedBlur(
         child: Material(
-          shape: StadiumBorder(side: BorderSide(color: WorkoutColors.white.withValues(alpha: .1))),
-          color: Colors.black.withValues(alpha: .4),
+          shape: StadiumBorder(side: BorderSide(color: theme.colors.borderMain)),
+          color: theme.colors.bgOverlay,
           child: Padding(
-            padding: const EdgeInsets.all(4),
+            padding: const EdgeInsets.all(5),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               spacing: 2,
               children: [
                 for (final option in [false, true])
                   Material(
-                    color: WorkoutColors.white.withValues(alpha: option == technique ? .16 : 0),
+                    color: option == technique ? theme.colors.bgControlStrong : theme.transparent,
                     borderRadius: BorderRadius.circular(100),
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(
                       onTap: onSelect == null ? null : () => onSelect!(option),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+                        padding: const EdgeInsets.only(left: 8, right: 12, top: 4, bottom: 4),
                         child: Row(
-                          spacing: 6,
+                          spacing: 4,
                           children: [
                             Container(
                               width: 6,
                               height: 6,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: option ? WorkoutColors.destructive.withValues(alpha: .55) : WorkoutColors.accent,
+                                color: option ? theme.colors.textError : theme.colors.bgAccent,
                               ),
                             ),
                             Text(
                               option ? 'Technique' : 'Overview',
-                              style: option == technique ? WorkoutText.videoBadge : WorkoutText.inactiveMode,
+                              style: theme.type.caption.main,
                             ),
                           ],
                         ),

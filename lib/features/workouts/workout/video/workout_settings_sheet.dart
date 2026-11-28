@@ -53,6 +53,7 @@ class _WorkoutSettingsSheetState extends State<WorkoutSettingsSheet> {
     final seconds = widget.restSeconds;
     return UiKitBottomSheet(
       color: WorkoutColors.actionSheet,
+      blurSigma: 0,
       handleSpacing: 16,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

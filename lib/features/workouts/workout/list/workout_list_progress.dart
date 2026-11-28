@@ -20,8 +20,9 @@ extension WorkoutListProgress on WorkoutViewState {
   }
 
   ({String elapsed, int done, int total, List<WorkoutSegmentState> segments}) progressForList(
-    Map<String, WorkoutSetOutcome> outcomes,
-  ) {
+    Map<String, WorkoutSetOutcome> outcomes, {
+    bool padMinutes = true,
+  }) {
     final planned = [for (final item in exercises) ...item.planned.sessionSets];
     final extraDone = {
       for (final execution in workout?.executions ?? const <WorkoutExerciseExecution>[])
@@ -49,7 +50,8 @@ extension WorkoutListProgress on WorkoutViewState {
     }
 
     return (
-      elapsed: '${(seconds ~/ 60).toString().padLeft(2, '0')}:${(seconds % 60).toString().padLeft(2, '0')}',
+      elapsed:
+          '${(seconds ~/ 60).toString().padLeft(padMinutes ? 2 : 1, '0')}:${(seconds % 60).toString().padLeft(2, '0')}',
       done: planned.where((set) => outcomes[set.id] == WorkoutSetOutcome.performed).length + extraDone.length,
       total: planned.length + extraDone.length + drafts,
       segments: [for (var i = 0; i < exercises.length; i++) segment(i)],

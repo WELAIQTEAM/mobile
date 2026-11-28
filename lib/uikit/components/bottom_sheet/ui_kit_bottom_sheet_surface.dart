@@ -13,12 +13,21 @@ class UiKitBottomSheet extends StatelessWidget {
     required this.child,
     this.color,
     this.boundedBlur = false,
+    this.blurSigma,
     this.handleSpacing = 20,
+    this.bottomPadding = 33,
     this.confirmation = false,
   });
+  static const _margin = EdgeInsets.only(left: 8, right: 8, bottom: 8);
+  // Leave the rounded corners and antialiased edge inside the blurred area.
+  static final confirmationOpaqueInsets =
+      _margin + const EdgeInsets.symmetric(horizontal: 1, vertical: UiKitBottomSheetSurface._confirmationRadius + 1);
+
   final double handleSpacing;
+  final double bottomPadding;
   final bool confirmation;
   final bool boundedBlur;
+  final double? blurSigma;
 
   final Color? color;
 
@@ -26,16 +35,21 @@ class UiKitBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(left: 8, right: 8, bottom: 8),
+    padding: _margin,
     child: UiKitBottomSheetSurface(
       color: color,
       confirmation: confirmation,
       boundedBlur: boundedBlur,
+      blurSigma: blurSigma,
       child: SafeArea(
         top: false,
         bottom: false,
         child: SingleChildScrollView(
-          padding: EdgeInsets.only(left: 21, right: 21, bottom: math.max(33, MediaQuery.paddingOf(context).bottom - 8)),
+          padding: EdgeInsets.only(
+            left: 21,
+            right: 21,
+            bottom: math.max(bottomPadding, MediaQuery.paddingOf(context).bottom - 8),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -51,11 +65,14 @@ class UiKitBottomSheet extends StatelessWidget {
 
 @Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitBottomSheetSurface extends StatelessWidget {
+  static const double _confirmationRadius = 20;
+
   const UiKitBottomSheetSurface({
     super.key,
     required this.child,
     this.color,
     this.boundedBlur = false,
+    this.blurSigma,
     this.confirmation = false,
   });
   final bool confirmation;
@@ -63,16 +80,17 @@ class UiKitBottomSheetSurface extends StatelessWidget {
   final Widget child;
   final Color? color;
   final bool boundedBlur;
+  final double? blurSigma;
 
   @override
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
     return UiKitGlassPanel.frosted(
-      radius: confirmation ? 20 : 36,
+      radius: confirmation ? _confirmationRadius : 36,
       fill: confirmation ? theme.confirmationSheetFill : null,
       rim: confirmation ? theme.confirmationSheetRim : null,
       boundedBlur: boundedBlur,
-      blurSigma: boundedBlur ? UiKitBoundedBlur.defaultSigma : 20,
+      blurSigma: blurSigma ?? (boundedBlur ? UiKitBoundedBlur.defaultSigma : 20),
       tint: color ?? theme.colors.bgSecondary,
       innerShadow: theme.glassHighlight,
       shadows: [theme.sheetShadow],

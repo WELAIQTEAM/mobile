@@ -1,3 +1,4 @@
+import 'package:fitai/features/journal/domain/model/workout_history.dart';
 import 'package:fitai/core/presentation/displayable_error.dart';
 import 'package:fitai/features/journal/domain/model/workout_history_exercise.dart';
 import 'package:fitai/features/journal/domain/model/workout_history_set.dart';
@@ -22,9 +23,25 @@ class ExerciseSession {
 typedef JournalHistory = ({List<ExerciseSession> sessions, String? bestWorkoutId});
 
 class JournalExerciseHistory {
-  const JournalExerciseHistory(this._history, this._progress);
+  JournalExerciseHistory(this._history, this._progress);
   final WorkoutHistoryRepository _history;
   final LoadExerciseProgressUseCase _progress;
+
+  // This service belongs to one workout ViewModel. All exercises scan the same history pages.
+  final _pages = <(String, int, int), Future<List<WorkoutHistory>>>{};
+
+  Future<List<WorkoutHistory>> _page(String workoutId, DateTime before, int offset, int limit) {
+    final key = (workoutId, before.millisecondsSinceEpoch, offset);
+    return _pages.putIfAbsent(key, () async {
+      try {
+        final response = await _history.list(startedFromMs: 0, startedToMs: key.$2, limit: limit, offset: offset);
+        return response.fold((error) => throw error.displayableError(), (rows) => rows);
+      } catch (_) {
+        _pages.remove(key);
+        rethrow;
+      }
+    });
+  }
 
   Future<JournalHistory> load(
     String exerciseId,
@@ -35,13 +52,7 @@ class JournalExerciseHistory {
     final sessions = <ExerciseSession>[];
     const limit = 25;
     for (var offset = 0; sessions.length < 5; offset += limit) {
-      final response = await _history.list(
-        startedFromMs: 0,
-        startedToMs: before.millisecondsSinceEpoch,
-        limit: limit,
-        offset: offset,
-      );
-      final workouts = response.fold((error) => throw error.displayableError(), (rows) => rows);
+      final workouts = await _page(currentId, before, offset, limit);
       for (final workout in workouts) {
         if (workout.id == currentId) continue;
         final entries = workout.exercises

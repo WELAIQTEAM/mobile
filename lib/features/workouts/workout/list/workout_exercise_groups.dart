@@ -1,7 +1,5 @@
-import 'package:fitai/features/workouts/workout/list/workout_list_progress.dart';
 import 'package:fitai/features/workouts/presentation/workout_exercise_group.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
 import 'package:fitai/features/workouts/workout/exercise_sets/exercise_sets_view.dart';
 import 'package:fitai/features/workouts/workout/exercise_sets/exercise_sets_view_model.dart';
 import 'package:fitai/features/workouts/workout/workout_presentation_view_state.dart';
@@ -18,19 +16,16 @@ class WorkoutExerciseGroups extends StatelessWidget {
     required this.onOpenExercise,
     required this.setsForExercise,
     required this.insets,
-    this.journal = false,
   });
   final WorkoutViewState state;
   final WorkoutViewModel viewModel;
   final ValueChanged<int> onOpenExercise;
   final ExerciseSetsViewModel Function(String) setsForExercise;
   final EdgeInsets insets;
-  final bool journal;
   @override
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
     final groups = groupWorkoutExercises(state.exercises);
-    final outcomes = state.listSetOutcomes;
     return SliverList.builder(
       itemCount: groups.length,
       itemBuilder: (context, index) {
@@ -41,11 +36,7 @@ class WorkoutExerciseGroups extends StatelessWidget {
           padding: EdgeInsets.only(
             left: insets.left + 16,
             right: insets.right + 16,
-            top: index == 0
-                ? (journal ? 0 : 4)
-                : journal
-                ? (firstInSection ? 20 : 8)
-                : 24,
+            top: index == 0 ? 4 : 24,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -57,22 +48,7 @@ class WorkoutExerciseGroups extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
               ],
-              if (journal &&
-                  state.exerciseIndex >= group.start &&
-                  state.exerciseIndex < group.start + group.exercises.length) ...[
-                Row(
-                  spacing: 6,
-                  children: [
-                    DecoratedBox(
-                      decoration: BoxDecoration(color: theme.colors.bgAccent, shape: BoxShape.circle),
-                      child: const SizedBox.square(dimension: 6),
-                    ),
-                    Text('Now · on video', style: theme.type.caption.accent),
-                  ],
-                ),
-                const SizedBox(height: 8),
-              ],
-              if (group.number == null) _exercise(group.start) else _superset(group, outcomes),
+              if (group.number == null) _exercise(group.start) else _superset(group),
             ],
           ),
         );
@@ -80,27 +56,13 @@ class WorkoutExerciseGroups extends StatelessWidget {
     );
   }
 
-  Widget _superset(WorkoutExerciseGroup group, Map<String, WorkoutSetOutcome> outcomes) {
+  Widget _superset(WorkoutExerciseGroup group) {
     final plannedSets = [for (final item in group.exercises) item.planned.sessionSets];
     final counts = plannedSets.map((sets) => sets.length).toSet();
     final rounds = counts.length == 1 && counts.first > 0 ? counts.first : null;
     final number = group.number!;
-    var completedRounds = 0;
-    var skippedRounds = 0;
-    if (journal && rounds != null) {
-      for (var round = 0; round < rounds; round++) {
-        final results = [
-          for (final sets in plannedSets) outcomes[sets[round].id],
-        ];
-        if (results.every((outcome) => outcome == WorkoutSetOutcome.performed)) completedRounds++;
-        if (results.any((outcome) => outcome == WorkoutSetOutcome.skipped)) skippedRounds++;
-      }
-    }
-    final showCount = completedRounds > 0 || skippedRounds > 0;
     return UiKitActiveSuperset(
       title: 'Superset $number${rounds == null ? '' : ' · $rounds ${rounds == 1 ? 'round' : 'rounds'}'}',
-      roundsLabel: showCount ? '$completedRounds / $rounds rounds' : null,
-      skippedLabel: skippedRounds > 0 ? '$skippedRounds skipped' : null,
       exercises: [
         for (var i = 0; i < group.exercises.length; i++)
           _exercise(group.start + i, groupNumber: number, badge: '${supersetLetter(number)}${i + 1}'),
@@ -130,12 +92,10 @@ class WorkoutExerciseGroups extends StatelessWidget {
       onTap: state.isBusy ? null : () => onOpenExercise(index),
       onActions: state.isBusy
           ? null
-          : () => journal
-                ? viewModel.showJournalExerciseActions(
-                    index,
-                    groupNumber == null ? null : 'Superset $groupNumber · $badge',
-                  )
-                : viewModel.showExerciseActions(index),
+          : () => viewModel.showExerciseActions(
+              index,
+              label: groupNumber == null ? null : 'Superset $groupNumber · $badge',
+            ),
       log: ExerciseSetsView(
         viewModel: setsForExercise(item.planned.id),
         listStyle: true,

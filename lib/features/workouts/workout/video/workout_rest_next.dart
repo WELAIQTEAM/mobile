@@ -30,13 +30,15 @@ class WorkoutRestNext {
       return weight == null || weight == 0 ? '$reps reps' : '$weight kg × $reps';
     }
 
-    if (enteringGroup) {
+    final nextRound = group.number != null && !enteringGroup && index == group.start && next.setIndex > 0;
+    if (enteringGroup || nextRound) {
       final counts = group.exercises.map((e) => e.planned.sessionSets.length).toSet();
       return WorkoutRestNext(
-        'Up next · Superset ${group.number}',
+        'Up next · Superset ${group.number}${nextRound ? ' · round ${next.setIndex + 1}' : ''}',
         group.exercises.map((e) => e.exercise.name).join(' + '),
         [
-          if (counts.length == 1 && counts.first > 0) '${counts.first} ${counts.first == 1 ? 'round' : 'rounds'}',
+          if (!nextRound && counts.length == 1 && counts.first > 0)
+            '${counts.first} ${counts.first == 1 ? 'round' : 'rounds'}',
           for (final (i, _) in group.exercises.indexed) target(group.start + i, next.setIndex),
         ].where((s) => s.isNotEmpty).join(' · '),
         [for (final e in group.exercises) e.exercise.imageUrl],

@@ -9,6 +9,7 @@
   "systemIndicator": true,
   "components": [
     "components/WorkoutListAppBar/compact",
-    "components/UiKitActiveExerciseCard/current"
+    "components/UiKitActiveExerciseCard/current",
+    "components/UiKitSetLog/actions"
   ]
 }

@@ -1,3 +1,4 @@
+import 'package:fitai/features/workouts/workout/video/journal_exercise_history.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_execution.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_input_target.dart';
@@ -13,6 +14,7 @@ class ExerciseSetsView extends StatelessWidget {
   const ExerciseSetsView({
     super.key,
     required this.viewModel,
+    this.highlightCurrent = false,
     this.showRest = false,
     this.restLabel = 'Отдых',
     this.onRest,
@@ -20,6 +22,7 @@ class ExerciseSetsView extends StatelessWidget {
     this.restEnabled = true,
   });
 
+  final bool highlightCurrent;
   final bool listStyle;
   final bool restEnabled;
   final ExerciseSetsViewModel viewModel;
@@ -113,7 +116,9 @@ class ExerciseSetsView extends StatelessWidget {
                     firstValue: showDuration
                         ? seconds?.toString()
                         : recorded != null
-                        ? recorded.weightKg?.round().toString()
+                        ? recorded.weightKg == null
+                              ? (recorded.distanceM == null ? null : '${historyNumber(recorded.distanceM!)} m')
+                              : historyNumber(recorded.weightKg!)
                         : '${input?.weight ?? workout.weightKg}',
                     secondValue: recorded != null
                         ? recorded.repetitions?.toString()
@@ -132,8 +137,26 @@ class ExerciseSetsView extends StatelessWidget {
                     secondValue: (recorded?.repetitions ?? minReps)?.toString(),
                   );
                 }
+                final recalled = workout.recalledMetrics[planned.id];
+                final firstValue = recalled?.distanceM != null && planned.targetDistanceM != null
+                    ? '${historyNumber(recalled!.distanceM!)} m'
+                    : recalled?.weightKg != null && recalled!.weightKg != recalled.weightKg!.round()
+                    ? historyNumber(recalled.weightKg!)
+                    : null;
                 return UiKitSetRow(
-                  key: ValueKey('${exercise.id}:${planned.id}'),
+                  onEditFirst: firstValue != null && recalled?.weightKg != null
+                      ? (
+                          label: 'Weight',
+                          decimal: false,
+                          onChanged: (value) => viewModel.changeSetInput(
+                            PlannedWorkoutSetInputTarget(exercise.id, planned.id),
+                            weight: value.round(),
+                          ),
+                        )
+                      : null,
+                  key: ValueKey((exercise.id, planned.id, workout.recalledMetrics[planned.id]?.revision)),
+                  highlightCurrent: highlightCurrent && current,
+                  firstValue: firstValue,
                   number: i + 1,
                   repetitions:
                       input?.repetitions ?? (current ? workout.repetitions : recorded?.repetitions ?? minReps ?? 0),
@@ -146,7 +169,7 @@ class ExerciseSetsView extends StatelessWidget {
                   isActive: true,
                   listStyle: listStyle,
                   showDuration: showDuration,
-                  durationSeconds: planned.targetDurationSec,
+                  durationSeconds: recalled?.durationSec ?? planned.targetDurationSec,
                   wasSkipped: recorded?.outcome == WorkoutSetOutcome.skipped,
                   isBusy: workout.isBusy,
                   isLogging: state.isLogging(PlannedWorkoutSetInputTarget(exercise.id, planned.id)),

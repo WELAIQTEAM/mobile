@@ -44,7 +44,11 @@ class _Progress extends Fake implements LoadExerciseProgressUseCase {}
 void main() {
   test('Collects five previous matching workouts across pages and includes skipped exercises', () async {
     final repository = _History();
-    final history = await JournalExerciseHistory(repository, _Progress()).load('selected', '22', DateTime(2026, 12));
+    final loader = JournalExerciseHistory(repository, _Progress());
+    final before = DateTime(2026, 12);
+    final results = await Future.wait([loader.load('selected', '22', before), loader.load('other', '22', before)]);
+    final history = results.first;
+    expect(results.last.sessions.map((s) => s.id), ['0', '1', '2', '3', '4']);
     expect(repository.offsets, [0, 25]);
     expect(history.sessions.map((s) => s.id), ['21', '23', '24', '25', '26']);
     expect(history.sessions.every((s) => s.skipped), isTrue);

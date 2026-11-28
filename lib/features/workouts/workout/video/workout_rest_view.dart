@@ -1,9 +1,8 @@
 import 'dart:ui';
-import 'package:fitai/uikit/components/blur/ui_kit_bounded_blur.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:fitai/features/workouts/workout/video/workout_rest_next.dart';
 import 'package:fitai/uikit/components/button/workout_action_button.dart';
-import 'package:fitai/uikit/theme/workout_design.dart';
+import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
@@ -25,6 +24,7 @@ class WorkoutRestView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = UiKitTheme.of(context);
     return Column(
       children: [
         Expanded(
@@ -44,14 +44,14 @@ class WorkoutRestView extends StatelessWidget {
                       children: [
                         for (final delta in [-15, 15])
                           Material(
-                            color: WorkoutColors.white.withValues(alpha: .08),
-                            shape: StadiumBorder(side: BorderSide(color: WorkoutColors.white.withValues(alpha: .14))),
+                            color: theme.colors.bgControl,
+                            shape: StadiumBorder(side: BorderSide(color: theme.colors.borderStrong)),
                             clipBehavior: Clip.antiAlias,
                             child: InkWell(
                               onTap: onAdjust == null ? null : () => onAdjust!(delta),
                               child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 19, vertical: 10.5),
-                                child: Text(delta < 0 ? '−15s' : '+15s', style: WorkoutText.pillLabel),
+                                padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 10.5),
+                                child: Text(delta < 0 ? '−15s' : '+15s', style: theme.type.caption.main),
                               ),
                             ),
                           ),
@@ -64,12 +64,11 @@ class WorkoutRestView extends StatelessWidget {
           ),
         ),
         if (next case final item?) _NextCard(item: item),
-        if (next == null && !retry) Text('Up next · Finish workout', style: WorkoutText.supersetLabel),
-        if (retry) Text('Не удалось завершить тренировку', style: WorkoutText.featuredExerciseTitle),
+        if (next == null && !retry) Text('Up next · Finish workout', style: theme.type.overline.accent),
+        if (retry) Text('Не удалось завершить тренировку', style: theme.type.body.main),
         const SizedBox(height: 12),
         WorkoutActionButton(
-          glowRadius: 16,
-
+          glowRadius: theme.accentGlow.blurRadius,
           label: retry ? 'Повторить завершение' : 'Skip rest',
           height: 52,
           onPressed: onSkip,
@@ -86,6 +85,7 @@ class _RestClock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = UiKitTheme.of(context);
     final fraction = duration <= 0 ? 1.0 : (1 - seconds / duration).clamp(0.0, 1.0);
     Widget arc(Color color, Color track) => CircularProgressIndicator(
       value: fraction,
@@ -110,9 +110,9 @@ class _RestClock extends StatelessWidget {
                   children: [
                     ImageFiltered(
                       imageFilter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
-                      child: arc(WorkoutColors.accent.withValues(alpha: .4), Colors.transparent),
+                      child: arc(theme.compactAccentGlow.color, theme.transparent),
                     ),
-                    arc(WorkoutColors.accent, WorkoutColors.white.withValues(alpha: .12)),
+                    arc(theme.colors.bgAccent, theme.colors.bgControlStrong),
                   ],
                 ),
               ),
@@ -121,9 +121,9 @@ class _RestClock extends StatelessWidget {
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('REST', style: WorkoutText.restSection),
-              Text(_time(seconds), style: WorkoutText.restCountdown),
-              Text('of ${_time(duration)}', style: WorkoutText.restCaption),
+              Text('REST', style: theme.type.overline.secondary),
+              Text(_time(seconds), style: theme.type.restCountdown.main),
+              Text('of ${_time(duration)}', style: theme.type.caption.secondary),
             ],
           ),
         ],
@@ -137,74 +137,78 @@ class _NextCard extends StatelessWidget {
   final WorkoutRestNext item;
   @override
   Widget build(BuildContext context) {
+    final theme = UiKitTheme.of(context);
     final images = item.images.take(2).toList(growable: false);
     return ClipRRect(
       borderRadius: BorderRadius.circular(20),
-      child: UiKitBoundedBlur(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: WorkoutColors.restSurface,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: WorkoutColors.white.withValues(alpha: .12)),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.only(left: 11, right: 17, top: 11, bottom: 11),
-            child: Row(
-              spacing: 12,
-              children: [
-                if (images.isNotEmpty)
-                  SizedBox(
-                    width: 44 + (images.length - 1) * 30,
-                    height: 44,
-                    child: Stack(
-                      children: [
-                        for (final (i, url) in images.indexed)
-                          Positioned(
-                            left: i * 30.0,
-                            child: Container(
-                              width: 44,
-                              height: 44,
-                              padding: const EdgeInsets.all(2),
-                              decoration: BoxDecoration(
-                                color: WorkoutColors.header,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(10),
-                                child: url == null || url.isEmpty
-                                    ? Icon(Icons.fitness_center, size: 18, color: WorkoutColors.restMuted)
-                                    : Image(
-                                        image: CachedNetworkImageProvider(url),
-                                        fit: BoxFit.cover,
-                                        errorBuilder: (_, _, _) =>
-                                            Icon(Icons.fitness_center, size: 18, color: WorkoutColors.restMuted),
-                                      ),
-                              ),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: theme.colors.bgSecondary,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: theme.colors.borderMain),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.only(left: 9, right: 16, top: 9, bottom: 9),
+          child: Row(
+            spacing: 12,
+            children: [
+              if (images.isNotEmpty)
+                SizedBox(
+                  width: 44 + (images.length - 1) * 32,
+                  height: 44,
+                  child: Stack(
+                    children: [
+                      for (final (i, url) in images.indexed)
+                        Positioned(
+                          left: i * 32.0,
+                          child: Container(
+                            width: 44,
+                            height: 44,
+                            padding: const EdgeInsets.all(2),
+                            decoration: BoxDecoration(
+                              color: theme.colors.bgMain,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(10),
+                              child: url == null || url.isEmpty
+                                  ? Icon(Icons.fitness_center, size: 18, color: theme.colors.textSecondary)
+                                  : Image(
+                                      image: CachedNetworkImageProvider(url),
+                                      fit: BoxFit.cover,
+                                      errorBuilder: (_, _, _) =>
+                                          Icon(Icons.fitness_center, size: 18, color: theme.colors.textSecondary),
+                                    ),
                             ),
                           ),
-                      ],
-                    ),
-                  ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: 2,
-                    children: [
-                      Text(
-                        item.label.toUpperCase(),
-                        style: WorkoutText.supersetLabel,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      Text(item.title, style: WorkoutText.restCardTitle, maxLines: 2, overflow: TextOverflow.ellipsis),
-                      if (item.detail.isNotEmpty)
-                        Text(item.detail, style: WorkoutText.restCaption, maxLines: 2, overflow: TextOverflow.ellipsis),
+                        ),
                     ],
                   ),
                 ),
-              ],
-            ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 2,
+                  children: [
+                    Text(
+                      item.label.toUpperCase(),
+                      style: theme.type.overline.accent,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(item.title, style: theme.type.body.main, maxLines: 2, overflow: TextOverflow.ellipsis),
+                    if (item.detail.isNotEmpty)
+                      Text(
+                        item.detail,
+                        style: theme.type.caption.secondary,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),
