@@ -258,6 +258,7 @@ class UiKitSetLog extends StatelessWidget {
     super.key,
     required this.rows,
     this.showRest = false,
+    this.blurActions = true,
     this.restLabel = 'Отдых',
     this.onRest,
     required this.onAddSet,
@@ -272,6 +273,7 @@ class UiKitSetLog extends StatelessWidget {
   final bool listStyle;
   final List<Widget> rows;
   final bool showRest;
+  final bool blurActions;
   final String restLabel;
   final VoidCallback? onRest;
   final VoidCallback? onAddSet;
@@ -288,7 +290,7 @@ class UiKitSetLog extends StatelessWidget {
       SizedBox(height: listStyle ? 12 : 8),
       if (listStyle)
         _WorkoutListSetActions(
-          showRest: showRest,
+          blur: blurActions,          showRest: showRest,
           restEnabled: restEnabled,
           restLabel: restLabel,
           onRest: onRest,
@@ -749,12 +751,14 @@ class _DashedSetBorder extends CustomPainter {
 class _WorkoutListSetActions extends StatelessWidget {
   const _WorkoutListSetActions({
     required this.showRest,
+    required this.blur,
     required this.restEnabled,
     required this.restLabel,
     required this.onRest,
     required this.onAddSet,
   });
   final bool showRest;
+  final bool blur;
   final bool restEnabled;
   final String restLabel;
   final VoidCallback? onRest;
@@ -789,7 +793,7 @@ class _WorkoutListSetActions extends StatelessWidget {
           ),
         ),
       );
-      return Expanded(child: UiKitGradientSurface(boundedBlur: true, child: content));
+      return Expanded(child: UiKitGradientSurface(blur: blur, boundedBlur: blur, child: content));
     }
 
     return Row(

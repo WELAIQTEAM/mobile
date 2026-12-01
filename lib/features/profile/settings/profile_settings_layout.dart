@@ -435,6 +435,7 @@ class _Agent extends StatelessWidget {
             const _Chevron()
           else
             UiKitGradientSurface(
+              blur: false,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                 child: Text('Connect', style: t.type.bodySmall.main),
@@ -453,6 +454,7 @@ class _ProgramStages extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = UiKitTheme.of(context);
     return UiKitGradientSurface(
+      blur: false,
       radius: 20,
       child: Padding(
         padding: const EdgeInsets.all(17),

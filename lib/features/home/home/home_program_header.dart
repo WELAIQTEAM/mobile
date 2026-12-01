@@ -78,9 +78,9 @@ class _ProgramDetails extends StatelessWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            UiKitChip(label: '12 weeks', boundedBlur: true),
-            UiKitChip(label: '3 × per week', boundedBlur: true),
-            UiKitChip(label: 'Gym', boundedBlur: true),
+            UiKitChip(label: '12 weeks', blur: false),
+            UiKitChip(label: '3 × per week', blur: false),
+            UiKitChip(label: 'Gym', blur: false),
           ],
         ),
       ],

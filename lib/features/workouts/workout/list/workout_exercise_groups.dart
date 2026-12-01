@@ -97,6 +97,7 @@ class WorkoutExerciseGroups extends StatelessWidget {
               label: groupNumber == null ? null : 'Superset $groupNumber · $badge',
             ),
       log: ExerciseSetsView(
+        blurActions: false,
         viewModel: setsForExercise(item.planned.id),
         listStyle: true,
         highlightCurrent:

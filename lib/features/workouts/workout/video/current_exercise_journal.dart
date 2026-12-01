@@ -98,6 +98,7 @@ class CurrentExerciseJournal extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(17),
             child: ExerciseSetsView(
+              blurActions: false,
               viewModel: model,
               listStyle: true,
               highlightCurrent: true,

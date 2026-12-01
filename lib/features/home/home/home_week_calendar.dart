@@ -39,7 +39,7 @@ class HomeWeekCalendar extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 5),
                     child: UiKitGradientSurface(
-                      boundedBlur: true,
+                      blur: false,
                       child: InkWell(
                         onTap: onSeeMonth,
                         customBorder: const StadiumBorder(),

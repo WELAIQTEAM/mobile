@@ -160,6 +160,7 @@ class WorkoutJournalCalendar extends StatelessWidget {
   }
 
   Widget _arrow(Color color, IconData icon, String label, VoidCallback onTap) => UiKitGradientSurface(
+    blur: false,
     child: IconButton(
       tooltip: label,
       icon: Icon(icon, size: 16, color: color),

@@ -56,6 +56,7 @@ class WorkoutJournalCard extends StatelessWidget {
                     '$done/${sets.length} sets',
                   ])
                     UiKitGradientSurface(
+                      blur: false,
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                         child: Text(label, style: WorkoutText.pillLabel),

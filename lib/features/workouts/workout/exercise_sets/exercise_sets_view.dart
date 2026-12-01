@@ -16,6 +16,7 @@ class ExerciseSetsView extends StatelessWidget {
     required this.viewModel,
     this.highlightCurrent = false,
     this.showRest = false,
+    this.blurActions = true,
     this.restLabel = 'Отдых',
     this.onRest,
     this.listStyle = false,
@@ -27,6 +28,7 @@ class ExerciseSetsView extends StatelessWidget {
   final bool restEnabled;
   final ExerciseSetsViewModel viewModel;
   final bool showRest;
+  final bool blurActions;
   final String restLabel;
   final VoidCallback? onRest;
 
@@ -57,6 +59,7 @@ class ExerciseSetsView extends StatelessWidget {
               extraSets.isNotEmpty ||
               extraInputs.isNotEmpty);
       return UiKitSetLog(
+        blurActions: blurActions,
         listStyle: listStyle,
         showRest: showRest,
         restEnabled: restEnabled,

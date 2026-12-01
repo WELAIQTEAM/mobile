@@ -58,6 +58,7 @@ class ExerciseHistorySession extends StatelessWidget {
             children: [
               for (final s in sets)
                 UiKitChip(
+                  blur: false,
                   label:
                       "${s.kind == 'warmup'
                           ? 'Warm-up · '

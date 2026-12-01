@@ -79,6 +79,7 @@ class JournalExerciseLog extends StatelessWidget {
     }
 
     return UiKitSetLog(
+      blurActions: false,
       listStyle: true,
       firstColumnLabel: timed ? 'SEC' : 'KG',
       secondColumnLabel: distance ? 'M' : 'REPS',

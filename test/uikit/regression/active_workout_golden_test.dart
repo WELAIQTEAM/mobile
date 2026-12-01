@@ -127,20 +127,12 @@ void main() {
         final card = find.widgetWithText(UiKitActiveExerciseCard, 'Squat hold');
         for (final label in ['Rest 2:15', 'Add set']) {
           final button = find.descendant(of: card, matching: find.text(label));
-          final blur = find.ancestor(
+          expect(button, findsOneWidget);
+          final filters = find.ancestor(
             of: button,
-            matching: find.byWidgetPredicate(
-              (widget) =>
-                  widget is BackdropFilter &&
-                  widget.enabled &&
-                  widget.filterConfig == const ImageFilterConfig.blur(sigmaX: 12, sigmaY: 12, bounded: true),
-            ),
+            matching: find.byWidgetPredicate((widget) => widget is BackdropFilter && widget.enabled),
           );
-          expect(
-            find.descendant(of: card, matching: blur),
-            findsOneWidget,
-            reason: label,
-          );
+          expect(find.descendant(of: card, matching: filters), findsNothing, reason: label);
         }
         await tester.drag(find.byType(CustomScrollView), const Offset(0, 1300));
         await tester.pumpAndSettle();
