@@ -327,10 +327,6 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
     return true;
   }
 
-  void showExercise(WorkoutExercise exercise) => emit(_current.copyWith(selectedExercise: exercise));
-
-  void closeExercise() => emit(_current.copyWith(clearSelection: true));
-
   Future<void> start() async {
     final workout = _current.workout;
     if (workout == null || _current.isStarting || _current.isSavingOrder) {

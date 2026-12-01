@@ -91,6 +91,7 @@ class JournalDetailsLayout extends StatelessWidget {
           leadingWidth: 72,
           titleSpacing: 0,
           backButton: UiKitGradientSurface(
+            blur: false,
             child: IconButton(
               tooltip: 'Back',
               onPressed: state.saving ? null : onBack,
@@ -115,6 +116,7 @@ class JournalDetailsLayout extends StatelessWidget {
           actions: [
             if (!review && w != null)
               UiKitGradientSurface(
+                blur: false,
                 child: IconButton(
                   tooltip: 'Workout actions',
                   icon: Assets.uikit.iconExerciseMore.svg(width: 20, height: 20),

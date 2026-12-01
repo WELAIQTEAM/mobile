@@ -2,16 +2,12 @@ import 'package:fitai/features/workouts/presentation/workout_exercise_group.dart
 import 'package:fitai/features/workouts/workout_overview/workout_overview_layout.dart';
 
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:fitai/core/presentation/fit_theme.dart';
-import 'package:fitai/features/workouts/presentation/exercise_video.dart';
 import 'package:fitai/core/utils/mvp_extensions.dart';
 import 'package:fitai/features/workouts/presentation/planned_set_format.dart';
-import 'package:fitai/features/workouts/domain/model/planned_set.dart';
 import 'package:fitai/features/workouts/domain/model/workout_overview_content.dart';
 import 'package:fitai/features/workouts/workout_overview/workout_overview_initial_params.dart';
 import 'package:fitai/features/workouts/workout_overview/workout_overview_presentation_view_state.dart';
 import 'package:fitai/features/workouts/workout_overview/workout_overview_view_model.dart';
-import 'package:fitai/uikit/components/bottom_sheet/ui_kit_modal_bottom_sheet.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_exercise_card.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_overview_superset.dart';
 import 'package:fitai/uikit/components/scaffold/ui_kit_scaffold.dart';
@@ -31,82 +27,78 @@ class WorkoutOverviewPage extends StatefulWidget with HasInitialParams {
 class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
     with ViewModelStateMixinAuto<WorkoutOverviewViewState, WorkoutOverviewViewModel, WorkoutOverviewPage> {
   @override
-  Widget build(BuildContext context) => stateListener(
-    listenWhen: (previous, current) => previous.selectedExercise == null && current.selectedExercise != null,
-    listener: (context, state) => _showExerciseSheet(),
-    child: stateObserver(
-      buildWhen: (a, b) =>
-          a.workout != b.workout ||
-          a.exercises != b.exercises ||
-          a.isLoading != b.isLoading ||
-          a.isStarting != b.isStarting,
-      builder: (context, state) {
-        final workout = state.workout;
-        final theme = UiKitTheme.of(context);
-        if (state.isLoading || workout == null) {
-          return UiKitScaffold(
-            appBar: workoutOverviewAppBar(context, viewModel.navigateBack),
-            bodyBuilder: (context, insets) => state.isLoading
-                ? const SizedBox.shrink()
-                : Padding(
-                    padding: insets,
-                    child: Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text('Could not load workout', style: theme.text.s14.w400.primary),
-                          TextButton(onPressed: viewModel.load, child: const Text('Retry')),
-                        ],
-                      ),
+  Widget build(BuildContext context) => stateObserver(
+    buildWhen: (a, b) =>
+        a.workout != b.workout ||
+        a.exercises != b.exercises ||
+        a.isLoading != b.isLoading ||
+        a.isStarting != b.isStarting,
+    builder: (context, state) {
+      final workout = state.workout;
+      final theme = UiKitTheme.of(context);
+      if (state.isLoading || workout == null) {
+        return UiKitScaffold(
+          appBar: workoutOverviewAppBar(context, viewModel.navigateBack),
+          bodyBuilder: (context, insets) => state.isLoading
+              ? const SizedBox.shrink()
+              : Padding(
+                  padding: insets,
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text('Could not load workout', style: theme.text.s14.w400.primary),
+                        TextButton(onPressed: viewModel.load, child: const Text('Retry')),
+                      ],
                     ),
                   ),
-          );
-        }
-        final date = workout.scheduledDate;
-        final duration = workout.duration?.inMinutes;
-        return WorkoutOverviewLayout(
-          title: workout.title,
-          eyebrow: date == null ? 'Workout' : const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][date.weekday - 1],
-          chips: [
-            if (duration != null && duration > 0) '$duration min',
-            '${state.exercises.length} ${_exerciseLabel(state.exercises.length)}',
-            if (workout.plan.any((exercise) => exercise.sets.any((set) => (set.targetWeightKg ?? 0) > 0)))
-              'With equipment'
-            else if (workout.workingSetCount > 0)
-              '${workout.workingSetCount} ${workout.workingSetCount == 1 ? 'set' : 'sets'}',
-          ],
-          description: workout.notes,
-          stages: _stages(state),
-          startButton: stateObserver(
-            buildWhen: (a, b) =>
-                a.isStarting != b.isStarting ||
-                a.isSavingOrder != b.isSavingOrder ||
-                a.isAdding != b.isAdding ||
-                a.workout?.status != b.workout?.status,
-            builder: (_, actionState) {
-              final busy = actionState.isStarting || actionState.isAdding || actionState.isSavingOrder;
-              final active = actionState.workout?.status == 'in_progress';
-              return OverviewStartButton(
-                label: actionState.isStarting
-                    ? 'Starting…'
-                    : active
-                    ? 'Continue workout'
-                    : 'Start workout',
-                onPressed: busy
-                    ? null
-                    : switch (actionState.workout?.status) {
-                        'scheduled' => viewModel.start,
-                        'in_progress' => viewModel.openActiveWorkout,
-                        _ => null,
-                      },
-              );
-            },
-          ),
-          onBack: viewModel.navigateBack,
-          onRefresh: viewModel.load,
+                ),
         );
-      },
-    ),
+      }
+      final date = workout.scheduledDate;
+      final duration = workout.duration?.inMinutes;
+      return WorkoutOverviewLayout(
+        title: workout.title,
+        eyebrow: date == null ? 'Workout' : const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][date.weekday - 1],
+        chips: [
+          if (duration != null && duration > 0) '$duration min',
+          '${state.exercises.length} ${_exerciseLabel(state.exercises.length)}',
+          if (workout.plan.any((exercise) => exercise.sets.any((set) => (set.targetWeightKg ?? 0) > 0)))
+            'With equipment'
+          else if (workout.workingSetCount > 0)
+            '${workout.workingSetCount} ${workout.workingSetCount == 1 ? 'set' : 'sets'}',
+        ],
+        description: workout.notes,
+        stages: _stages(state),
+        startButton: stateObserver(
+          buildWhen: (a, b) =>
+              a.isStarting != b.isStarting ||
+              a.isSavingOrder != b.isSavingOrder ||
+              a.isAdding != b.isAdding ||
+              a.workout?.status != b.workout?.status,
+          builder: (_, actionState) {
+            final busy = actionState.isStarting || actionState.isAdding || actionState.isSavingOrder;
+            final active = actionState.workout?.status == 'in_progress';
+            return OverviewStartButton(
+              label: actionState.isStarting
+                  ? 'Starting…'
+                  : active
+                  ? 'Continue workout'
+                  : 'Start workout',
+              onPressed: busy
+                  ? null
+                  : switch (actionState.workout?.status) {
+                      'scheduled' => viewModel.start,
+                      'in_progress' => viewModel.openActiveWorkout,
+                      _ => null,
+                    },
+            );
+          },
+        ),
+        onBack: viewModel.navigateBack,
+        onRefresh: viewModel.load,
+      );
+    },
   );
 
   List<OverviewStage> _stages(WorkoutOverviewViewState state) {
@@ -130,117 +122,15 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
     return group.number == null
         ? UiKitExerciseCard(
             key: ValueKey(item.planned.id),
-            row: _exerciseRow(item, onTap: viewModel.showExercise, onActions: onActions),
+            row: _exerciseRow(item, onActions: onActions),
           )
         : _OverviewSuperset(
             key: ValueKey(item.planned.supersetId),
             exercises: group.exercises,
             number: group.number!,
-            onTap: viewModel.showExercise,
             onActions: onActions,
             onSwap: starting ? null : (index) => viewModel.swapSupersetExercises(item.planned.supersetId!, index),
           );
-  }
-
-  Future<void> _showExerciseSheet() async {
-    await showUiKitModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      backgroundColor: FitColors.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      builder: (context) => SafeArea(
-        child: FractionallySizedBox(
-          heightFactor: 0.76,
-          child: stateObserver(
-            buildWhen: (a, b) => a.selectedExercise != b.selectedExercise,
-            builder: (context, state) {
-              final item = state.selectedExercise;
-              if (item == null) return const SizedBox.shrink();
-              final theme = UiKitTheme.of(context);
-              final sets = item.planned.workingSets;
-              return ListView(
-                padding: const EdgeInsets.only(left: 20, top: 4, right: 20, bottom: 24),
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(18),
-                    child: ExerciseVideo(
-                      videoUrl: item.exercise.videoUrl,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    item.exercise.name,
-                    style: Theme.of(context).textTheme.headlineMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Text(
-                        '${sets.length} рабочих подхода',
-                        style: theme.text.s13.w400.secondary,
-                      ),
-                      const Spacer(),
-                      const Icon(
-                        Icons.timer_outlined,
-                        size: 15,
-                        color: FitColors.muted,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        'Отдых по самочувствию',
-                        style: theme.text.s12.w400.secondary,
-                      ),
-                    ],
-                  ),
-                  if (item.exercise.description?.isNotEmpty == true) ...[
-                    const SizedBox(height: 16),
-                    Text(item.exercise.description!),
-                  ],
-                  if (item.exercise.instructionText?.isNotEmpty == true) ...[
-                    const SizedBox(height: 12),
-                    Text(
-                      item.exercise.instructionText!,
-                      style: theme.text.s14.w400.secondary,
-                    ),
-                  ],
-                  if (item.exercise.warning?.isNotEmpty == true) ...[
-                    const SizedBox(height: 12),
-                    Text(
-                      item.exercise.warning!,
-                      style: theme.text.s14.w400.accent,
-                    ),
-                  ],
-                  const SizedBox(height: 18),
-                  Row(
-                    children: [
-                      SizedBox(
-                        width: 30,
-                        child: Text(
-                          '№',
-                          style: theme.text.s14.w400.secondary,
-                        ),
-                      ),
-                      Expanded(
-                        child: Text(
-                          'Рекомендация',
-                          style: theme.text.s14.w400.accent,
-                        ),
-                      ),
-                    ],
-                  ),
-                  for (var index = 0; index < sets.length; index++)
-                    _ExerciseSetRow(number: index + 1, set: sets[index]),
-                ],
-              );
-            },
-          ),
-        ),
-      ),
-    );
-    if (mounted) viewModel.closeExercise();
   }
 }
 
@@ -250,14 +140,12 @@ class _OverviewSuperset extends StatelessWidget {
     super.key,
     required this.exercises,
     required this.number,
-    required this.onTap,
     this.onSwap,
     this.onActions,
   });
 
   final List<WorkoutExercise> exercises;
   final int number;
-  final ValueChanged<WorkoutExercise> onTap;
   final ValueChanged<int>? onSwap;
   final ValueChanged<WorkoutExercise>? onActions;
 
@@ -276,7 +164,6 @@ class _OverviewSuperset extends StatelessWidget {
             exercises[index],
             badge: '${supersetLetter(number)}${index + 1}',
             roundsShown: rounds != null,
-            onTap: onTap,
             onActions: onActions,
           ),
       ],
@@ -289,51 +176,14 @@ UiKitOverviewExerciseRow _exerciseRow(
   WorkoutExercise exercise, {
   String? badge,
   bool roundsShown = false,
-  required ValueChanged<WorkoutExercise> onTap,
   required ValueChanged<WorkoutExercise>? onActions,
 }) => UiKitOverviewExerciseRow(
   title: exercise.exercise.name,
   subtitle: plannedExerciseSummary(exercise.planned, roundsShown: roundsShown),
   image: _exerciseImage(exercise),
   badge: badge,
-  onTap: () => onTap(exercise),
   onActions: onActions == null ? null : () => onActions(exercise),
 );
-
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
-class _ExerciseSetRow extends StatelessWidget {
-  const _ExerciseSetRow({required this.number, required this.set});
-  final int number;
-  final PlannedSet set;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = UiKitTheme.of(context);
-    return Container(
-      height: 44,
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: FitColors.border)),
-      ),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 30,
-            child: Text(
-              '$number',
-              style: theme.text.s14.w400.secondary,
-            ),
-          ),
-          Expanded(
-            child: Text(
-              plannedSetTarget(set),
-              style: theme.text.s14.w600.primary,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 ImageProvider? _exerciseImage(WorkoutExercise item) {
   final url = item.exercise.imageUrl;

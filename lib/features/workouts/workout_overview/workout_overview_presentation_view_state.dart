@@ -38,7 +38,6 @@ abstract class WorkoutOverviewViewState {
   Workout? get workout;
   List<WorkoutExercise> get exercises;
   List<WorkoutOverviewSection> get sections;
-  WorkoutExercise? get selectedExercise;
   bool get isLoading;
   bool get isStarting;
   bool get isAdding;
@@ -49,7 +48,6 @@ class WorkoutOverviewPresentationViewState implements WorkoutOverviewViewState {
   WorkoutOverviewPresentationViewState({
     required this.loadResult,
     required this.startResult,
-    this.selectedExercise,
     this.isSavingOrder = false,
     this.addResult = const FutureResult<void>.empty(),
     List<WorkoutOverviewSection>? sections,
@@ -67,8 +65,6 @@ class WorkoutOverviewPresentationViewState implements WorkoutOverviewViewState {
   final FutureResult<void> addResult;
   @override
   bool get isAdding => addResult.isPending;
-  @override
-  final WorkoutExercise? selectedExercise;
   @override
   final bool isSavingOrder;
 
@@ -100,8 +96,6 @@ class WorkoutOverviewPresentationViewState implements WorkoutOverviewViewState {
   WorkoutOverviewPresentationViewState copyWith({
     FutureResult<Either<LoadWorkoutOverviewFailure, WorkoutOverviewContent>>? loadResult,
     FutureResult<Either<StartWorkoutFailure, Workout>>? startResult,
-    WorkoutExercise? selectedExercise,
-    bool clearSelection = false,
     bool clearStartResult = false,
     bool? isSavingOrder,
     FutureResult<void>? addResult,
@@ -109,7 +103,6 @@ class WorkoutOverviewPresentationViewState implements WorkoutOverviewViewState {
     loadResult: loadResult ?? this.loadResult,
     sections: loadResult == null || identical(loadResult.result?.getSuccess()?.exercises, exercises) ? sections : null,
     startResult: clearStartResult ? const FutureResult.empty() : startResult ?? this.startResult,
-    selectedExercise: clearSelection ? null : selectedExercise ?? this.selectedExercise,
     isSavingOrder: isSavingOrder ?? this.isSavingOrder,
     addResult: addResult ?? this.addResult,
   );

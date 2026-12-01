@@ -48,7 +48,6 @@ class UiKitOverviewExerciseRow extends StatelessWidget {
     required this.subtitle,
     this.image,
     this.badge,
-    this.onTap,
     this.onActions,
     this.useOverviewTypography = true,
     this.startPadding = 8,
@@ -63,59 +62,55 @@ class UiKitOverviewExerciseRow extends StatelessWidget {
   final bool useOverviewTypography;
   final double startPadding;
   final Widget? leading, trailing;
-  final VoidCallback? onTap;
   final VoidCallback? onActions;
 
   @override
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
     final badgeLabel = badge;
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: EdgeInsets.only(left: startPadding, right: 12, top: 8, bottom: 8),
-        child: Row(
-          children: [
-            if (leading != null || badgeLabel != null) ...[
-              leading ?? UiKitExerciseBadge(label: badgeLabel!, useOverviewTypography: useOverviewTypography),
-              const SizedBox(width: 12),
-            ],
-            Expanded(
-              child: UiKitExerciseItem(
-                title: title,
-                subtitle: subtitle,
-                image: image,
-                imageSize: 56,
-                imageRadius: 16,
-                imageSpacing: 12,
-                imageBackgroundColor: useOverviewTypography ? theme.colors.bgControl : null,
-                titleStyle: theme.type.body.main,
-                subtitleStyle: theme.type.caption.secondary,
-                subtitleSpacing: 4,
-                titleMaxLines: 1,
-                trailing:
-                    trailing ??
-                    (onActions == null
-                        ? null
-                        : IconButton(
-                            tooltip: 'Exercise actions',
-                            onPressed: onActions,
-                            constraints: const BoxConstraints(minWidth: 40, minHeight: 44),
-                            padding: EdgeInsets.zero,
-                            alignment: Alignment.centerRight,
-                            icon: Assets.uikit.iconExerciseMore.svg(
-                              width: 20,
-                              height: 20,
-                              colorFilter: ColorFilter.mode(
-                                theme.colors.textSecondary,
-                                BlendMode.srcIn,
-                              ),
-                            ),
-                          )),
-              ),
-            ),
+    return Padding(
+      padding: EdgeInsets.only(left: startPadding, right: 12, top: 8, bottom: 8),
+      child: Row(
+        children: [
+          if (leading != null || badgeLabel != null) ...[
+            leading ?? UiKitExerciseBadge(label: badgeLabel!, useOverviewTypography: useOverviewTypography),
+            const SizedBox(width: 12),
           ],
-        ),
+          Expanded(
+            child: UiKitExerciseItem(
+              title: title,
+              subtitle: subtitle,
+              image: image,
+              imageSize: 56,
+              imageRadius: 16,
+              imageSpacing: 12,
+              imageBackgroundColor: useOverviewTypography ? theme.colors.bgControl : null,
+              titleStyle: theme.type.body.main,
+              subtitleStyle: theme.type.caption.secondary,
+              subtitleSpacing: 4,
+              titleMaxLines: 1,
+              trailing:
+                  trailing ??
+                  (onActions == null
+                      ? null
+                      : IconButton(
+                          tooltip: 'Exercise actions',
+                          onPressed: onActions,
+                          constraints: const BoxConstraints(minWidth: 40, minHeight: 44),
+                          padding: EdgeInsets.zero,
+                          alignment: Alignment.centerRight,
+                          icon: Assets.uikit.iconExerciseMore.svg(
+                            width: 20,
+                            height: 20,
+                            colorFilter: ColorFilter.mode(
+                              theme.colors.textSecondary,
+                              BlendMode.srcIn,
+                            ),
+                          ),
+                        )),
+            ),
+          ),
+        ],
       ),
     );
   }
