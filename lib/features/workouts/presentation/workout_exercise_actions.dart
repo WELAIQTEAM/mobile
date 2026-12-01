@@ -19,7 +19,9 @@ Future<WorkoutExerciseAction?> showWorkoutExerciseActions({
   final inSuperset = planned.supersetId?.isNotEmpty == true;
   return showUiKitActionSheet<WorkoutExerciseAction>(
     context: context,
+    withChevrons: true,
     header: UiKitSheetExerciseHeader(
+      imageRadius: 12,
       title: exercise.exercise.name,
       label: inSuperset
           ? [

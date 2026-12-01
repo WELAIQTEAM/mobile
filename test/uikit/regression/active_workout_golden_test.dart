@@ -13,9 +13,16 @@ import 'design_golden_binding.dart';
 
 void main() {
   DesignGoldenBinding();
-  for (final scenario in ['active_list', 'active_scrolled', 'list_exercise', 'list_sessions']) {
+  for (final scenario in [
+    'active_rest',
+    'active_start',
+    'active_list',
+    'active_scrolled',
+    'list_exercise',
+    'list_sessions',
+  ]) {
     final history = scenario.startsWith('list_');
-    final compact = scenario != 'active_list';
+    final compact = scenario != 'active_list' && scenario != 'active_start';
     testWidgets('Active workout list $scenario', (tester) async {
       final original = goldenFileComparator;
       goldenFileComparator = DesignGoldenComparator('active_workout_golden_test.dart');
@@ -38,7 +45,13 @@ void main() {
         () => activeWorkoutScene(
           photos,
           historyThroughNovember13: scenario == 'list_exercise',
-          mode: history ? WorkoutSceneMode.listHistory : WorkoutSceneMode.list,
+          mode: scenario == 'active_rest'
+              ? WorkoutSceneMode.listRest
+              : scenario == 'active_start'
+              ? WorkoutSceneMode.listStart
+              : history
+              ? WorkoutSceneMode.listHistory
+              : WorkoutSceneMode.list,
         ),
       );
       const key = ValueKey('active-workout');
@@ -79,6 +92,8 @@ void main() {
           findsNothing,
           reason: 'Only the modal barrier needs to sample the workout behind the sheet.',
         );
+      } else if (scenario == 'active_rest') {
+        await scrollToRoundRest(tester);
       } else if (compact) {
         await scrollWorkout(tester);
       }
@@ -90,6 +105,12 @@ void main() {
           await tester.pumpAndSettle();
           expect(find.text('See all sessions'), findsOneWidget);
         }
+      } else if (scenario == 'active_rest') {
+        expect(find.text('Rest · round 2 next'), findsOneWidget);
+        expect(find.text('1:52'), findsOneWidget);
+      } else if (scenario == 'active_start') {
+        expect(find.text('0:12'), findsOneWidget);
+        expect(find.text('/ 17'), findsOneWidget);
       } else if (!compact) {
         await compareComponents(tester, root, [
           (find.byType(UiKitActiveExerciseCard).first, 'UiKitActiveExerciseCard/warmup'),

@@ -1,3 +1,4 @@
+import 'package:fitai/features/workouts/workout/list/workout_leave_sheet.dart';
 import 'package:fitai/features/workouts/workout/video/journal_exercise_sheet.dart';
 import 'package:fitai/uikit/components/exercise/exercise_note_sheet.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -99,6 +100,9 @@ class WorkoutNavigator {
       _navigator.go(HomeRoute.path, extra: const HomeInitialParams());
     }
   }
+
+  Future<bool?> confirmLeave(String elapsed, Stream<String> ticks) =>
+      _navigator.showSheet((context) => showWorkoutLeaveSheet(context, elapsed, ticks));
 
   Future<bool?> confirmFinish(int unloggedSets) =>
       _navigator.showSheet((context) => showWorkoutFinishSheet(context, unloggedSets));

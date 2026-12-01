@@ -97,9 +97,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('LAST TIME · FRI, 13 NOV'), findsOneWidget);
     expect(find.text('Set 2'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
     expect(find.text('Set 1'), findsNothing);
     await tester.tap(find.text('See all sessions'));
     await tester.pumpAndSettle();
+    expect(find.text('ALL SESSIONS · 1'), findsOneWidget);
     expect(find.text('Logged'), findsOneWidget);
     expect(find.text('Empty'), findsNothing);
     expect(find.text('Skipped'), findsNothing);

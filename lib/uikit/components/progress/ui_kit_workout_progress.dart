@@ -76,10 +76,10 @@ class UiKitWorkoutProgress extends StatelessWidget {
         border: Border.all(color: Color.lerp(theme.colors.borderAccent, theme.transparent, t)!),
         borderRadius: BorderRadius.circular(100),
       ),
-      padding: EdgeInsets.only(left: 10 * (1 - t), right: 12 * (1 - t), top: 6 * (1 - t), bottom: 6 * (1 - t)),
+      padding: EdgeInsets.only(left: 8 * (1 - t), right: 12 * (1 - t), top: 4 * (1 - t), bottom: 4 * (1 - t)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
-        spacing: 6,
+        spacing: 4 + 2 * t,
         children: [
           Container(
             width: 8,

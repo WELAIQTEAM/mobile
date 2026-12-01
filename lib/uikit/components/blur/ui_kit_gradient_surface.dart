@@ -13,6 +13,7 @@ class UiKitGradientSurface extends StatelessWidget {
     this.panel = false,
     this.blur = true,
     this.boundedBlur = false,
+    this.blurSigma,
     this.rimColor,
     this.solidRimColor,
   });
@@ -21,6 +22,7 @@ class UiKitGradientSurface extends StatelessWidget {
   final bool panel;
   final bool blur;
   final bool boundedBlur;
+  final double? blurSigma;
   final Color? rimColor, solidRimColor;
 
   @override
@@ -29,7 +31,7 @@ class UiKitGradientSurface extends StatelessWidget {
     return UiKitGlassPanel.frosted(
       radius: radius,
       boundedBlur: boundedBlur,
-      blurSigma: blur ? (panel ? 14 : 12) : 0,
+      blurSigma: blur ? blurSigma ?? (panel ? 14 : 12) : 0,
       borderColor: solidRimColor,
       rim: rimColor == null ? theme.glassRim : theme.glassRimFor(rimColor!),
       innerShadow: theme.glassHighlight,

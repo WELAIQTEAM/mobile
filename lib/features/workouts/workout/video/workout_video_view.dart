@@ -48,7 +48,12 @@ class _WorkoutVideoViewState extends State<WorkoutVideoView> {
   @override
   Widget build(BuildContext context) => BlocConsumer<WorkoutViewModel, WorkoutViewState>(
     bloc: viewModel,
-    buildWhen: workoutContentChanged,
+    buildWhen: (previous, next) {
+      if (workoutContentChanged(previous, next)) return true;
+      if (identical(previous.exerciseHistory, next.exerciseHistory)) return false;
+      final id = next.exercises.elementAtOrNull(next.exerciseIndex)?.exercise.id;
+      return previous.exerciseHistory[id] != next.exerciseHistory[id];
+    },
     listenWhen: (previous, next) =>
         (previous.phase != next.phase || previous.canRetryFinish != next.canRetryFinish) &&
         (next.phase == WorkoutPhase.rest || next.canRetryFinish),

@@ -1,5 +1,6 @@
 import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
+import 'package:fitai/uikit/components/blur/ui_kit_bounded_blur.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -28,6 +29,7 @@ class UiKitButton extends StatelessWidget {
     this.variant = UiKitButtonVariant.primary,
     this.loading = false,
     this.retainAppearanceWhenDisabled = false,
+    this.boundedBlur = false,
     this.borderRadius,
     this.height,
     this.labelStyle,
@@ -68,6 +70,7 @@ class UiKitButton extends StatelessWidget {
         variant: UiKitButtonVariant.glass,
       );
 
+  final bool boundedBlur;
   final String label;
   final VoidCallback? onPressed;
   final Widget? leading;
@@ -189,7 +192,12 @@ class UiKitButton extends StatelessWidget {
       ),
     );
     if (glass && !disabled) {
-      return UiKitGradientSurface(radius: borderRadius ?? 100, child: content);
+      return UiKitGradientSurface(
+        radius: borderRadius ?? 100,
+        boundedBlur: boundedBlur,
+        blurSigma: boundedBlur ? UiKitBoundedBlur.defaultSigma : null,
+        child: content,
+      );
     }
     final shadow = size == UiKitButtonSize.standard ? theme.accentGlow : theme.compactAccentGlow;
     return primary && glow && !disabled

@@ -10,12 +10,14 @@ class UiKitSheetExerciseHeader extends StatelessWidget {
     this.description = 'Choose an action for this exercise.',
     this.label,
     this.image,
+    this.imageRadius = 16,
   });
 
   final String title;
   final String description;
   final String? label;
   final ImageProvider? image;
+  final double imageRadius;
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +29,7 @@ class UiKitSheetExerciseHeader extends StatelessWidget {
       image: image,
       imageSize: 64,
       imageBackgroundColor: theme.colors.bgControl,
-      imageRadius: 16,
+      imageRadius: imageRadius,
       imageSpacing: 12,
       titleStyle: theme.type.h2.main,
       subtitleStyle: theme.type.caption.secondary,

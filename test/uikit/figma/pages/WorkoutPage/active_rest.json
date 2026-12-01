@@ -1,0 +1,13 @@
+{
+  "node": "https://www.figma.com/design/Vl86HuOuuc38psZqfXAijz/Fitness--Copy-?node-id=1045-8006",
+  "logicalSize": [
+    393,
+    852
+  ],
+  "exportScale": 2.7480916030534353,
+  "systemChromeHeight": 44,
+  "systemIndicator": true,
+  "components": [
+    "components/WorkoutListRestBar/round"
+  ]
+}

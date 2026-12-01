@@ -36,6 +36,16 @@ abstract class WorkoutViewState {
   Map<String, List<({int id, int weight, int repetitions})>> get extraSetInputs;
 }
 
+extension WorkoutElapsedLabel on WorkoutViewState {
+  String elapsedLabel({bool padMinutes = false}) {
+    final start = workout?.startedAt;
+    final duration = start == null ? Duration.zero : (workout?.finishedAt ?? DateTime.now()).difference(start);
+    final seconds = duration.isNegative ? 0 : duration.inSeconds;
+    final minutes = (seconds ~/ 60).toString().padLeft(padMinutes ? 2 : 1, '0');
+    return '$minutes:${(seconds % 60).toString().padLeft(2, '0')}';
+  }
+}
+
 // Clock values are observed at the timer widgets. Collections are replaced on edit.
 bool workoutContentChanged(WorkoutViewState previous, WorkoutViewState next) =>
     !identical(previous.workout, next.workout) ||
@@ -43,7 +53,6 @@ bool workoutContentChanged(WorkoutViewState previous, WorkoutViewState next) =>
     !identical(previous.setInputs, next.setInputs) ||
     !identical(previous.extraSetInputs, next.extraSetInputs) ||
     !identical(previous.recalledMetrics, next.recalledMetrics) ||
-    !identical(previous.exerciseHistory, next.exerciseHistory) ||
     previous.exerciseIndex != next.exerciseIndex ||
     previous.setNumber != next.setNumber ||
     previous.phase != next.phase ||

@@ -83,7 +83,7 @@ class WorkoutExerciseGroups extends StatelessWidget {
       image: imageUrl == null || imageUrl.isEmpty ? null : CachedNetworkImageProvider(imageUrl),
       badge: badge,
       insideGroup: badge != null,
-      current: index == state.exerciseIndex && state.phase == WorkoutPhase.set,
+      current: index == state.exerciseIndex && state.phase == WorkoutPhase.set && !state.showsRecordedSet,
       note: note,
       onNote: state.isBusy
           ? null
@@ -99,6 +99,9 @@ class WorkoutExerciseGroups extends StatelessWidget {
       log: ExerciseSetsView(
         viewModel: setsForExercise(item.planned.id),
         listStyle: true,
+        highlightCurrent:
+            index == state.exerciseIndex &&
+            state.workout?.executions.any((entry) => entry.sets.isNotEmpty || entry.outcome == 'skipped') == false,
         showRest: true,
         restEnabled: seconds > 0,
         restLabel: seconds == 0 ? 'Rest off' : 'Rest ${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}',

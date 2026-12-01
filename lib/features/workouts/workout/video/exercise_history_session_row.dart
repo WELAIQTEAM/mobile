@@ -13,11 +13,11 @@ class ExerciseHistorySessionRow extends StatelessWidget {
     required this.session,
     required this.best,
     this.onSelect,
-    this.titleSpacing = 4,
+    this.inListSheet = false,
   });
   final ExerciseSession session;
   final bool best;
-  final double titleSpacing;
+  final bool inListSheet;
   final ValueChanged<WorkoutHistorySet>? onSelect;
   @override
   Widget build(BuildContext context) {
@@ -35,7 +35,7 @@ class ExerciseHistorySessionRow extends StatelessWidget {
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: titleSpacing,
+                  spacing: inListSheet ? 2 : 4,
                   children: [
                     Text(session.dateLabel, style: theme.type.body.main),
                     Text(session.title, style: theme.type.caption.secondary),
@@ -44,20 +44,24 @@ class ExerciseHistorySessionRow extends StatelessWidget {
               ),
               if (best)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                  padding: inListSheet
+                      ? const EdgeInsets.only(left: 8, right: 12, top: 4, bottom: 4)
+                      : const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                   decoration: BoxDecoration(
                     color: theme.colors.bgAccentSubtle,
                     border: Border.all(color: theme.colors.borderAccent),
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: 3,
-                    children: [
-                      Icon(Icons.star, size: 12, color: theme.colors.textAccent),
-                      Text('PERSONAL BEST', style: theme.type.overline.accent),
-                    ],
-                  ),
+                  child: inListSheet
+                      ? Text('★ PERSONAL BEST', style: theme.type.overline.accent)
+                      : Row(
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: 3,
+                          children: [
+                            Icon(Icons.star, size: 12, color: theme.colors.textAccent),
+                            Text('PERSONAL BEST', style: theme.type.overline.accent),
+                          ],
+                        ),
                 ),
             ],
           ),
@@ -69,28 +73,33 @@ class ExerciseHistorySessionRow extends StatelessWidget {
               for (final set in session.performed)
                 UiKitGradientSurface(
                   blur: false,
-                  child: Material(
-                    type: MaterialType.transparency,
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(24),
-                      onTap: onSelect == null
-                          ? null
-                          : () {
-                              FocusScope.of(context).unfocus();
-                              onSelect!(set);
-                            },
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                        child: Text(_label(set), style: theme.type.caption.main),
-                      ),
-                    ),
-                  ),
+                  child: _chip(context, set),
                 ),
               if (skipped > 0 || session.skipped)
                 Text(skipped > 0 ? '$skipped skipped' : 'Exercise skipped', style: theme.type.caption.secondary),
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _chip(BuildContext context, WorkoutHistorySet set) {
+    final label = Padding(
+      padding: EdgeInsets.symmetric(horizontal: inListSheet ? 13 : 12, vertical: 9),
+      child: Text(_label(set), style: UiKitTheme.of(context).type.caption.main),
+    );
+    final select = onSelect;
+    if (select == null) return label;
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(24),
+        onTap: () {
+          FocusScope.of(context).unfocus();
+          select(set);
+        },
+        child: label,
       ),
     );
   }

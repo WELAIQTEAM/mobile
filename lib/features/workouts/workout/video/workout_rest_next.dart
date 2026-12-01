@@ -3,9 +3,10 @@ import 'package:fitai/features/workouts/presentation/workout_exercise_group.dart
 import 'package:fitai/features/workouts/workout/workout_presentation_view_state.dart';
 
 class WorkoutRestNext {
-  const WorkoutRestNext(this.label, this.title, this.detail, this.images);
+  const WorkoutRestNext(this.label, this.title, this.detail, this.images, {this.nextRoundNumber});
   final String label, title, detail;
   final List<String?> images;
+  final int? nextRoundNumber;
 
   static WorkoutRestNext? from(WorkoutViewState state, WorkoutResumeProgress? next) {
     if (next == null) return null;
@@ -42,6 +43,7 @@ class WorkoutRestNext {
           for (final (i, _) in group.exercises.indexed) target(group.start + i, next.setIndex),
         ].where((s) => s.isNotEmpty).join(' · '),
         [for (final e in group.exercises) e.exercise.imageUrl],
+        nextRoundNumber: nextRound ? next.setIndex + 1 : null,
       );
     }
     final setLabel = 'Set ${next.setIndex + 1} of ${item.planned.sessionSets.length}';

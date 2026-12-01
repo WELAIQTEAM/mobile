@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:fitai/gen/assets.gen.dart';
+import 'package:fitai/uikit/components/progress/ui_kit_workout_progress.dart';
 import 'package:fitai/uikit/components/app_bar/ui_kit_app_bar.dart';
 import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
 import 'package:fitai/uikit/components/button/workout_action_button.dart';
@@ -34,16 +35,15 @@ class WorkoutOverviewLayout extends StatelessWidget {
     required this.stages,
     required this.onBack,
     required this.onRefresh,
-    required this.startLabel,
-    this.onStart,
+    required this.startButton,
   });
-  final String title, eyebrow, startLabel;
+  final String title, eyebrow;
   final String? description;
   final List<String> chips;
   final List<OverviewStage> stages;
   final VoidCallback onBack;
   final RefreshCallback onRefresh;
-  final VoidCallback? onStart;
+  final Widget startButton;
 
   @override
   Widget build(BuildContext context) {
@@ -62,15 +62,11 @@ class WorkoutOverviewLayout extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: 12,
               children: [
-                WorkoutActionButton(
-                  label: startLabel,
-                  glowRadius: theme.accentGlow.blurRadius,
-                  onPressed: onStart,
-                  leading: Assets.uikit.playTriangle.svg(width: 16, height: 16),
-                ),
+                startButton,
                 WorkoutActionButton(
                   label: 'Add exercise',
                   secondary: true,
+                  boundedBlur: true,
                   onPressed: null,
                   retainAppearanceWhenDisabled: true,
                   leading: Assets.uikit.iconActivePlus.svg(width: 16, height: 16),
@@ -117,13 +113,14 @@ class WorkoutOverviewLayout extends StatelessWidget {
                       ),
                     ),
                     Padding(
-                      padding: sides.copyWith(top: math.max(167, insets.top + 12), bottom: 10),
+                      padding: sides.copyWith(top: math.max(175, insets.top + 12), bottom: 10),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        spacing: 12,
                         children: [
                           Text(eyebrow.toUpperCase(), style: theme.type.overline.accent),
+                          const SizedBox(height: 4),
                           Text(title.toUpperCase(), style: theme.type.workoutHero.main),
+                          const SizedBox(height: 12),
                           Wrap(
                             spacing: 8,
                             runSpacing: 8,
@@ -163,7 +160,7 @@ class WorkoutOverviewLayout extends StatelessWidget {
                 ),
               for (final (index, stage) in stages.indexed) ...[
                 SliverPadding(
-                  padding: sides.copyWith(top: index == 0 ? 8 : 20, bottom: 8),
+                  padding: sides.copyWith(top: index == 0 ? 12 : 20, bottom: 8),
                   sliver: SliverToBoxAdapter(
                     child: Text(stage.sectionTitle.toUpperCase(), style: theme.type.overline.secondary),
                   ),
@@ -193,6 +190,7 @@ UiKitAppBar workoutOverviewAppBar(BuildContext context, VoidCallback onBack) => 
   backButton: SizedBox.square(
     dimension: 44,
     child: UiKitGradientSurface(
+      boundedBlur: true,
       child: IconButton(
         tooltip: 'Back',
         onPressed: onBack,
@@ -207,88 +205,90 @@ UiKitAppBar workoutOverviewAppBar(BuildContext context, VoidCallback onBack) => 
   ),
 );
 
+class OverviewStartButton extends StatelessWidget {
+  const OverviewStartButton({super.key, required this.label, required this.onPressed});
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => WorkoutActionButton(
+    label: label,
+    glowRadius: UiKitTheme.of(context).accentGlow.blurRadius,
+    onPressed: onPressed,
+    leading: Assets.uikit.playTriangle.svg(width: 16, height: 16),
+  );
+}
+
 class _StageTrack extends StatelessWidget {
   const _StageTrack({required this.stages});
   final List<OverviewStage> stages;
   @override
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [theme.panelShadow],
-      ),
-      child: UiKitGradientSurface(
-        panel: true,
-        radius: 20,
-        child: Padding(
-          padding: const EdgeInsets.all(17),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 8,
-            children: [
-              for (var start = 0; start < stages.length; start += 3)
-                IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+    return ClipRect(
+      child: DecoratedBox(
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), boxShadow: [theme.panelShadow]),
+        child: UiKitGradientSurface(
+          panel: true,
+          blur: false,
+          radius: 20,
+          child: Padding(
+            padding: const EdgeInsets.all(17),
+            child: Column(
+              spacing: 8,
+              children: [
+                for (var start = 0; start < stages.length; start += 3)
+                  Table(
+                    columnWidths: const {1: FixedColumnWidth(17), 3: FixedColumnWidth(17)},
                     children: [
-                      for (var i = start; i < math.min(start + 3, stages.length); i++) ...[
-                        if (i > start) ...[
-                          const SizedBox(width: 8),
-                          Container(width: 1, color: theme.colors.borderMain),
-                          const SizedBox(width: 8),
+                      TableRow(
+                        children: [
+                          for (var i = start; i < math.min(start + 3, stages.length); i++) ...[
+                            if (i > start)
+                              TableCell(
+                                verticalAlignment: TableCellVerticalAlignment.fill,
+                                child: VerticalDivider(width: 17, thickness: 1, color: theme.colors.borderMain),
+                              ),
+                            _StageColumn(index: i, stage: stages[i]),
+                          ],
                         ],
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              ConstrainedBox(
-                                constraints: const BoxConstraints(minHeight: 16),
-                                child: Align(
-                                  alignment: Alignment.centerLeft,
-                                  child: Text((i + 1).toString().padLeft(2, '0'), style: theme.type.overline.secondary),
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              SizedBox(
-                                height: 6,
-                                width: double.infinity,
-                                child: LayoutBuilder(
-                                  builder: (context, box) => Row(
-                                    spacing: math.min(4.0, box.maxWidth / (2 * math.max(1, stages[i].exerciseCount))),
-                                    children: [
-                                      for (var j = 0; j < stages[i].exerciseCount; j++)
-                                        Expanded(
-                                          child: DecoratedBox(
-                                            decoration: BoxDecoration(
-                                              color: theme.colors.bgControlStrong,
-                                              borderRadius: BorderRadius.circular(3),
-                                            ),
-                                            child: const SizedBox.expand(),
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(stages[i].title.toUpperCase(), style: theme.type.h4.main),
-                              Text(
-                                stages[i].summary ??
-                                    '${stages[i].exerciseCount} ${stages[i].exerciseCount == 1 ? 'exercise' : 'exercises'}',
-                                style: theme.type.caption.secondary,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
+                      ),
                     ],
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
+    );
+  }
+}
+
+class _StageColumn extends StatelessWidget {
+  const _StageColumn({required this.index, required this.stage});
+  final int index;
+  final OverviewStage stage;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = UiKitTheme.of(context).type;
+    final count = stage.exerciseCount;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 16),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Text((index + 1).toString().padLeft(2, '0'), style: type.overline.secondary),
+          ),
+        ),
+        const SizedBox(height: 8),
+        SizedBox(height: 6, child: UiKitWorkoutScale(segments: List.filled(count, WorkoutSegmentState.waiting))),
+        const SizedBox(height: 8),
+        Text(stage.title.toUpperCase(), style: type.h4.main),
+        Text(stage.summary ?? '$count ${count == 1 ? 'exercise' : 'exercises'}', style: type.caption.secondary),
+      ],
     );
   }
 }
@@ -301,5 +301,5 @@ Widget overviewPreview() => WorkoutOverviewLayout(
   stages: const [],
   onBack: () {},
   onRefresh: () async {},
-  startLabel: 'Start workout',
+  startButton: const OverviewStartButton(label: 'Start workout', onPressed: null),
 );

@@ -28,21 +28,40 @@ Future<JournalExerciseAction?> showJournalExerciseSheet(
   isScrollControlled: true,
   barrierColor: UiKitTheme.of(context).colors.bgOverlay,
   barrierBlurSigma: 4,
-  opaqueSheetInsets: UiKitTheme.of(context).colors.bgSecondary.a == 1 ? UiKitBottomSheet.confirmationOpaqueInsets : null,
+  opaqueSheetInsets: UiKitTheme.of(context).colors.bgSecondary.a == 1
+      ? UiKitBottomSheet.confirmationOpaqueInsets
+      : null,
   waitForDismissal: true,
-  builder: (_) => FutureBuilder<JournalHistory>(
-    initialData: history,
-    future: pendingHistory,
-    builder: (_, snapshot) =>
-        JournalExerciseSheet(exercise: exercise, label: label, hasNote: hasNote, history: snapshot.data),
-  ),
+  builder: (_) {
+    Widget sheet(JournalHistory? data) => JournalExerciseSheet(
+      exercise: exercise,
+      label: label,
+      hasNote: hasNote,
+      history: data,
+      imageRadius: history != null || pendingHistory != null ? 12 : 16,
+    );
+    if (pendingHistory == null) return sheet(history);
+    return FutureBuilder<JournalHistory>(
+      initialData: history,
+      future: pendingHistory,
+      builder: (_, snapshot) => sheet(snapshot.data),
+    );
+  },
 );
 
 class JournalExerciseSheet extends StatefulWidget {
-  const JournalExerciseSheet({super.key, required this.exercise, this.label, this.history, required this.hasNote});
+  const JournalExerciseSheet({
+    super.key,
+    required this.exercise,
+    this.label,
+    this.history,
+    this.imageRadius = 16,
+    required this.hasNote,
+  });
   final WorkoutExercise exercise;
   final String? label;
   final bool hasNote;
+  final double imageRadius;
   final JournalHistory? history;
 
   @override
@@ -92,6 +111,7 @@ class _JournalExerciseSheetState extends State<JournalExerciseSheet> {
                 children: [
                   UiKitSheetExerciseHeader(
                     title: exercise.exercise.name,
+                    imageRadius: widget.imageRadius,
                     label: widget.label,
                     description: [
                       '${sets.length} ${sets.length == 1 ? 'set' : 'sets'}',
@@ -100,7 +120,11 @@ class _JournalExerciseSheetState extends State<JournalExerciseSheet> {
                     image: url == null || url.isEmpty ? null : CachedNetworkImageProvider(url),
                   ),
                   if (sessions.isNotEmpty)
-                    WorkoutLastSession(session: sessions.first, onExpand: () => setState(() => expanded = true)),
+                    WorkoutLastSession(
+                      session: sessions.first,
+                      sessionCount: sessions.length,
+                      onExpand: () => setState(() => expanded = true),
+                    ),
                   UiKitSheetActions<JournalExerciseAction>(
                     withChevrons: true,
                     onSelected: (action) => Navigator.pop(context, action),

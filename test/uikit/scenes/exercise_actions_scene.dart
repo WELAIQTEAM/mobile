@@ -37,7 +37,9 @@ class _OpenExerciseMenuState extends State<_OpenExerciseMenu> {
       if (!mounted) return;
       final result = await showUiKitActionSheet<WorkoutExerciseAction>(
         context: context,
+        withChevrons: true,
         header: UiKitSheetExerciseHeader(
+          imageRadius: 12,
           title: 'Cable kickback',
           label: 'Superset 2 · 12 reps / leg',
           image: widget.photos['kickback'],

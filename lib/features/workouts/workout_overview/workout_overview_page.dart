@@ -35,6 +35,11 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
     listenWhen: (previous, current) => previous.selectedExercise == null && current.selectedExercise != null,
     listener: (context, state) => _showExerciseSheet(),
     child: stateObserver(
+      buildWhen: (a, b) =>
+          a.workout != b.workout ||
+          a.exercises != b.exercises ||
+          a.isLoading != b.isLoading ||
+          a.isStarting != b.isStarting,
       builder: (context, state) {
         final workout = state.workout;
         final theme = UiKitTheme.of(context);
@@ -59,7 +64,6 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
         }
         final date = workout.scheduledDate;
         final duration = workout.duration?.inMinutes;
-        final busy = state.isStarting || state.isSavingOrder || state.isAdding;
         return WorkoutOverviewLayout(
           title: workout.title,
           eyebrow: date == null ? 'Workout' : const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][date.weekday - 1],
@@ -73,19 +77,31 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
           ],
           description: workout.notes,
           stages: _stages(state),
-          startLabel: state.isStarting
-              ? 'Starting…'
-              : switch (workout.status) {
-                  'in_progress' => 'Continue workout',
-                  _ => 'Start workout',
-                },
-          onStart: busy
-              ? null
-              : switch (workout.status) {
-                  'scheduled' => viewModel.start,
-                  'in_progress' => viewModel.openActiveWorkout,
-                  _ => null,
-                },
+          startButton: stateObserver(
+            buildWhen: (a, b) =>
+                a.isStarting != b.isStarting ||
+                a.isSavingOrder != b.isSavingOrder ||
+                a.isAdding != b.isAdding ||
+                a.workout?.status != b.workout?.status,
+            builder: (_, actionState) {
+              final busy = actionState.isStarting || actionState.isAdding || actionState.isSavingOrder;
+              final active = actionState.workout?.status == 'in_progress';
+              return OverviewStartButton(
+                label: actionState.isStarting
+                    ? 'Starting…'
+                    : active
+                    ? 'Continue workout'
+                    : 'Start workout',
+                onPressed: busy
+                    ? null
+                    : switch (actionState.workout?.status) {
+                        'scheduled' => viewModel.start,
+                        'in_progress' => viewModel.openActiveWorkout,
+                        _ => null,
+                      },
+              );
+            },
+          ),
           onBack: viewModel.navigateBack,
           onRefresh: viewModel.load,
         );
@@ -139,10 +155,12 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
         child: FractionallySizedBox(
           heightFactor: 0.76,
           child: stateObserver(
+            buildWhen: (a, b) => a.selectedExercise != b.selectedExercise,
             builder: (context, state) {
               final item = state.selectedExercise;
               if (item == null) return const SizedBox.shrink();
               final theme = UiKitTheme.of(context);
+              final sets = item.planned.workingSets;
               return ListView(
                 padding: const EdgeInsets.only(left: 20, top: 4, right: 20, bottom: 24),
                 children: [
@@ -161,7 +179,7 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
                   Row(
                     children: [
                       Text(
-                        '${item.planned.workingSets.length} рабочих подхода',
+                        '${sets.length} рабочих подхода',
                         style: theme.text.s13.w400.secondary,
                       ),
                       const Spacer(),
@@ -213,8 +231,8 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
                       ),
                     ],
                   ),
-                  for (var index = 0; index < item.planned.workingSets.length; index++)
-                    _ExerciseSetRow(number: index + 1, set: item.planned.workingSets[index]),
+                  for (var index = 0; index < sets.length; index++)
+                    _ExerciseSetRow(number: index + 1, set: sets[index]),
                 ],
               );
             },

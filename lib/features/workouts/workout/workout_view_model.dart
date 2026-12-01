@@ -118,6 +118,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     }
   }
 
+  bool _leavePromptOpen = false;
   bool _waitingForZeroRestRefresh = false;
   Timer? _ticker;
   bool _finishWithSkipped = false;
@@ -279,9 +280,11 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     if (skipRest) _waitingForZeroRestRefresh = true;
     try {
       if (await _loadWorkout() && !isClosed) {
-        if (_current.phase == WorkoutPhase.rest && _current.showsRecordedSet && _progress.resume == null) {
+        if ((_current.showsList || (_current.phase == WorkoutPhase.rest && _current.showsRecordedSet)) &&
+            _current.exercises.isNotEmpty &&
+            _progress.resume == null) {
           reachedCompletion = true;
-          await _finishWorkout();
+          await _onAllSetsLogged();
         } else {
           _prefetchNextVideo();
         }
@@ -355,7 +358,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
       _finishOperation();
     }
     if (!isClosed) _prefetchNextVideo();
-    if (finishAfterLoad && !isClosed) await _finishWorkout();
+    if (finishAfterLoad && !isClosed) await _onAllSetsLogged();
   }
 
   Future<bool> _loadWorkout({
@@ -524,7 +527,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
               hasNote: note.isNotEmpty,
               history: includeHistory ? state.exerciseHistory[item.exercise.id] : null,
               pendingHistory: includeHistory && !state.exerciseHistory.containsKey(item.exercise.id)
-                  ? _historyRequests[item.exercise.id]
+                  ? _loadHistory(item.exercise.id)
                   : null,
             );
       if (isClosed || state.isBusy || action == null) return;
@@ -895,7 +898,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     if (_current.workout != null) {
       final next = _remainingSet();
       if (next == null) {
-        await _finishWorkout();
+        await _onAllSetsLogged();
         return;
       }
       _openExercise(
@@ -925,6 +928,14 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
       ),
     );
     _prefetchNextVideo();
+  }
+
+  Future<void> _onAllSetsLogged() async {
+    if (_current.showsList) {
+      emit(_current.copyWith(phase: WorkoutPhase.set, seconds: 0, restDuration: 0, showsRecordedSet: true));
+      return;
+    }
+    await _finishWorkout();
   }
 
   Future<void> _finishWorkout({bool allowIncomplete = false}) async {
@@ -1030,12 +1041,24 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     setIndex: _current.setIndex,
   );
 
+  Future<void> finishLoggedWorkout() => _finishWorkout();
+
   Future<void> finishFromMenu() async {
     if (!_current.isBusy) await _finishWorkout(allowIncomplete: true);
   }
 
-  void returnToWorkoutDetails() {
-    if (!_current.isBusy) _navigator.openWorkoutDetails(_current.params.workoutId);
+  Future<void> returnToWorkoutDetails() async {
+    if (_current.isBusy || _leavePromptOpen) return;
+    _leavePromptOpen = true;
+    try {
+      final leave = await _navigator.confirmLeave(
+        _current.elapsedLabel(),
+        stream.map((state) => state.elapsedLabel()).distinct(),
+      );
+      if (leave == true && !isClosed && !_current.isBusy) _navigator.openWorkoutDetails(_current.params.workoutId);
+    } finally {
+      _leavePromptOpen = false;
+    }
   }
 
   @override

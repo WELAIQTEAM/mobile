@@ -132,11 +132,11 @@ flutter:
     - assets/profile/settings/
     - assets/workout/share_photo.png
     - assets/workout/bench_press.jpg
-    - assets/workout/overview_header.png
-    - assets/workout/overview_figma.png
+    - assets/workout/overview_figma.webp
     - assets/uikit/chevron_right.svg
     - assets/uikit/drag_handle.svg
     - assets/uikit/icon_check.svg
+    - assets/uikit/icon_session_trend.svg
     - assets/uikit/icon_skipped_set.svg
     - assets/uikit/icon_workout_discard.svg
     - assets/uikit/icon_workout_sound.svg

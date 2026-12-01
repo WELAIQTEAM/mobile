@@ -4,7 +4,7 @@ import 'package:fitai/uikit/components/exercise/ui_kit_exercise_card.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_overview_superset.dart';
 import 'package:flutter/material.dart';
 
-const overviewSize = Size(393, 1485);
+const overviewSize = Size(393, 1489);
 
 Map<String, ImageProvider> overviewPhotos(Map<String, dynamic> encoded) =>
     encoded.map((name, bytes) => MapEntry(name, MemoryImage(base64Decode(bytes as String))));
@@ -28,12 +28,11 @@ Widget overviewDesignScene(Map<String, ImageProvider> images) {
       child: WorkoutOverviewLayout(
         title: 'Legs & glutes',
         eyebrow: 'Tue · Week 1 · Adaptation',
-        chips: const ['50 min', '8 exercises', 'With equipment'],
-        description: 'Build lower-body strength and improve muscle tone with this 8-exercise routine.',
+        chips: const ['50 min', '7 exercises', 'With equipment'],
+        description: 'Build lower-body strength and improve muscle tone with this 7-exercise routine.',
         onBack: () {},
         onRefresh: () async {},
-        onStart: () {},
-        startLabel: 'Start workout',
+        startButton: OverviewStartButton(label: 'Start workout', onPressed: () {}),
         stages: [
           OverviewStage(
             title: 'Warm-up',
@@ -59,8 +58,8 @@ Widget overviewDesignScene(Map<String, ImageProvider> images) {
               UiKitOverviewSuperset(
                 label: 'Superset 2 · 3 rounds',
                 rows: [
-                  exercise('Cable kickback', '12 reps / leg', 'kickback', badge: 'B1'),
-                  exercise('Abductor machine', '72 kg × 10 reps', 'abductor', badge: 'B2'),
+                  exercise('Cable kickback', '72 kg × 10 reps', 'kickback', badge: 'B1'),
+                  exercise('Abductor machine', '60 kg × 10 reps', 'abductor', badge: 'B2'),
                 ],
               ),
             ],

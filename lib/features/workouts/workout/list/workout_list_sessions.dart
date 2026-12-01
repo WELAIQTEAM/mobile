@@ -12,8 +12,9 @@ import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 
 class WorkoutLastSession extends StatelessWidget {
-  const WorkoutLastSession({super.key, required this.session, required this.onExpand});
+  const WorkoutLastSession({super.key, required this.session, required this.sessionCount, required this.onExpand});
   final ExerciseSession session;
+  final int sessionCount;
   final VoidCallback onExpand;
 
   @override
@@ -107,7 +108,13 @@ class WorkoutLastSession extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(child: Text('See all sessions', style: theme.type.body.accent)),
-                  Icon(Icons.chevron_right, size: 16, color: theme.colors.textAccent),
+                  Text('$sessionCount', style: theme.type.caption.secondary),
+                  const SizedBox(width: 8),
+                  Assets.uikit.iconActionChevron.svg(
+                    width: 16,
+                    height: 16,
+                    colorFilter: ColorFilter.mode(theme.colors.textAccent, BlendMode.srcIn),
+                  ),
                 ],
               ),
             ),
@@ -156,7 +163,7 @@ class WorkoutListSessions extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('ALL SESSIONS', style: theme.type.overline.accent),
+                  Text('ALL SESSIONS · ${sessions.length}', style: theme.type.overline.accent),
                   Text(title.toUpperCase(), style: theme.type.h2.main),
                 ],
               ),
@@ -172,7 +179,7 @@ class WorkoutListSessions extends StatelessWidget {
                 for (final (index, session) in sessions.indexed) ...[
                   if (index > 0) Divider(color: theme.colors.borderMain, thickness: 1, height: 1),
                   ExerciseHistorySessionRow(
-                    titleSpacing: 2,
+                    inListSheet: true,
                     session: session,
                     best: session.id == bestId,
                   ),
@@ -192,7 +199,11 @@ class WorkoutListSessions extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 spacing: 8,
                 children: [
-                  Icon(Icons.show_chart, size: 16, color: theme.colors.textAccent),
+                  Assets.uikit.iconSessionTrend.svg(
+                    width: 16,
+                    height: 16,
+                    colorFilter: ColorFilter.mode(theme.colors.textAccent, BlendMode.srcIn),
+                  ),
                   Flexible(child: Text('See progress chart in Progress', style: theme.type.body.accent)),
                 ],
               ),
@@ -213,7 +224,7 @@ Widget workoutListHistoryPreview() {
     home: Scaffold(
       body: Column(
         children: [
-          WorkoutLastSession(session: session, onExpand: () {}),
+          WorkoutLastSession(session: session, sessionCount: 1, onExpand: () {}),
           WorkoutListSessions(
             title: 'Romanian deadlift',
             sessions: [session],

@@ -29,14 +29,19 @@ Future<T?> showUiKitActionSheet<T>({
   required BuildContext context,
   required Widget header,
   required List<UiKitSheetAction<T>> actions,
+  bool withChevrons = false,
 }) => showUiKitModalBottomSheet<T>(
   context: context,
   backgroundColor: UiKitTheme.of(context).transparent,
   isScrollControlled: true,
   barrierColor: UiKitTheme.of(context).colors.bgOverlay,
+  opaqueSheetInsets: withChevrons && UiKitTheme.of(context).colors.bgSecondary.a == 1
+      ? UiKitBottomSheet.confirmationOpaqueInsets
+      : null,
   waitForDismissal: true,
   barrierBlurSigma: 4,
   builder: (context) => UiKitActionSheet<T>(
+    withChevrons: withChevrons,
     header: header,
     actions: actions,
     onSelected: (value) => Navigator.of(context).pop(value),
@@ -44,8 +49,15 @@ Future<T?> showUiKitActionSheet<T>({
 );
 
 class UiKitActionSheet<T> extends StatelessWidget {
-  const UiKitActionSheet({super.key, required this.header, required this.actions, required this.onSelected});
+  const UiKitActionSheet({
+    super.key,
+    required this.header,
+    required this.actions,
+    required this.onSelected,
+    this.withChevrons = false,
+  });
 
+  final bool withChevrons;
   final Widget header;
   final List<UiKitSheetAction<T>> actions;
   final ValueChanged<T> onSelected;
@@ -56,13 +68,17 @@ class UiKitActionSheet<T> extends StatelessWidget {
     return UiKitBottomSheet(
       color: theme.colors.bgSecondary,
       boundedBlur: true,
+      confirmation: withChevrons,
+      handleSpacing: withChevrons ? 16 : 20,
+      bottomPadding: withChevrons ? 41 : 33,
+      blurSigma: withChevrons && theme.colors.bgSecondary.a == 1 ? 0 : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           header,
           if (actions.isNotEmpty) ...[
-            const SizedBox(height: 20),
-            UiKitSheetActions(actions: actions, onSelected: onSelected),
+            SizedBox(height: withChevrons ? 16 : 20),
+            UiKitSheetActions(actions: actions, onSelected: onSelected, withChevrons: withChevrons),
           ],
         ],
       ),

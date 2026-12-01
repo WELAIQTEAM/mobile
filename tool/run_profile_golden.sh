@@ -18,7 +18,7 @@ case "$scenario" in
   home) owner=HomePage; defines=() ;;
   reorder) owner=WorkoutReorderPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
   overview|exercise_actions) owner=WorkoutOverviewPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
-  active_list|active_scrolled|list_exercise|list_sessions) owner=WorkoutPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
+  active_complete|active_leave|active_rest|active_start|active_list|active_scrolled|list_exercise|list_sessions) owner=WorkoutPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
   note_empty|note_filled|note_saved|workout_video|video_journal|video_journal_scrolled|workout_rest|video_actions|journal_exercise|finish_list|finish_video)
     owner=WorkoutPage
     fixture_dir=$(mktemp -d)

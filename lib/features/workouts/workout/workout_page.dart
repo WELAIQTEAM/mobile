@@ -50,7 +50,13 @@ class _WorkoutPageState extends State<WorkoutPage>
       if (!state.showsList) {
         return WorkoutVideoView(viewModel: viewModel, setsForExercise: _setsForExercise);
       }
-      return _buildList(context, state);
+      return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) viewModel.returnToWorkoutDetails();
+        },
+        child: _buildList(context, state),
+      );
     },
   );
 

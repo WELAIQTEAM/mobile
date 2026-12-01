@@ -10,17 +10,9 @@ class WorkoutElapsedTime extends StatelessWidget {
   final bool padMinutes;
 
   @override
-  Widget build(BuildContext context) => BlocSelector<WorkoutViewModel, WorkoutViewState, int>(
+  Widget build(BuildContext context) => BlocSelector<WorkoutViewModel, WorkoutViewState, String>(
     bloc: viewModel,
-    selector: (state) {
-      final start = state.workout?.startedAt;
-      if (start == null) return 0;
-      final end = state.workout?.finishedAt ?? DateTime.now();
-      return end.isBefore(start) ? 0 : end.difference(start).inSeconds;
-    },
-    builder: (_, seconds) {
-      final minutes = (seconds ~/ 60).toString().padLeft(padMinutes ? 2 : 1, '0');
-      return Text('$minutes:${(seconds % 60).toString().padLeft(2, '0')}');
-    },
+    selector: (state) => state.elapsedLabel(padMinutes: padMinutes),
+    builder: (_, label) => Text(label),
   );
 }

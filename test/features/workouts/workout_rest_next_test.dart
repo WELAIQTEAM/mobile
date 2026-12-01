@@ -1,3 +1,7 @@
+import 'package:fitai/features/workouts/workout/video/journal_exercise_sheet.dart';
+import 'package:fitai/features/workouts/workout/list/workout_list_view.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fitai/features/journal/domain/model/workout_history_set.dart';
 import 'package:fitai/features/workouts/workout/exercise_sets/exercise_sets_view_model.dart';
 import 'package:fitai/features/workouts/workout/exercise_sets/exercise_sets_presentation_view_state.dart';
@@ -66,6 +70,39 @@ class _Navigator extends Fake implements WorkoutNavigator {
   @override
   void openCompletedWorkout(String id, {JournalDetailsMode mode = JournalDetailsMode.history}) {
     historical = id;
+  }
+}
+
+class _LeaveNavigator extends _Navigator {
+  final answer = Completer<bool?>();
+  int prompts = 0;
+  String? leftWorkout;
+
+  @override
+  Future<bool?> confirmLeave(String elapsed, Stream<String> ticks) {
+    prompts++;
+    return answer.future;
+  }
+
+  @override
+  void openWorkoutDetails(String workoutId) => leftWorkout = workoutId;
+}
+
+class _HistoryMenuNavigator extends _Navigator {
+  JournalHistory? initial;
+  Future<JournalHistory>? pending;
+
+  @override
+  Future<JournalExerciseAction?> showJournalActions(
+    WorkoutExercise exercise,
+    String? label, {
+    required bool hasNote,
+    JournalHistory? history,
+    Future<JournalHistory>? pendingHistory,
+  }) async {
+    initial = history;
+    pending = pendingHistory;
+    return null;
   }
 }
 
@@ -197,6 +234,19 @@ void main() {
     return vm;
   }
 
+  for (final choice in [true, false, null]) {
+    test('List back opens one prompt and handles choice $choice', () async {
+      final nav = _LeaveNavigator();
+      final vm = resting(0, 0, navigator: nav);
+      final back = vm.returnToWorkoutDetails();
+      await vm.returnToWorkoutDetails();
+      expect(nav.prompts, 1);
+      nav.answer.complete(choice);
+      await back;
+      expect(nav.leftWorkout, choice == true ? 'test' : null);
+    });
+  }
+
   test('Resume from Home restores the exercise and set before the first frame', () {
     final vm = resting(1, 1, resumeFromHome: true);
     vm.initialize();
@@ -205,6 +255,41 @@ void main() {
     expect(vm.state.exerciseIndex, 1);
     expect(vm.state.setNumber, 2);
     expect(vm.state.isBusy, isFalse);
+  });
+
+  test('Resume preloads every exercise, list opens from cache, video menu omits history', () async {
+    final nav = _HistoryMenuNavigator();
+    final history = _FakeJournalExerciseHistory();
+    final vm = resting(0, 0, navigator: nav, history: history, resumeFromHome: true);
+    vm.initialize();
+    await Future<void>.delayed(Duration.zero);
+    expect(history.requests, exercises.map((item) => item.exercise.id));
+    for (final (index, item) in exercises.indexed) {
+      await vm.showExerciseActions(index);
+      expect(nav.initial, vm.state.exerciseHistory[item.exercise.id]);
+      expect(nav.initial, isNotNull);
+      expect(nav.pending, isNull);
+    }
+    await vm.showJournalExerciseActions(0, null);
+    expect(nav.initial, isNull);
+    expect(nav.pending, isNull);
+    expect(history.requests.length, exercises.length);
+  });
+  test('List retries a failed preload once and reuses the result on reopening', () async {
+    final id = exercises.first.exercise.id;
+    final history = _FakeJournalExerciseHistory()..failOnceFor = id;
+    final nav = _HistoryMenuNavigator();
+    final vm = resting(0, 0, navigator: nav, history: history);
+    vm.initialize();
+    await Future<void>.delayed(Duration.zero);
+    expect(vm.state.exerciseHistory.containsKey(id), isFalse);
+    await vm.showExerciseActions(0);
+    expect(nav.pending, isNotNull);
+    await nav.pending;
+    await vm.showExerciseActions(0);
+    expect(nav.initial, isNotNull);
+    expect(nav.pending, isNull);
+    expect(history.requests.where((requested) => requested == id), hasLength(2));
   });
 
   test('History preloads once per exercise and recall changes only the current draft', () async {
@@ -276,6 +361,7 @@ void main() {
     test('Rest previews $label before the recorded set refreshes', () async {
       final vm = resting(i, j);
       expect(vm.restNext?.label, label);
+      expect(vm.restNext?.nextRoundNumber, isNull);
       expect(vm.restNext?.title, title);
       await vm.startNextSet();
       expect(vm.state.phase, WorkoutPhase.set);
@@ -286,10 +372,51 @@ void main() {
   test('Rest after the last member previews and opens the first exercise of the next round', () async {
     final vm = resting(3, 0, recordedCounts: [2, 2, 1, 0]);
     expect(vm.restNext?.label, 'Up next · Superset 1 · round 2');
+    expect(vm.restNext?.nextRoundNumber, 2);
     expect(vm.restNext?.title, 'Cable kickback + Abductor');
     expect(vm.restNext?.detail, '60 kg × 15 · 60 kg × 15');
     await vm.startNextSet();
     expect(vm.state.exerciseIndex, 2);
+    expect(vm.state.setNumber, 2);
+  });
+
+  testWidgets('List rest bar extends the countdown and skips to the next round', (tester) async {
+    final vm = resting(3, 0, recordedCounts: [2, 2, 1, 0]);
+    final models = {
+      for (final item in exercises)
+        item.planned.id: ExerciseSetsViewModel(
+          ExerciseSetsPresentationViewState.initial(item.planned.id, vm.state),
+          vm,
+          _Log(),
+          const AddExtraWorkoutSetUseCase(),
+          const ChangeWorkoutSetInputUseCase(),
+        ),
+    };
+    for (final model in models.values) {
+      addTearDown(model.close);
+    }
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocBuilder<WorkoutViewModel, WorkoutViewState>(
+          bloc: vm,
+          buildWhen: workoutContentChanged,
+          builder: (_, state) => WorkoutListView(
+            state: state,
+            viewModel: vm,
+            onOpenExercise: (_) {},
+            setsForExercise: (id) => models[id]!,
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Rest · round 2 next'), findsOneWidget);
+    await tester.tap(find.text('+15s'));
+    await tester.pumpAndSettle();
+    expect(find.text('0:35'), findsOneWidget);
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+    expect(find.text('+15s'), findsNothing);
+    expect(vm.state.phase, WorkoutPhase.set);
     expect(vm.state.setNumber, 2);
   });
 
@@ -353,6 +480,20 @@ void main() {
     await end;
     expect(nav.historical, 'test');
   });
+  test('Fully logged list waits for the Finish button even when reopened', () async {
+    final nav = _Navigator();
+    final vm = resting(3, 1, recordedCounts: [2, 2, 2, 2], navigator: nav, resumeFromHome: true);
+    vm.initialize();
+    await Future<void>.delayed(Duration.zero);
+    expect(nav.opened.isCompleted, isFalse);
+    expect(vm.state.phase, WorkoutPhase.set);
+    final finish = vm.finishLoggedWorkout();
+    await nav.opened.future;
+    expect(nav.unloggedSets, isNull);
+    nav.result.complete(null);
+    await finish;
+  });
+
   test('No upcoming exercise remains after the final set', () {
     expect(resting(3, 1).restNext, isNull);
   });
@@ -362,6 +503,7 @@ class _Log extends Fake implements LogWorkoutSetUseCase {}
 
 class _FakeJournalExerciseHistory extends Fake implements JournalExerciseHistory {
   final requests = <String>[];
+  String? failOnceFor;
   @override
   Future<JournalHistory> load(
     String id,
@@ -370,6 +512,10 @@ class _FakeJournalExerciseHistory extends Fake implements JournalExerciseHistory
     void Function(DisplayableError)? onBestError,
   }) async {
     requests.add(id);
+    if (id == failOnceFor) {
+      failOnceFor = null;
+      throw StateError('Failed to preload history');
+    }
     return (sessions: <ExerciseSession>[], bestWorkoutId: null);
   }
 }

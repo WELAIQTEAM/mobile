@@ -1,3 +1,4 @@
+import 'package:fitai/features/workouts/workout/list/workout_leave_sheet.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_active_exercise_card.dart';
 import 'package:fitai/uikit/components/exercise/exercise_note_sheet.dart';
 import 'package:fitai/features/workouts/workout/workout_finish_sheet.dart';
@@ -32,10 +33,10 @@ import 'package:cached_network_image/cached_network_image.dart';
 
 JournalHistory _journalHistory({bool throughNovember13 = false}) => (
   sessions: [
-    for (var i = throughNovember13 ? 1 : 0; i < 5; i++)
+    for (var i = 0; i < 5; i++)
       ExerciseSession(
         '$i',
-        DateTime(2026, 11, 20 - i * 7),
+        DateTime(2026, 11, (throughNovember13 ? 13 : 20) - i * 7),
         [
           'Legs & glutes · Week 3',
           'Legs & glutes · Week 2',
@@ -47,8 +48,8 @@ JournalHistory _journalHistory({bool throughNovember13 = false}) => (
           for (var j = 0; j < 3; j++)
             WorkoutHistorySet(
               id: '$i-$j',
-              outcome: i == 0 && j == 2 ? WorkoutSetOutcome.skipped : WorkoutSetOutcome.performed,
-              weightKg: [72, 68, 66, 64, 60][i],
+              outcome: !throughNovember13 && i == 0 && j == 2 ? WorkoutSetOutcome.skipped : WorkoutSetOutcome.performed,
+              weightKg: (throughNovember13 ? [68, 66, 64, 60, 60] : [72, 68, 66, 64, 60])[i],
               repetitions: i == 3 && j == 2 ? 8 : 10,
             ),
         ],
@@ -60,6 +61,11 @@ JournalHistory _journalHistory({bool throughNovember13 = false}) => (
 class _WorkoutActions extends Fake implements WorkoutViewModel {
   _WorkoutActions(this.state, [this.context]);
   final BuildContext? context;
+  @override
+  Future<void> returnToWorkoutDetails() async {
+    await showWorkoutLeaveSheet(context!, state.elapsedLabel(), const Stream.empty());
+  }
+
   @override
   Future<void> finishFromMenu() async {
     await showWorkoutFinishSheet(context!, 2);
@@ -113,7 +119,7 @@ class _WorkoutActions extends Fake implements WorkoutViewModel {
   @override
   WorkoutRestNext? get restNext => WorkoutRestNext.from(
     state,
-    const WorkoutResumeProgress(exerciseIndex: 1, setIndex: 2, weightKg: 72, repetitions: 10),
+    WorkoutResumeProgress(exerciseIndex: 1, setIndex: state.setNumber, weightKg: 72, repetitions: 10),
   );
   @override
   Future<void> selectExercise(int index) async {}
@@ -130,6 +136,10 @@ class _ExerciseLog extends Fake implements ExerciseSetsViewModel {
 }
 
 enum WorkoutSceneMode {
+  listStart,
+  listComplete,
+  listLeave,
+  listRest,
   listHistory,
   list,
   video,
@@ -149,18 +159,29 @@ Future<Widget> activeWorkoutScene(
   bool historyThroughNovember13 = false,
 }) async {
   final video =
-      mode != WorkoutSceneMode.listHistory && mode != WorkoutSceneMode.list && mode != WorkoutSceneMode.finishList;
+      mode != WorkoutSceneMode.listRest &&
+      mode != WorkoutSceneMode.listStart &&
+      mode != WorkoutSceneMode.listComplete &&
+      mode != WorkoutSceneMode.listLeave &&
+      mode != WorkoutSceneMode.listHistory &&
+      mode != WorkoutSceneMode.list &&
+      mode != WorkoutSceneMode.finishList;
   final journal =
       mode == WorkoutSceneMode.journal ||
       mode == WorkoutSceneMode.journalActions ||
       mode == WorkoutSceneMode.noteEditor ||
       mode == WorkoutSceneMode.noteSaved;
-  final resting = mode == WorkoutSceneMode.rest;
+  final starting = mode == WorkoutSceneMode.listStart || mode == WorkoutSceneMode.listLeave;
+  final listRest = mode == WorkoutSceneMode.listRest;
+  final resting = mode == WorkoutSceneMode.rest || listRest;
   final (workout, exercises) = await buildWorkoutSceneData(
     photos,
+    initialList: starting,
+    allSetsLogged: mode == WorkoutSceneMode.listComplete,
     video: video,
     journal: journal,
     resting: resting,
+    listRest: listRest,
     videoOverview: mode == WorkoutSceneMode.video,
     savedNote: mode == WorkoutSceneMode.noteSaved,
   );
@@ -170,7 +191,9 @@ Future<Widget> activeWorkoutScene(
     exerciseHistory: journal || mode == WorkoutSceneMode.listHistory
         ? {exercises[1].exercise.id: _journalHistory(throughNovember13: historyThroughNovember13)}
         : const {},
-    exerciseIndex: resting
+    exerciseIndex: starting
+        ? 0
+        : resting
         ? 2
         : video
         ? 1
@@ -180,7 +203,7 @@ Future<Widget> activeWorkoutScene(
     isCollapsed: false,
     seconds: resting ? 112 : 0,
     restDuration: resting ? 135 : 0,
-    showsRecordedSet: resting,
+    showsRecordedSet: resting || mode == WorkoutSceneMode.listComplete,
   );
 
   Widget videoPage(BuildContext context) => WorkoutVideoView(
@@ -196,6 +219,7 @@ Future<Widget> activeWorkoutScene(
           setsForExercise: (id) => _ExerciseLog(ExerciseSetsPresentationViewState.initial(id, state)),
         );
   final modal = [
+    WorkoutSceneMode.listLeave,
     WorkoutSceneMode.listHistory,
     WorkoutSceneMode.noteEditor,
     WorkoutSceneMode.settings,
@@ -239,6 +263,9 @@ Future<void> scrollWorkout(WidgetTester tester) async {
 
 Future<(Workout, List<WorkoutExercise>)> buildWorkoutSceneData(
   Map<String, ImageProvider> photos, {
+  bool initialList = false,
+  bool allSetsLogged = false,
+  bool listRest = false,
   bool video = false,
   bool journal = false,
   bool resting = false,
@@ -295,7 +322,9 @@ Future<(Workout, List<WorkoutExercise>)> buildWorkoutSceneData(
       ),
     );
     final recordedSets = planned.sets.where((set) {
-      if (completed) return true;
+      if (initialList) return false;
+      if (completed || allSetsLogged) return true;
+      if (listRest) return kind == 'warmup' || (superset == 'a' && set.position == 0);
       if (resting) return kind == 'warmup' || (superset == 'a' && set.position < 2);
       if (kind == 'warmup') return true;
       if (journal || videoOverview) return superset == 'a' && set.position == 0;
@@ -320,7 +349,7 @@ Future<(Workout, List<WorkoutExercise>)> buildWorkoutSceneData(
                 weightKg: kg,
                 repetitions: reps,
                 durationSec: seconds,
-                outcome: (!completed || superset == 'a') && (!video || journal) && set.position == 2
+                outcome: ((!completed && !allSetsLogged) || superset == 'a') && (!video || journal) && set.position == 2
                     ? WorkoutSetOutcome.skipped
                     : WorkoutSetOutcome.performed,
               ),
@@ -344,8 +373,12 @@ Future<(Workout, List<WorkoutExercise>)> buildWorkoutSceneData(
     exercises: [for (final item in exercises) item.exercise],
     startedAt: start,
     finishedAt: start.add(
-      completed
+      initialList
+          ? const Duration(seconds: 12)
+          : completed || allSetsLogged
           ? const Duration(minutes: 52, seconds: 18)
+          : listRest
+          ? const Duration(minutes: 6, seconds: 12)
           : resting
           ? const Duration(minutes: 10, seconds: 5)
           : videoOverview
@@ -368,6 +401,14 @@ Future<void> openListHistory(WidgetTester tester, {required bool allSessions}) a
   if (allSessions) {
     await tester.tap(find.text('See all sessions'));
     await tester.pumpAndSettle();
-    expect(find.text('ALL SESSIONS'), findsOneWidget);
+    expect(find.text('ALL SESSIONS · 5'), findsOneWidget);
   }
+}
+
+Future<void> scrollToRoundRest(WidgetTester tester) async {
+  final scroll = tester.state<ScrollableState>(
+    find.descendant(of: find.byType(CustomScrollView), matching: find.byType(Scrollable)).first,
+  );
+  scroll.position.jumpTo(394);
+  await tester.pumpAndSettle();
 }

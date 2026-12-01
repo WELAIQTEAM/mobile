@@ -19,14 +19,14 @@ extension WorkoutListProgress on WorkoutViewState {
     };
   }
 
-  ({int done, int total, List<WorkoutSegmentState> segments}) progressForList(
+  ({int done, int skipped, int total, List<WorkoutSegmentState> segments}) progressForList(
     Map<String, WorkoutSetOutcome> outcomes,
   ) {
     final planned = [for (final item in exercises) ...item.planned.sessionSets];
-    final extraDone = {
+    final extra = {
       for (final execution in workout?.executions ?? const <WorkoutExerciseExecution>[])
         for (final set in execution.sets)
-          if (set.plannedSetId == null && set.outcome == WorkoutSetOutcome.performed) set.id,
+          if (set.plannedSetId == null) set.id: set.outcome,
     };
     final drafts = extraSetInputs.values.fold<int>(0, (sum, sets) => sum + sets.length);
     WorkoutSegmentState segment(int index) {
@@ -46,8 +46,13 @@ extension WorkoutListProgress on WorkoutViewState {
     }
 
     return (
-      done: planned.where((set) => outcomes[set.id] == WorkoutSetOutcome.performed).length + extraDone.length,
-      total: planned.length + extraDone.length + drafts,
+      done:
+          planned.where((set) => outcomes[set.id] == WorkoutSetOutcome.performed).length +
+          extra.values.where((o) => o == WorkoutSetOutcome.performed).length,
+      skipped:
+          planned.where((set) => outcomes[set.id] == WorkoutSetOutcome.skipped).length +
+          extra.values.where((o) => o == WorkoutSetOutcome.skipped).length,
+      total: planned.length + extra.length + drafts,
       segments: [for (var i = 0; i < exercises.length; i++) segment(i)],
     );
   }

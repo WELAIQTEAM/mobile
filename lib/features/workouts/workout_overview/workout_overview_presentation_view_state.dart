@@ -46,19 +46,20 @@ abstract class WorkoutOverviewViewState {
 }
 
 class WorkoutOverviewPresentationViewState implements WorkoutOverviewViewState {
-  const WorkoutOverviewPresentationViewState({
+  WorkoutOverviewPresentationViewState({
     required this.loadResult,
     required this.startResult,
     this.selectedExercise,
     this.isSavingOrder = false,
     this.addResult = const FutureResult<void>.empty(),
-  });
+    List<WorkoutOverviewSection>? sections,
+  }) : sections = sections ?? _sections(loadResult.result?.getSuccess()?.exercises ?? const []);
 
   factory WorkoutOverviewPresentationViewState.initial(
     WorkoutOverviewInitialParams params,
-  ) => const WorkoutOverviewPresentationViewState(
-    loadResult: FutureResult<Either<LoadWorkoutOverviewFailure, WorkoutOverviewContent>>.empty(),
-    startResult: FutureResult<Either<StartWorkoutFailure, Workout>>.empty(),
+  ) => WorkoutOverviewPresentationViewState(
+    loadResult: const FutureResult<Either<LoadWorkoutOverviewFailure, WorkoutOverviewContent>>.empty(),
+    startResult: const FutureResult<Either<StartWorkoutFailure, Workout>>.empty(),
   );
 
   final FutureResult<Either<LoadWorkoutOverviewFailure, WorkoutOverviewContent>> loadResult;
@@ -76,7 +77,9 @@ class WorkoutOverviewPresentationViewState implements WorkoutOverviewViewState {
   @override
   List<WorkoutExercise> get exercises => loadResult.result?.getSuccess()?.exercises ?? const [];
   @override
-  List<WorkoutOverviewSection> get sections {
+  final List<WorkoutOverviewSection> sections;
+
+  static List<WorkoutOverviewSection> _sections(List<WorkoutExercise> exercises) {
     final result = <WorkoutOverviewSection>[];
     for (final group in groupWorkoutExercises(exercises)) {
       if (result.isEmpty || result.last.title != group.section) {
@@ -84,7 +87,10 @@ class WorkoutOverviewPresentationViewState implements WorkoutOverviewViewState {
       }
       result.last.groups.add(group);
     }
-    return result;
+    return List.unmodifiable([
+      for (final section in result)
+        (title: section.title, groups: List<WorkoutExerciseGroup>.unmodifiable(section.groups)),
+    ]);
   }
 
   @override
@@ -101,6 +107,7 @@ class WorkoutOverviewPresentationViewState implements WorkoutOverviewViewState {
     FutureResult<void>? addResult,
   }) => WorkoutOverviewPresentationViewState(
     loadResult: loadResult ?? this.loadResult,
+    sections: loadResult == null || identical(loadResult.result?.getSuccess()?.exercises, exercises) ? sections : null,
     startResult: clearStartResult ? const FutureResult.empty() : startResult ?? this.startResult,
     selectedExercise: clearSelection ? null : selectedExercise ?? this.selectedExercise,
     isSavingOrder: isSavingOrder ?? this.isSavingOrder,
