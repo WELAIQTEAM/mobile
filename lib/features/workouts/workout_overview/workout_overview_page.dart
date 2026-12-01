@@ -3,7 +3,6 @@ import 'package:fitai/features/workouts/workout_overview/workout_overview_layout
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:fitai/core/presentation/fit_theme.dart';
-import 'package:fitai/uikit/components/shimmer/ui_kit_shimmer.dart';
 import 'package:fitai/features/workouts/presentation/exercise_video.dart';
 import 'package:fitai/core/utils/mvp_extensions.dart';
 import 'package:fitai/features/workouts/presentation/planned_set_format.dart';
@@ -12,7 +11,6 @@ import 'package:fitai/features/workouts/domain/model/workout_overview_content.da
 import 'package:fitai/features/workouts/workout_overview/workout_overview_initial_params.dart';
 import 'package:fitai/features/workouts/workout_overview/workout_overview_presentation_view_state.dart';
 import 'package:fitai/features/workouts/workout_overview/workout_overview_view_model.dart';
-import 'package:fitai/uikit/components/app_bar/ui_kit_app_bar.dart';
 import 'package:fitai/uikit/components/bottom_sheet/ui_kit_modal_bottom_sheet.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_exercise_card.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_overview_superset.dart';
@@ -42,9 +40,9 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
         final theme = UiKitTheme.of(context);
         if (state.isLoading || workout == null) {
           return UiKitScaffold(
-            appBar: UiKitAppBar(onBack: viewModel.navigateBack, backLabel: 'Back'),
+            appBar: workoutOverviewAppBar(context, viewModel.navigateBack),
             bodyBuilder: (context, insets) => state.isLoading
-                ? _OverviewLoading(topInset: insets.top)
+                ? const SizedBox.shrink()
                 : Padding(
                     padding: insets,
                     child: Center(
@@ -226,58 +224,6 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
     );
     if (mounted) viewModel.closeExercise();
   }
-}
-
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
-class _OverviewLoading extends StatelessWidget {
-  const _OverviewLoading({required this.topInset});
-
-  final double topInset;
-
-  @override
-  Widget build(BuildContext context) => UiKitShimmer(
-    child: ListView(
-      physics: const NeverScrollableScrollPhysics(),
-      padding: EdgeInsets.only(left: 16, top: topInset + 16, right: 16, bottom: 24),
-      children: [
-        const UiKitShimmerBlock(width: double.infinity, height: 36),
-        const SizedBox(height: 8),
-        const Row(
-          children: [
-            UiKitShimmerBlock(width: 100, height: 32, radius: 100),
-            SizedBox(width: 8),
-            UiKitShimmerBlock(width: 100, height: 32, radius: 100),
-          ],
-        ),
-        const SizedBox(height: 94),
-        const UiKitShimmerBlock(width: 100, height: 20),
-        const SizedBox(height: 8),
-        const UiKitShimmerBlock(height: 8),
-        const SizedBox(height: 28),
-        const Align(alignment: Alignment.centerLeft, child: UiKitShimmerBlock(width: 150, height: 28)),
-        const SizedBox(height: 24),
-        for (var index = 0; index < 4; index++) ...[
-          const Row(
-            children: [
-              UiKitShimmerBlock(width: 60, height: 60),
-              SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    UiKitShimmerBlock(width: 180, height: 20),
-                    SizedBox(height: 8),
-                    UiKitShimmerBlock(width: 110, height: 14),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-        ],
-      ],
-    ),
-  );
 }
 
 @Deprecated('Legacy FitAI UI. Replace during screen migration.')

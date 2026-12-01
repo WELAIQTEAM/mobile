@@ -33,33 +33,43 @@ class UiKitWorkoutCard extends StatelessWidget {
       onTap: onTap,
       child: Padding(
         padding: _completed
-            ? const EdgeInsets.symmetric(horizontal: 17, vertical: 19)
+            ? const EdgeInsets.all(17)
             : const EdgeInsets.only(left: 17, top: 13, right: 13, bottom: 13),
         child: Row(
+          spacing: 12,
           children: [
+            if (_completed)
+              DecoratedBox(
+                decoration: BoxDecoration(color: theme.colors.bgAccent, shape: BoxShape.circle),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Assets.uikit.iconActiveCheck.svg(
+                    width: 20,
+                    height: 20,
+                    excludeFromSemantics: true,
+                    colorFilter: ColorFilter.mode(theme.colors.textOnAccent, BlendMode.srcIn),
+                  ),
+                ),
+              ),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 4,
                 children: [
-                  Text(day.toUpperCase(), style: _completed ? theme.type.overline.success : theme.type.overline.accent),
-                  SizedBox(height: _completed ? 2 : 4),
+                  Text(day.toUpperCase(), style: theme.type.overline.accent),
                   Text(
                     title.toUpperCase(),
                     style: _completed ? theme.type.h3.main : theme.type.h4.main,
                   ),
-                  if (summary.isNotEmpty) ...[
-                    SizedBox(height: _completed ? 2 : 4),
-                    Text(summary, style: theme.type.caption.secondary),
-                  ],
+                  if (summary.isNotEmpty) Text(summary, style: theme.type.caption.secondary),
                 ],
               ),
             ),
-            const SizedBox(width: 12),
-            (_completed ? Assets.uikit.iconActiveCheck : Assets.uikit.iconWorkoutChevron).svg(
+            Assets.uikit.iconWorkoutChevron.svg(
               width: 20,
               height: 20,
               colorFilter: ColorFilter.mode(
-                _completed ? theme.colors.textSuccess : theme.colors.textSecondary,
+                theme.colors.textSecondary,
                 BlendMode.srcIn,
               ),
             ),
@@ -71,7 +81,7 @@ class UiKitWorkoutCard extends StatelessWidget {
       color: theme.colors.bgSecondary,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: BorderSide(color: theme.colors.borderMain),
+        side: BorderSide(color: _completed ? theme.colors.borderAccent : theme.colors.borderMain),
       ),
       clipBehavior: Clip.antiAlias,
       child: content,
@@ -89,7 +99,7 @@ Widget uiKitWorkoutCardPreview() => SizedBox(
 Widget completedWorkoutCardPreview() => SizedBox(
   width: 361,
   child: UiKitWorkoutCard.completed(
-    day: 'Done today',
+    day: 'Done · Tue, Dec 10',
     title: 'Legs & glutes',
     summary: '52 min · 4,320 kg · 2 personal bests',
     onTap: () {},

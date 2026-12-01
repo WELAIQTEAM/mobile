@@ -6,7 +6,7 @@ import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
-enum UiKitNavigationIcon { workouts, journal, progress, profile }
+enum UiKitNavigationIcon { workouts, progress, aiAgents, profile }
 
 class UiKitNavigationDestination {
   const UiKitNavigationDestination({required this.label, required this.icon, this.enabled = true});
@@ -71,6 +71,7 @@ class UiKitBottomNavigation extends StatelessWidget {
                               width: width + (i == selectedIndex ? selectedExtra : 0),
                               child: Semantics(
                                 button: true,
+                                enabled: destinations[i].enabled,
                                 selected: i == selectedIndex,
                                 child: DecoratedBox(
                                   decoration: BoxDecoration(
@@ -139,7 +140,7 @@ class _NavigationIcon extends StatelessWidget {
     final tint = ColorFilter.mode(selected ? theme.colors.textAccent : theme.colors.textSecondary, BlendMode.srcIn);
     final asset = switch (icon) {
       UiKitNavigationIcon.workouts => Assets.uikit.navigation.workout,
-      UiKitNavigationIcon.journal => Assets.uikit.navigation.journal,
+      UiKitNavigationIcon.aiAgents => Assets.uikit.navigation.aiAgents,
       UiKitNavigationIcon.progress => Assets.uikit.navigation.progress,
       UiKitNavigationIcon.profile => Assets.uikit.navigation.profile,
     };
@@ -153,8 +154,8 @@ class _NavigationIcon extends StatelessWidget {
 @Preview(name: 'Bottom navigation')
 Widget uiKitBottomNavigationPreview() => _navigationPreview(0);
 
-@Preview(name: 'Bottom navigation - journal')
-Widget uiKitBottomNavigationJournalPreview() => _navigationPreview(1);
+@Preview(name: 'Bottom navigation - progress')
+Widget uiKitBottomNavigationProgressPreview() => _navigationPreview(1);
 
 @Preview(name: 'Bottom navigation - profile')
 Widget uiKitBottomNavigationProfilePreview() => _navigationPreview(3);
@@ -164,23 +165,10 @@ Widget _navigationPreview(int selectedIndex) => UiKitPreviewBackground(
     selectedIndex: selectedIndex,
     onSelected: (_) {},
     destinations: const [
-      UiKitNavigationDestination(
-        label: 'Тренировки',
-        icon: UiKitNavigationIcon.workouts,
-      ),
-      UiKitNavigationDestination(
-        label: 'Журнал',
-        icon: UiKitNavigationIcon.journal,
-      ),
-      UiKitNavigationDestination(
-        label: 'Прогресс',
-        icon: UiKitNavigationIcon.progress,
-        enabled: false,
-      ),
-      UiKitNavigationDestination(
-        label: 'Профиль',
-        icon: UiKitNavigationIcon.profile,
-      ),
+      UiKitNavigationDestination(label: 'Workout', icon: UiKitNavigationIcon.workouts),
+      UiKitNavigationDestination(label: 'Progress', icon: UiKitNavigationIcon.progress),
+      UiKitNavigationDestination(label: 'AI agents', icon: UiKitNavigationIcon.aiAgents, enabled: false),
+      UiKitNavigationDestination(label: 'Profile', icon: UiKitNavigationIcon.profile),
     ],
   ),
 );

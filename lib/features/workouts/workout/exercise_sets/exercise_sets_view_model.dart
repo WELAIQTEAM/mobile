@@ -47,8 +47,6 @@ class ExerciseSetsViewModel extends AppCubit<ExerciseSetsViewState> with Subscri
         identical(previous.setInputs, next.setInputs) &&
         previous.exerciseIndex == next.exerciseIndex &&
         previous.setNumber == next.setNumber &&
-        previous.weightKg == next.weightKg &&
-        previous.repetitions == next.repetitions &&
         previous.phase == next.phase &&
         previous.showsRecordedSet == next.showsRecordedSet &&
         previous.isBusy == next.isBusy) {

@@ -11,7 +11,7 @@ class UiKitExerciseItem extends StatelessWidget {
     required this.subtitle,
     this.image,
     this.imageSize = 60,
-    this.imageFilterQuality = FilterQuality.medium,
+    this.imageFilterQuality = FilterQuality.low,
     this.imageBackgroundColor,
     this.imageRadius = 8,
     this.imageSpacing = 8,

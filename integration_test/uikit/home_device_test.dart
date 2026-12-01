@@ -7,6 +7,17 @@ import 'design_capture.dart';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  testWidgets(
+    'Capture an active workout on Home',
+    (tester) => captureDesign(
+      tester,
+      binding,
+      scene: const HomeDesignScene(active: true),
+      size: homeDesignSize,
+      scenario: 'home_active',
+      images: [Assets.home.coach.provider()],
+    ),
+  );
   testWidgets('Live blur on a moving edge', checkHomeNavigationBlur);
   testWidgets(
     'Capture the home design on the device compositor',

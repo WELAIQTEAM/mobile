@@ -7,7 +7,6 @@ import 'package:fitai/features/journal/list/workout_journal_initial_params.dart'
 import 'package:fitai/features/journal/list/workout_journal_presentation_view_state.dart';
 import 'package:fitai/features/journal/list/workout_journal_statistics.dart';
 import 'package:fitai/features/journal/list/workout_journal_view_model.dart';
-import 'package:fitai/uikit/components/exercise/ui_kit_summary_card_shimmer.dart';
 import 'package:fitai/uikit/components/scaffold/ui_kit_scaffold.dart';
 import 'package:fitai/uikit/theme/workout_design.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_exercise_card.dart';
@@ -55,6 +54,10 @@ class WorkoutJournalLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loading = state.loadStatus.isPending || state.loadStatus.isNotStarted;
+    if (loading && state.workouts.isEmpty && !state.hasError) {
+      return UiKitScaffold(backgroundColor: WorkoutColors.background, bodyBuilder: (_, _) => const SizedBox.shrink());
+    }
     final date = state.selectedDate;
     final month = state.workouts.where((w) => DateUtils.isSameMonth(w.startedAt.toLocal(), date));
     final selected = month.where((w) => DateUtils.isSameDay(w.startedAt.toLocal(), date));
@@ -87,8 +90,7 @@ class WorkoutJournalLayout extends StatelessWidget {
             WorkoutJournalStatistics(
               workouts: state.workouts,
               records: state.personalRecords,
-              isAvailable: state.loadStatus.isFulfilled && !state.hasError,
-              isLoading: state.loadStatus.isPending || state.loadStatus.isNotStarted,
+              isAvailable: (state.loadStatus.isFulfilled || state.workouts.isNotEmpty) && !state.hasError,
             ),
             const SizedBox(height: 16),
             WorkoutJournalCalendar(
@@ -102,9 +104,7 @@ class WorkoutJournalLayout extends StatelessWidget {
             const SizedBox(height: 32),
             Text('HISTORY', style: WorkoutText.sectionTitle),
             const SizedBox(height: 12),
-            if (state.loadStatus.isPending && state.workouts.isEmpty)
-              const UiKitSummaryCardShimmer()
-            else if (state.hasError || state.loadStatus.isRejected)
+            if (state.hasError || state.loadStatus.isRejected)
               TextButton(onPressed: onRefresh, child: const Text('Could not load journal. Retry'))
             else ...[
               Text(

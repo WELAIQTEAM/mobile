@@ -4,7 +4,6 @@ import 'package:fitai/features/progress/progress/progress_panel.dart';
 import 'package:fitai/features/progress/progress/progress_panels.dart';
 import 'package:fitai/features/progress/progress/progress_volume_card.dart';
 import 'package:fitai/features/workouts/workout_completion/workout_completion_components.dart';
-import 'package:fitai/features/progress/presentation/progress_loading.dart';
 import 'package:fitai/features/progress/progress/progress_presentation_view_state.dart';
 import 'package:fitai/uikit/components/app_bar/ui_kit_app_bar.dart';
 import 'package:fitai/uikit/components/scaffold/ui_kit_scaffold.dart';
@@ -37,6 +36,7 @@ class ProgressLayout extends StatelessWidget {
     final visibleExercises = state.visibleExercises;
     final scaler = MediaQuery.textScalerOf(context);
     final loading = state.summaryStatus.isNotStarted || state.summaryStatus.isPending;
+    final loadingList = state.listStatus.isPending || state.listStatus.isNotStarted;
     Widget section(String title) => Padding(
       padding: const EdgeInsets.only(top: 32, bottom: 8),
       child: Text(title, style: t.type.h2.main),
@@ -86,14 +86,9 @@ class ProgressLayout extends StatelessWidget {
             children: [
               if (state.summaryError)
                 TextButton(onPressed: onSummary, child: const Text('Could not load progress · Retry')),
-              if (summary == null && loading)
-                const ProgressChartPlaceholder()
-              else if (summary != null && summary.chart.isNotEmpty)
-                ProgressChartUpdating(
-                  updating: loading,
-                  child: ProgressVolumeCard(summary: summary, averages: stats?.averages),
-                )
-              else if (!state.summaryError)
+              if (summary != null && summary.chart.isNotEmpty)
+                ProgressVolumeCard(summary: summary, averages: stats?.averages)
+              else if (!loading && !state.summaryError)
                 Text('Complete a workout to see your progress for this period.', style: t.type.body.main),
               if (state.statisticsError)
                 TextButton(
@@ -114,15 +109,16 @@ class ProgressLayout extends StatelessWidget {
                 else
                   Text('No personal bests this period.', style: t.type.caption.secondary),
               ],
-              Padding(
-                padding: const EdgeInsets.only(top: 32, bottom: 8),
-                child: Row(
-                  children: [
-                    Expanded(child: Text('EXERCISES', style: t.type.h2.main)),
-                    Text(state.expanded ? 'All exercises' : 'Most improved', style: t.type.caption.accent),
-                  ],
+              if (visibleExercises.isNotEmpty || !loadingList || state.listError)
+                Padding(
+                  padding: const EdgeInsets.only(top: 32, bottom: 8),
+                  child: Row(
+                    children: [
+                      Expanded(child: Text('EXERCISES', style: t.type.h2.main)),
+                      Text(state.expanded ? 'All exercises' : 'Most improved', style: t.type.caption.accent),
+                    ],
+                  ),
                 ),
-              ),
               if (visibleExercises.isNotEmpty)
                 ProgressExerciseList(
                   items: visibleExercises,
@@ -135,11 +131,9 @@ class ProgressLayout extends StatelessWidget {
                 ),
               if (state.listError)
                 TextButton(onPressed: onExercises, child: const Text('Could not load exercises · Retry'))
-              else if (state.listStatus.isPending || state.listStatus.isNotStarted)
-                ProgressListPlaceholder(count: state.exercises.isEmpty ? 2 : 1)
-              else if (state.exercises.isEmpty)
+              else if (!loadingList && state.exercises.isEmpty)
                 Text('No exercises this period.', style: t.type.caption.secondary)
-              else if (state.expanded && state.hasMore)
+              else if (!loadingList && state.expanded && state.hasMore)
                 TextButton(onPressed: onLoadMore, child: const Text('Load more')),
               if (stats != null && stats.muscles.isNotEmpty) ...[
                 section('${period.interval.toUpperCase()} BY MUSCLE'),

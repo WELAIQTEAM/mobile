@@ -58,11 +58,7 @@ abstract final class UiKitColors {
   static const ink88 = Color(0xE0060A0D);
   @Deprecated('Legacy FitAI UI. Replace during screen migration.')
   static const charcoal900 = Color(0xFF151A1C);
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  static const charcoal700 = Color(0xFF363B3D);
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  static const charcoal500 = Color(0xFF606769);
-  @Deprecated('Legacy FitAI UI. Use the current theme color for this role.')
+      @Deprecated('Legacy FitAI UI. Use the current theme color for this role.')
   static const brown950 = Color(0xFF10252B);
   @Deprecated('Legacy FitAI UI. Replace during screen migration.')
   static const gold20 = Color(0x33C9A46A);

@@ -4,10 +4,9 @@ import 'package:fitai/features/workouts/workout/video/workout_video_controls.dar
 import 'package:fitai/features/workouts/workout/workout_presentation_view_state.dart';
 
 extension WorkoutVideoDetails on WorkoutViewState {
-  ({String caption, String summary, String logLabel, List<VideoExerciseChip> chips}) get videoDetails {
-    final group = groupWorkoutExercises(
-      exercises,
-    ).where((g) => exerciseIndex >= g.start && exerciseIndex < g.start + g.exercises.length).firstOrNull;
+  ({String caption, String summary, String logLabel, List<VideoExerciseChip> chips}) videoDetails(
+    WorkoutExerciseGroup? group,
+  ) {
     final number = group?.number;
     final unit = number == null ? 'Set' : 'Round';
     String target(PlannedSet? set) {

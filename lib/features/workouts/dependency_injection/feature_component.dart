@@ -1,3 +1,4 @@
+import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:fitai/features/workouts/workout/video/journal_exercise_history.dart';
 import 'package:fitai/features/workouts/workout_completion/workout_completion_navigator.dart';
 import 'package:fitai/features/workouts/workout_completion/workout_completion_initial_params.dart';
@@ -71,7 +72,7 @@ import 'package:fitai/features/workouts/rest_duration/rest_duration_navigator.da
 import 'package:fitai/features/workouts/rest_duration/rest_duration_presentation_view_state.dart';
 import 'package:fitai/features/workouts/rest_duration/rest_duration_view_model.dart';
 
-void configureDependencies() {
+void configureDependencies({void Function(Workout) Function()? completionObserver}) {
   getIt.registerLazySingleton<ExerciseVideoCache>(ExerciseVideoCache.new);
   getIt.registerLazySingleton<ExerciseVideoWarmup>(() => ExerciseVideoWarmup(getIt()));
   getIt.registerFactory<AddExtraWorkoutSetUseCase>(AddExtraWorkoutSetUseCase.new);
@@ -120,7 +121,7 @@ void configureDependencies() {
     () => DeleteWorkoutSetUseCase(getIt()),
   );
   getIt.registerFactory<FinishWorkoutUseCase>(
-    () => FinishWorkoutUseCase(getIt()),
+    () => FinishWorkoutUseCase(getIt(), completionObserver?.call()),
   );
   getIt.registerFactory<UpdateWorkoutMetadataUseCase>(
     () => UpdateWorkoutMetadataUseCase(getIt()),

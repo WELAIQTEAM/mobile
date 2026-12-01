@@ -19,10 +19,9 @@ extension WorkoutListProgress on WorkoutViewState {
     };
   }
 
-  ({String elapsed, int done, int total, List<WorkoutSegmentState> segments}) progressForList(
-    Map<String, WorkoutSetOutcome> outcomes, {
-    bool padMinutes = true,
-  }) {
+  ({int done, int total, List<WorkoutSegmentState> segments}) progressForList(
+    Map<String, WorkoutSetOutcome> outcomes,
+  ) {
     final planned = [for (final item in exercises) ...item.planned.sessionSets];
     final extraDone = {
       for (final execution in workout?.executions ?? const <WorkoutExerciseExecution>[])
@@ -30,9 +29,6 @@ extension WorkoutListProgress on WorkoutViewState {
           if (set.plannedSetId == null && set.outcome == WorkoutSetOutcome.performed) set.id,
     };
     final drafts = extraSetInputs.values.fold<int>(0, (sum, sets) => sum + sets.length);
-    final start = workout?.startedAt;
-    final end = workout?.finishedAt ?? DateTime.now();
-    final seconds = start == null || end.isBefore(start) ? 0 : end.difference(start).inSeconds;
     WorkoutSegmentState segment(int index) {
       final sets = exercises[index].planned.sessionSets;
       if ((sets.isNotEmpty && sets.every((set) => outcomes[set.id] == WorkoutSetOutcome.performed)) ||
@@ -50,8 +46,6 @@ extension WorkoutListProgress on WorkoutViewState {
     }
 
     return (
-      elapsed:
-          '${(seconds ~/ 60).toString().padLeft(padMinutes ? 2 : 1, '0')}:${(seconds % 60).toString().padLeft(2, '0')}',
       done: planned.where((set) => outcomes[set.id] == WorkoutSetOutcome.performed).length + extraDone.length,
       total: planned.length + extraDone.length + drafts,
       segments: [for (var i = 0; i < exercises.length; i++) segment(i)],

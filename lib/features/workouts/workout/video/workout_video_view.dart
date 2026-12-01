@@ -1,3 +1,4 @@
+import 'package:fitai/features/workouts/workout/workout_elapsed_time.dart';
 import 'package:fitai/features/workouts/workout/video/workout_rest_view.dart';
 import 'package:fitai/features/workouts/workout/video/current_exercise_journal.dart';
 import 'package:fitai/features/workouts/presentation/workout_exercise_group.dart';
@@ -47,6 +48,7 @@ class _WorkoutVideoViewState extends State<WorkoutVideoView> {
   @override
   Widget build(BuildContext context) => BlocConsumer<WorkoutViewModel, WorkoutViewState>(
     bloc: viewModel,
+    buildWhen: workoutContentChanged,
     listenWhen: (previous, next) =>
         (previous.phase != next.phase || previous.canRetryFinish != next.canRetryFinish) &&
         (next.phase == WorkoutPhase.rest || next.canRetryFinish),
@@ -56,13 +58,13 @@ class _WorkoutVideoViewState extends State<WorkoutVideoView> {
       final item = state.exercises.elementAtOrNull(state.exerciseIndex);
       final instruction = item?.exercise.instructionText?.trim() ?? '';
       final technique = _technique && instruction.isNotEmpty;
-      final details = state.videoDetails;
       final outcomes = state.listSetOutcomes;
-      final progress = state.progressForList(outcomes, padMinutes: false);
+      final progress = state.progressForList(outcomes);
       final set = item?.planned.sessionSets.elementAtOrNull(state.setNumber - 1);
       final group = groupWorkoutExercises(
         state.exercises,
       ).where((g) => state.exerciseIndex >= g.start && state.exerciseIndex < g.start + g.exercises.length).firstOrNull;
+      final details = state.videoDetails(group);
       final number = group?.number;
       final offset = state.exerciseIndex - (group?.start ?? 0);
       final groupLabel = number == null ? null : 'Superset $number · ${supersetLetter(number)}${offset + 1}';
@@ -71,8 +73,11 @@ class _WorkoutVideoViewState extends State<WorkoutVideoView> {
         freezeBackdrop: _journalOpen && !resting && !state.canRetryFinish,
         rest: resting || state.canRetryFinish
             ? WorkoutRestView(
-                seconds: state.seconds,
-                duration: state.restDuration,
+                clock: BlocSelector<WorkoutViewModel, WorkoutViewState, (int, int)>(
+                  bloc: viewModel,
+                  selector: (state) => (state.seconds, state.restDuration),
+                  builder: (_, time) => WorkoutRestClock(seconds: time.$1, duration: time.$2),
+                ),
                 next: state.canRetryFinish ? null : viewModel.restNext,
                 retry: state.canRetryFinish,
                 onAdjust: state.isBusy || state.canRetryFinish ? null : viewModel.adjustRestTime,
@@ -121,7 +126,7 @@ class _WorkoutVideoViewState extends State<WorkoutVideoView> {
         ),
         header: WorkoutVideoHeader(
           spacing: resting ? 12 : 8,
-          elapsed: progress.elapsed,
+          elapsed: WorkoutElapsedTime(viewModel: viewModel, padMinutes: false),
           done: progress.done,
           total: progress.total,
           segments: progress.segments,

@@ -1,3 +1,5 @@
+import 'package:fitai/uikit/components/calendar/calendar_day_item.dart';
+import 'package:fitai/features/home/data/home_reads.dart';
 import 'dart:convert';
 import 'package:fitai/features/journal/domain/model/workout_history.dart';
 import 'package:fitai/features/journal/domain/model/failures/load_workout_history_failure.dart';
@@ -51,6 +53,7 @@ class _Repository extends Fake implements WorkoutRepository {
     int limit = 50,
     int offset = 0,
   }) async {
+    if (status?.length == 1) return right([if (!finished) workout]);
     expect(status, ['scheduled', 'in_progress']);
     reads++;
     return right([if (status!.contains(workout.status)) workout]);
@@ -135,11 +138,10 @@ void main() {
         final vm = HomeViewModel(
           HomePresentationViewState.initial(const HomeInitialParams()),
           navigator,
-          LoadHomeUseCase(repo),
+          HomeReads(LoadHomeUseCase(repo), _History(repo)),
           CreateWorkoutUseCase(repo),
           GetWorkoutByIdUseCase(repo),
           _Progress(),
-          _History(repo),
         );
         getIt.registerFactoryParam<HomeViewModel, HomeInitialParams, dynamic>((_, _) => vm);
         addTearDown(() => getIt.unregister<HomeViewModel>());
@@ -173,7 +175,8 @@ void main() {
         await tester.pumpWidget(MaterialApp.router(theme: fitTheme(), routerConfig: router));
         await tester.pumpAndSettle();
         if (!coldStart) {
-          expect(find.text('DONE TODAY'), findsNothing);
+          expect(find.text('RESUME'), findsOneWidget);
+          expect(find.textContaining('DONE · '), findsNothing);
           router.go('/journal');
           await tester.pumpAndSettle();
           repo.finished = true;
@@ -181,11 +184,25 @@ void main() {
           await tester.pumpAndSettle();
           expect(repo.reads, 2);
         }
-        expect(find.text('DONE TODAY'), findsOneWidget);
+        expect(find.textContaining('DONE · '), findsOneWidget);
+        expect(find.text('RESUME'), findsNothing);
         expect(find.text('52 min'), findsOneWidget);
         expect(vm.state.otherWorkouts, isEmpty);
-        await tester.tap(find.text('DONE TODAY'));
+        await tester.tap(find.textContaining('DONE · '));
         expect(navigator.opened, 'one');
+        final otherDay = find.byWidgetPredicate((w) => w is CalendarDayItem && !w.isToday).first;
+        final pill = tester.widget<CalendarDayItem>(otherDay);
+        final monday = vm.state.calendarStart;
+        final selected = List.generate(
+          7,
+          (i) => DateTime(monday.year, monday.month, monday.day + i),
+        ).firstWhere((d) => d.day.toString() == pill.day);
+        await tester.tap(otherDay);
+        await tester.pumpAndSettle();
+        const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+        expect(find.text('${pill.weekday}, ${months[selected.month - 1]} ${selected.day}'), findsOneWidget);
+        expect(find.text('NO WORKOUT'), findsOneWidget);
+        expect(find.textContaining('DONE · '), findsNothing);
         await tester.pumpWidget(const SizedBox());
       },
     );

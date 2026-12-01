@@ -2,7 +2,6 @@ import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/chip/ui_kit_chip.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_image_strip.dart';
 import 'package:fitai/uikit/components/list/ui_kit_bullet_list.dart';
-import 'package:fitai/uikit/components/shimmer/ui_kit_shimmer.dart';
 import 'package:fitai/uikit/components/text/ui_kit_title_subtitle.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/widget_previews.dart';
@@ -21,8 +20,6 @@ class UiKitSummaryCard extends StatelessWidget {
     this.footer,
     this.onTap,
     this.chipWidgets,
-    this.backgroundColor,
-    this.isPlaceholder = false,
   });
 
   final String title;
@@ -33,8 +30,6 @@ class UiKitSummaryCard extends StatelessWidget {
   final String? footer;
   final VoidCallback? onTap;
   final List<Widget>? chipWidgets;
-  final Color? backgroundColor;
-  final bool isPlaceholder;
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +41,7 @@ class UiKitSummaryCard extends StatelessWidget {
         child: GestureDetector(
           onTap: onTap,
           child: Container(
-            color: backgroundColor ?? theme.colors.bgSecondary,
+            color: theme.colors.bgSecondary,
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -57,12 +52,7 @@ class UiKitSummaryCard extends StatelessWidget {
                   child: Row(
                     children: [
                       Expanded(
-                        child: isPlaceholder
-                            ? const Align(
-                                alignment: Alignment.centerLeft,
-                                child: UiKitShimmerBlock(width: 180, height: 20),
-                              )
-                            : UiKitTitleSubtitle(title: title, subtitle: subtitle),
+                        child: UiKitTitleSubtitle(title: title, subtitle: subtitle),
                       ),
                       const SizedBox(width: 8),
                       Transform.flip(
@@ -81,9 +71,7 @@ class UiKitSummaryCard extends StatelessWidget {
                   child: Wrap(
                     spacing: 8,
                     runSpacing: 8,
-                    children: isPlaceholder
-                        ? [for (final _ in chips) const UiKitShimmerBlock(width: 100, height: 28, radius: 100)]
-                        : chipWidgets ?? [for (final chip in chips) UiKitChip(label: chip)],
+                    children: chipWidgets ?? [for (final chip in chips) UiKitChip(label: chip)],
                   ),
                 ),
                 if (images.isNotEmpty) ...[
@@ -100,21 +88,7 @@ class UiKitSummaryCard extends StatelessWidget {
                 const SizedBox(height: 24),
                 Padding(
                   padding: const EdgeInsets.only(left: 12, right: 8),
-                  child: isPlaceholder
-                      ? Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            for (var i = 0; i < items.length; i++) ...[
-                              if (i > 0) const SizedBox(height: 8),
-                              UiKitShimmerBlock(width: i.isEven ? 180 : 140, height: 16),
-                            ],
-                            if (footer != null) ...[
-                              const SizedBox(height: 8),
-                              const UiKitShimmerBlock(width: 60, height: 16),
-                            ],
-                          ],
-                        )
-                      : UiKitBulletList(items: items, footer: footer),
+                  child: UiKitBulletList(items: items, footer: footer),
                 ),
               ],
             ),

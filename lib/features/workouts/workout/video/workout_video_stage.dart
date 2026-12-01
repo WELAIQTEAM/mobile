@@ -116,7 +116,7 @@ class WorkoutVideoStage extends StatelessWidget {
                         mode,
                         const SizedBox(height: 6),
                         if (journalBuilder == null)
-                          UiKitGradientSurface(child: dock)
+                          UiKitGradientSurface(boundedBlur: true, child: dock)
                         else
                           SizedBox(height: WorkoutJournalPanel.dockHeight(context)),
                       ],

@@ -61,7 +61,7 @@ void main() {
                   ? Padding(
                       padding: const EdgeInsets.only(top: 56),
                       child: WorkoutVideoHeader(
-                        elapsed: '18:24',
+                        elapsed: const Text('18:24'),
                         done: 5,
                         total: 17,
                         segments: const [],
@@ -76,7 +76,7 @@ void main() {
                             insets: const EdgeInsets.only(top: 44),
                             textScale: TextScaler.noScaling,
                             title: 'Workout',
-                            elapsed: '18:24',
+                            elapsed: const Text('18:24'),
                             completedSets: 5,
                             totalSets: 17,
                             segments: const [],

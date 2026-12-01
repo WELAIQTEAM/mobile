@@ -44,12 +44,13 @@ class _WorkoutPageState extends State<WorkoutPage>
 
   @override
   Widget build(BuildContext context) => stateObserver(
-    buildWhen: (previous, current) => previous.showsList != current.showsList,
+    buildWhen: (previous, current) =>
+        previous.showsList != current.showsList || (current.showsList && workoutContentChanged(previous, current)),
     builder: (context, state) {
       if (!state.showsList) {
         return WorkoutVideoView(viewModel: viewModel, setsForExercise: _setsForExercise);
       }
-      return stateObserver(builder: _buildList);
+      return _buildList(context, state);
     },
   );
 

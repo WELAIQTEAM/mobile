@@ -1,0 +1,185 @@
+import 'dart:async';
+import 'package:fitai/features/home/domain/model/home_live_workout.dart';
+
+import 'package:dartz/dartz.dart';
+import 'package:fitai/core/domain/model/api_error.dart';
+import 'package:fitai/features/home/data/home_reads.dart';
+import 'package:fitai/features/workouts/domain/model/workout_summary.dart';
+import 'package:fitai/features/workouts/domain/repositories/workout_repository.dart';
+import 'package:fitai/features/home/domain/model/home_content.dart';
+import 'package:fitai/features/home/domain/model/home_failure.dart';
+import 'package:fitai/features/home/domain/use_cases/load_home_use_case.dart';
+import 'package:fitai/features/journal/domain/model/failures/load_workout_history_failure.dart';
+import 'package:fitai/features/journal/domain/model/workout_history.dart';
+import 'package:fitai/features/journal/domain/use_cases/load_workout_history_use_case.dart';
+import 'package:fitai/features/workouts/domain/model/workout.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class _Active extends Fake implements LoadHomeUseCase {
+  @override
+  Future<Either<HomeFailure, Option<HomeLiveWorkout>>> live() async => right(none());
+
+  final weeks = <DateTime>[];
+  final requests = <Completer<Either<HomeFailure, HomeContent>>>[];
+  @override
+  Future<Either<HomeFailure, HomeContent>> execute({required DateTime weekStart}) {
+    weeks.add(weekStart);
+    final request = Completer<Either<HomeFailure, HomeContent>>();
+    requests.add(request);
+    return request.future;
+  }
+}
+
+class _WeeklyWorkouts extends Fake implements WorkoutRepository {
+  var liveLists = 0;
+  var liveDetails = 0;
+  @override
+  Future<Either<ApiError, Workout>> getById(String id) async {
+    expect(id, 'unscheduled');
+    liveDetails++;
+    return right(const Workout(id: 'unscheduled', title: 'Live', status: 'in_progress', plan: []));
+  }
+
+  final requests = <(DateTime?, DateTime?, int, int)>[];
+
+  @override
+  Future<Either<ApiError, List<WorkoutSummary>>> list({
+    List<String>? status,
+    DateTime? scheduledFrom,
+    DateTime? scheduledTo,
+    int limit = 50,
+    int offset = 0,
+  }) async {
+    if (status?.length == 1) {
+      expect(status, ['in_progress']);
+      expect((scheduledFrom, scheduledTo, limit), (null, null, 1));
+      liveLists++;
+      return right([const WorkoutSummary(id: 'unscheduled', title: 'Live', status: 'in_progress')]);
+    }
+    expect(status, ['scheduled', 'in_progress']);
+    requests.add((scheduledFrom, scheduledTo, limit, offset));
+    return right([
+      if (offset == 0)
+        for (var i = 0; i < 100; i++) WorkoutSummary(id: '$i', title: 'Workout $i', status: 'scheduled'),
+    ]);
+  }
+}
+
+class _History extends Fake implements LoadWorkoutHistoryUseCase {
+  final ranges = <(DateTime, DateTime)>[];
+  @override
+  Future<Either<LoadWorkoutHistoryFailure, List<WorkoutHistory>>> execute({
+    required DateTime fromDate,
+    required DateTime toDate,
+  }) async {
+    ranges.add((fromDate, toDate));
+    return right([]);
+  }
+}
+
+void main() {
+  final today = DateTime(2026, 11, 29);
+  final activeWorkout = Workout(id: 'a', title: 'Legs', status: 'in_progress', startedAt: today, plan: const []);
+  final completed = Workout(id: 'a', title: 'Legs', status: 'finished', startedAt: today, plan: const []);
+  final content = HomeContent(workouts: [activeWorkout]);
+
+  test('Splash and Home share one full page for Monday through Sunday across New Year', () async {
+    final repository = _WeeklyWorkouts();
+    final reads = HomeReads(LoadHomeUseCase(repository), _History());
+    addTearDown(reads.close);
+    final now = DateTime(2027, 1, 1);
+    await Future.wait([reads.load(now), reads.load(now)]);
+    await reads.load(now);
+    expect(repository.liveLists, 1);
+    expect(repository.liveDetails, 1);
+    expect(reads.liveWorkout?.workout.id, 'unscheduled');
+    expect(repository.requests, [(DateTime(2026, 12, 28), DateTime(2027, 1, 3), 100, 0)]);
+    expect(reads.active?.data?.workouts, hasLength(100));
+  });
+
+  test('Splash and Home join both reads, including a warm mount and a changed history range', () async {
+    final active = _Active();
+    final history = _History();
+    final reads = HomeReads(active, history);
+    addTearDown(reads.close);
+    final splash = reads.load(today);
+    final home = reads.load(today.add(const Duration(hours: 2)));
+    await Future<void>.delayed(Duration.zero);
+    expect(active.requests, hasLength(1));
+    expect(history.ranges, [(DateTime(2026, 11, 23), today)]);
+    active.requests.single.complete(right(content));
+    await Future.wait([splash, home]);
+    await reads.load(today);
+    expect(reads.active?.data, same(content));
+    expect(active.requests, hasLength(1));
+    expect(history.ranges, hasLength(1));
+    final nextWeek = reads.load(DateTime(2026, 11, 30));
+    await Future<void>.delayed(Duration.zero);
+    expect(reads.active?.data, isNull);
+    expect(active.weeks, [DateTime(2026, 11, 23), DateTime(2026, 11, 30)]);
+    active.requests.last.complete(right(const HomeContent(workouts: [])));
+    await nextWeek;
+    expect(history.ranges.last, (DateTime(2026, 11, 30), DateTime(2026, 11, 30)));
+    expect(active.requests, hasLength(2));
+  });
+
+  test('finish fences an outstanding GET and filters a lagging replica', () async {
+    final active = _Active();
+    final reads = HomeReads(active, _History());
+    addTearDown(reads.close);
+    final old = reads.load(today);
+    await Future<void>.delayed(Duration.zero);
+    reads.finished(completed);
+    expect(reads.awaitingHistory['a'], same(completed));
+    expect(reads.active?.data, isNull);
+    final fresh = reads.load(today);
+    await Future<void>.delayed(Duration.zero);
+    expect(active.requests, hasLength(2));
+    active.requests.last.complete(right(content));
+    await fresh;
+    expect(reads.active?.data!.workouts, isEmpty);
+    active.requests.first.complete(right(content));
+    await old;
+    expect(reads.active?.data!.workouts, isEmpty);
+  });
+
+  test('refresh keeps successful data and permits retry after a typed failure', () async {
+    final active = _Active();
+    final reads = HomeReads(active, _History());
+    addTearDown(reads.close);
+    final first = reads.load(today);
+    await Future<void>.delayed(Duration.zero);
+    active.requests.single.complete(right(content));
+    await first;
+    final refresh = reads.load(today, force: true);
+    await Future<void>.delayed(Duration.zero);
+    const failure = HomeFailure(HomeFailureType.workouts);
+    active.requests.last.complete(left(failure));
+    await refresh;
+    expect(reads.active?.data, same(content));
+    expect(reads.active?.failure, same(failure));
+    final retry = reads.load(today);
+    await Future<void>.delayed(Duration.zero);
+    expect(active.requests, hasLength(3));
+    active.requests.last.complete(right(const HomeContent(workouts: [])));
+    await retry;
+    expect(reads.active?.failure, isNull);
+    expect(reads.active?.data!.workouts, isEmpty);
+  });
+
+  test('late read and finish from a previous login cannot update a new login of the same account', () async {
+    final active = _Active();
+    final session = HomeReadSession(() => HomeReads(active, _History()))..select('user');
+    final previous = session.reads;
+    final pending = previous.load(today);
+    await Future<void>.delayed(Duration.zero);
+    session.select(null);
+    session.select('user');
+    addTearDown(session.reads.close);
+    previous.finished(completed);
+    active.requests.single.complete(right(content));
+    await pending;
+    expect(session.reads.active?.data, isNull);
+    expect(session.reads.awaitingHistory, isEmpty);
+  });
+}

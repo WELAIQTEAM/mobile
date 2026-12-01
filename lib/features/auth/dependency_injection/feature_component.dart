@@ -15,7 +15,7 @@ import 'package:fitai/features/auth/auth_entry/auth_entry_presentation_view_stat
 import 'package:fitai/features/auth/auth_entry/auth_entry_view_model.dart';
 
 /// Registers authentication infrastructure shared by API repositories.
-void configureDependencies() {
+void configureDependencies({void Function(String?)? selectSession}) {
   if (!getIt.isRegistered<GetCurrentSubjectUseCase>()) {
     getIt.registerFactory<GetCurrentSubjectUseCase>(
       () => GetCurrentSubjectUseCase(getIt()),
@@ -31,7 +31,7 @@ void configureDependencies() {
       () => GetAccessTokenUseCase(getIt()),
     );
   }
-  getIt.registerFactory<SignOutUseCase>(() => SignOutUseCase(getIt()));
+  getIt.registerFactory<SignOutUseCase>(() => SignOutUseCase(getIt(), () => selectSession?.call(null)));
   if (getIt.isRegistered<AuthRepository>()) return;
   getIt
     ..registerLazySingleton<AuthRepository>(() => LogtoAuthService(getIt(), getIt()))
@@ -39,7 +39,7 @@ void configureDependencies() {
       () => AuthInterceptor(authRepository: getIt()),
     )
     ..registerFactory<ResolveAuthDestinationUseCase>(
-      () => ResolveAuthDestinationUseCase(getIt(), getIt()),
+      () => ResolveAuthDestinationUseCase(getIt(), getIt(), selectSession),
     )
     ..registerFactory<SignInUseCase>(() => SignInUseCase(getIt(), getIt()))
     ..registerFactory<AuthEntryNavigator>(() => AuthEntryNavigator(getIt()))

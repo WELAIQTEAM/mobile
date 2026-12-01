@@ -1,3 +1,4 @@
+import 'package:fitai/core/navigation/main_navigation_shell.dart';
 import 'package:fitai/core/utils/future_result.dart';
 import 'package:fitai/features/journal/domain/model/workout_history.dart';
 import 'package:fitai/features/journal/domain/model/workout_history_exercise.dart';
@@ -110,14 +111,9 @@ Future<Widget> workoutJournalScene(String back, String front, {ValueChanged<Stri
         Align(
           alignment: Alignment.bottomCenter,
           child: UiKitBottomNavigation(
-            selectedIndex: 1,
+            selectedIndex: -1,
             onSelected: (_) {},
-            destinations: const [
-              UiKitNavigationDestination(label: 'Workout', icon: UiKitNavigationIcon.workouts),
-              UiKitNavigationDestination(label: 'Journal', icon: UiKitNavigationIcon.journal),
-              UiKitNavigationDestination(label: 'Progress', icon: UiKitNavigationIcon.progress),
-              UiKitNavigationDestination(label: 'Profile', icon: UiKitNavigationIcon.profile),
-            ],
+            destinations: MainNavigationShell.destinations,
           ),
         ),
       ],

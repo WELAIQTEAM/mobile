@@ -1,3 +1,4 @@
+import 'package:fitai/features/workouts/workout/workout_elapsed_time.dart';
 import 'package:fitai/features/workouts/workout/list/workout_exercise_groups.dart';
 import 'package:fitai/features/workouts/workout/list/workout_list_app_bar.dart';
 import 'package:fitai/features/workouts/workout/list/workout_list_progress.dart';
@@ -37,7 +38,7 @@ class WorkoutListView extends StatelessWidget {
               insets: insets,
               textScale: MediaQuery.textScalerOf(context),
               title: state.workoutTitle,
-              elapsed: progress.elapsed,
+              elapsed: WorkoutElapsedTime(viewModel: viewModel),
               completedSets: progress.done,
               totalSets: progress.total,
               segments: progress.segments,

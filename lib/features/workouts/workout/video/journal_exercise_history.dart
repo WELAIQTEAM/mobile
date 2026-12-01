@@ -1,5 +1,6 @@
-import 'package:fitai/features/journal/domain/model/workout_history.dart';
 import 'package:fitai/core/presentation/displayable_error.dart';
+import 'package:fitai/features/journal/details/journal_summary_format.dart';
+import 'package:fitai/features/journal/domain/model/workout_history.dart';
 import 'package:fitai/features/journal/domain/model/workout_history_exercise.dart';
 import 'package:fitai/features/journal/domain/model/workout_history_set.dart';
 import 'package:fitai/features/journal/domain/repositories/workout_history_repository.dart';
@@ -8,7 +9,6 @@ import 'package:fitai/features/progress/domain/model/progress_period.dart';
 import 'package:fitai/features/progress/domain/use_cases/load_exercise_progress_use_case.dart';
 import 'package:fitai/features/progress/presentation/progress_failure_displayable_error.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
-import 'package:fitai/features/journal/details/journal_summary_format.dart';
 
 class ExerciseSession {
   const ExerciseSession(this.id, this.date, this.title, this.sets, {this.skipped = false});

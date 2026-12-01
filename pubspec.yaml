@@ -45,6 +45,7 @@ dependencies:
   dartz: 0.10.1
 
   # Network
+  cached_query: ^3.7.1
   dio: 5.6.0
 
   # Logging
@@ -76,7 +77,6 @@ dependencies:
   cupertino_icons: ^1.0.8
   flutter_svg: ^2.2.0
   liquid_glass_widgets: 1.19.0
-  shimmer: ^3.0.0
 
 dev_dependencies:
   integration_test:
@@ -127,7 +127,7 @@ flutter:
         - asset: assets/fonts/FiraSansExtraCondensed-ExtraBold.ttf
           weight: 800
   assets:
-    - assets/home/coach.png
+    - assets/home/coach.webp
     - assets/profile/
     - assets/profile/settings/
     - assets/workout/share_photo.png
@@ -165,6 +165,7 @@ flutter:
     - assets/uikit/icon_active_plus.svg
     - assets/uikit/icon_active_pen.svg
     - assets/uikit/icon_active_back.svg
+    - assets/uikit/icon_moon.svg
     - assets/uikit/icon_active_check.svg
     - assets/uikit/icon_skip_exercise.svg
     - assets/uikit/icon_active_skip.svg
@@ -173,6 +174,7 @@ flutter:
     - assets/uikit/play_triangle.svg
     - assets/uikit/progress_fill.svg
     - assets/uikit/swap_vertical.svg
+    - assets/uikit/navigation/ai_agents.svg
     - assets/uikit/navigation/workout.svg
     - assets/uikit/navigation/journal.svg
     - assets/uikit/navigation/progress.svg

@@ -1,3 +1,4 @@
+import 'package:fitai/core/navigation/main_navigation_shell.dart';
 import 'dart:ui' as ui;
 
 import 'package:fitai/uikit/components/navigation/ui_kit_bottom_navigation.dart';
@@ -33,12 +34,7 @@ Future<void> checkHomeNavigationBlur(WidgetTester tester) async {
                     child: UiKitBottomNavigation(
                       selectedIndex: 0,
                       onSelected: (_) {},
-                      destinations: const [
-                        UiKitNavigationDestination(label: 'Workout', icon: UiKitNavigationIcon.workouts),
-                        UiKitNavigationDestination(label: 'Journal', icon: UiKitNavigationIcon.journal),
-                        UiKitNavigationDestination(label: 'Progress', icon: UiKitNavigationIcon.progress),
-                        UiKitNavigationDestination(label: 'Profile', icon: UiKitNavigationIcon.profile),
-                      ],
+                      destinations: MainNavigationShell.destinations,
                     ),
                   ),
                 ],

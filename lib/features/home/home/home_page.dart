@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:fitai/features/home/domain/model/home_live_workout.dart';
+import 'package:fitai/features/home/home/home_live_workout_banner.dart';
 import 'package:go_router/go_router.dart';
 import 'package:fitai/core/navigation/app_routes.dart';
 import 'package:fitai/features/journal/details/journal_summary_format.dart';
@@ -13,7 +15,6 @@ import 'package:fitai/features/home/home/home_presentation_view_state.dart';
 import 'package:fitai/features/home/home/home_view_model.dart';
 import 'package:fitai/features/workouts/domain/model/workout_summary.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
-import 'package:fitai/uikit/components/exercise/ui_kit_summary_card_shimmer.dart';
 import 'package:fitai/uikit/components/scaffold/ui_kit_scaffold.dart';
 import 'package:fitai/uikit/components/workout/ui_kit_workout_card.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
@@ -43,6 +44,7 @@ class _HomePageState extends State<HomePage>
     _router?.routerDelegate.removeListener(_routeChanged);
     _router = router;
     _homeVisible = router.state.name == HomeRoute.name;
+    viewModel.visible = _homeVisible;
     router.routerDelegate.addListener(_routeChanged);
   }
 
@@ -50,6 +52,7 @@ class _HomePageState extends State<HomePage>
     final visible = _router?.state.name == HomeRoute.name;
     final returning = visible && !_homeVisible;
     _homeVisible = visible;
+    viewModel.visible = visible;
     if (returning) unawaited(viewModel.load());
   }
 
@@ -95,26 +98,31 @@ class _HomePageState extends State<HomePage>
       bodyBuilder: (context, insets) {
         return stateObserver(
           builder: (context, state) {
+            if (state.isLoading && !state.canRetryLoad) return const SizedBox.shrink();
+            final selected = state.selectedDate;
+            final today = DateUtils.dateOnly(viewModel.today);
+            final isToday = DateUtils.isSameDay(selected, today);
+            final dateLabel = _dateLabel(selected);
             return HomeScreenLayout(
               insets: insets,
+              liveBanner: switch (state.liveWorkout) {
+                final session? => HomeLiveWorkoutBanner(
+                  session: session,
+                  insets: insets,
+                  onResume: () => viewModel.resumeWorkout(session.workout),
+                ),
+                null => null,
+              },
               onRefresh: viewModel.load,
               calendar: HomeWeekCalendar(
                 start: state.calendarStart,
                 selected: state.selectedDate,
-                today: viewModel.today,
-                hasWorkout: state.hasWorkoutOn,
+                today: today,
+                markersForDay: state.markersForDay,
+                onSeeMonth: viewModel.seeMonth,
                 onSelected: viewModel.selectDate,
               ),
               workouts: [
-                if (state.isLoading)
-                  const SliverPadding(
-                    padding: EdgeInsets.symmetric(horizontal: 16),
-                    sliver: SliverToBoxAdapter(
-                      child: Column(
-                        children: [UiKitSummaryCardShimmer(), SizedBox(height: 12), UiKitSummaryCardShimmer()],
-                      ),
-                    ),
-                  ),
                 if (state.canRetryLoad)
                   SliverPadding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -128,27 +136,20 @@ class _HomePageState extends State<HomePage>
                       ),
                     ),
                   ),
-                if (!state.isLoading &&
-                    !state.canRetryLoad &&
-                    state.recommendedWorkouts.isEmpty &&
-                    state.otherWorkouts.isEmpty)
-                  SliverPadding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    sliver: SliverToBoxAdapter(
-                      child: Text('No workouts available', style: UiKitTheme.of(context).type.caption.secondary),
-                    ),
-                  ),
-                if (state.recommendedWorkouts.isNotEmpty || state.otherWorkouts.isNotEmpty)
+                if (state.showEmptyDay || state.recommendedWorkouts.isNotEmpty || state.otherWorkouts.isNotEmpty)
                   HomeWorkoutSections(
+                    dayTitle: isToday ? 'TODAY' : dateLabel,
+                    emptyDay: state.showEmptyDay ? HomeEmptyWorkoutCard(day: selected, today: today) : null,
                     featuredCount: state.recommendedWorkouts.length,
                     availableCount: state.otherWorkouts.length,
                     featuredBuilder: (_, index) => _featuredWorkoutCard(
                       state.recommendedWorkouts[index],
+                      state.liveWorkout,
+                      'Done · $dateLabel',
                       state.completedStats[state.recommendedWorkouts[index].id],
                       state.featuredExercises[state.recommendedWorkouts[index].id],
                     ),
                     availableBuilder: (_, index) => _workoutCard(state.otherWorkouts[index]),
-                    onAllWorkouts: viewModel.showAllWorkouts,
                   ),
               ],
             );
@@ -174,13 +175,15 @@ class _HomePageState extends State<HomePage>
 
   Widget _featuredWorkoutCard(
     WorkoutSummary workout,
+    HomeLiveWorkout? session,
+    String completedLabel,
     HomeCompletedStats? stats,
     List<HomeFeaturedExercise>? loadedExercises,
   ) {
     if (workout.status == 'finished') {
       final bests = stats?.personalBests ?? 0;
       return UiKitWorkoutCard.completed(
-        day: DateUtils.isSameDay(homeWorkoutDate(workout), viewModel.today) ? 'Done today' : 'Completed',
+        day: completedLabel,
         title: workout.title,
         summary: [
           if (workout.duration case final duration?) '${duration.inMinutes} min',
@@ -191,8 +194,12 @@ class _HomePageState extends State<HomePage>
       );
     }
     final weekday = workout.scheduledDate == null ? 'UNSCHEDULED' : _weekday(workout.scheduledDate!).toUpperCase();
-    final exercises = loadedExercises ?? homeFeaturedExercises(workout, workout is Workout ? workout : null);
+    final live = session?.workout.id == workout.id ? session : null;
+    final exercises = live != null
+        ? homeFeaturedExercises(workout, live.workout)
+        : loadedExercises ?? homeFeaturedExercises(workout, workout is Workout ? workout : null);
     return HomeFeaturedWorkoutCard(
+      live: live,
       tag: '$weekday · RECOMMENDED',
       title: workout.title.toUpperCase(),
       summary: [
@@ -200,8 +207,8 @@ class _HomePageState extends State<HomePage>
         '${exercises.length} ${_exerciseLabel(exercises.length)}',
       ].join(' · '),
       exercises: exercises,
-      actionLabel: 'REVIEW WORKOUT',
-      onPressed: () => _openWorkout(workout),
+      actionLabel: live == null ? 'REVIEW WORKOUT' : 'RESUME WORKOUT',
+      onPressed: live == null ? () => _openWorkout(workout) : () => viewModel.resumeWorkout(live.workout),
     );
   }
 
@@ -220,6 +227,11 @@ class _HomePageState extends State<HomePage>
     final startOfNextWeek = DateTime(today.year, today.month, today.day + 8 - today.weekday);
     final followingWeek = DateTime(today.year, today.month, today.day + 15 - today.weekday);
     return !date.isBefore(startOfNextWeek) && date.isBefore(followingWeek) ? 'Next ${_weekday(date)}' : _weekday(date);
+  }
+
+  String _dateLabel(DateTime date) {
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return '${_weekday(date)}, ${months[date.month - 1]} ${date.day}';
   }
 
   String _weekday(DateTime date) => const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][date.weekday - 1];

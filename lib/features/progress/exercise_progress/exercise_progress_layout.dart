@@ -3,7 +3,6 @@ import 'package:fitai/features/progress/domain/model/progress_period.dart';
 import 'package:fitai/features/progress/progress/progress_panel.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:fitai/features/progress/progress/progress_panels.dart';
-import 'package:fitai/features/progress/presentation/progress_loading.dart';
 import 'package:fitai/features/progress/exercise_progress/exercise_history_chart.dart';
 import 'package:fitai/features/progress/exercise_progress/exercise_history_sessions.dart';
 import 'package:fitai/features/progress/exercise_progress/exercise_progress_presentation_view_state.dart';
@@ -38,6 +37,7 @@ class ExerciseProgressLayout extends StatelessWidget {
         best = details?.personalBest;
     final sessions = state.sessions;
     final pending = state.detailsStatus.isPending || state.detailsStatus.isNotStarted;
+    final loadingSets = state.setsStatus.isPending || state.setsStatus.isNotStarted;
     final picture = exercise?.imageUrl;
     final placeholder = ColoredBox(
       color: t.colors.bgSecondary,
@@ -97,52 +97,49 @@ class ExerciseProgressLayout extends StatelessWidget {
               bottom: insets.bottom + 24,
             ),
             children: [
-              Row(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(20),
-                    child: SizedBox.square(
-                      dimension: 72,
-                      child: image == null && (picture == null || picture.isEmpty)
-                          ? placeholder
-                          : Image(
-                              image: image ?? CachedNetworkImageProvider(picture!),
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, _, _) => placeholder,
-                            ),
+              if (details != null || !pending || state.detailsError) ...[
+                Row(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(20),
+                      child: SizedBox.square(
+                        dimension: 72,
+                        child: image == null && (picture == null || picture.isEmpty)
+                            ? placeholder
+                            : Image(
+                                image: image ?? CachedNetworkImageProvider(picture!),
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, _, _) => placeholder,
+                              ),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (state.muscleLabel.isNotEmpty) ...[
-                          Text(state.muscleLabel.toUpperCase(), style: t.type.overline.accent),
-                          const SizedBox(height: 2),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (state.muscleLabel.isNotEmpty) ...[
+                            Text(state.muscleLabel.toUpperCase(), style: t.type.overline.accent),
+                            const SizedBox(height: 2),
+                          ],
+                          Text((exercise?.name ?? state.exerciseName).toUpperCase(), style: t.type.h2.main),
                         ],
-                        Text((exercise?.name ?? state.exerciseName).toUpperCase(), style: t.type.h2.main),
-                      ],
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              ProgressPeriodTabs(period: state.period, onSelect: onSelect),
-              const SizedBox(height: 16),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                ProgressPeriodTabs(period: state.period, onSelect: onSelect),
+                const SizedBox(height: 16),
+              ],
               if (state.detailsError)
                 TextButton(
                   onPressed: onDetails,
                   child: const Text('Could not load exercise progress · Retry'),
                 ),
               if (exercise != null && exercise.chart.isNotEmpty)
-                ProgressChartUpdating(
-                  updating: pending,
-                  child: ExerciseHistoryChart(exercise: exercise, reps: state.latestReps),
-                )
-              else if (pending)
-                const ProgressChartPlaceholder(compact: true)
-              else if (!state.detailsError)
+                ExerciseHistoryChart(exercise: exercise, reps: state.latestReps)
+              else if (!pending && !state.detailsError)
                 Text('No chart data for this period.', style: t.type.caption.secondary),
               if (details != null) ...[
                 const SizedBox(height: 16),
@@ -163,9 +160,11 @@ class ExerciseProgressLayout extends StatelessWidget {
                   ],
                 ),
               ],
-              const SizedBox(height: 32),
-              Text('HISTORY', style: t.type.h2.main),
-              const SizedBox(height: 8),
+              if (!loadingSets || sessions.isNotEmpty || state.setsError) ...[
+                const SizedBox(height: 32),
+                Text('HISTORY', style: t.type.h2.main),
+                const SizedBox(height: 8),
+              ],
               if (sessions.isNotEmpty)
                 ProgressPanel(
                   child: Padding(
@@ -186,11 +185,9 @@ class ExerciseProgressLayout extends StatelessWidget {
                 ),
               if (state.setsError)
                 TextButton(onPressed: onSets, child: const Text('Could not load history · Retry'))
-              else if (state.setsStatus.isPending || state.setsStatus.isNotStarted)
-                ProgressListPlaceholder(history: true, count: sessions.isEmpty ? 3 : 1)
-              else if (sessions.isEmpty)
+              else if (!loadingSets && sessions.isEmpty)
                 Text('No sets recorded for this period.', style: t.type.caption.secondary)
-              else if (state.hasMore)
+              else if (!loadingSets && state.hasMore)
                 TextButton(onPressed: onLoadMore, child: const Text('Load more')),
             ],
           ),

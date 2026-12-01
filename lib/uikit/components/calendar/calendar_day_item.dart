@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:fitai/uikit/components/ui_kit_preview_background.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
@@ -12,7 +14,8 @@ class CalendarDayItem extends StatelessWidget {
     required this.isSelected,
     this.isToday = false,
     this.isPast = false,
-    this.hasWorkout = false,
+    this.planned = false,
+    this.done = false,
     this.onTap,
   });
 
@@ -21,7 +24,7 @@ class CalendarDayItem extends StatelessWidget {
   final bool isSelected;
   final bool isToday;
   final bool isPast;
-  final bool hasWorkout;
+  final bool planned, done;
   final VoidCallback? onTap;
 
   @override
@@ -35,62 +38,76 @@ class CalendarDayItem extends StatelessWidget {
         : theme.type.overline.secondary;
     final radius = BorderRadius.circular(100);
     final marker = isSelected ? colors.textOnAccent : colors.bgAccent;
-    return DecoratedBox(
-      decoration: BoxDecoration(borderRadius: radius, boxShadow: isSelected ? [theme.selectedDayGlow] : null),
-      child: Semantics(
-        button: onTap != null,
-        selected: isSelected,
-        hint: isToday ? 'Сегодня' : null,
-        child: Material(
-          color: isSelected ? colors.bgAccent : colors.bgSecondary,
-          shape: RoundedRectangleBorder(
-            borderRadius: radius,
-            side: isToday && !isSelected ? BorderSide(color: colors.borderAccent) : BorderSide.none,
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: SizedBox(
-              width: 44,
-              height: 76,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(weekday.toUpperCase(), style: weekdayStyle),
-                  const SizedBox(height: 4),
-                  Text(
-                    day,
-                    style: isSelected
-                        ? theme.type.h3.onAccent
-                        : isPast
-                        ? theme.type.h3.secondary
-                        : theme.type.h3.main,
-                  ),
-                  const SizedBox(height: 4),
-                  SizedBox.square(
-                    dimension: 8,
-                    child: hasWorkout
-                        ? Center(
-                            child: Container(
-                              width: isPast ? 6 : 8,
-                              height: isPast ? 6 : 8,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: isPast ? marker : null,
-                                border: isPast ? null : Border.all(color: marker),
-                              ),
-                            ),
-                          )
-                        : null,
-                  ),
-                ],
-              ),
+    final item = Semantics(
+      button: onTap != null,
+      selected: isSelected,
+      hint: isToday ? 'Сегодня' : null,
+      child: Material(
+        color: isSelected ? colors.bgAccent : colors.bgSecondary,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: isToday && !isSelected ? BorderSide(color: colors.borderAccent) : BorderSide.none,
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: SizedBox(
+            width: 44,
+            height: 76,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 4,
+              children: [
+                Text(weekday.toUpperCase(), style: weekdayStyle),
+                Text(
+                  day,
+                  style: isSelected
+                      ? theme.type.h3.onAccent
+                      : isPast
+                      ? theme.type.h3.secondary
+                      : theme.type.h3.main,
+                ),
+                CustomPaint(
+                  size: const Size.square(8),
+                  painter: planned || done ? _DayMarker(marker, planned: planned, done: done) : null,
+                ),
+              ],
             ),
           ),
         ),
       ),
     );
+    return DecoratedBox(
+      decoration: BoxDecoration(borderRadius: radius, boxShadow: isSelected ? [theme.selectedDayGlow] : null),
+      child: item,
+    );
   }
+}
+
+class _DayMarker extends CustomPainter {
+  const _DayMarker(this.color, {required this.planned, required this.done});
+  final Color color;
+  final bool planned, done;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final paint = Paint()..color = color;
+    if (done) canvas.drawCircle(center, 3, paint);
+    if (planned) {
+      paint
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1;
+      final ring = Rect.fromCircle(center: center, radius: 3.5);
+      const step = 2 * math.pi / 8;
+      for (var i = 0; i < 8; i++) {
+        canvas.drawArc(ring, i * step, step / 2, false, paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DayMarker old) => color != old.color || planned != old.planned || done != old.done;
 }
 
 @Preview(name: 'Calendar day states')

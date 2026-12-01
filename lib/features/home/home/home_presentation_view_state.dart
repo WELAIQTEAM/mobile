@@ -14,6 +14,8 @@ import 'package:fitai/features/workouts/domain/model/workout_summary.dart';
 import 'package:fitai/features/workouts/domain/model/planned_exercise.dart';
 import 'package:fitai/features/workouts/presentation/planned_set_format.dart';
 
+import 'package:fitai/features/home/domain/model/home_live_workout.dart';
+
 typedef HomeFeaturedExercise = ({String name, String? detail});
 
 List<HomeFeaturedExercise> homeFeaturedExercises(WorkoutSummary summary, Workout? details) {
@@ -52,17 +54,20 @@ String? _planTarget(PlannedExercise exercise) {
 
 typedef HomeCompletedStats = ({num volume, int? personalBests});
 
-DateTime? homeWorkoutDate(WorkoutSummary workout) =>
-    workout.status == 'finished' ? workout.startedAt?.toLocal() ?? workout.scheduledDate : workout.scheduledDate;
+DateTime? homeWorkoutDate(WorkoutSummary workout) => workout.status == 'finished'
+    ? workout.startedAt?.toLocal() ?? workout.scheduledDate
+    : workout.scheduledDate ?? (workout.status == 'in_progress' ? workout.startedAt?.toLocal() : null);
 
 abstract class HomeViewState {
+  HomeLiveWorkout? get liveWorkout;
   DateTime get calendarStart;
   DateTime get selectedDate;
   List<WorkoutSummary> get recommendedWorkouts;
   List<WorkoutSummary> get otherWorkouts;
   Map<String, HomeCompletedStats> get completedStats;
   Map<String, List<HomeFeaturedExercise>> get featuredExercises;
-  bool hasWorkoutOn(DateTime date);
+  ({bool planned, bool done}) markersForDay(DateTime date);
+  bool get showEmptyDay;
   bool get isLoading;
   bool get canRetryLoad;
 }
@@ -73,6 +78,9 @@ class HomePresentationViewState implements HomeViewState {
     required this.createResult,
     required this.calendarStart,
     required this.selectedDate,
+    this.live = const None(),
+    this.liveFailed = false,
+    this.awaitingHistory = const {},
     this.historyResult = const FutureResult.empty(),
     this.completedStats = const {},
     this.featuredExercises = const {},
@@ -97,12 +105,26 @@ class HomePresentationViewState implements HomeViewState {
   final DateTime selectedDate;
 
   final FutureResult<Either<LoadWorkoutHistoryFailure, List<WorkoutHistory>>> historyResult;
+  final Option<HomeLiveWorkout> live;
+  final bool liveFailed;
+  @override
+  HomeLiveWorkout? get liveWorkout => live.toNullable();
+  final Map<String, Workout> awaitingHistory;
   late final historyById = {
     for (final workout in historyResult.result?.getSuccess() ?? const <WorkoutHistory>[]) workout.id: workout,
   };
   late final List<WorkoutSummary> workouts = [
+    if (liveWorkout case final session?) session.workout,
     for (final workout in loadResult.result?.getSuccess()?.workouts ?? const <WorkoutSummary>[])
-      if (!historyById.containsKey(workout.id)) workout,
+      if (!historyById.containsKey(workout.id) && workout.id != liveWorkout?.workout.id) workout,
+    for (final workout in awaitingHistory.values)
+      if (!historyById.containsKey(workout.id) &&
+          workout.startedAt != null &&
+          !workout.startedAt!.toLocal().isBefore(calendarStart) &&
+          workout.startedAt!.toLocal().isBefore(
+            DateTime(calendarStart.year, calendarStart.month, calendarStart.day + 7),
+          ))
+        workout,
     for (final workout in historyById.values)
       WorkoutSummary(
         id: workout.id,
@@ -118,7 +140,12 @@ class HomePresentationViewState implements HomeViewState {
       .toList(growable: false);
   @override
   late final otherWorkouts = workouts
-      .where((w) => w.status != 'finished' && !DateUtils.isSameDay(homeWorkoutDate(w), selectedDate))
+      .where(
+        (w) =>
+            w.id != liveWorkout?.workout.id &&
+            w.status != 'finished' &&
+            !DateUtils.isSameDay(homeWorkoutDate(w), selectedDate),
+      )
       .toList(growable: false);
 
   @override
@@ -126,16 +153,34 @@ class HomePresentationViewState implements HomeViewState {
   @override
   final Map<String, List<HomeFeaturedExercise>> featuredExercises;
   @override
-  bool hasWorkoutOn(DateTime date) => workouts.any((workout) => DateUtils.isSameDay(homeWorkoutDate(workout), date));
+  ({bool planned, bool done}) markersForDay(DateTime date) {
+    var planned = false;
+    var done = false;
+    for (final workout in workouts) {
+      if (!DateUtils.isSameDay(homeWorkoutDate(workout), date)) continue;
+      if (workout.status == 'finished') {
+        done = true;
+      } else {
+        planned = true;
+      }
+    }
+    return (planned: planned, done: done);
+  }
+
+  @override
+  bool get showEmptyDay =>
+      recommendedWorkouts.isEmpty && loadResult.result?.isRight() == true && historyResult.result?.isRight() == true;
 
   @override
   bool get isLoading =>
+      liveWorkout == null &&
       recommendedWorkouts.isEmpty &&
       otherWorkouts.isEmpty &&
       (loadResult.isNotStarted || loadResult.isPending || historyResult.isPending);
   bool get isCreating => createResult.isPending;
   @override
   bool get canRetryLoad =>
+      liveFailed ||
       loadResult.isRejected ||
       loadResult.result?.isFailure == true ||
       historyResult.isRejected ||
@@ -148,8 +193,13 @@ class HomePresentationViewState implements HomeViewState {
     Map<String, List<HomeFeaturedExercise>>? featuredExercises,
     DateTime? selectedDate,
     DateTime? calendarStart,
+    Option<HomeLiveWorkout>? live,
+    bool? liveFailed,
+    Map<String, Workout>? awaitingHistory,
     FutureResult<Either<LoadWorkoutHistoryFailure, List<WorkoutHistory>>>? historyResult,
   }) => HomePresentationViewState(
+    live: live ?? this.live,
+    liveFailed: liveFailed ?? this.liveFailed,
     loadResult: loadResult ?? this.loadResult,
     createResult: createResult ?? this.createResult,
     completedStats: completedStats ?? this.completedStats,
@@ -157,5 +207,6 @@ class HomePresentationViewState implements HomeViewState {
     calendarStart: calendarStart ?? this.calendarStart,
     selectedDate: selectedDate ?? this.selectedDate,
     historyResult: historyResult ?? this.historyResult,
+    awaitingHistory: awaitingHistory ?? this.awaitingHistory,
   );
 }

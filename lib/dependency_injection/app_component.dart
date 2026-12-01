@@ -1,3 +1,4 @@
+import 'package:fitai/features/home/data/home_reads.dart';
 import 'package:fitai/core/database/app_database.dart';
 import 'package:fitai/features/catalog/dependency_injection/feature_component.dart' as catalog;
 import 'package:dio/dio.dart';
@@ -46,7 +47,7 @@ void configureDependencies({
   );
   getIt.registerLazySingleton<GoRouter>(createAppRouter);
   configureCoreDependencies();
-  auth.configureDependencies();
+  auth.configureDependencies(selectSession: (subject) => getIt<HomeReadSession>().select(subject));
   getIt.registerLazySingleton<DioService>(
     () => DioService(
       client: getIt<Dio>(),
@@ -58,7 +59,7 @@ void configureDependencies({
   );
   profile.configureDependencies();
   onboarding.configureDependencies();
-  workouts.configureDependencies();
+  workouts.configureDependencies(completionObserver: () => getIt<HomeReadSession>().reads.finished);
   journal.configureDependencies();
   progress.configureDependencies();
   catalog.configureDependencies();

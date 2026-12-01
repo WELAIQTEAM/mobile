@@ -1,5 +1,4 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:fitai/uikit/components/shimmer/ui_kit_shimmer.dart';
 import 'package:fitai/core/utils/mvp_extensions.dart';
 import 'package:fitai/features/workouts/domain/model/workout_overview_content.dart';
 import 'package:fitai/features/workouts/workout_replace_exercise/workout_replace_exercise_initial_params.dart';
@@ -46,168 +45,141 @@ class _WorkoutReplaceExercisePageState extends State<WorkoutReplaceExercisePage>
               left: false,
               right: false,
               minimum: const EdgeInsets.only(top: 32, bottom: 16),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .75),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Text('Заменить упражнение', style: theme.text.s20.w700.primary),
-                    ),
-                    const SizedBox(height: 8),
-                    if (current != null) ...[
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: Container(
-                          padding: const EdgeInsets.all(4),
-                          decoration: BoxDecoration(color: theme.surface, borderRadius: BorderRadius.circular(12)),
-                          child: UiKitExerciseItem(
-                            title: subtitle.isEmpty ? current.exercise.name : '${current.exercise.name} • $subtitle',
-                            subtitle: 'Текущее упражнение',
-                            image: _image(current.exercise.imageUrl),
-                            imageSize: 52,
-                            titleMaxLines: 1,
-                            subtitleStyle: theme.text.s12.w400.primary.copyWith(color: theme.textMuted),
+              child: state.isLoading
+                  ? const SizedBox.shrink()
+                  : ConstrainedBox(
+                      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .75),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Text('Заменить упражнение', style: theme.text.s20.w700.primary),
                           ),
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                    ],
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Text('Варианты замены', style: theme.text.s14.w600.primary),
-                    ),
-                    const SizedBox(height: 8),
-                    Flexible(
-                      child: AnimatedSize(
-                        duration: const Duration(milliseconds: 250),
-                        curve: Curves.easeInOut,
-                        alignment: Alignment.topCenter,
-                        child: state.isLoading
-                            ? const _AlternativesSkeleton()
-                            : state.hasError
-                            ? Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 16),
-                                child: TextButton(
-                                  onPressed: viewModel.load,
-                                  child: const Text('Не удалось загрузить. Повторить'),
+                          const SizedBox(height: 8),
+                          if (current != null) ...[
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              child: Container(
+                                padding: const EdgeInsets.all(4),
+                                decoration: BoxDecoration(
+                                  color: theme.surface,
+                                  borderRadius: BorderRadius.circular(12),
                                 ),
-                              )
-                            : state.alternatives.isEmpty
-                            ? Padding(
-                                padding: const EdgeInsets.all(16),
-                                child: Text('Подходящих замен пока нет', style: theme.text.s14Muted),
-                              )
-                            : ListView.separated(
-                                padding: EdgeInsets.zero,
-                                shrinkWrap: true,
-                                itemCount: state.alternatives.length,
-                                separatorBuilder: (_, _) => const SizedBox(height: 8),
-                                itemBuilder: (context, index) {
-                                  final item = state.alternatives[index];
-                                  final selected = state.selectedId == item.id;
-                                  return Material(
-                                    color: Colors.transparent,
-                                    child: InkWell(
-                                      onTap: state.isSaving ? null : () => viewModel.select(item.id),
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                                        child: Row(
-                                          children: [
-                                            Expanded(
-                                              child: UiKitExerciseItem(
-                                                title: item.name,
-                                                subtitle: subtitle,
-                                                image: _image(state.details[item.id]?.imageUrl),
-                                                titleStyle: theme.text.s14.w600.primary,
-                                                subtitleStyle: theme.text.s12.w400.primary.copyWith(
-                                                  color: theme.textMuted,
-                                                ),
-                                                titleMaxLines: 2,
-                                              ),
-                                            ),
-                                            const SizedBox(width: 8),
-                                            Container(
-                                              width: 20,
-                                              height: 20,
-                                              decoration: BoxDecoration(
-                                                shape: BoxShape.circle,
-                                                border: Border.all(color: selected ? theme.accent : theme.textMuted),
-                                              ),
-                                              alignment: Alignment.center,
-                                              child: selected
-                                                  ? Container(
-                                                      width: 8,
-                                                      height: 8,
-                                                      decoration: BoxDecoration(
-                                                        color: theme.accent,
-                                                        shape: BoxShape.circle,
-                                                      ),
-                                                    )
-                                                  : null,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  );
-                                },
+                                child: UiKitExerciseItem(
+                                  title: subtitle.isEmpty
+                                      ? current.exercise.name
+                                      : '${current.exercise.name} • $subtitle',
+                                  subtitle: 'Текущее упражнение',
+                                  image: _image(current.exercise.imageUrl),
+                                  imageSize: 52,
+                                  titleMaxLines: 1,
+                                  subtitleStyle: theme.text.s12.w400.primary.copyWith(color: theme.textMuted),
+                                ),
                               ),
+                            ),
+                            const SizedBox(height: 24),
+                          ],
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Text('Варианты замены', style: theme.text.s14.w600.primary),
+                          ),
+                          const SizedBox(height: 8),
+                          Flexible(
+                            child: AnimatedSize(
+                              duration: const Duration(milliseconds: 250),
+                              curve: Curves.easeInOut,
+                              alignment: Alignment.topCenter,
+                              child: state.hasError
+                                  ? Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                                      child: TextButton(
+                                        onPressed: viewModel.load,
+                                        child: const Text('Не удалось загрузить. Повторить'),
+                                      ),
+                                    )
+                                  : state.alternatives.isEmpty
+                                  ? Padding(
+                                      padding: const EdgeInsets.all(16),
+                                      child: Text('Подходящих замен пока нет', style: theme.text.s14Muted),
+                                    )
+                                  : ListView.separated(
+                                      padding: EdgeInsets.zero,
+                                      shrinkWrap: true,
+                                      itemCount: state.alternatives.length,
+                                      separatorBuilder: (_, _) => const SizedBox(height: 8),
+                                      itemBuilder: (context, index) {
+                                        final item = state.alternatives[index];
+                                        final selected = state.selectedId == item.id;
+                                        return Material(
+                                          color: Colors.transparent,
+                                          child: InkWell(
+                                            onTap: state.isSaving ? null : () => viewModel.select(item.id),
+                                            child: Padding(
+                                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                                              child: Row(
+                                                children: [
+                                                  Expanded(
+                                                    child: UiKitExerciseItem(
+                                                      title: item.name,
+                                                      subtitle: subtitle,
+                                                      image: _image(state.details[item.id]?.imageUrl),
+                                                      titleStyle: theme.text.s14.w600.primary,
+                                                      subtitleStyle: theme.text.s12.w400.primary.copyWith(
+                                                        color: theme.textMuted,
+                                                      ),
+                                                      titleMaxLines: 2,
+                                                    ),
+                                                  ),
+                                                  const SizedBox(width: 8),
+                                                  Container(
+                                                    width: 20,
+                                                    height: 20,
+                                                    decoration: BoxDecoration(
+                                                      shape: BoxShape.circle,
+                                                      border: Border.all(
+                                                        color: selected ? theme.accent : theme.textMuted,
+                                                      ),
+                                                    ),
+                                                    alignment: Alignment.center,
+                                                    child: selected
+                                                        ? Container(
+                                                            width: 8,
+                                                            height: 8,
+                                                            decoration: BoxDecoration(
+                                                              color: theme.accent,
+                                                              shape: BoxShape.circle,
+                                                            ),
+                                                          )
+                                                        : null,
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: UiKitButton.glowing(
+                              label: 'Заменить упражнение',
+                              onPressed: state.selectedId == null || state.isSaving ? null : viewModel.save,
+                              loading: state.isSaving,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 24),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: UiKitButton.glowing(
-                        label: 'Заменить упражнение',
-                        onPressed: state.selectedId == null || state.isSaving ? null : viewModel.save,
-                        loading: state.isSaving,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
             ),
           ),
         ),
       );
     },
-  );
-}
-
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
-class _AlternativesSkeleton extends StatelessWidget {
-  const _AlternativesSkeleton();
-
-  @override
-  Widget build(BuildContext context) => UiKitShimmer(
-    child: ListView.separated(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: 1,
-      separatorBuilder: (_, _) => const SizedBox(height: 8),
-      itemBuilder: (context, index) => const Row(
-        children: [
-          UiKitShimmerBlock(width: 60, height: 60),
-          SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                UiKitShimmerBlock(width: 160, height: 14),
-                SizedBox(height: 6),
-                UiKitShimmerBlock(width: 100, height: 12),
-              ],
-            ),
-          ),
-          SizedBox(width: 8),
-          UiKitShimmerBlock(width: 20, height: 20, radius: 10),
-        ],
-      ),
-    ),
   );
 }
 

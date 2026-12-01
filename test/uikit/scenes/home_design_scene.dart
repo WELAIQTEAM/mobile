@@ -1,3 +1,9 @@
+import 'package:fitai/features/home/domain/model/home_live_workout.dart';
+import 'package:fitai/features/home/home/home_live_workout_banner.dart';
+import 'package:fitai/features/workouts/domain/model/workout.dart';
+import 'package:fitai/features/workouts/domain/model/planned_exercise.dart';
+import 'package:fitai/features/workouts/domain/model/planned_set.dart';
+import 'package:fitai/core/navigation/main_navigation_shell.dart';
 import 'package:fitai/features/home/home/home_featured_workout_card.dart';
 import 'package:fitai/features/home/home/home_screen_layout.dart';
 import 'package:fitai/features/home/home/home_week_calendar.dart';
@@ -11,7 +17,24 @@ import 'package:flutter/material.dart';
 const homeDesignSize = Size(393, 1852);
 
 class HomeDesignScene extends StatelessWidget {
-  const HomeDesignScene({super.key});
+  const HomeDesignScene({super.key, this.active = false});
+  final bool active;
+  static final session = HomeLiveWorkout(
+    const Workout(
+      id: 'live',
+      title: 'Legs & glutes',
+      status: 'in_progress',
+      plan: [
+        PlannedExercise(
+          id: 'p',
+          exerciseId: 'cat',
+          position: 0,
+          sets: [PlannedSet(id: 's', position: 0, kind: 'warmup')],
+        ),
+      ],
+    ),
+    muscles: ['Glutes', 'Hamstrings', 'Quads'],
+  );
 
   static const workouts = [
     ('Thu', 'Upper body push', '45 min · 7 exercises'),
@@ -27,34 +50,40 @@ class HomeDesignScene extends StatelessWidget {
       children: [
         HomeScreenLayout(
           insets: const EdgeInsets.only(bottom: 87),
+          liveBanner: active
+              ? HomeLiveWorkoutBanner(session: session, insets: const EdgeInsets.only(top: 44), onResume: () {})
+              : null,
           onRefresh: () async {},
           calendar: HomeWeekCalendar(
             start: DateTime(2025, 6, 9),
             selected: DateTime(2025, 6, 10),
             today: DateTime(2025, 6, 10),
-            hasWorkout: (day) => day.day == 9,
+            markersForDay: (day) => (planned: [10, 12, 14].contains(day.day), done: day.day == 9),
+            onSeeMonth: () {},
             onSelected: (_) {},
           ),
           workouts: [
             HomeWorkoutSections(
               featuredCount: 1,
               availableCount: workouts.length,
-              onAllWorkouts: () {},
               featuredBuilder: (_, _) => HomeFeaturedWorkoutCard(
+                live: active ? session : null,
                 tag: 'TUE · RECOMMENDED',
                 title: 'LEGS & GLUTES',
-                summary: '50 min · 8 exercises · Gym',
-                exercises: const [
-                  (name: 'Cat-cow', detail: 'Warm-up'),
-                  (name: 'Romanian deadlift', detail: '4 × 8'),
-                  (name: 'Hip thrust', detail: '4 × 10'),
-                  (name: 'Bulgarian split squat', detail: '3 × 10 / leg'),
-                  (name: 'Cable kickback', detail: '3 × 12'),
-                  (name: 'Lying leg curl', detail: '3 × 12'),
-                  (name: 'Abductor machine', detail: '3 × 15'),
-                  (name: 'Standing calf raise', detail: '3 × 15'),
-                ],
-                actionLabel: 'REVIEW WORKOUT',
+                summary: active ? '1 exercise' : '50 min · 8 exercises · Gym',
+                exercises: active
+                    ? const [(name: 'Cat-cow', detail: 'Warm-up')]
+                    : const [
+                        (name: 'Cat-cow', detail: 'Warm-up'),
+                        (name: 'Romanian deadlift', detail: '4 × 8'),
+                        (name: 'Hip thrust', detail: '4 × 10'),
+                        (name: 'Bulgarian split squat', detail: '3 × 10 / leg'),
+                        (name: 'Cable kickback', detail: '3 × 12'),
+                        (name: 'Lying leg curl', detail: '3 × 12'),
+                        (name: 'Abductor machine', detail: '3 × 15'),
+                        (name: 'Standing calf raise', detail: '3 × 15'),
+                      ],
+                actionLabel: active ? 'RESUME WORKOUT' : 'REVIEW WORKOUT',
                 onPressed: () {},
               ),
               availableBuilder: (_, index) {
@@ -69,12 +98,7 @@ class HomeDesignScene extends StatelessWidget {
           child: UiKitBottomNavigation(
             selectedIndex: 0,
             onSelected: (_) {},
-            destinations: const [
-              UiKitNavigationDestination(label: 'Workout', icon: UiKitNavigationIcon.workouts),
-              UiKitNavigationDestination(label: 'Journal', icon: UiKitNavigationIcon.journal),
-              UiKitNavigationDestination(label: 'Progress', icon: UiKitNavigationIcon.progress),
-              UiKitNavigationDestination(label: 'Profile', icon: UiKitNavigationIcon.profile),
-            ],
+            destinations: MainNavigationShell.destinations,
           ),
         ),
       ],

@@ -138,6 +138,7 @@ void main() {
     _Navigator? navigator,
     JournalExerciseHistory? history,
     List<int>? recordedCounts,
+    bool resumeFromHome = false,
   }) {
     final workout = Workout(
       id: 'test',
@@ -176,7 +177,7 @@ void main() {
           showsRecordedSet: history == null,
         );
     final vm = WorkoutViewModel(
-      state,
+      resumeFromHome ? WorkoutPresentationViewState.initial(WorkoutInitialParams.fromWorkout(workout)) : state,
       navigator ?? _Navigator(),
       _Get(workout),
       const ResolveWorkoutProgressUseCase(),
@@ -195,6 +196,16 @@ void main() {
     addTearDown(vm.close);
     return vm;
   }
+
+  test('Resume from Home restores the exercise and set before the first frame', () {
+    final vm = resting(1, 1, resumeFromHome: true);
+    vm.initialize();
+    expect(vm.state.workout?.id, 'test');
+    expect(vm.state.exercises, exercises);
+    expect(vm.state.exerciseIndex, 1);
+    expect(vm.state.setNumber, 2);
+    expect(vm.state.isBusy, isFalse);
+  });
 
   test('History preloads once per exercise and recall changes only the current draft', () async {
     final history = _FakeJournalExerciseHistory();
@@ -280,6 +291,16 @@ void main() {
     await vm.startNextSet();
     expect(vm.state.exerciseIndex, 2);
     expect(vm.state.setNumber, 2);
+  });
+
+  test('Clock changes stay local while workout content changes rebuild the scene', () {
+    final state = resting(0, 0).sessionState;
+    final tick = state.copyWith(seconds: state.seconds - 1);
+    expect(workoutContentChanged(state, tick), isFalse);
+    expect(workoutContentChanged(tick, tick.copyWith(seconds: 35, restDuration: 75)), isFalse);
+    expect(workoutContentChanged(tick, tick.copyWith(seconds: 0, phase: WorkoutPhase.set)), isTrue);
+    expect(workoutContentChanged(tick, tick.copyWith(setIndex: 1)), isTrue);
+    expect(workoutContentChanged(tick, tick.copyWith(exerciseIndex: 1)), isTrue);
   });
 
   test('Adjustments keep elapsed rest and advance at zero', () {

@@ -36,6 +36,23 @@ abstract class WorkoutViewState {
   Map<String, List<({int id, int weight, int repetitions})>> get extraSetInputs;
 }
 
+// Clock values are observed at the timer widgets. Collections are replaced on edit.
+bool workoutContentChanged(WorkoutViewState previous, WorkoutViewState next) =>
+    !identical(previous.workout, next.workout) ||
+    !identical(previous.exercises, next.exercises) ||
+    !identical(previous.setInputs, next.setInputs) ||
+    !identical(previous.extraSetInputs, next.extraSetInputs) ||
+    !identical(previous.recalledMetrics, next.recalledMetrics) ||
+    !identical(previous.exerciseHistory, next.exerciseHistory) ||
+    previous.exerciseIndex != next.exerciseIndex ||
+    previous.setNumber != next.setNumber ||
+    previous.phase != next.phase ||
+    previous.showsRecordedSet != next.showsRecordedSet ||
+    previous.isBusy != next.isBusy ||
+    previous.canRetryFinish != next.canRetryFinish ||
+    previous.soundEnabled != next.soundEnabled ||
+    previous.workoutTitle != next.workoutTitle;
+
 class WorkoutPresentationViewState implements WorkoutViewState {
   const WorkoutPresentationViewState({
     required this.params,

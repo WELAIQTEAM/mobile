@@ -1,3 +1,4 @@
+import 'package:fitai/features/home/data/home_reads.dart';
 import 'dart:async';
 import 'package:fitai/features/journal/domain/model/workout_history.dart';
 import 'package:fitai/features/journal/domain/model/failures/load_workout_history_failure.dart';
@@ -83,11 +84,10 @@ void main() {
     final vm = HomeViewModel(
       HomePresentationViewState.initial(const HomeInitialParams()),
       _Navigator(),
-      LoadHomeUseCase(workouts),
+      HomeReads(LoadHomeUseCase(workouts), history),
       CreateWorkoutUseCase(workouts),
       GetWorkoutByIdUseCase(workouts),
       _Progress(),
-      history,
     );
     addTearDown(vm.close);
     final initialLoad = vm.load();

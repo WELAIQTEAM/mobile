@@ -15,7 +15,7 @@ Future<void> main() async {
   }
   final sharedPreferences = await SharedPreferences.getInstance();
   final endpoints = ApiEndpoints.forEnvironment(
-    kReleaseMode || kProfileMode ? AppEnvironment.production : AppEnvironment.development,
+    kReleaseMode || kProfileMode ? AppEnvironment.production : AppEnvironment.production,
   );
   configureDependencies(
     apiEndpoints: endpoints,

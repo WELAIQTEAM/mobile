@@ -23,8 +23,7 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: WorkoutRestView(
-            seconds: 112,
-            duration: 135,
+            clock: const WorkoutRestClock(seconds: 112, duration: 135),
             next: null,
             onAdjust: adjustments.add,
             onSkip: () => skips++,

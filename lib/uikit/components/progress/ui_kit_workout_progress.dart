@@ -59,7 +59,8 @@ class UiKitWorkoutProgress extends StatelessWidget {
     this.setsLabel = 'sets done',
     this.collapse = 0,
   });
-  final String title, elapsed, setsLabel;
+  final String title, setsLabel;
+  final Widget elapsed;
   final int completedSets, totalSets;
   final double collapse;
 
@@ -128,13 +129,13 @@ class UiKitWorkoutProgress extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.baseline,
                           textBaseline: TextBaseline.alphabetic,
                           children: [
-                            Text(
-                              elapsed,
+                            DefaultTextStyle.merge(
                               style: TextStyle.lerp(
                                 theme.type.programHero.main,
                                 theme.type.h2.onAccent,
                                 t,
                               ),
+                              child: elapsed,
                             ),
                             if (t > 0)
                               Opacity(
@@ -189,7 +190,7 @@ class UiKitWorkoutProgress extends StatelessWidget {
 @Preview(name: 'Workout progress')
 Widget uiKitWorkoutProgressPreview() => const SizedBox(
   width: 361,
-  child: UiKitWorkoutProgress(title: 'Legs & glutes', elapsed: '18:24', completedSets: 5, totalSets: 17),
+  child: UiKitWorkoutProgress(title: 'Legs & glutes', elapsed: Text('18:24'), completedSets: 5, totalSets: 17),
 );
 
 @Preview(name: 'Exercise progress')

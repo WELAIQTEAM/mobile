@@ -1,3 +1,4 @@
+import 'package:fitai/core/navigation/main_navigation_shell.dart';
 import 'package:fitai/core/utils/future_result.dart';
 import 'package:fitai/features/progress/domain/model/progress_data.dart';
 import 'package:fitai/features/progress/domain/model/progress_period.dart';
@@ -93,14 +94,9 @@ Widget progressDesignScene(Map<String, ImageProvider> photos) {
           Align(
             alignment: Alignment.bottomCenter,
             child: UiKitBottomNavigation(
-              selectedIndex: 2,
+              selectedIndex: 1,
               onSelected: (_) {},
-              destinations: const [
-                UiKitNavigationDestination(label: 'Workout', icon: UiKitNavigationIcon.workouts),
-                UiKitNavigationDestination(label: 'Journal', icon: UiKitNavigationIcon.journal),
-                UiKitNavigationDestination(label: 'Progress', icon: UiKitNavigationIcon.progress),
-                UiKitNavigationDestination(label: 'Profile', icon: UiKitNavigationIcon.profile),
-              ],
+              destinations: MainNavigationShell.destinations,
             ),
           ),
         ],

@@ -14,11 +14,13 @@ class UiKitChip extends StatelessWidget {
     required this.label,
     this.variant = UiKitChipVariant.card,
     this.icon,
+    this.boundedBlur = false,
   });
 
   final String label;
   final UiKitChipVariant variant;
   final Widget? icon;
+  final bool boundedBlur;
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +44,7 @@ class UiKitChip extends StatelessWidget {
       return UiKitGlassPanel.frosted(
         radius: 100,
         blurSigma: 12,
+        boundedBlur: boundedBlur,
         padding: padding,
         innerShadow: theme.glassHighlight,
         child: content,

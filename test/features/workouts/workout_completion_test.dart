@@ -60,18 +60,20 @@ class _Muscles extends Fake implements GetCatalogMusclesUseCase {}
 class _Progress extends Fake implements LoadExerciseProgressUseCase {}
 
 void main() {
+  late List<Workout> published;
   late _Repo repo;
   late _Read read;
   late _Nav nav;
   late WorkoutCompletionViewModel vm;
   setUp(() {
+    published = [];
     repo = _Repo();
     read = _Read();
     nav = _Nav();
     vm = WorkoutCompletionViewModel(
       WorkoutCompletionPresentationViewState.initial(const WorkoutCompletionInitialParams(workout: running)),
       nav,
-      FinishWorkoutUseCase(repo),
+      FinishWorkoutUseCase(repo, published.add),
       read,
       _Muscles(),
       _Progress(),
@@ -101,6 +103,7 @@ void main() {
     repo.response.complete(right(finished));
     await first;
     expect(repo.calls, 1);
+    expect(published, [finished]);
     expect(nav.results, [WorkoutCompletionResult.saved]);
   });
   test('Cancel and repeated back presses keep completion open without finishing', () async {
@@ -120,6 +123,7 @@ void main() {
     expect(nav.results, isEmpty);
     repo.response.complete(right(finished));
     await exit;
+    expect(published, [finished]);
     expect(nav.results, [WorkoutCompletionResult.saved]);
   });
 
@@ -129,9 +133,11 @@ void main() {
     expect(vm.state.canSave, isTrue);
     expect(nav.errors, hasLength(1));
     expect(nav.results, isEmpty);
+    expect(published, isEmpty);
     read.workout = finished;
     await vm.save();
     expect(repo.calls, 1);
+    expect(published, [finished]);
     expect(nav.results, [WorkoutCompletionResult.saved]);
   });
 }

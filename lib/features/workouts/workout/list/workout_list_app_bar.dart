@@ -24,7 +24,8 @@ class WorkoutListAppBar extends SliverPersistentHeaderDelegate {
 
   final EdgeInsets insets;
   final TextScaler textScale;
-  final String title, elapsed;
+  final String title;
+  final Widget elapsed;
   final int completedSets, totalSets, currentIndex;
   final List<WorkoutSegmentState> segments;
   final VoidCallback onBack;

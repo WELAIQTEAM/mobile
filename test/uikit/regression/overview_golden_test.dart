@@ -63,10 +63,14 @@ void main() {
     expect(tester.widget<InkWell>(addInk).onTap, isNull);
     final addBounds = tester.getRect(add);
     final bounds = tester.getRect(start);
+    final back = find.byTooltip('Back');
+    final backBounds = tester.getRect(back);
     final scroll = tester.state<ScrollableState>(find.byType(Scrollable).first).position;
     expect(tester.getRect(find.byType(CustomScrollView)).bottom, greaterThan(addBounds.bottom));
     scroll.jumpTo(scroll.maxScrollExtent);
     await tester.pumpAndSettle();
+    expect(tester.widget<AppBar>(find.byType(AppBar)).title, isNull);
+    expect(tester.getRect(back), backBounds);
     expect(tester.getRect(start), bounds);
     expect(tester.getRect(add), addBounds);
     expect(tester.getRect(find.byType(UiKitExerciseCard).last).bottom, lessThan(bounds.top));

@@ -318,7 +318,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
 
   @override
   void onInit() {
-    _prefetchHistory();
+    if (_current.params.prefetchedWorkout == null) _prefetchHistory();
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
     if (_current.params.workoutId.isNotEmpty) {
       _setOperationPending();
@@ -331,7 +331,12 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
   Future<void> _initialize() async {
     var finishAfterLoad = false;
     try {
-      if (await _loadWorkout(restoreProgress: true) && !isClosed) {
+      final prefetched = _current.params.prefetchedWorkout;
+      if (prefetched != null) {
+        _applyWorkout(prefetched);
+      }
+      if ((prefetched != null || await _loadWorkout()) && !isClosed) {
+        _restoreProgress();
         if (_current.workout?.status == 'finished') {
           _navigator.openCompletedWorkout(_current.workout!.id);
           return;
@@ -355,7 +360,6 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
 
   Future<bool> _loadWorkout({
     bool showFailure = true,
-    bool restoreProgress = false,
   }) async {
     final loadVersion = ++_workoutLoadVersion;
     final result = await _getWorkout
@@ -369,26 +373,28 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
           success: (workout) {
             if (isClosed || loadVersion != _workoutLoadVersion) return;
             _applyWorkout(workout);
-            if (!restoreProgress) return;
-            final resume = _progress.resume;
-            if (resume == null) return;
-            emit(
-              _current.copyWith(
-                exerciseIndex: resume.exerciseIndex,
-                setIndex: resume.setIndex,
-                seconds: 0,
-                setInputs: _withSetDefaults(
-                  resume.exerciseIndex,
-                  resume.setIndex,
-                  weight: resume.weightKg,
-                  repetitions: resume.repetitions,
-                ),
-                phase: WorkoutPhase.set,
-              ),
-            );
           },
         );
     return result.isSuccess && loadVersion == _workoutLoadVersion && !isClosed;
+  }
+
+  void _restoreProgress() {
+    final resume = _progress.resume;
+    if (resume == null) return;
+    emit(
+      _current.copyWith(
+        exerciseIndex: resume.exerciseIndex,
+        setIndex: resume.setIndex,
+        seconds: 0,
+        setInputs: _withSetDefaults(
+          resume.exerciseIndex,
+          resume.setIndex,
+          weight: resume.weightKg,
+          repetitions: resume.repetitions,
+        ),
+        phase: WorkoutPhase.set,
+      ),
+    );
   }
 
   void _applyWorkout(Workout workout) {

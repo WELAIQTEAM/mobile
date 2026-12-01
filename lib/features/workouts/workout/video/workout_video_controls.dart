@@ -24,7 +24,7 @@ class WorkoutVideoHeader extends StatelessWidget {
   });
   final double spacing;
   final int? currentIndex;
-  final String elapsed;
+  final Widget elapsed;
   final int done, total;
   final List<WorkoutSegmentState> segments;
   final VoidCallback onBack;
@@ -61,7 +61,7 @@ class WorkoutVideoHeader extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.baseline,
                       textBaseline: TextBaseline.alphabetic,
                       children: [
-                        Text(elapsed, style: theme.type.h3.main),
+                        DefaultTextStyle.merge(style: theme.type.h3.main, child: elapsed),
                         const SizedBox(width: 4),
                         Text('· $done / $total sets', style: theme.type.caption.main),
                       ],
@@ -300,7 +300,7 @@ Widget videoWorkoutControlsPreview() => Material(
     mainAxisSize: MainAxisSize.min,
     children: [
       WorkoutVideoHeader(
-        elapsed: '18:24',
+        elapsed: const Text('18:24'),
         done: 5,
         total: 17,
         segments: WorkoutSegmentState.values,
@@ -318,6 +318,7 @@ Widget videoWorkoutControlsPreview() => Material(
       ),
       const WorkoutVideoModeSelector(),
       UiKitGradientSurface(
+        boundedBlur: true,
         child: WorkoutVideoDock(summary: 'Round 2 · 72 kg × 10', logLabel: 'Log A1', onLog: () {}),
       ),
     ],

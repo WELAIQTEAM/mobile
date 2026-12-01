@@ -55,17 +55,12 @@ class WorkoutOverviewNavigator {
       _navigator.push<Workout>(WorkoutReplaceExerciseRoute.path, extra: params);
 
   Future<void> openWorkout(
-    String id,
-    String title,
+    Workout workout,
     List<WorkoutExercise> exercises,
   ) async {
     await _navigator.push<void>(
       WorkoutRoute.path,
-      extra: WorkoutInitialParams(
-        workoutId: id,
-        workoutTitle: title,
-        exercises: exercises,
-      ),
+      extra: WorkoutInitialParams.fromWorkout(workout, exercises: exercises),
     );
   }
 }

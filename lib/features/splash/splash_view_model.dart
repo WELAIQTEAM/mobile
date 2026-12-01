@@ -10,7 +10,9 @@ import 'package:fitai/features/splash/splash_presentation_view_state.dart';
 import 'package:fitai/features/splash/presentation/resolve_launch_failure_displayable_error.dart';
 
 class SplashViewModel extends AppCubit<SplashViewState> {
-  SplashViewModel(super.initialState, this._navigator, this._resolveLaunchUseCase);
+  SplashViewModel(super.initialState, this._navigator, this._resolveLaunchUseCase, [this._prefetchHome]);
+
+  final Future<void> Function()? _prefetchHome;
 
   final SplashNavigator _navigator;
   final ResolveLaunchDestinationUseCase _resolveLaunchUseCase;
@@ -34,6 +36,9 @@ class SplashViewModel extends AppCubit<SplashViewState> {
     await _resolveLaunchUseCase
         .execute()
         .then((result) async {
+          if (!isClosed && result.getSuccess()?.type == LaunchDestinationType.home) {
+            unawaited(_prefetchHome?.call());
+          }
           await _animationFinished.future;
           return result;
         })

@@ -8,12 +8,15 @@ import 'package:fitai/features/profile/domain/model/profile_failure.dart';
 import 'package:fitai/features/profile/domain/repositories/profile_repository.dart';
 
 class ResolveAuthDestinationUseCase {
-  const ResolveAuthDestinationUseCase(this._auth, this._profiles);
+  const ResolveAuthDestinationUseCase(this._auth, this._profiles, [this._selectSession]);
+
+  final void Function(String?)? _selectSession;
 
   final AuthRepository _auth;
   final ProfileRepository _profiles;
 
   Future<Either<AuthFailure, AuthDestination?>> execute() => _auth.currentSubject().flatMap((subject) {
+    _selectSession?.call(subject);
     if (subject == null) {
       return Future.value(success<AuthFailure, AuthDestination?>(null));
     }

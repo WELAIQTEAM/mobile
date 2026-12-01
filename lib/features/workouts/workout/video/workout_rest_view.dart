@@ -9,14 +9,13 @@ import 'package:flutter/widget_previews.dart';
 class WorkoutRestView extends StatelessWidget {
   const WorkoutRestView({
     super.key,
-    required this.seconds,
-    required this.duration,
+    required this.clock,
     required this.next,
     required this.onAdjust,
     required this.onSkip,
     this.retry = false,
   });
-  final int seconds, duration;
+  final Widget clock;
   final WorkoutRestNext? next;
   final ValueChanged<int>? onAdjust;
   final VoidCallback? onSkip;
@@ -36,7 +35,7 @@ class WorkoutRestView extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    _RestClock(seconds: seconds, duration: duration),
+                    clock,
                     const SizedBox(height: 16),
                     Row(
                       mainAxisSize: MainAxisSize.min,
@@ -78,8 +77,8 @@ class WorkoutRestView extends StatelessWidget {
   }
 }
 
-class _RestClock extends StatelessWidget {
-  const _RestClock({required this.seconds, required this.duration});
+class WorkoutRestClock extends StatelessWidget {
+  const WorkoutRestClock({super.key, required this.seconds, required this.duration});
   final int seconds, duration;
   static String _time(int value) => '${value ~/ 60}:${(value % 60).toString().padLeft(2, '0')}';
 
@@ -219,8 +218,7 @@ class _NextCard extends StatelessWidget {
 @Preview(name: 'Rest between sets')
 Widget workoutRestPreview() => Material(
   child: WorkoutRestView(
-    seconds: 112,
-    duration: 135,
+    clock: const WorkoutRestClock(seconds: 112, duration: 135),
     next: const WorkoutRestNext('Up next · Set 2 of 3', 'Squat', '72 kg × 10', []),
     onAdjust: (_) {},
     onSkip: () {},

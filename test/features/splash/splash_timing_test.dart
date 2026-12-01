@@ -22,9 +22,36 @@ class _Navigator extends Fake implements SplashNavigator {
   int opened = 0;
   @override
   void openFirstOpen() => opened++;
+  @override
+  void openHome() => opened++;
 }
 
 void main() {
+  test('Home prefetch starts during the animation and cannot hold up navigation', () async {
+    final resolver = _Resolve();
+    final navigator = _Navigator();
+    final prefetch = Completer<void>();
+    var requests = 0;
+    final vm = SplashViewModel(
+      SplashPresentationViewState.initial(const SplashInitialParams()),
+      navigator,
+      resolver,
+      () {
+        requests++;
+        return prefetch.future;
+      },
+    )..initialize();
+    addTearDown(vm.close);
+    resolver.response.complete(right(const LaunchDestination(LaunchDestinationType.home, subject: 'me')));
+    await Future<void>.delayed(Duration.zero);
+    expect(requests, 1);
+    expect(navigator.opened, 0);
+    vm.onAnimationFinished();
+    await Future<void>.delayed(Duration.zero);
+    expect(navigator.opened, 1);
+    prefetch.complete();
+  });
+
   for (final slow in [false, true]) {
     testWidgets('Splash waits for the animation and the ${slow ? "slow" : "fast"} response', (tester) async {
       final resolver = _Resolve();

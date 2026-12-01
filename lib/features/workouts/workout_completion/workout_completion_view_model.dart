@@ -190,10 +190,6 @@ class WorkoutCompletionViewModel extends AppCubit<WorkoutCompletionViewState> {
         );
     final fresh = result.getSuccess();
     if (fresh == null || isClosed) return;
-    if (fresh.status == 'finished') {
-      _saved = true;
-      return;
-    }
     await _finishUseCase
         .execute(workout: fresh)
         .doOn(

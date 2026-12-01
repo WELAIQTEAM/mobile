@@ -351,7 +351,7 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
                     },
                     (content) {
                       _handingOffVideos = true;
-                      unawaited(_openWorkout(startedWorkout.id, startedWorkout.title, content.exercises));
+                      unawaited(_openWorkout(startedWorkout, content.exercises));
                     },
                   );
             }
@@ -372,12 +372,12 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
       _warmVideos(_current.exercises);
       unawaited(_watchSync.startWorkout(workout));
       _handingOffVideos = true;
-      unawaited(_openWorkout(workout.id, workout.title, _current.exercises));
+      unawaited(_openWorkout(workout, _current.exercises));
     }
   }
 
-  Future<void> _openWorkout(String id, String title, List<WorkoutExercise> exercises) async {
-    await _navigator.openWorkout(id, title, exercises);
+  Future<void> _openWorkout(Workout workout, List<WorkoutExercise> exercises) async {
+    await _navigator.openWorkout(workout, exercises);
     if (isClosed) return;
     _handingOffVideos = false;
     emit(_current.copyWith(clearStartResult: true));

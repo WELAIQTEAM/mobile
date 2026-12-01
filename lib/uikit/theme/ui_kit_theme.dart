@@ -89,8 +89,6 @@ class UiKitThemeData {
     this.textMuted = UiKitColors.gray500,
     this.background = UiKitColors.espresso,
     this.surface = UiKitColors.umber,
-    this.shimmerBase = UiKitColors.charcoal700,
-    this.shimmerHighlight = UiKitColors.charcoal500,
     this.surfaceSelected = UiKitColors.brown950,
     this.menuSheetSurface = UiKitColors.ink88,
     this.goldLight = UiKitColors.sand300,
@@ -155,11 +153,7 @@ class UiKitThemeData {
   final Color background;
   @Deprecated('Legacy FitAI UI. Replace during screen migration.')
   final Color surface;
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  final Color shimmerBase;
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  final Color shimmerHighlight;
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
+      @Deprecated('Legacy FitAI UI. Replace during screen migration.')
   final Color surfaceSelected;
   @Deprecated('Legacy FitAI UI. Replace during screen migration.')
   final Color menuSheetSurface;
