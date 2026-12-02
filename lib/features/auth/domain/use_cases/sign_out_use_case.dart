@@ -11,7 +11,7 @@ class SignOutUseCase {
 
   Future<Either<SignOutFailure, Unit>> execute() async {
     final result = await _repository.signOut();
-    if (result.isRight()) _onSignedOut?.call();
+    if (result.fold((failure) => failure.localSessionEnded, (_) => true)) _onSignedOut?.call();
     return result;
   }
 }

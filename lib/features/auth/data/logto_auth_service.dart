@@ -1,4 +1,5 @@
 import 'package:dartz/dartz.dart';
+import 'package:flutter/services.dart';
 import 'package:logto_dart_sdk/logto_dart_sdk.dart';
 
 import 'package:fitai/core/data/api_endpoints.dart';
@@ -84,12 +85,25 @@ class LogtoAuthService implements AuthRepository {
   }
 
   @override
-  Future<Either<SignOutFailure, Unit>> signOut() => captureRepository<SignOutFailure, Unit>(() async {
-    if (await _configuredClient.isAuthenticated) {
-      await _configuredClient.signOut(_endpoints.logtoRedirectUri);
+  Future<Either<SignOutFailure, Unit>> signOut() async {
+    try {
+      final client = _configuredClient;
+      if (!await client.isAuthenticated) return success(unit);
+      try {
+        await client.signOut(_endpoints.logtoRedirectUri);
+      } catch (error) {
+        // Logto clears its tokens before waiting for the Android browser callback.
+        if (await client.isAuthenticated) return failure(SignOutFailure(error));
+        if (error is PlatformException && error.code == 'CANCELED') {
+          return failure(SignOutFailure.browserCancelled(error));
+        }
+        return failure(SignOutFailure.browserFailed(error));
+      }
+      return success(unit);
+    } catch (error) {
+      return failure(SignOutFailure(error));
     }
-    return unit;
-  }, SignOutFailure.new);
+  }
 
   @override
   Future<Either<AuthFailure, String?>> getAccessToken() async {

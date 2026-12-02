@@ -1,4 +1,4 @@
-enum LaunchDestinationType { firstOpen, auth, onboarding, home }
+enum LaunchDestinationType { firstOpen, onboarding, home }
 
 class LaunchDestination {
   const LaunchDestination(this.type, {this.subject});

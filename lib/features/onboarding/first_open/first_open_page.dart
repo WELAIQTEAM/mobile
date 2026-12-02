@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import 'package:fitai/features/onboarding/first_open/first_open_layout.dart';
-import 'package:fitai/features/auth/auth_entry/auth_entry_initial_params.dart';
 import 'package:fitai/core/utils/mvp_extensions.dart';
 import 'package:fitai/features/onboarding/first_open/first_open_initial_params.dart';
 import 'package:fitai/features/onboarding/first_open/first_open_presentation_view_state.dart';
@@ -22,8 +21,8 @@ class _FirstOpenPageState extends State<FirstOpenPage>
   @override
   Widget build(BuildContext context) => stateObserver(
     builder: (_, state) => FirstOpenLayout(
-      onGetStarted: state.isOpeningAuth ? null : () => viewModel.continueToAuth(AuthEntryAction.register),
-      onSignIn: state.isOpeningAuth ? null : () => viewModel.continueToAuth(AuthEntryAction.signIn),
+      onGetStarted: state.isLoading ? null : viewModel.register,
+      onSignIn: state.isLoading ? null : viewModel.signIn,
     ),
   );
 }

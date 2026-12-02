@@ -10,7 +10,7 @@ import 'package:fitai/features/splash/splash_view_model.dart';
 void configureDependencies() {
   getIt
     ..registerFactory<ResolveLaunchDestinationUseCase>(
-      () => ResolveLaunchDestinationUseCase(getIt(), getIt()),
+      () => ResolveLaunchDestinationUseCase(getIt()),
     )
     ..registerFactory<SplashNavigator>(() => SplashNavigator(getIt()))
     ..registerFactoryParam<SplashViewState, SplashInitialParams, dynamic>(

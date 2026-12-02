@@ -9,6 +9,7 @@ import 'package:fitai/core/presentation/displayable_error.dart';
 import 'package:fitai/core/utils/bloc_extensions.dart';
 import 'package:fitai/core/utils/either_extensions.dart';
 import 'package:fitai/features/auth/domain/use_cases/sign_out_use_case.dart';
+import 'package:fitai/features/auth/presentation/sign_out_failure_displayable_error.dart';
 import 'package:fitai/features/profile/domain/use_cases/get_profile_use_case.dart';
 import 'package:fitai/features/profile/profile/profile_navigator.dart';
 import 'package:fitai/features/profile/profile/profile_presentation_view_state.dart';
@@ -53,10 +54,15 @@ class ProfileViewModel extends AppCubit<ProfileViewState> {
           .execute()
           .doOn(
             success: (_) {
-              if (!isClosed) _navigator.openAuth();
+              if (!isClosed) _navigator.openWelcome();
             },
             fail: (failure) {
-              if (!isClosed) _navigator.showError(failure.displayableError());
+              if (isClosed) return;
+              if (failure.localSessionEnded) {
+                _navigator.openWelcome(afterSignOutError: failure.displayableError());
+              } else {
+                _navigator.showError(failure.displayableError());
+              }
             },
           )
           .observeStatusChanges((result) {

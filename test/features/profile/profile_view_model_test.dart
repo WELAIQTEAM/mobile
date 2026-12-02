@@ -1,5 +1,6 @@
 import 'package:fitai/features/profile/profile/profile_page.dart';
 import 'package:fitai/core/navigation/app_navigator.dart';
+import 'package:fitai/core/presentation/displayable_error.dart';
 import 'package:fitai/core/navigation/app_routes.dart';
 import 'package:fitai/core/dependency_injection/get_it.dart';
 import 'package:fitai/features/profile/dependency_injection/feature_component.dart' as profile;
@@ -60,8 +61,12 @@ class _History extends Fake implements LoadWorkoutHistoryUseCase {
 
 class _Navigator extends Fake implements ProfileNavigator {
   int opened = 0;
+  DisplayableError? error;
   @override
-  void openAuth() {
+  void showError(DisplayableError value) => error = value;
+  @override
+  void openWelcome({DisplayableError? afterSignOutError}) {
+    error = afterSignOutError;
     opened++;
   }
 }
@@ -90,6 +95,32 @@ void main() {
     await pending;
     expect(navigator.opened, 1);
   });
+  for (final failure in [
+    const SignOutFailure(),
+    const SignOutFailure.browserCancelled(null),
+    const SignOutFailure.browserFailed(null),
+  ]) {
+    test('Sign out handles ${failure.type.name}', () async {
+      final auth = _Auth(), navigator = _Navigator();
+      var sessionCleared = false;
+      final vm = ProfileViewModel(
+        const ProfilePresentationViewState(),
+        navigator,
+        _Profile(),
+        SignOutUseCase(auth, () => sessionCleared = true),
+        auth,
+        _History(),
+      );
+      addTearDown(vm.close);
+      auth.signOutResult.complete(left(failure));
+      await vm.signOut();
+      expect(sessionCleared, failure.type != SignOutFailureType.unknown);
+      expect(navigator.opened, sessionCleared ? 1 : 0);
+      expect(navigator.error?.cancelled, failure.type == SignOutFailureType.browserCancelled);
+      expect(vm.state.isSigningOut, isFalse);
+    });
+  }
+
   testWidgets('Profile links open each supplied screen and confirmation', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(393, 1500);

@@ -1,4 +1,4 @@
-enum ResolveLaunchFailureType { authentication, firstOpenState }
+enum ResolveLaunchFailureType { authentication }
 
 class ResolveLaunchFailure {
   const ResolveLaunchFailure(this.type, [this.cause]);

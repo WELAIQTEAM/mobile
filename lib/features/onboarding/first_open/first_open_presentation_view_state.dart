@@ -1,32 +1,31 @@
 import 'package:dartz/dartz.dart';
 
 import 'package:fitai/core/utils/future_result.dart';
-import 'package:fitai/features/onboarding/first_open/domain/model/first_open_failure.dart';
 import 'package:fitai/features/onboarding/first_open/first_open_initial_params.dart';
+import 'package:fitai/features/auth/domain/model/auth_destination.dart';
+import 'package:fitai/features/auth/domain/model/auth_failure.dart';
 
 abstract class FirstOpenViewState {
-  bool get isOpeningAuth;
+  bool get isLoading;
 }
 
 class FirstOpenPresentationViewState implements FirstOpenViewState {
-  const FirstOpenPresentationViewState({
-    required this.completionResult,
-  });
+  const FirstOpenPresentationViewState({required this.authResult});
 
   factory FirstOpenPresentationViewState.initial(
     FirstOpenInitialParams initialParams,
-  ) => const FirstOpenPresentationViewState(
-    completionResult: FutureResult<Either<FirstOpenFailure, Unit>>.empty(),
+  ) => FirstOpenPresentationViewState(
+    authResult: const FutureResult<Either<AuthFailure, AuthDestination>>.empty(),
   );
 
-  final FutureResult<Either<FirstOpenFailure, Unit>> completionResult;
+  final FutureResult<Either<AuthFailure, AuthDestination>> authResult;
 
   @override
-  bool get isOpeningAuth => completionResult.isPending;
+  bool get isLoading => authResult.isPending;
 
   FirstOpenPresentationViewState copyWith({
-    FutureResult<Either<FirstOpenFailure, Unit>>? completionResult,
+    FutureResult<Either<AuthFailure, AuthDestination>>? authResult,
   }) => FirstOpenPresentationViewState(
-    completionResult: completionResult ?? this.completionResult,
+    authResult: authResult ?? this.authResult,
   );
 }

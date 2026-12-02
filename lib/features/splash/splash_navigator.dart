@@ -4,7 +4,6 @@ import 'package:fitai/core/navigation/app_routes.dart';
 import 'package:fitai/features/home/home/home_initial_params.dart';
 import 'package:fitai/features/onboarding/onboarding/onboarding_initial_params.dart';
 import 'package:fitai/features/onboarding/first_open/first_open_initial_params.dart';
-import 'package:fitai/features/auth/auth_entry/auth_entry_initial_params.dart';
 
 class SplashNavigator {
   const SplashNavigator(this._appNavigator);
@@ -25,10 +24,5 @@ class SplashNavigator {
   void openFirstOpen() => _appNavigator.go(
     FirstOpenRoute.path,
     extra: const FirstOpenInitialParams(),
-  );
-
-  void openAuth() => _appNavigator.go(
-    AuthEntryRoute.path,
-    extra: const AuthEntryInitialParams(),
   );
 }

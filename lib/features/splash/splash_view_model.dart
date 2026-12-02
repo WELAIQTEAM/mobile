@@ -60,9 +60,6 @@ class SplashViewModel extends AppCubit<SplashViewState> {
       case LaunchDestinationType.firstOpen:
         _navigator.openFirstOpen();
         return;
-      case LaunchDestinationType.auth:
-        _navigator.openAuth();
-        return;
       case LaunchDestinationType.onboarding:
         _navigator.openOnboarding(subject: destination.subject);
         return;

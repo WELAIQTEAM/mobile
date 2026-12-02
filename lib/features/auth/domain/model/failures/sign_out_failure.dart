@@ -1,11 +1,12 @@
-import 'package:fitai/core/presentation/displayable_error.dart';
+enum SignOutFailureType { unknown, browserCancelled, browserFailed }
 
 class SignOutFailure {
-  const SignOutFailure([this.cause]);
+  const SignOutFailure([this.cause]) : type = SignOutFailureType.unknown;
+  const SignOutFailure.browserCancelled(this.cause) : type = SignOutFailureType.browserCancelled;
+  const SignOutFailure.browserFailed(this.cause) : type = SignOutFailureType.browserFailed;
 
+  final SignOutFailureType type;
   final Object? cause;
 
-  DisplayableError displayableError() => const DisplayableError(
-    message: 'Не удалось выйти. Попробуйте ещё раз.',
-  );
+  bool get localSessionEnded => type != SignOutFailureType.unknown;
 }

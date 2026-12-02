@@ -38,8 +38,6 @@ import 'package:fitai/features/workouts/workout/workout_initial_params.dart';
 import 'package:fitai/features/workouts/workout/workout_page.dart';
 import 'package:fitai/features/onboarding/first_open/first_open_initial_params.dart';
 import 'package:fitai/features/onboarding/first_open/first_open_page.dart';
-import 'package:fitai/features/auth/auth_entry/auth_entry_initial_params.dart';
-import 'package:fitai/features/auth/auth_entry/auth_entry_page.dart';
 
 GoRouter createAppRouter() => GoRouter(
   navigatorKey: rootNavigatorKey,
@@ -62,9 +60,7 @@ GoRouter createAppRouter() => GoRouter(
     GoRoute(
       path: AuthEntryRoute.path,
       name: AuthEntryRoute.name,
-      builder: (context, state) => AuthEntryPage(
-        initialParams: AuthEntryInitialParams.fromRouteExtra(state.extra),
-      ),
+      redirect: (_, _) => FirstOpenRoute.path,
     ),
     GoRoute(
       path: OnboardingRoute.path,
