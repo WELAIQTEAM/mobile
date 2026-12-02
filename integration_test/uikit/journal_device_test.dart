@@ -5,11 +5,22 @@ import 'design_capture.dart';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-  testWidgets('Workout history on Android', (tester) async {
-    final scene = await workoutJournalScene(
-      const String.fromEnvironment('back'),
-      const String.fromEnvironment('front'),
-    );
-    await captureDesign(tester, binding, scene: scene, size: journalSize, scenario: 'journal', images: const []);
-  });
+  final frames = <String, Object?>{};
+  for (final entry in calendarScenarios.entries) {
+    testWidgets('Workout calendar ${entry.key}', (tester) async {
+      await captureDesign(
+        tester,
+        binding,
+        scene: workoutJournalScene(selectedDay: entry.value),
+        size: journalSize,
+        scenario: entry.key,
+        images: const [],
+      );
+      final data = binding.reportData!;
+      frames[entry.key] = {
+        for (final field in ['offsets', 'dpr', 'physicalWidth', 'textScale', 'os', 'buildMode']) field: data[field],
+      };
+      data['frames'] = frames;
+    });
+  }
 }

@@ -68,8 +68,8 @@ class _Navigator extends Fake implements WorkoutNavigator {
   }
 
   @override
-  void openCompletedWorkout(String id, {JournalDetailsMode mode = JournalDetailsMode.history}) {
-    historical = id;
+  void openCompletedWorkout(Workout workout, {JournalDetailsMode mode = JournalDetailsMode.history}) {
+    historical = workout.id;
   }
 }
 
@@ -455,7 +455,10 @@ void main() {
       await tracked;
       expect((await nav.opened.future).workout?.status, 'in_progress');
       expect(nav.historical, isNull);
-      nav.result.complete(WorkoutCompletionResult.review);
+      nav.result.complete((
+        workout: (await nav.opened.future).workout!,
+        destination: WorkoutCompletionDestination.review,
+      ));
       await end;
       expect(vm.state.isBusy, isFalse);
       expect(nav.historical, 'test');
@@ -476,7 +479,7 @@ void main() {
     final vm = resting(0, 0, navigator: nav);
     final end = vm.finishFromMenu();
     await nav.opened.future;
-    nav.result.complete(WorkoutCompletionResult.saved);
+    nav.result.complete((workout: (await nav.opened.future).workout!, destination: WorkoutCompletionDestination.saved));
     await end;
     expect(nav.historical, 'test');
   });

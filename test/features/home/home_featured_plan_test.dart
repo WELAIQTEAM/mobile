@@ -17,37 +17,22 @@ import 'package:fitai/features/workouts/domain/model/exercise.dart';
 import 'package:fitai/features/workouts/domain/model/planned_exercise.dart';
 import 'package:fitai/features/workouts/domain/model/planned_set.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
-import 'package:fitai/features/workouts/domain/model/workout_summary.dart';
 import 'package:fitai/features/workouts/domain/repositories/workout_repository.dart';
-import 'package:fitai/features/workouts/domain/use_cases/get_workout_by_id_use_case.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Workouts extends Fake implements WorkoutRepository {
   final today = DateTime.now();
-  final requests = <Completer<Either<ApiError, Workout>>>[];
-  late final summary = WorkoutSummary(
-    id: 'legs',
-    title: 'Legs',
-    status: 'scheduled',
-    scheduledDate: today,
-    exercises: const [Exercise(id: 'squat', name: 'Squat', measurementType: 'reps', categoryId: 1, muscles: [])],
-  );
   @override
-  Future<Either<ApiError, List<WorkoutSummary>>> list({
+  Future<Either<ApiError, List<Workout>>> list({
     List<String>? status,
     DateTime? scheduledFrom,
     DateTime? scheduledTo,
     int limit = 50,
     int offset = 0,
-  }) async => right([summary]);
-  @override
-  Future<Either<ApiError, Workout>> getById(String id) {
-    final request = Completer<Either<ApiError, Workout>>();
-    requests.add(request);
-    return request.future;
-  }
-
+  }) async => right([if (status?.length != 1) detail(8)]);
   Workout detail(int reps) => Workout(
+    scheduledDate: today,
+    exercises: const [Exercise(id: 'squat', name: 'Squat', measurementType: 'reps', categoryId: 1, muscles: [])],
     id: 'legs',
     title: 'Legs',
     status: 'scheduled',
@@ -78,7 +63,7 @@ class _Navigator extends Fake implements HomeNavigator {}
 class _Progress extends Fake implements LoadExerciseProgressUseCase {}
 
 void main() {
-  test('Featured targets arrive independently, are reused on date switches, and refresh ignores stale plans', () async {
+  test('Featured targets come from the list while history is pending', () async {
     final workouts = _Workouts();
     final history = _History();
     final vm = HomeViewModel(
@@ -86,7 +71,6 @@ void main() {
       _Navigator(),
       HomeReads(LoadHomeUseCase(workouts), history),
       CreateWorkoutUseCase(workouts),
-      GetWorkoutByIdUseCase(workouts),
       _Progress(),
     );
     addTearDown(vm.close);
@@ -94,27 +78,11 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(vm.state.isLoading, isFalse);
     expect(vm.state.recommendedWorkouts.single.id, 'legs');
+    expect(vm.state.featuredExercises['legs'], [(name: 'Squat', detail: '1 × 8')]);
     history.response.complete(right([]));
     await initialLoad;
-    expect(vm.state.recommendedWorkouts.single.title, 'Legs');
-    expect(vm.state.featuredExercises, isEmpty);
-    vm.selectDate(workouts.today);
-    expect(workouts.requests, hasLength(1));
-    workouts.requests.first.complete(left(const ApiError(type: ApiErrorType.network)));
-    await Future<void>.delayed(Duration.zero);
-    expect(vm.state.recommendedWorkouts.single.title, 'Legs');
-    expect(vm.state.canRetryLoad, isFalse);
-
-    await vm.load();
-    await vm.load();
-    expect(workouts.requests, hasLength(3));
-    workouts.requests.last.complete(right(workouts.detail(8)));
-    workouts.requests[1].complete(right(workouts.detail(6)));
-    await Future<void>.delayed(Duration.zero);
-    expect(vm.state.featuredExercises['legs'], [(name: 'Squat', detail: '1 × 8')]);
     vm.selectDate(workouts.today.add(const Duration(days: 2)));
     vm.selectDate(workouts.today);
-    expect(workouts.requests, hasLength(3));
     expect(vm.state.featuredExercises['legs']!.single.detail, '1 × 8');
   });
 }

@@ -33,9 +33,9 @@ class WorkoutOverviewNavigator {
     _navigator.showError(error);
   }
 
-  void openCompletedWorkout(String id) => _navigator.replace(
+  void openCompletedWorkout(Workout workout) => _navigator.replace(
     WorkoutJournalDetailsRoute.path,
-    extra: WorkoutJournalDetailsInitialParams(workoutId: id),
+    extra: WorkoutJournalDetailsInitialParams.fromWorkout(workout),
   );
 
   void close() {

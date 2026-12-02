@@ -341,7 +341,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
       if ((prefetched != null || await _loadWorkout()) && !isClosed) {
         _restoreProgress();
         if (_current.workout?.status == 'finished') {
-          _navigator.openCompletedWorkout(_current.workout!.id);
+          _navigator.openCompletedWorkout(_current.workout!);
           return;
         }
         final hasSessionSets = _current.exercises.any((exercise) => exercise.planned.sessionSets.isNotEmpty);
@@ -967,7 +967,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
       if (isClosed || workout == null) return;
       if (workout.status == 'finished') {
         completed = true;
-        _navigator.openCompletedWorkout(workout.id);
+        _navigator.openCompletedWorkout(workout);
         return;
       }
       final resume = _progress.resume;
@@ -1003,8 +1003,10 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
       completed = true;
       if (result != null) {
         _navigator.openCompletedWorkout(
-          workout.id,
-          mode: result == WorkoutCompletionResult.review ? JournalDetailsMode.review : JournalDetailsMode.share,
+          result.workout,
+          mode: result.destination == WorkoutCompletionDestination.review
+              ? JournalDetailsMode.review
+              : JournalDetailsMode.share,
         );
       } else {
         emit(

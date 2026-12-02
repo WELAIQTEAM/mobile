@@ -6,6 +6,7 @@ import 'package:fitai/features/workouts/presentation/add_planned_exercise_failur
 import 'package:fitai/features/workouts/presentation/remove_planned_exercise_failure_displayable_error.dart';
 import 'package:fitai/features/workouts/presentation/reorder_workout_exercises_failure_displayable_error.dart';
 import 'dart:async';
+import 'package:fitai/features/workouts/domain/use_cases/resolve_workout_progress_use_case.dart';
 
 import 'package:fitai/core/presentation/app_cubit.dart';
 import 'package:fitai/core/utils/bloc_extensions.dart';
@@ -68,7 +69,25 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
   WorkoutOverviewPresentationViewState get _current => state as WorkoutOverviewPresentationViewState;
 
   @override
-  void onInit() => load();
+  void onInit() {
+    final workout = _params.workout;
+    if (workout != null) {
+      if (workout.status == 'finished') {
+        scheduleMicrotask(() {
+          if (!isClosed) _openIfCompleted(workout);
+        });
+        return;
+      }
+      final result = _loadOverview.contentFor(workout);
+      final content = result.getSuccess();
+      if (content != null) {
+        emit(_current.copyWith(loadResult: FutureResult.success(result)));
+        _warmVideos(workout, content.exercises);
+        return;
+      }
+    }
+    unawaited(load());
+  }
 
   bool _openIfCompleted(Workout workout) {
     if (_openingCompleted) return true;
@@ -76,7 +95,7 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
     _openingCompleted = true;
     _orderDebounce?.cancel();
     _orderPending = false;
-    _navigator.openCompletedWorkout(workout.id);
+    _navigator.openCompletedWorkout(workout);
     return true;
   }
 
@@ -86,7 +105,7 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
         .execute(_params.workoutId)
         .doOn(
           success: (content) {
-            if (!isClosed && !_openIfCompleted(content.workout)) _warmVideos(content.exercises);
+            if (!isClosed && !_openIfCompleted(content.workout)) _warmVideos(content.workout, content.exercises);
           },
           fail: (failure) {
             if (!isClosed) _navigator.showError(failure.displayableError());
@@ -140,7 +159,7 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
     _loadOverview.contentFor(updated).fold(
       (failure) => _navigator.showError(failure.displayableError()),
       (content) {
-        _warmVideos(content.exercises);
+        _warmVideos(content.workout, content.exercises);
         emit(_current.copyWith(loadResult: FutureResult.success(success(content)), clearStartResult: true));
       },
     );
@@ -179,7 +198,7 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
     _loadOverview.contentFor(updated).fold(
       (failure) => _navigator.showError(failure.displayableError()),
       (content) {
-        _warmVideos(content.exercises);
+        _warmVideos(content.workout, content.exercises);
         emit(_current.copyWith(loadResult: FutureResult.success(success(content)), clearStartResult: true));
       },
     );
@@ -291,7 +310,7 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
                 );
                 if (!_orderPending) {
                   _confirmedOrder = null;
-                  _warmVideos(content.exercises);
+                  _warmVideos(content.workout, content.exercises);
                 }
               },
             );
@@ -332,7 +351,7 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
     if (workout == null || _current.isStarting || _current.isSavingOrder) {
       return;
     }
-    _warmVideos(_current.exercises);
+    _warmVideos(workout, _current.exercises);
     await _startWorkout
         .execute(workout)
         .doOn(
@@ -365,7 +384,7 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
   void openActiveWorkout() {
     final workout = _current.workout;
     if (workout != null && !_current.isSavingOrder) {
-      _warmVideos(_current.exercises);
+      _warmVideos(workout, _current.exercises);
       unawaited(_watchSync.startWorkout(workout));
       _handingOffVideos = true;
       unawaited(_openWorkout(workout, _current.exercises));
@@ -380,7 +399,19 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
     await load();
   }
 
-  void _warmVideos(List<WorkoutExercise> exercises) {
+  void _warmVideos(Workout workout, List<WorkoutExercise> exercises) {
+    if (workout.status == 'in_progress') {
+      final resume = const ResolveWorkoutProgressUseCase()
+          .execute(
+            exercises: exercises,
+            workout: workout,
+            exerciseIndex: 0,
+            setIndex: 0,
+          )
+          .resume;
+      _videoWarmup.warm([if (resume != null) exercises[resume.exerciseIndex].exercise.videoUrl]);
+      return;
+    }
     _videoWarmup.warm(exercises.take(2).map((item) => item.exercise.videoUrl).toList());
   }
 

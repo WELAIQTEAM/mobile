@@ -1,55 +1,55 @@
 import 'package:fitai/core/utils/future_result.dart';
-import 'package:fitai/features/journal/domain/model/workout_history.dart';
 import 'package:fitai/features/journal/list/workout_journal_initial_params.dart';
 
+import 'package:fitai/features/workouts/domain/model/workout.dart';
+
+typedef CalendarWorkout = ({Workout? plan, String id, String title, bool done, String summary, List<String> muscles});
+
 abstract class WorkoutJournalViewState {
-  List<WorkoutHistory> get workouts;
-  FutureResult<void> get loadStatus;
-  int get personalRecords;
-  bool get hasError;
   DateTime get today;
   DateTime get selectedDate;
+  int get weeklyDone;
+  Map<int, List<CalendarWorkout>> get days;
+  FutureResult<void> get loadStatus;
 }
 
 class WorkoutJournalPresentationViewState implements WorkoutJournalViewState {
-  WorkoutJournalPresentationViewState({
-    DateTime? today,
-    this.workouts = const [],
-    this.personalRecords = 0,
-    this.loadStatus = const FutureResult.empty(),
-    this.hasError = false,
+  const WorkoutJournalPresentationViewState({
+    required this.today,
     required this.selectedDate,
-  }) : today = today ?? DateTime.now();
+    this.days = const {},
+    this.weeklyDone = 0,
+    this.loadStatus = const FutureResult.empty(),
+  });
 
-  factory WorkoutJournalPresentationViewState.initial(WorkoutJournalInitialParams params) =>
-      WorkoutJournalPresentationViewState(selectedDate: DateTime.now());
+  factory WorkoutJournalPresentationViewState.initial(WorkoutJournalInitialParams params) {
+    final now = DateTime.now();
+    final day = DateTime(now.year, now.month, now.day);
+    return WorkoutJournalPresentationViewState(today: day, selectedDate: day);
+  }
 
-  @override
-  final List<WorkoutHistory> workouts;
-  @override
-  final FutureResult<void> loadStatus;
-  @override
-  final int personalRecords;
-  @override
-  final bool hasError;
   @override
   final DateTime today;
   @override
   final DateTime selectedDate;
+  @override
+  final int weeklyDone;
+  @override
+  final Map<int, List<CalendarWorkout>> days;
+  @override
+  final FutureResult<void> loadStatus;
 
   WorkoutJournalPresentationViewState copyWith({
-    List<WorkoutHistory>? workouts,
-    FutureResult<void>? loadStatus,
-    int? personalRecords,
-    bool? hasError,
     DateTime? today,
     DateTime? selectedDate,
+    int? weeklyDone,
+    Map<int, List<CalendarWorkout>>? days,
+    FutureResult<void>? loadStatus,
   }) => WorkoutJournalPresentationViewState(
-    workouts: workouts ?? this.workouts,
-    personalRecords: personalRecords ?? this.personalRecords,
-    loadStatus: loadStatus ?? this.loadStatus,
-    hasError: hasError ?? this.hasError,
     today: today ?? this.today,
     selectedDate: selectedDate ?? this.selectedDate,
+    weeklyDone: weeklyDone ?? this.weeklyDone,
+    days: days ?? this.days,
+    loadStatus: loadStatus ?? this.loadStatus,
   );
 }

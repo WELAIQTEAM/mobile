@@ -7,7 +7,7 @@ category=pages
 case "$scenario" in
   set_states) category=components; owner=UiKitSetRow; defines=() ;;
   review|history|edited) owner=WorkoutJournalDetailsPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
-  journal) owner=WorkoutJournalPage; defines=(--dart-define-from-file=test/uikit/scenes/completion_muscles.json) ;;
+  journal) owner=WorkoutJournalPage; defines=() ;;
   summary|leave) owner=WorkoutCompletionPage; defines=(--dart-define-from-file=test/uikit/scenes/completion_muscles.json) ;;
   exercise_progress) owner=ExerciseProgressPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
   profile_settings) owner=ProfileSettingsPage; defines=(--dart-define-from-file=test/uikit/scenes/profile_photo.json) ;;
@@ -49,6 +49,10 @@ if [[ "$scenario" == profile_settings ]]; then driver=test_driver/profile_settin
 fvm flutter drive --profile --no-pub -d "$serial" --target="$target" --driver="$driver" --use-application-binary="$apk"
 if [[ "$scenario" == profile_settings ]]; then
   for frame in edit program reminders membership privacy units agents logout delete; do
+    python3 tool/compare_home_design.py "$model" --scenario "pages/$owner/$frame"
+  done
+elif [[ "$scenario" == journal ]]; then
+  for frame in journal calendar_done calendar_empty calendar_planned; do
     python3 tool/compare_home_design.py "$model" --scenario "pages/$owner/$frame"
   done
 else

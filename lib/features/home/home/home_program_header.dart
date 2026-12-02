@@ -9,6 +9,10 @@ import 'package:flutter/widget_previews.dart';
 class HomeProgramHeader extends StatelessWidget {
   const HomeProgramHeader({super.key, required this.insets});
 
+  static const title = 'FULL BODY\nSTRENGTH';
+  static const weekLabel = 'WEEK 1 OF 12';
+  static const weeklyTarget = 3;
+
   final EdgeInsets insets;
 
   @override
@@ -68,8 +72,8 @@ class _ProgramDetails extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 12,
       children: [
-        Text('YOUR PROGRAM · WEEK 1 OF 12', style: type.overline.accent),
-        Text('FULL BODY\nSTRENGTH', style: type.programHero.main),
+        Text('YOUR PROGRAM · ${HomeProgramHeader.weekLabel}', style: type.overline.accent),
+        Text(HomeProgramHeader.title, style: type.programHero.main),
         Text(
           'A structured program with exercises and a plan. Follow it weekly and we will tailor it to your progress.',
           style: type.body.main,
@@ -79,7 +83,7 @@ class _ProgramDetails extends StatelessWidget {
           runSpacing: 8,
           children: [
             UiKitChip(label: '12 weeks', blur: false),
-            UiKitChip(label: '3 × per week', blur: false),
+            UiKitChip(label: '${HomeProgramHeader.weeklyTarget} × per week', blur: false),
             UiKitChip(label: 'Gym', blur: false),
           ],
         ),

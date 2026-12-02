@@ -1,3 +1,4 @@
+import 'package:fitai/features/profile/profile/profile_page.dart';
 import 'package:fitai/core/navigation/app_navigator.dart';
 import 'package:fitai/core/navigation/app_routes.dart';
 import 'package:fitai/core/dependency_injection/get_it.dart';
@@ -113,7 +114,7 @@ void main() {
           (widget) => widget is Semantics && widget.properties.label == 'Edit profile',
         ),
         ProfileSection.program => find.text('MY PROGRAM'),
-        _ => find.text(section.title),
+        _ => find.descendant(of: find.byType(ProfilePage), matching: find.text(section.title)),
       };
       expect(entry, findsOneWidget, reason: 'Profile entry for ${section.name}, route ${router.state.uri.path}');
       await tester.ensureVisible(entry);

@@ -17,7 +17,6 @@ import 'package:fitai/core/presentation/displayable_error.dart';
 import 'package:fitai/core/navigation/app_routes.dart';
 import 'package:fitai/features/home/home/home_initial_params.dart';
 import 'package:fitai/features/journal/details/workout_journal_details_initial_params.dart';
-import 'package:fitai/features/journal/list/workout_journal_initial_params.dart';
 import 'package:fitai/features/workouts/workout_overview/workout_overview_initial_params.dart';
 import 'package:fitai/features/workouts/rest_duration/rest_duration_initial_params.dart';
 
@@ -110,11 +109,11 @@ class WorkoutNavigator {
   Future<WorkoutCompletionResult?> openCompletion(WorkoutCompletionInitialParams params) =>
       _navigator.push<WorkoutCompletionResult>(WorkoutCompletionRoute.path, extra: params);
 
-  void openCompletedWorkout(String workoutId, {JournalDetailsMode mode = JournalDetailsMode.history}) {
-    _navigator.go(WorkoutJournalRoute.path, extra: const WorkoutJournalInitialParams());
+  void openCompletedWorkout(Workout workout, {JournalDetailsMode mode = JournalDetailsMode.history}) {
+    _navigator.go(HomeRoute.path, extra: const HomeInitialParams());
     _navigator.push(
       WorkoutJournalDetailsRoute.path,
-      extra: WorkoutJournalDetailsInitialParams(workoutId: workoutId, mode: mode),
+      extra: WorkoutJournalDetailsInitialParams.fromWorkout(workout, mode: mode),
     );
   }
 

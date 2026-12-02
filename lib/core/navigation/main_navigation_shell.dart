@@ -15,8 +15,7 @@ class MainNavigationShell extends StatelessWidget {
     UiKitNavigationDestination(label: 'Profile', icon: UiKitNavigationIcon.profile),
   ];
 
-  // Branch 1 (Journal) is still reachable from workout flows.
-  static const _branchForTab = <int?>[0, 2, null, 3];
+  static const _branchForTab = <int?>[0, 1, null, 2];
 
   @override
   Widget build(BuildContext context) => Scaffold(

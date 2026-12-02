@@ -8,7 +8,6 @@ import 'package:fitai/features/journal/presentation/load_workout_history_failure
 import 'package:fitai/core/utils/future_result.dart';
 import 'package:fitai/features/progress/domain/model/progress_period.dart';
 import 'package:fitai/features/progress/domain/use_cases/load_exercise_progress_use_case.dart';
-import 'package:fitai/features/workouts/domain/use_cases/get_workout_by_id_use_case.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
 import 'package:fitai/core/presentation/app_cubit.dart';
 import 'package:fitai/core/presentation/displayable_error.dart';
@@ -20,7 +19,6 @@ import 'package:fitai/features/home/home/home_initial_params.dart';
 import 'package:fitai/features/home/home/home_navigator.dart';
 import 'package:fitai/features/home/home/home_presentation_view_state.dart';
 import 'package:fitai/features/home/presentation/home_failure_displayable_error.dart';
-import 'package:fitai/features/workouts/domain/model/workout_summary.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:flutter/material.dart' show DateUtils;
 
@@ -30,21 +28,19 @@ class HomeViewModel extends AppCubit<HomeViewState> with SubscriptionsMixin<Home
     this._navigator,
     this._reads,
     this._create,
-    this._getWorkoutUseCase,
     this._loadExerciseProgressUseCase,
   );
 
   final HomeNavigator _navigator;
   final HomeReads _reads;
   final CreateWorkoutUseCase _create;
-  final GetWorkoutByIdUseCase _getWorkoutUseCase;
   final LoadExerciseProgressUseCase _loadExerciseProgressUseCase;
   bool _watching = false;
   bool visible = true;
   Object? _activeFailure;
   Object? _historyFailure;
   Object? _liveFailure;
-  final _requestedDetails = <(String, String)>{};
+  final _requestedStats = <String>{};
   int _loadGeneration = 0;
 
   HomePresentationViewState get _current => state as HomePresentationViewState;
@@ -62,10 +58,7 @@ class HomeViewModel extends AppCubit<HomeViewState> with SubscriptionsMixin<Home
       _watching = true;
       this <<
           _reads.changes.listen(
-            (_) {
-              _applySnapshot();
-              if (visible && _reads.needsRefresh) unawaited(_reads.load(today));
-            },
+            (_) => _applySnapshot(),
             onDone: () {
               if (!isClosed) {
                 _loadGeneration++;
@@ -75,7 +68,7 @@ class HomeViewModel extends AppCubit<HomeViewState> with SubscriptionsMixin<Home
           );
     }
     _loadGeneration++;
-    _requestedDetails.clear();
+    _requestedStats.clear();
     final now = today;
     final pending = _reads.load(now, force: force);
     _applySnapshot(now: now, enrich: !force);
@@ -144,7 +137,7 @@ class HomeViewModel extends AppCubit<HomeViewState> with SubscriptionsMixin<Home
         .execute()
         .doOn(
           success: (workout) {
-            if (!isClosed) _navigator.openWorkout(workout.id);
+            if (!isClosed) _navigator.openWorkout(workout);
           },
           fail: (failure) {
             if (!isClosed) _showError(failure.displayableError());
@@ -157,11 +150,11 @@ class HomeViewModel extends AppCubit<HomeViewState> with SubscriptionsMixin<Home
 
   void openCompletedWorkout(String id) => _navigator.openCompletedWorkout(id);
 
-  void openWorkout(String id) => _navigator.openWorkout(id);
+  void openWorkout(Workout workout) => _navigator.openWorkout(workout);
 
   void resumeWorkout(Workout workout) => _navigator.resumeWorkout(workout);
 
-  void seeMonth() {}
+  void seeMonth() => _navigator.openCalendar();
 
   void selectDate(DateTime date) => _emitWorkoutSections(_current.copyWith(selectedDate: date));
 
@@ -173,34 +166,10 @@ class HomeViewModel extends AppCubit<HomeViewState> with SubscriptionsMixin<Home
   void _enrichSections(HomePresentationViewState next) {
     for (final workout in next.recommendedWorkouts) {
       final history = next.historyById[workout.id];
-      if (history == null && workout.status == 'finished') continue;
-      if (!_requestedDetails.add((workout.id, workout.status))) continue;
-      if (history != null) {
+      if (history != null && _requestedStats.add(workout.id)) {
         unawaited(_loadCompletedStats(history, _loadGeneration));
-      } else if (workout is! Workout && workout.status != 'in_progress') {
-        unawaited(_loadFeaturedExercises(workout, _loadGeneration));
       }
     }
-  }
-
-  Future<void> _loadFeaturedExercises(WorkoutSummary summary, int generation) async {
-    await _getWorkoutUseCase
-        .execute(summary.id)
-        .doOn(
-          success: (workout) {
-            if (isClosed || generation != _loadGeneration || workout.id != summary.id || workout.plan.isEmpty) return;
-            emit(
-              _current.copyWith(
-                featuredExercises: Map.unmodifiable({
-                  ..._current.featuredExercises,
-                  summary.id: List<HomeFeaturedExercise>.unmodifiable(homeFeaturedExercises(summary, workout)),
-                }),
-              ),
-            );
-          },
-          // Plan targets enrich an already usable card. Refresh retries alongside the main list.
-          fail: (_) {},
-        );
   }
 
   Future<void> _loadCompletedStats(WorkoutHistory workout, int generation) async {

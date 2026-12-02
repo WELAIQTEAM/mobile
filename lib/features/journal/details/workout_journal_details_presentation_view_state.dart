@@ -46,7 +46,11 @@ class WorkoutJournalDetailsPresentationViewState implements WorkoutJournalDetail
     this.personalBests = 0,
   });
   factory WorkoutJournalDetailsPresentationViewState.initial(WorkoutJournalDetailsInitialParams params) =>
-      WorkoutJournalDetailsPresentationViewState(mode: params.mode);
+      WorkoutJournalDetailsPresentationViewState(
+        mode: params.mode,
+        workout: params.workout,
+        isLoading: params.workout == null,
+      );
   @override
   final Workout? workout;
   @override

@@ -15,14 +15,13 @@ import 'package:fitai/features/workouts/domain/model/failures/update_workout_met
 import 'package:fitai/features/workouts/domain/model/workout_inputs.dart';
 import 'package:dartz/dartz.dart';
 
-import 'package:fitai/features/workouts/domain/model/workout_summary.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
 import 'package:fitai/features/workouts/domain/model/completion_preview.dart';
 import 'package:fitai/core/domain/model/api_error.dart';
 
 abstract class WorkoutRepository {
-  Future<Either<ApiError, List<WorkoutSummary>>> list({
+  Future<Either<ApiError, List<Workout>>> list({
     List<String>? status,
     DateTime? scheduledFrom,
     DateTime? scheduledTo,

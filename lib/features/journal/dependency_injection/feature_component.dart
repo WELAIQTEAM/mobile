@@ -24,7 +24,7 @@ void configureDependencies() {
       (params, _) => WorkoutJournalDetailsPresentationViewState.initial(params),
     )
     ..registerFactoryParam<WorkoutJournalViewModel, WorkoutJournalInitialParams, dynamic>(
-      (params, _) => WorkoutJournalViewModel(getIt(param1: params), getIt(), getIt()),
+      (params, _) => WorkoutJournalViewModel(getIt(param1: params), getIt(), getIt(), getIt(), getIt()),
     )
     ..registerFactoryParam<WorkoutJournalDetailsViewModel, WorkoutJournalDetailsInitialParams, dynamic>(
       (params, _) => WorkoutJournalDetailsViewModel(

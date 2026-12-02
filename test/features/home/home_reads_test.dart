@@ -4,7 +4,6 @@ import 'package:fitai/features/home/domain/model/home_live_workout.dart';
 import 'package:dartz/dartz.dart';
 import 'package:fitai/core/domain/model/api_error.dart';
 import 'package:fitai/features/home/data/home_reads.dart';
-import 'package:fitai/features/workouts/domain/model/workout_summary.dart';
 import 'package:fitai/features/workouts/domain/repositories/workout_repository.dart';
 import 'package:fitai/features/home/domain/model/home_content.dart';
 import 'package:fitai/features/home/domain/model/home_failure.dart';
@@ -43,7 +42,7 @@ class _WeeklyWorkouts extends Fake implements WorkoutRepository {
   final requests = <(DateTime?, DateTime?, int, int)>[];
 
   @override
-  Future<Either<ApiError, List<WorkoutSummary>>> list({
+  Future<Either<ApiError, List<Workout>>> list({
     List<String>? status,
     DateTime? scheduledFrom,
     DateTime? scheduledTo,
@@ -54,13 +53,13 @@ class _WeeklyWorkouts extends Fake implements WorkoutRepository {
       expect(status, ['in_progress']);
       expect((scheduledFrom, scheduledTo, limit), (null, null, 1));
       liveLists++;
-      return right([const WorkoutSummary(id: 'unscheduled', title: 'Live', status: 'in_progress')]);
+      return right([const Workout(plan: [], id: 'unscheduled', title: 'Live', status: 'in_progress')]);
     }
     expect(status, ['scheduled', 'in_progress']);
     requests.add((scheduledFrom, scheduledTo, limit, offset));
     return right([
       if (offset == 0)
-        for (var i = 0; i < 100; i++) WorkoutSummary(id: '$i', title: 'Workout $i', status: 'scheduled'),
+        for (var i = 0; i < 100; i++) Workout(plan: const [], id: '$i', title: 'Workout $i', status: 'scheduled'),
     ]);
   }
 }
@@ -91,7 +90,7 @@ void main() {
     await Future.wait([reads.load(now), reads.load(now)]);
     await reads.load(now);
     expect(repository.liveLists, 1);
-    expect(repository.liveDetails, 1);
+    expect(repository.liveDetails, 0);
     expect(reads.liveWorkout?.workout.id, 'unscheduled');
     expect(repository.requests, [(DateTime(2026, 12, 28), DateTime(2027, 1, 3), 100, 0)]);
     expect(reads.active?.data?.workouts, hasLength(100));
@@ -129,12 +128,12 @@ void main() {
     addTearDown(reads.close);
     final old = reads.load(today);
     await Future<void>.delayed(Duration.zero);
-    reads.finished(completed);
+    reads.finished(completed, now: today);
     expect(reads.awaitingHistory['a'], same(completed));
     expect(reads.active?.data, isNull);
-    final fresh = reads.load(today);
     await Future<void>.delayed(Duration.zero);
     expect(active.requests, hasLength(2));
+    final fresh = reads.load(today);
     active.requests.last.complete(right(content));
     await fresh;
     expect(reads.active?.data!.workouts, isEmpty);

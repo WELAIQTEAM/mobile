@@ -1,3 +1,4 @@
+import 'package:fitai/features/journal/list/workout_journal_initial_params.dart';
 import 'package:fitai/features/journal/details/workout_journal_details_initial_params.dart';
 import 'package:fitai/core/presentation/displayable_error.dart';
 import 'package:fitai/core/navigation/app_navigator.dart';
@@ -16,6 +17,8 @@ class HomeNavigator {
     _navigator.showError(error);
   }
 
+  void openCalendar() => _navigator.push(WorkoutJournalRoute.path, extra: const WorkoutJournalInitialParams());
+
   void openCompletedWorkout(String id) => _navigator.push(
     WorkoutJournalDetailsRoute.path,
     extra: WorkoutJournalDetailsInitialParams(workoutId: id),
@@ -26,10 +29,10 @@ class HomeNavigator {
     extra: WorkoutInitialParams.fromWorkout(workout),
   );
 
-  void openWorkout(String id) {
+  void openWorkout(Workout workout) {
     _navigator.push(
       WorkoutOverviewRoute.path,
-      extra: WorkoutOverviewInitialParams(workoutId: id),
+      extra: WorkoutOverviewInitialParams.fromWorkout(workout),
     );
   }
 }

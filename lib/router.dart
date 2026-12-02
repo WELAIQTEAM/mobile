@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:fitai/features/profile/settings/profile_settings_initial_params.dart';
 import 'package:fitai/features/profile/settings/profile_settings_page.dart';
 import 'package:fitai/features/workouts/workout_completion/workout_completion_page.dart';
@@ -89,17 +90,6 @@ GoRouter createAppRouter() => GoRouter(
         StatefulShellBranch(
           routes: [
             GoRoute(
-              path: WorkoutJournalRoute.path,
-              name: WorkoutJournalRoute.name,
-              builder: (context, state) => WorkoutJournalPage(
-                initialParams: WorkoutJournalInitialParams.fromRouteExtra(state.extra),
-              ),
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
               path: ProgressRoute.path,
               name: ProgressRoute.name,
               builder: (context, state) => ProgressPage(
@@ -120,6 +110,20 @@ GoRouter createAppRouter() => GoRouter(
           ],
         ),
       ],
+    ),
+    GoRoute(
+      path: WorkoutJournalRoute.path,
+      name: WorkoutJournalRoute.name,
+      pageBuilder: (_, state) => CustomTransitionPage<void>(
+        key: state.pageKey,
+        child: WorkoutJournalPage(initialParams: WorkoutJournalInitialParams.fromRouteExtra(state.extra)),
+        transitionsBuilder: (_, animation, __, child) => SlideTransition(
+          position: animation.drive(
+            Tween(begin: const Offset(0, 1), end: Offset.zero).chain(CurveTween(curve: Curves.easeOutCubic)),
+          ),
+          child: child,
+        ),
+      ),
     ),
     for (final section in ProfileSection.values)
       GoRoute(

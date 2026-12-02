@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:fitai/core/utils/either_extensions.dart';
-import 'package:fitai/features/workouts/domain/model/workout_summary.dart';
+import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:fitai/features/workouts/domain/model/failures/list_workouts_failure.dart';
 import 'package:fitai/features/workouts/domain/repositories/workout_repository.dart';
 
@@ -9,7 +9,7 @@ class ListWorkoutsUseCase {
 
   final WorkoutRepository _repository;
 
-  Future<Either<ListWorkoutsFailure, List<WorkoutSummary>>> execute({
+  Future<Either<ListWorkoutsFailure, List<Workout>>> execute({
     List<String>? status,
     DateTime? scheduledFrom,
     DateTime? scheduledTo,

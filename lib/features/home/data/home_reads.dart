@@ -44,7 +44,10 @@ class HomeReads {
   CachedRead<HomeFailure, HomeContent>? _active;
   CachedRead<HomeFailure, HomeContent>? get active => _active;
   CachedRead<LoadWorkoutHistoryFailure, List<WorkoutHistory>>? history;
-  late final live = CachedRead<HomeFailure, Option<HomeLiveWorkout>>(
+  late var _live = _liveRead();
+  CachedRead<HomeFailure, Option<HomeLiveWorkout>> get live => _live;
+
+  CachedRead<HomeFailure, Option<HomeLiveWorkout>> _liveRead() => CachedRead(
     key: 'live-workout',
     load: _loadHome.live,
     changed: _notify,
@@ -108,9 +111,11 @@ class HomeReads {
     ]);
   }
 
-  void finished(Workout workout) {
+  void finished(Workout workout, {DateTime? now}) {
     if (closed) return;
     _finishedIds.add(workout.id);
+    _live.close();
+    _live = _liveRead();
     _awaitingHistory = Map.unmodifiable({..._awaitingHistory, workout.id: workout});
     final day = _day;
     final monday = _monday;
@@ -129,12 +134,12 @@ class HomeReads {
       _historyInvalidated = true;
     }
     _needsRefresh = true;
+    unawaited(load(now ?? DateTime.now()));
     _notify();
   }
 
   bool _needsRefresh = false;
   bool _historyInvalidated = false;
-  bool get needsRefresh => _needsRefresh;
 
   void _notify() {
     if (closed) return;

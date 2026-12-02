@@ -1,3 +1,4 @@
+import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'dart:async';
 import 'dart:ui' show Rect;
 import 'package:fitai/features/catalog/presentation/catalog_failure_displayable_error.dart';
@@ -147,11 +148,11 @@ class WorkoutCompletionViewModel extends AppCubit<WorkoutCompletionViewState> {
 
   bool _exitSheetOpen = false;
   Future<void> requestExit() async {
-    if (_exitSheetOpen || state.saving || _saved) return;
+    if (_exitSheetOpen || state.saving || _finished != null) return;
     _exitSheetOpen = true;
     try {
       final choice = await _navigator.confirmExit();
-      if (isClosed || state.saving || _saved) return;
+      if (isClosed || state.saving || _finished != null) return;
       if (choice == true) await save();
     } finally {
       _exitSheetOpen = false;
@@ -162,18 +163,19 @@ class WorkoutCompletionViewModel extends AppCubit<WorkoutCompletionViewState> {
     if (!state.saving) _navigator.close();
   }
 
-  Future<void> review() => _finishAndClose(WorkoutCompletionResult.review);
+  Future<void> review() => _finishAndClose(WorkoutCompletionDestination.review);
 
-  bool _saved = false;
-  Future<void> save() => _finishAndClose(WorkoutCompletionResult.saved);
+  Workout? _finished;
+  Future<void> save() => _finishAndClose(WorkoutCompletionDestination.saved);
 
-  Future<void> _finishAndClose(WorkoutCompletionResult destination) async {
-    if (!state.canSave || _saved) return;
+  Future<void> _finishAndClose(WorkoutCompletionDestination destination) async {
+    if (!state.canSave || _finished != null) return;
     try {
       await _save().observeStatusChanges((status) {
         if (!isClosed) emit(_current.copyWith(saveStatus: status));
       });
-      if (_saved && !isClosed) _navigator.close(destination);
+      final workout = _finished;
+      if (workout != null && !isClosed) _navigator.close((destination: destination, workout: workout));
     } catch (_) {
       if (!isClosed) _navigator.showError(const DisplayableError(message: 'Не удалось сохранить тренировку.'));
     }
@@ -193,7 +195,7 @@ class WorkoutCompletionViewModel extends AppCubit<WorkoutCompletionViewState> {
     await _finishUseCase
         .execute(workout: fresh)
         .doOn(
-          success: (_) => _saved = true,
+          success: (workout) => _finished = workout,
           fail: (f) {
             if (!isClosed) _navigator.showError(f.displayableError());
           },

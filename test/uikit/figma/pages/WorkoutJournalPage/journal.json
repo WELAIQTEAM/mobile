@@ -1,14 +1,11 @@
 {
-  "node": "https://www.figma.com/design/PxzyqtTWYvbCEzOHRrswtM/Fitness--Copy-?node-id=857-22030",
+  "node": "https://www.figma.com/design/0hSWxFnyqwHr6PT5PX6g36/Fitness--Copy-?node-id=1293-11292",
   "logicalSize": [
     393,
-    1945
+    852
   ],
-  "exportScale": 1,
   "systemChromeHeight": 44,
-  "components": [
-    "components/WorkoutJournalStatistics/all_time",
-    "components/WorkoutJournalCalendar/month",
-    "components/WorkoutJournalCard/session"
-  ]
+  "systemIndicator": true,
+  "exportScale": 2.7480916030534353,
+  "components": []
 }

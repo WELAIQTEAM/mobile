@@ -18,11 +18,11 @@ import 'package:fitai/features/home/domain/model/home_live_workout.dart';
 
 typedef HomeFeaturedExercise = ({String name, String? detail});
 
-List<HomeFeaturedExercise> homeFeaturedExercises(WorkoutSummary summary, Workout? details) {
-  final plan = [...?details?.plan]..sort((a, b) => a.position.compareTo(b.position));
-  if (plan.isEmpty) return [for (final e in summary.exercises) (name: e.name, detail: null)];
+List<HomeFeaturedExercise> homeFeaturedExercises(Workout workout) {
+  final plan = [...workout.plan]..sort((a, b) => a.position.compareTo(b.position));
+  if (plan.isEmpty) return [for (final e in workout.exercises) (name: e.name, detail: null)];
   final names = {
-    for (final e in [...summary.exercises, ...?details?.exercises]) e.id: e.name,
+    for (final e in workout.exercises) e.id: e.name,
   };
   return [for (final item in plan) (name: names[item.exerciseId] ?? 'Exercise', detail: _planTarget(item))];
 }
@@ -83,7 +83,6 @@ class HomePresentationViewState implements HomeViewState {
     this.awaitingHistory = const {},
     this.historyResult = const FutureResult.empty(),
     this.completedStats = const {},
-    this.featuredExercises = const {},
   });
 
   factory HomePresentationViewState.initial(HomeInitialParams params) {
@@ -151,7 +150,10 @@ class HomePresentationViewState implements HomeViewState {
   @override
   final Map<String, HomeCompletedStats> completedStats;
   @override
-  final Map<String, List<HomeFeaturedExercise>> featuredExercises;
+  late final Map<String, List<HomeFeaturedExercise>> featuredExercises = {
+    for (final w in recommendedWorkouts.whereType<Workout>())
+      if (w.status != 'finished') w.id: homeFeaturedExercises(w),
+  };
   @override
   ({bool planned, bool done}) markersForDay(DateTime date) {
     var planned = false;
@@ -190,7 +192,6 @@ class HomePresentationViewState implements HomeViewState {
     FutureResult<Either<HomeFailure, HomeContent>>? loadResult,
     FutureResult<Either<CreateWorkoutFailure, Workout>>? createResult,
     Map<String, HomeCompletedStats>? completedStats,
-    Map<String, List<HomeFeaturedExercise>>? featuredExercises,
     DateTime? selectedDate,
     DateTime? calendarStart,
     Option<HomeLiveWorkout>? live,
@@ -203,7 +204,6 @@ class HomePresentationViewState implements HomeViewState {
     loadResult: loadResult ?? this.loadResult,
     createResult: createResult ?? this.createResult,
     completedStats: completedStats ?? this.completedStats,
-    featuredExercises: featuredExercises ?? this.featuredExercises,
     calendarStart: calendarStart ?? this.calendarStart,
     selectedDate: selectedDate ?? this.selectedDate,
     historyResult: historyResult ?? this.historyResult,

@@ -195,9 +195,7 @@ class _HomePageState extends State<HomePage>
     }
     final weekday = workout.scheduledDate == null ? 'UNSCHEDULED' : _weekday(workout.scheduledDate!).toUpperCase();
     final live = session?.workout.id == workout.id ? session : null;
-    final exercises = live != null
-        ? homeFeaturedExercises(workout, live.workout)
-        : loadedExercises ?? homeFeaturedExercises(workout, workout is Workout ? workout : null);
+    final exercises = loadedExercises ?? const <HomeFeaturedExercise>[];
     return HomeFeaturedWorkoutCard(
       live: live,
       tag: '$weekday · RECOMMENDED',
@@ -215,8 +213,8 @@ class _HomePageState extends State<HomePage>
   void _openWorkout(WorkoutSummary workout) {
     if (workout.status == 'finished') {
       viewModel.openCompletedWorkout(workout.id);
-    } else {
-      viewModel.openWorkout(workout.id);
+    } else if (workout is Workout) {
+      viewModel.openWorkout(workout);
     }
   }
 

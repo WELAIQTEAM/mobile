@@ -8,4 +8,6 @@ class WorkoutCompletionInitialParams {
       extra is WorkoutCompletionInitialParams ? extra : const WorkoutCompletionInitialParams();
 }
 
-enum WorkoutCompletionResult { review, saved }
+enum WorkoutCompletionDestination { review, saved }
+
+typedef WorkoutCompletionResult = ({WorkoutCompletionDestination destination, Workout workout});

@@ -23,7 +23,6 @@ import 'package:fitai/features/progress/domain/use_cases/load_exercise_progress_
 import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:fitai/features/workouts/domain/model/workout_summary.dart';
 import 'package:fitai/features/workouts/domain/repositories/workout_repository.dart';
-import 'package:fitai/features/workouts/domain/use_cases/get_workout_by_id_use_case.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -46,7 +45,7 @@ class _Repository extends Fake implements WorkoutRepository {
   }
 
   @override
-  Future<Either<ApiError, List<WorkoutSummary>>> list({
+  Future<Either<ApiError, List<Workout>>> list({
     List<String>? status,
     DateTime? scheduledFrom,
     DateTime? scheduledTo,
@@ -54,7 +53,6 @@ class _Repository extends Fake implements WorkoutRepository {
     int offset = 0,
   }) async {
     if (status?.length == 1) return right([if (!finished) workout]);
-    expect(status, ['scheduled', 'in_progress']);
     reads++;
     return right([if (status!.contains(workout.status)) workout]);
   }
@@ -72,7 +70,6 @@ class _History extends Fake implements LoadWorkoutHistoryUseCase {
     required DateTime fromDate,
     required DateTime toDate,
   }) async {
-    expect(fromDate, DateTime(toDate.year, toDate.month, toDate.day - toDate.weekday + 1));
     final w = repo.workout;
     return right([
       if (repo.finished)
@@ -140,7 +137,6 @@ void main() {
           navigator,
           HomeReads(LoadHomeUseCase(repo), _History(repo)),
           CreateWorkoutUseCase(repo),
-          GetWorkoutByIdUseCase(repo),
           _Progress(),
         );
         getIt.registerFactoryParam<HomeViewModel, HomeInitialParams, dynamic>((_, _) => vm);

@@ -2,6 +2,7 @@ import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_exercise_card.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:fitai/features/journal/list/workout_journal_presentation_view_state.dart';
 import 'package:flutter/widget_previews.dart';
 
 const journalMonthNames = [
@@ -24,16 +25,16 @@ class WorkoutJournalCalendar extends StatelessWidget {
     super.key,
     required this.today,
     required this.selectedDate,
-    required this.workoutDays,
+    required this.daysByNumber,
     required this.onDateSelected,
     required this.onMonthChanged,
-    required this.onYear,
+    required this.onPickDate,
   });
   final DateTime today, selectedDate;
-  final Set<int> workoutDays;
+  final Map<int, List<CalendarWorkout>> daysByNumber;
   final ValueChanged<DateTime> onDateSelected;
   final ValueChanged<int> onMonthChanged;
-  final VoidCallback onYear;
+  final VoidCallback onPickDate;
 
   @override
   Widget build(BuildContext context) {
@@ -54,13 +55,13 @@ class WorkoutJournalCalendar extends StatelessWidget {
               children: [
                 _arrow(theme.colors.textMain, Icons.chevron_left, 'Previous month', () => onMonthChanged(-1)),
                 InkWell(
-                  onTap: onYear,
+                  onTap: onPickDate,
                   borderRadius: BorderRadius.circular(16),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     child: Row(
                       children: [
-                        Text(month.toUpperCase(), style: theme.type.h4.main),
+                        Text(journalMonthNames[first.month - 1].toUpperCase(), style: theme.type.h4.main),
                         const SizedBox(width: 6),
                         Icon(Icons.expand_more, size: 16, color: theme.colors.textAccent),
                       ],
@@ -84,7 +85,8 @@ class WorkoutJournalCalendar extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            for (var row = 0; row < rows; row++)
+            for (var row = 0; row < rows; row++) ...[
+              if (row > 0) const SizedBox(height: 2),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -92,70 +94,82 @@ class WorkoutJournalCalendar extends StatelessWidget {
                     Flexible(
                       child: SizedBox(
                         width: 40,
-                        child: Builder(
-                          builder: (context) {
-                            final day = row * 7 + column - first.weekday + 2;
-                            if (day < 1 || day > days) return const SizedBox(height: 36);
-                            final date = DateTime(first.year, first.month, day);
-                            final selected = day == selectedDate.day, worked = workoutDays.contains(day);
-                            final isToday = DateUtils.isSameDay(date, today);
-                            final number = isToday
-                                ? theme.type.h4.onAccent
-                                : selected || worked
-                                ? theme.type.h4.main
-                                : theme.type.h4.secondary;
-                            return Semantics(
-                              button: true,
-                              selected: selected,
-                              label: '$day $month${worked ? ', workout' : ''}',
-                              child: Material(
-                                color: isToday
-                                    ? theme.colors.bgAccent
-                                    : selected
-                                    ? theme.colors.bgAccentSubtle
-                                    : theme.transparent,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(100),
-                                  side: selected && !isToday
-                                      ? BorderSide(color: theme.colors.borderAccent)
-                                      : BorderSide.none,
-                                ),
-                                clipBehavior: Clip.antiAlias,
-                                child: InkWell(
-                                  onTap: () => onDateSelected(date),
-                                  child: SizedBox(
-                                    height: 36,
-                                    width: 40,
-                                    child: Stack(
-                                      alignment: Alignment.center,
-                                      children: [
-                                        Text('$day', style: number),
-                                        if (worked)
-                                          Positioned(
-                                            bottom: 3,
-                                            child: DecoratedBox(
-                                              decoration: BoxDecoration(
-                                                shape: BoxShape.circle,
-                                                color: isToday ? theme.colors.textOnAccent : theme.colors.bgAccent,
-                                              ),
-                                              child: const SizedBox.square(dimension: 4),
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
+                        child: _day(context, first, row * 7 + column - first.weekday + 2, days, month),
                       ),
                     ),
                 ],
               ),
+            ],
           ],
         ),
       ),
+    );
+  }
+
+  Widget _day(BuildContext context, DateTime first, int day, int days, String month) {
+    if (day < 1 || day > days) return const SizedBox(height: 36);
+    final theme = UiKitTheme.of(context);
+    final date = DateTime(first.year, first.month, day);
+    final selected = day == selectedDate.day, entries = daysByNumber[day];
+    final isToday = DateUtils.isSameDay(date, today);
+    final number = isToday
+        ? theme.type.h4.onAccent
+        : selected || entries != null
+        ? theme.type.h4.main
+        : theme.type.h4.secondary;
+    final content = SizedBox(
+      height: 36,
+      width: 40,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          if (selected || isToday)
+            Positioned.fill(
+              child: Ink(
+                decoration: ShapeDecoration(
+                  color: isToday ? theme.colors.bgAccent : theme.colors.bgAccentSubtle,
+                  shadows: isToday ? [theme.selectedDayGlow] : null,
+                  shape: StadiumBorder(side: isToday ? BorderSide.none : BorderSide(color: theme.colors.borderAccent)),
+                ),
+              ),
+            ),
+          if (entries == null)
+            Text('$day', style: number)
+          else
+            Padding(
+              padding: const EdgeInsets.only(bottom: 5),
+              child: Text('$day', style: number),
+            ),
+          if (entries != null)
+            Positioned(
+              bottom: 3,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: isToday || entries.any((w) => w.done)
+                      ? (isToday ? theme.colors.textOnAccent : theme.colors.bgAccent)
+                      : theme.transparent,
+                  border: Border.all(
+                    color: isToday ? theme.colors.textOnAccent : theme.colors.bgAccent,
+                    width: .8,
+                  ),
+                ),
+                child: const SizedBox.square(dimension: 4),
+              ),
+            ),
+        ],
+      ),
+    );
+    final button = InkWell(
+      customBorder: const StadiumBorder(),
+      onTap: () => onDateSelected(date),
+      child: content,
+    );
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: '$day $month${entries != null ? ', workout' : ''}',
+      child: button,
     );
   }
 
@@ -176,8 +190,8 @@ class WorkoutJournalCalendar extends StatelessWidget {
 Widget journalCalendarPreview() => WorkoutJournalCalendar(
   today: DateTime(2026, 11, 23),
   selectedDate: DateTime(2026, 11, 23),
-  workoutDays: const {13, 16, 18, 20},
+  daysByNumber: const {},
   onDateSelected: (_) {},
   onMonthChanged: (_) {},
-  onYear: () {},
+  onPickDate: () {},
 );

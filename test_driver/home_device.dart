@@ -10,13 +10,28 @@ Future<void> main() async {
   await directory.create(recursive: true);
   await integrationDriver(
     onScreenshot: (name, png, [args]) async {
-      await File('${directory.path}/$name.png').writeAsBytes(png);
+      final target = scenario == 'pages/WorkoutJournalPage/journal'
+          ? Directory(
+              'build/uikit-goldens/figma/pages/WorkoutJournalPage/${name.substring(0, name.lastIndexOf('_'))}/android/$device',
+            )
+          : directory;
+      await target.create(recursive: true);
+      await File('${target.path}/$name.png').writeAsBytes(png);
       return true;
     },
     responseDataCallback: (data) async {
       if (data == null) return;
       final metadata = Map<String, dynamic>.of(data)..remove('screenshots');
-      await File('${directory.path}/capture.json').writeAsString(jsonEncode(metadata));
+      final frames = metadata.remove('frames');
+      if (frames is Map && scenario == 'pages/WorkoutJournalPage/journal') {
+        for (final entry in frames.entries) {
+          await File(
+            'build/uikit-goldens/figma/pages/WorkoutJournalPage/${entry.key}/android/$device/capture.json',
+          ).writeAsString(jsonEncode(entry.value));
+        }
+      } else {
+        await File('${directory.path}/capture.json').writeAsString(jsonEncode(metadata));
+      }
     },
   );
 }

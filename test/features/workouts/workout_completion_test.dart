@@ -91,7 +91,7 @@ void main() {
     repo.response.complete(right(finished));
     await result;
     expect(repo.calls, 1);
-    expect(nav.results, [null, WorkoutCompletionResult.review]);
+    expect(nav.results, [null, (destination: WorkoutCompletionDestination.review, workout: finished)]);
   });
   test('Concurrent Save and Review finish once and keep the first destination', () async {
     vm.setCountInStats(false);
@@ -104,7 +104,7 @@ void main() {
     await first;
     expect(repo.calls, 1);
     expect(published, [finished]);
-    expect(nav.results, [WorkoutCompletionResult.saved]);
+    expect(nav.results, [(destination: WorkoutCompletionDestination.saved, workout: finished)]);
   });
   test('Cancel and repeated back presses keep completion open without finishing', () async {
     final exit = vm.requestExit();
@@ -124,7 +124,7 @@ void main() {
     repo.response.complete(right(finished));
     await exit;
     expect(published, [finished]);
-    expect(nav.results, [WorkoutCompletionResult.saved]);
+    expect(nav.results, [(destination: WorkoutCompletionDestination.saved, workout: finished)]);
   });
 
   test('A lost response can be retried without finishing twice', () async {
@@ -138,6 +138,6 @@ void main() {
     await vm.save();
     expect(repo.calls, 1);
     expect(published, [finished]);
-    expect(nav.results, [WorkoutCompletionResult.saved]);
+    expect(nav.results, [(destination: WorkoutCompletionDestination.saved, workout: finished)]);
   });
 }

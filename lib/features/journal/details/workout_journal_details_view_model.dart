@@ -43,7 +43,14 @@ class WorkoutJournalDetailsViewModel extends AppCubit<WorkoutJournalDetailsViewS
   final CorrectSkippedWorkoutExerciseUseCase _correctSkippedUseCase;
   WorkoutJournalDetailsPresentationViewState get _current => state as WorkoutJournalDetailsPresentationViewState;
   @override
-  void onInit() => load();
+  void onInit() {
+    if (state.workout == null) {
+      unawaited(load());
+    } else if (state.mode == JournalDetailsMode.share) {
+      unawaited(_loadPersonalBests());
+    }
+  }
+
   Future<void> load() async {
     if (_params.workoutId.isEmpty) {
       emit(_current.copyWith(isLoading: false, hasError: true));

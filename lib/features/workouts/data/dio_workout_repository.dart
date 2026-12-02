@@ -21,7 +21,6 @@ import 'package:dartz/dartz.dart';
 
 import 'package:fitai/core/data/api_services.dart';
 import 'package:fitai/core/data/dio_service.dart';
-import 'package:fitai/features/workouts/domain/model/workout_summary.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
 import 'package:fitai/features/workouts/domain/model/completion_preview.dart';
@@ -30,7 +29,6 @@ import 'package:fitai/features/workouts/domain/repositories/workout_repository.d
 import 'package:fitai/features/workouts/data/mappers/completion_preview_json_mapper.dart';
 import 'package:fitai/features/workouts/data/mappers/workout_id_json_mapper.dart';
 import 'package:fitai/features/workouts/data/mappers/workout_json_mapper.dart';
-import 'package:fitai/features/workouts/data/mappers/workout_summary_json_mapper.dart';
 
 class DioWorkoutRepository implements WorkoutRepository {
   const DioWorkoutRepository(this._api);
@@ -38,7 +36,7 @@ class DioWorkoutRepository implements WorkoutRepository {
   final DioService _api;
 
   @override
-  Future<Either<ApiError, List<WorkoutSummary>>> list({
+  Future<Either<ApiError, List<Workout>>> list({
     List<String>? status,
     DateTime? scheduledFrom,
     DateTime? scheduledTo,
@@ -54,7 +52,7 @@ class DioWorkoutRepository implements WorkoutRepository {
       limit: limit,
       offset: offset,
     ),
-    mappingFunc: WorkoutSummaryJsonMapper.mapList,
+    mappingFunc: WorkoutJsonMapper.mapList,
     errorMappingFunc: (error) => mapApiError(error),
     httpErrorMappingFunc: (error) => mapApiError(error),
   );
