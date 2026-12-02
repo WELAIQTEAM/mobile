@@ -16,18 +16,17 @@ class ProgressLayout extends StatelessWidget {
     required this.state,
     required this.onSelect,
     required this.onRefresh,
-    required this.onLoadMore,
     required this.onSummary,
     required this.onStatistics,
     required this.onExercises,
-    required this.onToggle,
+    required this.onShowAll,
     required this.onOpen,
     this.imageFor,
   });
   final ProgressViewState state;
   final ValueChanged<ProgressPeriod> onSelect;
   final Future<void> Function() onRefresh;
-  final VoidCallback onLoadMore, onSummary, onStatistics, onExercises, onToggle;
+  final VoidCallback onSummary, onStatistics, onExercises, onShowAll;
   final void Function(String, String) onOpen;
   final ImageProvider? Function(ExerciseProgress)? imageFor;
   @override
@@ -64,88 +63,72 @@ class ProgressLayout extends StatelessWidget {
           preferredSize: Size.fromHeight(26 + scaler.scale(12) * 15 / 12),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: ProgressPeriodTabs(period: period, onSelect: onSelect),
+            child: ProgressPeriodTabs(period: state.selectedPeriod, onSelect: onSelect),
           ),
         ),
       ),
       bodyBuilder: (context, insets) => RefreshIndicator(
         onRefresh: onRefresh,
-        child: NotificationListener<ScrollNotification>(
-          onNotification: (n) {
-            if (state.expanded && n.depth == 0 && n.metrics.extentAfter < 250) onLoadMore();
-            return false;
-          },
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.only(
-              top: insets.top + 16,
-              left: insets.left + 16,
-              right: insets.right + 16,
-              bottom: insets.bottom + 24,
-            ),
-            children: [
-              if (state.summaryError)
-                TextButton(onPressed: onSummary, child: const Text('Could not load progress · Retry')),
-              if (summary != null && summary.chart.isNotEmpty)
-                ProgressVolumeCard(summary: summary, averages: stats?.averages)
-              else if (!loading && !state.summaryError)
-                Text('Complete a workout to see your progress for this period.', style: t.type.body.main),
-              if (state.statisticsError)
-                TextButton(
-                  onPressed: onStatistics,
-                  child: const Text('Could not load workout statistics · Retry'),
-                ),
-              if (stats != null) ...[
-                const SizedBox(height: 16),
-                ProgressMetrics(stats: stats),
-                section('PERSONAL BESTS'),
-                if (stats.latest case final record?)
-                  ProgressRecordCard(
-                    record: record,
-                    count: stats.records,
-                    period: period,
-                    onTap: () => onOpen(record.exerciseId, record.exerciseName),
-                  )
-                else
-                  Text('No personal bests this period.', style: t.type.caption.secondary),
-              ],
-              if (visibleExercises.isNotEmpty || !loadingList || state.listError)
-                Padding(
-                  padding: const EdgeInsets.only(top: 32, bottom: 8),
-                  child: Row(
-                    children: [
-                      Expanded(child: Text('EXERCISES', style: t.type.h2.main)),
-                      Text(state.expanded ? 'All exercises' : 'Most improved', style: t.type.caption.accent),
-                    ],
-                  ),
-                ),
-              if (visibleExercises.isNotEmpty)
-                ProgressExerciseList(
-                  items: visibleExercises,
-                  imageFor: imageFor,
-                  expanded: state.expanded,
-                  count: state.exercises.length,
-                  hasMore: state.hasMore,
-                  onToggle: onToggle,
-                  onOpen: (e) => onOpen(e.id, e.name),
-                ),
-              if (state.listError)
-                TextButton(onPressed: onExercises, child: const Text('Could not load exercises · Retry'))
-              else if (!loadingList && state.exercises.isEmpty)
-                Text('No exercises this period.', style: t.type.caption.secondary)
-              else if (!loadingList && state.expanded && state.hasMore)
-                TextButton(onPressed: onLoadMore, child: const Text('Load more')),
-              if (stats != null && stats.muscles.isNotEmpty) ...[
-                section('${period.interval.toUpperCase()} BY MUSCLE'),
-                ProgressPanel(
-                  child: Padding(
-                    padding: const EdgeInsets.all(17),
-                    child: CompletionMuscles.progress(muscles: stats.muscles),
-                  ),
-                ),
-              ],
-            ],
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.only(
+            top: insets.top + 16,
+            left: insets.left + 16,
+            right: insets.right + 16,
+            bottom: insets.bottom + 24,
           ),
+          children: [
+            if (state.summaryError)
+              TextButton(onPressed: onSummary, child: const Text('Could not load progress · Retry')),
+            if (summary != null && summary.chart.isNotEmpty)
+              ProgressVolumeCard(summary: summary, averages: stats?.averages)
+            else if (!loading && !state.summaryError)
+              Text('Complete a workout to see your progress for this period.', style: t.type.body.main),
+            if (state.statisticsError)
+              TextButton(
+                onPressed: onStatistics,
+                child: const Text('Could not load workout statistics · Retry'),
+              ),
+            if (stats != null) ...[
+              const SizedBox(height: 16),
+              ProgressMetrics(stats: stats),
+              section('PERSONAL BESTS'),
+              if (stats.latest case final record?)
+                ProgressRecordCard(
+                  record: record,
+                  count: stats.records,
+                  period: period,
+                  onTap: () => onOpen(record.exerciseId, record.exerciseName),
+                )
+              else
+                Text('No personal bests this period.', style: t.type.caption.secondary),
+            ],
+            if (visibleExercises.isNotEmpty || !loadingList || state.listError) section('EXERCISES'),
+            if (visibleExercises.isNotEmpty)
+              ProgressExerciseList(
+                items: visibleExercises,
+                imageFor: imageFor,
+                count: state.exercises.length,
+                hasMore: state.hasMore,
+                onShowAll: !state.expanded && (state.hasMore || visibleExercises.length < state.exercises.length)
+                    ? onShowAll
+                    : null,
+                onOpen: (e) => onOpen(e.id, e.name),
+              ),
+            if (state.listError)
+              TextButton(onPressed: onExercises, child: const Text('Could not load exercises · Retry'))
+            else if (!loadingList && state.exercises.isEmpty)
+              Text('No exercises this period.', style: t.type.caption.secondary),
+            if (stats != null && stats.muscles.isNotEmpty) ...[
+              section('${period.interval.toUpperCase()} BY MUSCLE'),
+              ProgressPanel(
+                child: Padding(
+                  padding: const EdgeInsets.all(17),
+                  child: CompletionMuscles.progress(muscles: stats.muscles),
+                ),
+              ),
+            ],
+          ],
         ),
       ),
     );

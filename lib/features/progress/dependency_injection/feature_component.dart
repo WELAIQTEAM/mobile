@@ -14,6 +14,8 @@ import 'package:fitai/features/progress/exercise_progress/exercise_progress_navi
 import 'package:fitai/features/progress/exercise_progress/exercise_progress_presentation_view_state.dart';
 import 'package:fitai/features/progress/exercise_progress/exercise_progress_view_model.dart';
 
+import 'package:fitai/features/progress/data/progress_reads.dart';
+
 void configureDependencies() {
   getIt
     ..registerLazySingleton<ProgressRepository>(() => DioProgressRepository(getIt()))
@@ -21,6 +23,9 @@ void configureDependencies() {
     ..registerFactory<ListProgressExercisesUseCase>(() => ListProgressExercisesUseCase(getIt()))
     ..registerFactory<LoadExerciseProgressUseCase>(() => LoadExerciseProgressUseCase(getIt()))
     ..registerFactory<ListExerciseProgressSetsUseCase>(() => ListExerciseProgressSetsUseCase(getIt()))
+    ..registerLazySingleton<ProgressReadSession>(
+      () => ProgressReadSession(() => ProgressReads(getIt(), getIt(), getIt(), getIt())),
+    )
     ..registerFactory<ProgressNavigator>(() => ProgressNavigator(getIt()))
     ..registerFactory<ExerciseProgressNavigator>(() => ExerciseProgressNavigator(getIt()))
     ..registerFactoryParam<ProgressViewState, ProgressInitialParams, dynamic>(
@@ -30,7 +35,7 @@ void configureDependencies() {
       (params, _) => ExerciseProgressPresentationViewState.initial(params),
     )
     ..registerFactoryParam<ProgressViewModel, ProgressInitialParams, dynamic>(
-      (params, _) => ProgressViewModel(getIt(param1: params), getIt(), getIt(), getIt(), getIt(), getIt()),
+      (params, _) => ProgressViewModel(getIt(param1: params), getIt(), getIt<ProgressReadSession>().reads),
     )
     ..registerFactoryParam<ExerciseProgressViewModel, ExerciseProgressInitialParams, dynamic>(
       (params, _) =>

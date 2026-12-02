@@ -111,18 +111,17 @@ class ProgressExerciseList extends StatelessWidget {
   const ProgressExerciseList({
     super.key,
     required this.items,
-    required this.expanded,
     required this.count,
     required this.hasMore,
-    required this.onToggle,
+    this.onShowAll,
     this.imageFor,
     required this.onOpen,
   });
   final ImageProvider? Function(ExerciseProgress)? imageFor;
   final List<ExerciseProgress> items;
   final int count;
-  final bool expanded, hasMore;
-  final VoidCallback onToggle;
+  final bool hasMore;
+  final VoidCallback? onShowAll;
   final ValueChanged<ExerciseProgress> onOpen;
   @override
   Widget build(BuildContext context) {
@@ -193,22 +192,23 @@ class ProgressExerciseList extends StatelessWidget {
                 ),
               ),
             ),
-            Divider(height: 1, thickness: 1, color: t.colors.borderMain),
+            if (onShowAll != null || e != items.last) Divider(height: 1, thickness: 1, color: t.colors.borderMain),
           ],
-          InkWell(
-            onTap: onToggle,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 13),
-              child: Row(
-                children: [
-                  Expanded(child: Text(expanded ? 'Most improved' : 'All exercises', style: t.type.body.main)),
-                  Text('$count${hasMore ? '+' : ''}', style: t.type.caption.secondary),
-                  const SizedBox(width: 8),
-                  arrow(),
-                ],
+          if (onShowAll != null)
+            InkWell(
+              onTap: onShowAll,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 13),
+                child: Row(
+                  children: [
+                    Expanded(child: Text('All exercises', style: t.type.body.main)),
+                    Text('$count${hasMore ? '+' : ''}', style: t.type.caption.secondary),
+                    const SizedBox(width: 8),
+                    arrow(),
+                  ],
+                ),
               ),
             ),
-          ),
         ],
       ),
     );

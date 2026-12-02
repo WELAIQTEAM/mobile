@@ -28,6 +28,12 @@ class CachedRead<F extends Object, T extends Object> {
   F? failure;
   T? get data => _query.state.data;
 
+  /// Joins an existing request or returns a fresh snapshot without starting a request.
+  Future<T?> available() async {
+    await _pending;
+    return !_closed && failure == null && !_query.stale ? data : null;
+  }
+
   Future<void> read({bool force = false}) => _pending ??= _read(force).whenComplete(() {
     _pending = null;
   });

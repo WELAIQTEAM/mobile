@@ -7,6 +7,10 @@ import 'package:fitai/features/home/home/home_navigator.dart';
 import 'package:fitai/features/home/home/home_presentation_view_state.dart';
 import 'package:fitai/features/home/home/home_view_model.dart';
 
+import 'package:fitai/features/progress/data/progress_reads.dart';
+
+import 'package:fitai/features/journal/list/calendar_reads.dart';
+
 void configureDependencies() {
   getIt
     ..registerLazySingleton<HomeReadSession>(() => HomeReadSession(() => HomeReads(getIt(), getIt())))
@@ -19,6 +23,14 @@ void configureDependencies() {
       (params, _) => HomePresentationViewState.initial(params),
     )
     ..registerFactoryParam<HomeViewModel, HomeInitialParams, dynamic>(
-      (params, _) => HomeViewModel(getIt(param1: params), getIt(), getIt<HomeReadSession>().reads, getIt(), getIt()),
+      (params, _) => HomeViewModel(
+        getIt(param1: params),
+        getIt(),
+        getIt<HomeReadSession>().reads,
+        getIt(),
+        getIt(),
+        getIt<ProgressReadSession>().reads.prefetch,
+        getIt<CalendarReads>().prefetchToday,
+      ),
     );
 }

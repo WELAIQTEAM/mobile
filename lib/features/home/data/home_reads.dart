@@ -58,6 +58,7 @@ class HomeReads {
     return _finishedIds.contains(value?.workout.id) ? null : value;
   }
 
+  DateTime? get day => _day;
   DateTime? _day;
   DateTime? _monday;
 

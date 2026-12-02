@@ -1,3 +1,5 @@
+import 'package:fitai/features/journal/list/calendar_reads.dart';
+import 'package:fitai/features/progress/data/progress_reads.dart';
 import 'package:fitai/features/home/data/home_reads.dart';
 import 'package:fitai/core/database/app_database.dart';
 import 'package:fitai/features/catalog/dependency_injection/feature_component.dart' as catalog;
@@ -47,7 +49,13 @@ void configureDependencies({
   );
   getIt.registerLazySingleton<GoRouter>(createAppRouter);
   configureCoreDependencies();
-  auth.configureDependencies(selectSession: (subject) => getIt<HomeReadSession>().select(subject));
+  auth.configureDependencies(
+    selectSession: (subject) {
+      getIt<HomeReadSession>().select(subject);
+      getIt<ProgressReadSession>().select(subject);
+      getIt<CalendarReads>().select(subject);
+    },
+  );
   getIt.registerLazySingleton<DioService>(
     () => DioService(
       client: getIt<Dio>(),
@@ -59,7 +67,18 @@ void configureDependencies({
   );
   profile.configureDependencies();
   onboarding.configureDependencies();
-  workouts.configureDependencies(completionObserver: () => getIt<HomeReadSession>().reads.finished);
+  workouts.configureDependencies(
+    completionObserver: () {
+      final homeReads = getIt<HomeReadSession>().reads;
+      final progressReads = getIt<ProgressReadSession>().reads;
+      return (workout) {
+        if (homeReads.closed) return;
+        getIt<CalendarReads>().invalidate();
+        homeReads.finished(workout);
+        progressReads.invalidate();
+      };
+    },
+  );
   journal.configureDependencies();
   progress.configureDependencies();
   catalog.configureDependencies();

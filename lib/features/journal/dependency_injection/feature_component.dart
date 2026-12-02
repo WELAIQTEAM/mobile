@@ -11,8 +11,15 @@ import 'package:fitai/features/journal/list/workout_journal_navigator.dart';
 import 'package:fitai/features/journal/list/workout_journal_presentation_view_state.dart';
 import 'package:fitai/features/journal/list/workout_journal_view_model.dart';
 
+import 'package:fitai/features/journal/list/calendar_reads.dart';
+import 'package:fitai/features/home/data/home_reads.dart';
+import 'package:fitai/features/progress/data/progress_reads.dart';
+
 void configureDependencies() {
   getIt
+    ..registerLazySingleton<CalendarReads>(
+      () => CalendarReads(getIt(), getIt(), getIt(), () => getIt<ProgressReadSession>().reads.source.available()),
+    )
     ..registerLazySingleton<WorkoutHistoryRepository>(() => DioWorkoutHistoryRepository(getIt()))
     ..registerFactory<LoadWorkoutHistoryUseCase>(() => LoadWorkoutHistoryUseCase(getIt()))
     ..registerFactory<WorkoutJournalNavigator>(() => WorkoutJournalNavigator(getIt()))
@@ -24,7 +31,7 @@ void configureDependencies() {
       (params, _) => WorkoutJournalDetailsPresentationViewState.initial(params),
     )
     ..registerFactoryParam<WorkoutJournalViewModel, WorkoutJournalInitialParams, dynamic>(
-      (params, _) => WorkoutJournalViewModel(getIt(param1: params), getIt(), getIt(), getIt(), getIt()),
+      (params, _) => WorkoutJournalViewModel(getIt(param1: params), getIt(), getIt(), getIt<HomeReadSession>().reads),
     )
     ..registerFactoryParam<WorkoutJournalDetailsViewModel, WorkoutJournalDetailsInitialParams, dynamic>(
       (params, _) => WorkoutJournalDetailsViewModel(

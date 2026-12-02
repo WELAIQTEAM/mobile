@@ -28,13 +28,17 @@ class HomeViewModel extends AppCubit<HomeViewState> with SubscriptionsMixin<Home
     this._navigator,
     this._reads,
     this._create,
-    this._loadExerciseProgressUseCase,
-  );
+    this._loadExerciseProgressUseCase, [
+    this._prefetchProgress,
+    this._prefetchCalendar,
+  ]);
 
   final HomeNavigator _navigator;
   final HomeReads _reads;
   final CreateWorkoutUseCase _create;
   final LoadExerciseProgressUseCase _loadExerciseProgressUseCase;
+  final void Function()? _prefetchProgress;
+  final void Function()? _prefetchCalendar;
   bool _watching = false;
   bool visible = true;
   Object? _activeFailure;
@@ -48,7 +52,10 @@ class HomeViewModel extends AppCubit<HomeViewState> with SubscriptionsMixin<Home
   DateTime get today => DateTime.now();
 
   @override
-  void onInit() => _load(force: false);
+  void onInit() {
+    unawaited(_load(force: false));
+    _prefetchProgress?.call();
+  }
 
   Future<void> load() => _load(force: true);
 
@@ -74,6 +81,7 @@ class HomeViewModel extends AppCubit<HomeViewState> with SubscriptionsMixin<Home
     _applySnapshot(now: now, enrich: !force);
     final generation = _loadGeneration;
     await pending;
+    if (visible && !isClosed && !_reads.closed && generation == _loadGeneration) _prefetchCalendar?.call();
     if (force && visible && !isClosed && !_reads.closed && generation == _loadGeneration) {
       _enrichSections(_current);
     }

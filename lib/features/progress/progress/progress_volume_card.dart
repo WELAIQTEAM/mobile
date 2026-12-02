@@ -117,17 +117,24 @@ class ProgressVolumeCard extends StatelessWidget {
                                     ),
                                   ),
                                 const SizedBox(height: 2),
-                                Container(
-                                  height: max > 0 ? math.max(2.0, 111 * value / max) : 2,
-                                  width: double.infinity,
-                                  decoration: BoxDecoration(
-                                    borderRadius: const BorderRadius.vertical(
-                                      top: Radius.circular(12),
-                                      bottom: Radius.circular(4),
+                                TweenAnimationBuilder<double>(
+                                  duration: MediaQuery.disableAnimationsOf(context)
+                                      ? Duration.zero
+                                      : const Duration(milliseconds: 340),
+                                  curve: Curves.easeInOutCubic,
+                                  tween: Tween(begin: 2, end: max > 0 ? math.max(2.0, 111 * value / max) : 2),
+                                  builder: (_, height, child) =>
+                                      SizedBox(width: double.infinity, height: height, child: child),
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      borderRadius: const BorderRadius.vertical(
+                                        top: Radius.circular(12),
+                                        bottom: Radius.circular(4),
+                                      ),
+                                      gradient: i == values.length - 1 ? t.currentVolumeBar : t.volumeBar,
+                                      border: Border.all(color: t.colors.borderAccent, width: .5),
+                                      boxShadow: i == values.length - 1 ? [t.accentGlow] : null,
                                     ),
-                                    gradient: i == values.length - 1 ? t.currentVolumeBar : t.volumeBar,
-                                    border: Border.all(color: t.colors.borderAccent, width: .5),
-                                    boxShadow: i == values.length - 1 ? [t.accentGlow] : null,
                                   ),
                                 ),
                               ],

@@ -13,14 +13,14 @@ import 'package:fitai/features/progress/domain/model/failures/list_exercise_prog
 import 'package:fitai/features/progress/domain/repositories/progress_repository.dart';
 
 class _ProgressQuery implements Jsonable {
-  const _ProgressQuery(this.period, {this.cursor, this.paged = false});
+  const _ProgressQuery(this.period, {this.cursor, this.limit});
   final ProgressPeriod period;
   final String? cursor;
-  final bool paged;
+  final int? limit;
   @override
   Map<String, dynamic> toJson() => {
     'period': period.apiValue,
-    if (paged) 'limit': 20,
+    if (limit != null) 'limit': limit,
     if (cursor != null) 'cursor': cursor,
   };
 }
@@ -45,7 +45,7 @@ class DioProgressRepository implements ProgressRepository {
   }) => _api.get(
     services: ApiServices.progress,
     method: '/exercises',
-    query: _ProgressQuery(period, cursor: cursor, paged: true),
+    query: _ProgressQuery(period, cursor: cursor, limit: 10),
     mappingFunc: ProgressJsonMapper.exercises,
     errorMappingFunc: (error) => ListProgressExercisesFailure.unknown(mapApiError(error)),
     httpErrorMappingFunc: (error) => ListProgressExercisesFailure.unknown(mapApiError(error)),
@@ -70,7 +70,7 @@ class DioProgressRepository implements ProgressRepository {
   }) => _api.get(
     services: ApiServices.progress,
     method: '/exercises/${Uri.encodeComponent(exerciseId)}/sets',
-    query: _ProgressQuery(period, cursor: cursor, paged: true),
+    query: _ProgressQuery(period, cursor: cursor, limit: 20),
     mappingFunc: ProgressJsonMapper.sets,
     errorMappingFunc: (error) => ListExerciseProgressSetsFailure.unknown(mapApiError(error)),
     httpErrorMappingFunc: (error) => ListExerciseProgressSetsFailure.unknown(mapApiError(error)),

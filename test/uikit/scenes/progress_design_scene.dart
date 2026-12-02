@@ -84,11 +84,10 @@ Widget progressDesignScene(Map<String, ImageProvider> photos) {
             imageFor: (e) => photos[e.id],
             onSelect: (_) {},
             onRefresh: () async {},
-            onLoadMore: () {},
             onSummary: () {},
             onStatistics: () {},
             onExercises: () {},
-            onToggle: () {},
+            onShowAll: () {},
             onOpen: (_, _) {},
           ),
           Align(

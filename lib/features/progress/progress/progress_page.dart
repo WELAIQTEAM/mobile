@@ -15,17 +15,27 @@ class ProgressPage extends StatefulWidget with HasInitialParams {
 
 class _ProgressPageState extends State<ProgressPage>
     with ViewModelStateMixinAuto<ProgressViewState, ProgressViewModel, ProgressPage> {
+  bool _visible = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // StatefulShellRoute keeps the page mounted and enables tickers on the visible branch.
+    final visible = TickerMode.valuesOf(context).enabled;
+    if (visible && !_visible) viewModel.prefetchOtherPeriods();
+    _visible = visible;
+  }
+
   @override
   Widget build(BuildContext context) => stateObserver(
     builder: (context, state) => ProgressLayout(
       state: state,
       onSelect: viewModel.selectPeriod,
       onRefresh: viewModel.refresh,
-      onLoadMore: viewModel.loadMore,
       onSummary: viewModel.loadSummary,
       onStatistics: viewModel.loadStatistics,
-      onExercises: viewModel.loadExercises,
-      onToggle: viewModel.toggleExercises,
+      onExercises: viewModel.retryExercises,
+      onShowAll: viewModel.showAllExercises,
       onOpen: viewModel.openExercise,
     ),
   );

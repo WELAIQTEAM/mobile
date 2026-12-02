@@ -5,6 +5,7 @@ import 'package:fitai/features/progress/domain/model/progress_period.dart';
 import 'package:fitai/features/progress/progress/progress_initial_params.dart';
 
 abstract class ProgressViewState {
+  ProgressPeriod get selectedPeriod;
   ProgressPeriod get period;
   ProgressSummary? get summary;
   List<ExerciseProgress> get exercises;
@@ -22,6 +23,7 @@ abstract class ProgressViewState {
 class ProgressPresentationViewState implements ProgressViewState {
   const ProgressPresentationViewState({
     required this.period,
+    ProgressPeriod? selectedPeriod,
     this.statistics,
     this.statisticsError = false,
     this.expanded = false,
@@ -32,11 +34,13 @@ class ProgressPresentationViewState implements ProgressViewState {
     this.summaryError = false,
     this.listError = false,
     this.hasMore = false,
-  });
+  }) : selectedPeriod = selectedPeriod ?? period;
   factory ProgressPresentationViewState.initial(ProgressInitialParams params) =>
       const ProgressPresentationViewState(period: ProgressPeriod.month);
   @override
   final ProgressPeriod period;
+  @override
+  final ProgressPeriod selectedPeriod;
   @override
   final ProgressSummary? summary;
   @override
@@ -56,20 +60,10 @@ class ProgressPresentationViewState implements ProgressViewState {
   @override
   final bool statisticsError, expanded;
   @override
-  List<ExerciseProgress> get visibleExercises {
-    if (expanded) return exercises;
-    final ranked =
-        {
-          for (final e in [...?summary?.best, ...exercises]) e.id: e,
-        }.values.toList()..sort(
-          (a, b) =>
-              (b.change?.percent ?? double.negativeInfinity).compareTo(a.change?.percent ?? double.negativeInfinity),
-        );
-    return ranked.take(4).toList(growable: false);
-  }
+  List<ExerciseProgress> get visibleExercises => expanded ? exercises : exercises.take(4).toList(growable: false);
 
   ProgressPresentationViewState copyWith({
-    ProgressPeriod? period,
+    ProgressPeriod? selectedPeriod,
     ProgressSummary? summary,
     List<ExerciseProgress>? exercises,
     FutureResult<void>? summaryStatus,
@@ -81,7 +75,8 @@ class ProgressPresentationViewState implements ProgressViewState {
     bool? statisticsError,
     ProgressStatistics? statistics,
   }) => ProgressPresentationViewState(
-    period: period ?? this.period,
+    period: period,
+    selectedPeriod: selectedPeriod ?? this.selectedPeriod,
     summary: summary ?? this.summary,
     exercises: exercises ?? this.exercises,
     summaryStatus: summaryStatus ?? this.summaryStatus,
