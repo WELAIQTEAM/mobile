@@ -25,7 +25,7 @@ class WorkoutJournalPresentationViewState implements WorkoutJournalViewState {
   factory WorkoutJournalPresentationViewState.initial(WorkoutJournalInitialParams params) {
     final now = DateTime.now();
     final day = DateTime(now.year, now.month, now.day);
-    return WorkoutJournalPresentationViewState(today: day, selectedDate: day);
+    return WorkoutJournalPresentationViewState(today: day, selectedDate: params.date ?? day);
   }
 
   @override

@@ -1,3 +1,5 @@
+import 'package:fitai/features/progress/progress/progress_week.dart';
+import 'package:fitai/features/progress/metric_detail/metric_detail_page.dart';
 import 'package:fitai/core/navigation/main_navigation_shell.dart';
 import 'package:fitai/core/utils/future_result.dart';
 import 'package:fitai/features/progress/domain/model/progress_data.dart';
@@ -8,7 +10,7 @@ import 'package:fitai/features/progress/progress/progress_statistics.dart';
 import 'package:fitai/uikit/components/navigation/ui_kit_bottom_navigation.dart';
 import 'package:flutter/material.dart';
 
-const progressSize = Size(393, 1517);
+const progressSize = Size(393, 1809);
 Widget progressDesignScene(Map<String, ImageProvider> photos) {
   const week = Duration.millisecondsPerDay * 7;
   const averages = [11200.0, 11700.0, 12400.0, 12300.0, 13200.0];
@@ -42,6 +44,7 @@ Widget progressDesignScene(Map<String, ImageProvider> photos) {
   ];
   final state = ProgressPresentationViewState(
     period: ProgressPeriod.month,
+    week: progressSceneWeek(),
     exercises: exercises,
     summaryStatus: const FutureResult.success(null),
     listStatus: const FutureResult.success(null),
@@ -49,6 +52,7 @@ Widget progressDesignScene(Map<String, ImageProvider> photos) {
       workouts: 12,
       sets: 186,
       records: 4,
+      recordExerciseIds: {'deadlift', 'goblet'},
       streak: 3,
       latest: (
         exerciseId: 'deadlift',
@@ -75,17 +79,17 @@ Widget progressDesignScene(Map<String, ImageProvider> photos) {
   );
   return Builder(
     builder: (context) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(padding: const EdgeInsets.only(top: 44, bottom: 47)),
+      data: MediaQuery.of(context).copyWith(padding: const EdgeInsets.only(top: 44, bottom: 15)),
       child: Stack(
         fit: StackFit.expand,
         children: [
           ProgressLayout(
             state: state,
             imageFor: (e) => photos[e.id],
-            onSelect: (_) {},
+            onChangeWeek: (_) {},
+            onMetric: (_) {},
+            onHistory: () {},
             onRefresh: () async {},
-            onSummary: () {},
-            onStatistics: () {},
             onExercises: () {},
             onShowAll: () {},
             onOpen: (_, _) {},
@@ -103,3 +107,40 @@ Widget progressDesignScene(Map<String, ImageProvider> photos) {
     ),
   );
 }
+
+ProgressWeek progressSceneWeek() => ProgressWeek(
+  start: DateTime(2024, 12, 9),
+  today: DateTime(2024, 12, 10),
+  dailySets: const [10, 11, 0, 0, 0, 0, 0],
+  dailyVolume: const [3000, 3600, 0, 0, 0, 0, 0],
+  nextWorkout: 'Thursday’s upper body day covers chest, back and arms.',
+  previousSets: 19,
+  previousVolume: 5900,
+  workouts: 2,
+  previousMonthCount: 3,
+  finishedDays: {DateTime(2024, 12, 9), DateTime(2024, 12, 10)},
+  scheduledDays: {DateTime(2024, 12, 12)},
+  monthTotal: 4,
+  monthCounts: const {2: 1, 4: 1, 9: 1, 10: 1},
+  muscles: const [
+    (name: 'Glutes', sets: 11, target: 11, volume: 2900.0),
+    (name: 'Quads', sets: 5, target: 10, volume: 1700.0),
+    (name: 'Abs', sets: 3, target: 6, volume: 600.0),
+    (name: 'Hamstrings', sets: 2, target: 8, volume: 1400.0),
+    (name: 'Chest', sets: 0, target: 10, volume: 0.0),
+    (name: 'Back', sets: 0, target: 12, volume: 0.0),
+    (name: 'Shoulders', sets: 0, target: 8, volume: 0.0),
+    (name: 'Biceps', sets: 0, target: 6, volume: 0.0),
+    (name: 'Triceps', sets: 0, target: 6, volume: 0.0),
+    (name: 'Calves', sets: 0, target: 6, volume: 0.0),
+  ],
+);
+Size detailSceneSize(ProgressMeasure m) => Size(393, switch (m) {
+  ProgressMeasure.muscles => 1050,
+  ProgressMeasure.sets => 1270,
+  ProgressMeasure.volume => 898,
+});
+Widget detailDesignScene(ProgressMeasure m) => MediaQuery(
+  data: MediaQueryData(size: detailSceneSize(m), padding: const EdgeInsets.only(top: 44, bottom: 34)),
+  child: MetricDetailLayout(measure: m, week: progressSceneWeek(), onChange: (_) {}, onRetry: () {}, onBack: () {}),
+);

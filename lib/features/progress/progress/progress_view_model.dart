@@ -1,3 +1,9 @@
+import 'package:fitai/features/progress/all_exercises/all_exercises_initial_params.dart';
+import 'package:fitai/features/progress/progress/progress_week.dart';
+import 'package:fitai/core/presentation/displayable_error.dart';
+import 'package:fitai/features/progress/metric_detail/metric_detail_initial_params.dart';
+import 'package:fitai/features/progress/progress/progress_week_selection.dart';
+import 'package:fitai/features/workouts/domain/repositories/workout_repository.dart';
 import 'dart:async';
 import 'package:fitai/core/utils/mvp_extensions.dart';
 
@@ -13,12 +19,24 @@ import 'package:fitai/features/progress/progress/progress_navigator.dart';
 import 'package:fitai/features/progress/progress/progress_presentation_view_state.dart';
 import 'package:fitai/features/progress/progress/progress_statistics.dart';
 
-class ProgressViewModel extends AppCubit<ProgressViewState> with SubscriptionsMixin<ProgressViewState> {
-  ProgressViewModel(super.initialState, this._navigator, this._reads);
+class ProgressViewModel extends AppCubit<ProgressViewState>
+    with SubscriptionsMixin<ProgressViewState>, ProgressWeekSelection<ProgressViewState> {
+  ProgressViewModel(super.initialState, this._navigator, this._reads, [this.workoutRepository]);
+  @override
+  final WorkoutRepository? workoutRepository;
+  @override
+  ProgressReads get reads => _reads;
+  @override
+  ProgressWeek? get visibleWeek => state.week;
+  @override
+  void displayWeek(ProgressWeek week) => emit(_current.copyWith(week: week));
+  @override
+  void showWeekError(DisplayableError error) => _navigator.showError(error);
+  void openMetric(ProgressMeasure m) => _navigator.openMetric(MetricDetailInitialParams(m, week: state.week));
+  void openHistory() => _navigator.openHistory(state.week?.month);
   final ProgressNavigator _navigator;
   final ProgressReads _reads;
   int _generation = 0;
-  String? _cursor;
   ProgressPresentationViewState get _current => state as ProgressPresentationViewState;
   bool _valid(int generation) => !isClosed && !_reads.closed && generation == _generation;
 
@@ -26,15 +44,22 @@ class ProgressViewModel extends AppCubit<ProgressViewState> with SubscriptionsMi
   void onInit() {
     this <<
         _reads.invalidations.listen(
-          (_) => _load(state.selectedPeriod),
+          (_) {
+            _load(state.selectedPeriod);
+            loadWeek(selectedWeek);
+          },
           onDone: () => safeEmit(const ProgressPresentationViewState(period: ProgressPeriod.month)),
         );
     unawaited(_load(state.period));
+    unawaited(loadWeek(selectedWeek));
   }
 
   void prefetchOtherPeriods() => unawaited(_reads.prefetchOtherPeriods(state.selectedPeriod));
 
-  Future<void> refresh() => _load(state.selectedPeriod, force: true);
+  Future<void> refresh() async {
+    await Future.wait([_load(state.selectedPeriod, force: true), loadWeek(selectedWeek, force: true)]);
+  }
+
   Future<void> loadSummary() => _load(state.selectedPeriod);
   void selectPeriod(ProgressPeriod period) {
     if (period != state.selectedPeriod) unawaited(_load(period));
@@ -45,7 +70,6 @@ class ProgressViewModel extends AppCubit<ProgressViewState> with SubscriptionsMi
     final generation = ++_generation;
     final summary = _reads.summary(period), page = _reads.firstPage(period);
     final source = _reads.source;
-    _cursor = null;
     emit(
       _current.copyWith(
         selectedPeriod: period,
@@ -62,15 +86,14 @@ class ProgressViewModel extends AppCubit<ProgressViewState> with SubscriptionsMi
     void display(ProgressSummary data) {
       displayedSource = source.data;
       final items = page.data;
-      _cursor = items?.nextCursor;
       emit(
         ProgressPresentationViewState(
           period: period,
+          week: state.week,
           summary: data,
           statistics: _statistics(data, source.data),
           exercises: items?.items ?? const [],
-          hasMore: _cursor != null,
-          expanded: state.expanded,
+          hasMore: items?.nextCursor != null,
           summaryStatus: const FutureResult.success(null),
           listStatus: const FutureResult.pending(),
         ),
@@ -115,16 +138,14 @@ class ProgressViewModel extends AppCubit<ProgressViewState> with SubscriptionsMi
 
   void _applyPage(CachedRead<ApiError, ProgressPageData<ExerciseProgress>> read) {
     final page = read.data;
-    _cursor = read.failure == null ? page?.nextCursor : null;
     emit(
       _current.copyWith(
         exercises: page?.items,
-        hasMore: _cursor != null,
+        hasMore: page?.nextCursor != null,
         listError: _failed(read.failure),
         listStatus: const FutureResult.success(null),
       ),
     );
-    if (state.expanded && state.hasMore && read.failure == null) unawaited(_loadExercises());
   }
 
   Future<void> loadStatistics() async {
@@ -141,60 +162,17 @@ class ProgressViewModel extends AppCubit<ProgressViewState> with SubscriptionsMi
   }
 
   Future<void> retryExercises() async {
-    if (!state.listError) return;
-    await _loadExercises();
+    if (!state.listError || state.listStatus.isPending) return;
+    final generation = _generation;
+    final page = _reads.firstPage(state.period);
+    emit(_current.copyWith(listStatus: const FutureResult.pending()));
+    await page.read(force: true);
+    if (_valid(generation)) _applyPage(page);
   }
 
-  Future<void> _loadExercises() async {
-    if (_reads.closed || state.listStatus.isPending || state.period != state.selectedPeriod) return;
-    final generation = _generation, cursor = _cursor;
-    emit(_current.copyWith(listStatus: const FutureResult.pending(), listError: false));
-    if (cursor == null) {
-      final page = _reads.firstPage(state.period);
-      await page.read(force: true);
-      if (_valid(generation)) _applyPage(page);
-      return;
-    }
-    await _loadRemainingPages(state.period, cursor, generation);
-  }
-
-  Future<void> _loadRemainingPages(ProgressPeriod period, String cursor, int generation) async {
-    final visited = <String>{};
-    final items = {for (final exercise in state.exercises) exercise.id: exercise};
-    String? next = cursor;
-    try {
-      while (next != null) {
-        visited.add(next);
-        final result = await _reads.loadPage(period, cursor: next);
-        if (!_valid(generation)) return;
-        final page = result.fold((failure) {
-          emit(_current.copyWith(listError: _failed(failure), listStatus: const FutureResult.success(null)));
-          return null;
-        }, (page) => page);
-        if (page == null) return;
-        for (final exercise in page.items) {
-          items[exercise.id] = exercise;
-        }
-        next = visited.contains(page.nextCursor) ? null : page.nextCursor;
-        _cursor = next;
-        emit(
-          _current.copyWith(
-            exercises: List.unmodifiable(items.values),
-            hasMore: next != null,
-            listStatus: next == null ? const FutureResult.success(null) : const FutureResult.pending(),
-          ),
-        );
-      }
-    } catch (_) {
-      if (_valid(generation)) emit(_current.copyWith(listError: true, listStatus: const FutureResult.success(null)));
-    }
-  }
-
-  void showAllExercises() {
-    if (state.expanded) return;
-    emit(_current.copyWith(expanded: true));
-    if (state.hasMore && !state.listError) unawaited(_loadExercises());
-  }
+  void showAllExercises() => _navigator.openAllExercises(
+    AllExercisesInitialParams(period: state.period, recordExerciseIds: state.statistics?.recordExerciseIds ?? const {}),
+  );
 
   void openExercise(String id, String name) =>
       _navigator.openExercise(ExerciseProgressInitialParams(exerciseId: id, exerciseName: name));

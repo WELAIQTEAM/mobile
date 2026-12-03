@@ -1,3 +1,8 @@
+import 'package:fitai/gen/fonts.gen.dart';
+import 'package:flutter/services.dart';
+import 'package:fitai/core/domain/model/api_error.dart';
+import 'package:fitai/features/workouts/domain/repositories/workout_repository.dart';
+import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:dartz/dartz.dart';
 import 'package:fitai/core/dependency_injection/get_it.dart';
 import 'package:fitai/core/navigation/app_navigator.dart';
@@ -54,6 +59,17 @@ class _Repository extends Fake implements ProgressRepository {
   }) async => right(const ProgressPageData(items: []));
 }
 
+class _Workouts extends Fake implements WorkoutRepository {
+  @override
+  Future<Either<ApiError, List<Workout>>> list({
+    List<String>? status,
+    DateTime? scheduledFrom,
+    DateTime? scheduledTo,
+    int limit = 50,
+    int offset = 0,
+  }) async => right([]);
+}
+
 class _History extends Fake implements LoadWorkoutHistoryUseCase {
   @override
   Future<Either<LoadWorkoutHistoryFailure, List<WorkoutHistory>>> loadRange(int start, int end) async => right([]);
@@ -66,6 +82,12 @@ class _Muscles extends Fake implements GetCatalogMusclesUseCase {
 
 void main() {
   testWidgets('An exercise opens its own history, switches period and returns to Progress', (tester) async {
+    for (final (family, file) in [
+      (FontFamily.onest, 'Onest.ttf'),
+      (FontFamily.firaSansExtraCondensed, 'FiraSansExtraCondensed-ExtraBold.ttf'),
+    ]) {
+      await (FontLoader(family)..addFont(rootBundle.load('assets/fonts/$file'))).load();
+    }
     final router = createAppRouter();
     final repository = _Repository();
     getIt.pushNewScope();
@@ -74,12 +96,20 @@ void main() {
     progress.configureDependencies();
     await getIt.unregister<ProgressRepository>();
     getIt
+      ..registerSingleton<WorkoutRepository>(_Workouts())
       ..registerSingleton<ProgressRepository>(repository)
       ..registerSingleton<AppNavigator>(AppNavigator(router))
       ..registerSingleton<LoadWorkoutHistoryUseCase>(_History())
       ..registerSingleton<GetCatalogMusclesUseCase>(_Muscles());
     router.go(ProgressRoute.path);
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpAndSettle();
+    final link = find.text('All exercises');
+    await tester.scrollUntilVisible(link, 300, scrollable: find.byType(Scrollable).first);
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, AllExercisesRoute.path);
+    await tester.tap(find.text('A–Z'));
     await tester.pumpAndSettle();
     final row = find.text('Romanian deadlift');
     await tester.ensureVisible(row);
@@ -90,6 +120,9 @@ void main() {
     await tester.tap(find.text('Week'));
     await tester.pumpAndSettle();
     expect(repository.requests, [('deadlift', ProgressPeriod.month), ('deadlift', ProgressPeriod.week)]);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, AllExercisesRoute.path);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(find.byType(ProgressPage), findsOneWidget);

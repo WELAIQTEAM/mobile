@@ -34,6 +34,7 @@ class UiKitBottomNavigation extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
     final radius = BorderRadius.circular(32);
+    final boundedBlur = selectedIndex == 0 || selectedIndex == 1;
     return SafeArea(
       top: false,
       minimum: const EdgeInsets.only(bottom: 15),
@@ -45,10 +46,10 @@ class UiKitBottomNavigation extends StatelessWidget {
             borderRadius: radius,
             child: UiKitBlurredSurface(
               blur: blur,
-              boundedBlur: selectedIndex == 0,
+              boundedBlur: boundedBlur,
               tint: theme.transparent,
               child: CustomPaint(
-                isComplex: selectedIndex == 0,
+                isComplex: boundedBlur,
                 foregroundPainter: UiKitSurfaceRimPainter(
                   corners: radius,
                   gradient: theme.glassRim,

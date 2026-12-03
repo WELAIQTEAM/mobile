@@ -23,6 +23,16 @@ abstract final class ProgressRoute {
   static const name = 'progress';
 }
 
+abstract final class AllExercisesRoute {
+  static const path = '/progress/exercises';
+  static const name = 'all-exercises';
+}
+
+abstract final class ProgressMetricRoute {
+  static String path(String slug) => '/progress/$slug';
+  static String name(String slug) => 'progress-$slug';
+}
+
 abstract final class ExerciseProgressRoute {
   static const path = '/progress/exercise';
   static const name = 'exercise-progress';

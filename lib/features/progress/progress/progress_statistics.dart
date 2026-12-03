@@ -12,12 +12,14 @@ class ProgressStatistics {
     required this.workouts,
     required this.sets,
     required this.records,
+    this.recordExerciseIds = const {},
     required this.streak,
     required this.latest,
     required this.muscles,
     required this.averages,
   });
   final int workouts, sets, records, streak;
+  final Set<String> recordExerciseIds;
   final ProgressRecord? latest;
   final List<ProgressMuscle> muscles;
   final List<double> averages;
@@ -49,6 +51,7 @@ class ProgressStatistics {
     final weeks = <DateTime>{};
     final loads = <int, double>{};
     final counts = List<int>.filled(chart.length, 0);
+    final recordExerciseIds = <String>{};
     ProgressRecord? latest;
     double totalVolume = 0;
     DateTime monday(DateTime time) {
@@ -111,6 +114,7 @@ class ProgressStatistics {
         best[entry.key] = v.value;
         if (inRange) {
           records++;
+          recordExerciseIds.add(entry.key.id);
           final delta = prior == null ? 'First best' : '+${journalMetricNumber(v.value - prior)} ${entry.key.unit}';
           latest = (
             exerciseId: entry.key.id,
@@ -135,6 +139,7 @@ class ProgressStatistics {
       workouts: workouts,
       sets: sets,
       records: records,
+      recordExerciseIds: Set.unmodifiable(recordExerciseIds),
       streak: streak,
       latest: latest,
       muscles: muscles,

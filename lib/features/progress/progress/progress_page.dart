@@ -30,10 +30,10 @@ class _ProgressPageState extends State<ProgressPage>
   Widget build(BuildContext context) => stateObserver(
     builder: (context, state) => ProgressLayout(
       state: state,
-      onSelect: viewModel.selectPeriod,
+      onChangeWeek: viewModel.changeWeek,
+      onMetric: viewModel.openMetric,
+      onHistory: viewModel.openHistory,
       onRefresh: viewModel.refresh,
-      onSummary: viewModel.loadSummary,
-      onStatistics: viewModel.loadStatistics,
       onExercises: viewModel.retryExercises,
       onShowAll: viewModel.showAllExercises,
       onOpen: viewModel.openExercise,

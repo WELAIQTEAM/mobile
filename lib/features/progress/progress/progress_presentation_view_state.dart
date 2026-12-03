@@ -1,3 +1,4 @@
+import 'package:fitai/features/progress/progress/progress_week.dart';
 import 'package:fitai/features/progress/progress/progress_statistics.dart';
 import 'package:fitai/core/utils/future_result.dart';
 import 'package:fitai/features/progress/domain/model/progress_data.dart';
@@ -5,6 +6,7 @@ import 'package:fitai/features/progress/domain/model/progress_period.dart';
 import 'package:fitai/features/progress/progress/progress_initial_params.dart';
 
 abstract class ProgressViewState {
+  ProgressWeek? get week;
   ProgressPeriod get selectedPeriod;
   ProgressPeriod get period;
   ProgressSummary? get summary;
@@ -16,17 +18,16 @@ abstract class ProgressViewState {
   bool get hasMore;
   ProgressStatistics? get statistics;
   bool get statisticsError;
-  bool get expanded;
   List<ExerciseProgress> get visibleExercises;
 }
 
 class ProgressPresentationViewState implements ProgressViewState {
   const ProgressPresentationViewState({
     required this.period,
+    this.week,
     ProgressPeriod? selectedPeriod,
     this.statistics,
     this.statisticsError = false,
-    this.expanded = false,
     this.summary,
     this.exercises = const [],
     this.summaryStatus = const FutureResult.empty(),
@@ -37,6 +38,8 @@ class ProgressPresentationViewState implements ProgressViewState {
   }) : selectedPeriod = selectedPeriod ?? period;
   factory ProgressPresentationViewState.initial(ProgressInitialParams params) =>
       const ProgressPresentationViewState(period: ProgressPeriod.month);
+  @override
+  final ProgressWeek? week;
   @override
   final ProgressPeriod period;
   @override
@@ -58,11 +61,12 @@ class ProgressPresentationViewState implements ProgressViewState {
   @override
   final ProgressStatistics? statistics;
   @override
-  final bool statisticsError, expanded;
+  final bool statisticsError;
   @override
-  List<ExerciseProgress> get visibleExercises => expanded ? exercises : exercises.take(4).toList(growable: false);
+  List<ExerciseProgress> get visibleExercises => summary?.best.take(4).toList(growable: false) ?? const [];
 
   ProgressPresentationViewState copyWith({
+    ProgressWeek? week,
     ProgressPeriod? selectedPeriod,
     ProgressSummary? summary,
     List<ExerciseProgress>? exercises,
@@ -71,11 +75,11 @@ class ProgressPresentationViewState implements ProgressViewState {
     bool? summaryError,
     bool? listError,
     bool? hasMore,
-    bool? expanded,
     bool? statisticsError,
     ProgressStatistics? statistics,
   }) => ProgressPresentationViewState(
     period: period,
+    week: week ?? this.week,
     selectedPeriod: selectedPeriod ?? this.selectedPeriod,
     summary: summary ?? this.summary,
     exercises: exercises ?? this.exercises,
@@ -84,7 +88,6 @@ class ProgressPresentationViewState implements ProgressViewState {
     summaryError: summaryError ?? this.summaryError,
     listError: listError ?? this.listError,
     hasMore: hasMore ?? this.hasMore,
-    expanded: expanded ?? this.expanded,
     statistics: statistics ?? this.statistics,
     statisticsError: statisticsError ?? this.statisticsError,
   );

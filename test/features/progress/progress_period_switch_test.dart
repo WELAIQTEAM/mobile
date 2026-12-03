@@ -1,3 +1,8 @@
+import 'package:fitai/features/progress/all_exercises/all_exercises_navigator.dart';
+import 'package:fitai/features/progress/all_exercises/all_exercises_view_model.dart';
+import 'package:fitai/features/progress/all_exercises/all_exercises_initial_params.dart';
+import 'package:fitai/features/progress/all_exercises/all_exercises_presentation_view_state.dart';
+import 'package:fitai/core/presentation/displayable_error.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -90,7 +95,18 @@ class _Muscles extends Fake implements GetCatalogMusclesUseCase {
   Future<Either<GetCatalogMusclesFailure, List<CatalogMuscle>>> execute() async => right([]);
 }
 
-class _Navigator extends Fake implements ProgressNavigator {}
+class _Navigator extends Fake implements ProgressNavigator {
+  AllExercisesInitialParams? opened;
+  @override
+  void openAllExercises(AllExercisesInitialParams p) {
+    opened = p;
+  }
+}
+
+class _DetailNavigator extends Fake implements AllExercisesNavigator {
+  @override
+  void showError(DisplayableError error) {}
+}
 
 void main() {
   test('All exercises drains pages once and retries from the failed cursor', () async {
@@ -102,19 +118,43 @@ void main() {
       _Muscles(),
     );
     addTearDown(reads.close);
-    final vm = ProgressViewModel(const ProgressPresentationViewState(period: ProgressPeriod.week), _Navigator(), reads);
+    final navigator = _Navigator();
+    final vm = ProgressViewModel(const ProgressPresentationViewState(period: ProgressPeriod.week), navigator, reads);
     addTearDown(vm.close);
     await vm.refresh();
+    vm.showAllExercises();
     expect(repo.requests, [null]);
-    final failed = vm.stream.firstWhere((state) => state.listError);
-    vm.showAllExercises();
-    vm.showAllExercises();
-    expect((await failed).visibleExercises.map((e) => e.id), ['first', 'middle']);
-    await vm.retryExercises();
+    final params = navigator.opened!;
+    final detail = AllExercisesViewModel(
+      AllExercisesPresentationViewState.initial(params),
+      params,
+      _DetailNavigator(),
+      reads,
+    );
+    addTearDown(detail.close);
+    await detail.load();
+    expect(detail.state.failed, isTrue);
+    expect(detail.state.items.map((e) => e.id), ['first', 'middle']);
+    await detail.load();
     expect(repo.requests, [null, 'middle', 'last', 'last']);
-    expect(vm.state.visibleExercises.map((e) => e.id), ['first', 'middle', 'last']);
-    expect(vm.state.hasMore, isFalse);
-    expect(vm.state.listError, isFalse);
+    expect(detail.state.items.map((e) => e.id), ['first', 'last', 'middle']);
+    expect(detail.state.loaded, isTrue);
+    expect(detail.state.failed, isFalse);
+  });
+
+  test('Sort uses percentage across units and keeps A–Z independent', () {
+    ExerciseProgress item(String name, double percent, String unit) => ExerciseProgress(
+      id: name,
+      name: name,
+      metric: ProgressMetric(type: unit, unit: unit),
+      chart: const [],
+      change: ProgressChange(absolute: 1, percent: percent),
+    );
+    const initial = AllExercisesPresentationViewState(recordExerciseIds: {});
+    final ranked = initial.copyWith(items: [item('Alpha', 5, 'kg'), item('Zulu', 10, 's')]);
+    expect(ranked.items.first.name, 'Zulu');
+    expect(ranked.copyWith(sort: ExerciseSort.alphabetical).items.first.name, 'Alpha');
+    expect(ranked.items.first.name, 'Zulu');
   });
 
   test('Retry after a failed refresh reloads the first page even when a cached cursor exists', () async {

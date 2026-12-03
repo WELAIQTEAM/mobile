@@ -1,3 +1,4 @@
+import 'package:fitai/features/progress/progress/progress_week.dart';
 import 'package:fitai/features/catalog/domain/model/catalog.dart';
 import 'package:fitai/features/journal/domain/model/workout_history.dart';
 import 'package:fitai/features/journal/domain/model/workout_history_exercise.dart';
@@ -60,6 +61,23 @@ void main() {
     expect(stats.latest?.detail, contains('+5 kg'));
     expect(stats.averages, [700, 800]);
     expect(stats.muscles.map((m) => m.fraction), [.75, .25]);
+  });
+  test('Week totals use calendar boundaries, performed sets and proportional muscle volume', () {
+    final week = ProgressWeek.fromSource(start, (
+      history: [workout(start, 70), workout(DateTime(2026, 11, 15), 50), workout(DateTime(2026, 11, 23), 90)],
+      muscles: const [
+        CatalogMuscle(id: 1, name: 'Glutes'),
+        CatalogMuscle(id: 2, name: 'Quads'),
+      ],
+    ), []);
+    expect(week.dailySets, [1, 0, 0, 0, 0, 0, 0]);
+    expect(week.dailyVolume, [700, 0, 0, 0, 0, 0, 0]);
+    expect(week.previousSets, 1);
+    expect(week.previousVolume, 500);
+    expect(week.trained.single.name, 'Glutes');
+    expect(week.byVolume.map((m) => m.volume), [525, 175]);
+    expect(week.untrained.single.name, 'Quads');
+    expect(week.atTarget, 0);
   });
   test('Empty history has no record, streak, or muscle shares', () {
     final s = ProgressStatistics.fromHistory([], [], summary);

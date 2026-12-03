@@ -14,7 +14,9 @@ case "$scenario" in
   splash) owner=SplashPage; defines=() ;;
   welcome) owner=FirstOpenPage; defines=() ;;
   profile) owner=ProfilePage; defines=(--dart-define-from-file=test/uikit/scenes/profile_photo.json) ;;
-  progress) owner=ProgressPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json --dart-define-from-file=test/uikit/scenes/completion_muscles.json) ;;
+  all_exercises) owner=AllExercisesPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
+  progress) owner=ProgressPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
+  sets-per-muscle|sets|volume) owner=MetricDetailPage; defines=(--dart-define="metric=$scenario") ;;
   home) owner=HomePage; defines=() ;;
   reorder) owner=WorkoutReorderPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
   overview|exercise_actions) owner=WorkoutOverviewPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
@@ -32,7 +34,12 @@ case "$scenario" in
 esac
 
 target="integration_test/uikit/${scenario}_device_test.dart"
+if [[ "$owner" == MetricDetailPage ]]; then target=integration_test/uikit/progress_metric_device_test.dart; fi
 apk=build/app/outputs/flutter-apk/app-profile.apk
+# A preceding release build can leave the Android registrant without dev plugins.
+if ! grep -q 'IntegrationTestPlugin' android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java; then
+  fvm flutter pub get --offline
+fi
 fvm flutter build apk --profile --no-pub --target="$target" ${defines[@]+"${defines[@]}"}
 sdk=${ANDROID_HOME:-$(sed -n 's/^sdk.dir=//p' android/local.properties)}
 aapt=$(find "$sdk/build-tools" -name aapt -type f | sort | tail -1)

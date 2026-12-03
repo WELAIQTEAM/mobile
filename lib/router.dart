@@ -1,3 +1,8 @@
+import 'package:fitai/features/progress/all_exercises/all_exercises_initial_params.dart';
+import 'package:fitai/features/progress/all_exercises/all_exercises_page.dart';
+import 'package:fitai/features/progress/metric_detail/metric_detail_initial_params.dart';
+import 'package:fitai/features/progress/progress/progress_week.dart';
+import 'package:fitai/features/progress/metric_detail/metric_detail_page.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fitai/features/profile/settings/profile_settings_initial_params.dart';
 import 'package:fitai/features/profile/settings/profile_settings_page.dart';
@@ -127,6 +132,18 @@ GoRouter createAppRouter() => GoRouter(
         name: ProfileSettingsRoute.name(section.slug),
         builder: (_, state) =>
             ProfileSettingsPage(initialParams: ProfileSettingsInitialParams.fromRouteExtra(state.extra, section)),
+      ),
+    GoRoute(
+      path: AllExercisesRoute.path,
+      name: AllExercisesRoute.name,
+      builder: (_, state) => AllExercisesPage(initialParams: AllExercisesInitialParams.fromRouteExtra(state.extra)),
+    ),
+    for (final measure in ProgressMeasure.values)
+      GoRoute(
+        path: ProgressMetricRoute.path(measure.slug),
+        name: ProgressMetricRoute.name(measure.slug),
+        builder: (_, state) =>
+            MetricDetailPage(initialParams: MetricDetailInitialParams.fromRouteExtra(state.extra, measure)),
       ),
     GoRoute(
       path: ExerciseProgressRoute.path,
