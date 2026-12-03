@@ -11,6 +11,7 @@ class WorkoutActionButton extends StatelessWidget {
     this.secondary = false,
     this.retainAppearanceWhenDisabled = false,
     this.boundedBlur = false,
+    this.blur = true,
     this.height = 52,
     this.labelStyle,
     this.loading = false,
@@ -18,6 +19,7 @@ class WorkoutActionButton extends StatelessWidget {
   });
 
   final bool boundedBlur;
+  final bool blur;
   final String label;
   final VoidCallback? onPressed;
   final Widget? leading;
@@ -36,6 +38,7 @@ class WorkoutActionButton extends StatelessWidget {
       leadingSpacing: 8,
       loading: loading,
       retainAppearanceWhenDisabled: retainAppearanceWhenDisabled,
+      blur: blur,
       boundedBlur: boundedBlur,
       labelStyle: labelStyle,
       variant: secondary ? UiKitButtonVariant.secondary : UiKitButtonVariant.primary,

@@ -17,7 +17,6 @@ import 'package:share_plus/share_plus.dart';
 
 enum JournalCardStyle { photo, stats, muscles }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class JournalShareView extends StatefulWidget {
   const JournalShareView({super.key, required this.state, required this.onDone, required this.onError});
   final WorkoutJournalDetailsViewState state;
@@ -204,7 +203,6 @@ class _JournalShareViewState extends State<JournalShareView> {
   }
 }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class JournalShareCard extends StatelessWidget {
   const JournalShareCard({super.key, required this.state, required this.style});
   final WorkoutJournalDetailsViewState state;

@@ -134,7 +134,6 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
   }
 }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _OverviewSuperset extends StatelessWidget {
   const _OverviewSuperset({
     super.key,

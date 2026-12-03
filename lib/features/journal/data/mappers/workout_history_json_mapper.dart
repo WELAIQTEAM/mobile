@@ -8,12 +8,12 @@ import 'package:fitai/features/workouts/data/mappers/exercise_muscle_json_mapper
 class WorkoutHistoryJsonMapper {
   const WorkoutHistoryJsonMapper._();
 
-  static List<WorkoutHistory> mapList(Object? data) =>
-      List.unmodifiable(jsonArray(data).map(_workout));
+  static List<WorkoutHistory> mapList(Object? data) => List.unmodifiable(jsonArray(data).map(_workout));
 
   static WorkoutHistory _workout(Object? data) {
     final json = jsonObject(data);
     return WorkoutHistory(
+      programId: json['program_id'] as String?,
       id: requiredString(json, 'id'),
       title: requiredString(json, 'title'),
       startedAt: DateTime.fromMillisecondsSinceEpoch(requiredInt(json, 'started_at_ms')),

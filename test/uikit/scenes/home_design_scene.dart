@@ -13,8 +13,9 @@ import 'package:fitai/uikit/components/workout/ui_kit_workout_card.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 
-/// The design frame after removing the Program section and its trailing gap.
-const homeDesignSize = Size(393, 1852);
+import 'package:fitai/features/home/domain/model/training_program.dart';
+
+const homeDesignSize = Size(393, 2149);
 
 class HomeDesignScene extends StatelessWidget {
   const HomeDesignScene({super.key, this.active = false});
@@ -49,7 +50,24 @@ class HomeDesignScene extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         HomeScreenLayout(
-          insets: const EdgeInsets.only(bottom: 87),
+          programsLoaded: true,
+          onAddProgram: () {},
+          program: TrainingProgram(
+            id: 'program',
+            title: 'Full body strength',
+            status: 'active',
+            startDate: DateTime(2025, 6, 9),
+            durationWeeks: 12,
+            currentWeek: 1,
+            currentPhase: 1,
+            phases: const [
+              (title: 'Adaptation', durationWeeks: 4),
+              (title: 'Build', durationWeeks: 4),
+              (title: 'Peak', durationWeeks: 4),
+            ],
+            counts: (total: 36, finished: 1, skipped: 0),
+          ),
+          insets: const EdgeInsets.only(top: 44, bottom: 87),
           liveBanner: active
               ? HomeLiveWorkoutBanner(session: session, insets: const EdgeInsets.only(top: 44), onResume: () {})
               : null,

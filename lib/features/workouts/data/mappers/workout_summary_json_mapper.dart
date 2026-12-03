@@ -10,6 +10,7 @@ class WorkoutSummaryJsonMapper {
     final json = jsonObject(data);
     final date = json['scheduled_date'] as String?;
     return WorkoutSummary(
+      programId: json['program_id'] as String?,
       id: requiredString(json, 'id'),
       title: requiredString(json, 'title'),
       status: requiredString(json, 'status'),

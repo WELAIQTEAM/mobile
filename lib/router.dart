@@ -1,3 +1,5 @@
+import 'package:fitai/features/home/new_program/new_program_initial_params.dart';
+import 'package:fitai/features/home/new_program/new_program_page.dart';
 import 'package:fitai/features/progress/all_exercises/all_exercises_initial_params.dart';
 import 'package:fitai/features/progress/all_exercises/all_exercises_page.dart';
 import 'package:fitai/features/progress/metric_detail/metric_detail_initial_params.dart';
@@ -111,6 +113,11 @@ GoRouter createAppRouter() => GoRouter(
           ],
         ),
       ],
+    ),
+    GoRoute(
+      path: NewProgramRoute.path,
+      name: NewProgramRoute.name,
+      builder: (_, state) => NewProgramPage(initialParams: NewProgramInitialParams.fromRouteExtra(state.extra)),
     ),
     GoRoute(
       path: WorkoutJournalRoute.path,

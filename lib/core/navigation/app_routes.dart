@@ -3,6 +3,11 @@ abstract final class SplashRoute {
   static const name = 'splash';
 }
 
+abstract final class NewProgramRoute {
+  static const path = '/programs/new';
+  static const name = 'newProgram';
+}
+
 abstract final class HomeRoute {
   static const path = '/home';
   static const name = 'home';

@@ -5,7 +5,6 @@ import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitModalBottomSheetPage<T> extends Page<T> {
   const UiKitModalBottomSheetPage({super.key, required this.child});
 
@@ -27,7 +26,6 @@ class UiKitModalBottomSheetPage<T> extends Page<T> {
   }
 }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 Future<T?> showUiKitModalBottomSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -166,7 +164,6 @@ class _ExposedStrip extends CustomClipper<Rect> {
   bool shouldReclip(_ExposedStrip oldClipper) => true;
 }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _SheetBackdropBlur extends StatelessWidget {
   const _SheetBackdropBlur({required this.sigma, required this.child});
 

@@ -1,8 +1,10 @@
 import 'package:fitai/uikit/components/calendar/calendar_day_item.dart';
+import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
 import 'design_golden_binding.dart';
 
 import 'package:fitai/features/home/home/home_featured_workout_card.dart';
 import 'package:fitai/features/home/home/home_program_header.dart';
+import 'package:fitai/features/home/domain/model/training_program.dart';
 import 'package:fitai/features/home/home/home_week_calendar.dart';
 import 'package:fitai/uikit/components/navigation/ui_kit_bottom_navigation.dart';
 import 'package:fitai/uikit/components/workout/ui_kit_workout_card.dart';
@@ -16,6 +18,14 @@ import '../scenes/home_design_scene.dart';
 
 void main() {
   DesignGoldenBinding();
+  setUpAll(() async {
+    for (final (family, asset) in [
+      (FontFamily.onest, 'assets/fonts/Onest.ttf'),
+      (FontFamily.firaSansExtraCondensed, 'assets/fonts/FiraSansExtraCondensed-ExtraBold.ttf'),
+    ]) {
+      await (FontLoader(family)..addFont(rootBundle.load(asset))).load();
+    }
+  });
   testWidgets('This week fits Monday through Sunday across the year boundary', (tester) async {
     final monday = DateTime(2025, 12, 29);
     DateTime? selected;
@@ -48,6 +58,35 @@ void main() {
     expect(monthTaps, 1);
   });
 
+  testWidgets('Short program titles keep the meta chips below the cover', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = homeDesignSize;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Material(
+          child: HomeProgramHeader(
+            insets: const EdgeInsets.only(top: 44),
+            loaded: true,
+            onAdd: () {},
+            program: TrainingProgram(
+              id: 'short',
+              title: 'Program',
+              status: 'active',
+              startDate: DateTime(2026),
+              durationWeeks: 12,
+              phases: const [],
+              counts: (total: 32, finished: 0, skipped: 0),
+            ),
+          ),
+        ),
+      ),
+    );
+    final chip = find.ancestor(of: find.text('12 weeks'), matching: find.byType(UiKitGradientSurface));
+    expect(tester.getTopLeft(chip).dy, 486);
+  });
+
   for (final active in [false, true]) {
     testWidgets('Home at the design viewport (active: $active)', (tester) async {
       final original = goldenFileComparator;
@@ -57,12 +96,6 @@ void main() {
       tester.view.physicalSize = homeDesignSize;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      for (final (family, asset) in [
-        (FontFamily.onest, 'assets/fonts/Onest.ttf'),
-        (FontFamily.firaSansExtraCondensed, 'assets/fonts/FiraSansExtraCondensed-ExtraBold.ttf'),
-      ]) {
-        await (FontLoader(family)..addFont(rootBundle.load(asset))).load();
-      }
       await tester.pumpWidget(
         MaterialApp(
           home: RepaintBoundary(
@@ -80,6 +113,12 @@ void main() {
       expect(find.text('Journal'), findsNothing);
       expect(find.text('ALSO AVAILABLE'), findsOneWidget);
       expect(find.text('All workouts'), findsNothing);
+      for (final label in ['12 weeks', '36 workouts']) {
+        final chip = find.ancestor(of: find.text(label), matching: find.byType(UiKitGradientSurface));
+        expect(tester.widget<UiKitGradientSurface>(chip).blur, isFalse);
+        expect(tester.getSize(chip).height, 33);
+        if (!active) expect(tester.getTopLeft(chip).dy, 486);
+      }
       final root = find.byKey(const ValueKey('home'));
       if (active) {
         expect(find.text('RESUME'), findsOneWidget);

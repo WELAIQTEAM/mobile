@@ -2,18 +2,14 @@ import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
 import 'dart:math' as math;
 
 import 'package:fitai/gen/assets.gen.dart';
-import 'package:fitai/uikit/components/button/ui_kit_icon_button.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/cupertino.dart' show CupertinoActivityIndicator;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widget_previews.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 typedef SetValueEditor = ({String label, bool decimal, ValueChanged<num> onChanged});
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitSetRow extends StatelessWidget {
   const UiKitSetRow({
     super.key,
@@ -27,17 +23,16 @@ class UiKitSetRow extends StatelessWidget {
     required this.onComplete,
     this.isBusy = false,
     this.isLogging = false,
-    this.listStyle = false,
     this.highlightCurrent = false,
     this.firstValue,
     this.wasSkipped = false,
     this.showDuration = false,
     this.durationSeconds,
-    this.firstChanged = false,
-    this.secondChanged = false,
     this.onEditFirst,
-    this.onEditSecond,
-  }) : journalEntry = false,
+  }) : firstChanged = false,
+       secondChanged = false,
+       onEditSecond = null,
+       journalEntry = false,
        isDone = false,
        isSkipped = false,
        secondValue = null;
@@ -48,7 +43,6 @@ class UiKitSetRow extends StatelessWidget {
     required this.target,
     required this.firstValue,
     required this.secondValue,
-    this.listStyle = false,
     this.journalEntry = false,
     this.firstChanged = false,
     this.secondChanged = false,
@@ -75,7 +69,6 @@ class UiKitSetRow extends StatelessWidget {
     required this.target,
     this.firstValue,
     this.secondValue,
-    this.listStyle = false,
     this.journalEntry = false,
     this.firstChanged = false,
     this.secondChanged = false,
@@ -100,7 +93,7 @@ class UiKitSetRow extends StatelessWidget {
   final bool journalEntry;
   final bool firstChanged, secondChanged;
   final SetValueEditor? onEditFirst, onEditSecond;
-  final bool listStyle;
+
   final bool wasSkipped;
   final bool showDuration;
   final int? durationSeconds;
@@ -120,102 +113,7 @@ class UiKitSetRow extends StatelessWidget {
   final VoidCallback? onComplete;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = UiKitTheme.of(context);
-    final enabled = isActive && !isBusy;
-    if (listStyle) return _WorkoutListSetRow(row: this);
-    Widget completedValue(String? text) => Opacity(
-      opacity: text == null ? 0.2 : 1,
-      child: DecoratedBox(
-        decoration: BoxDecoration(color: theme.colors.bgControl, borderRadius: BorderRadius.circular(8)),
-        child: Center(
-          child: Text(text ?? '—', style: theme.type.body.success, maxLines: 1, overflow: TextOverflow.ellipsis),
-        ),
-      ),
-    );
-    Widget skippedValue(String? text) => DecoratedBox(
-      decoration: BoxDecoration(
-        color: theme.colors.bgSecondary,
-        border: Border.all(color: theme.colors.textError),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Center(
-        child: Text(
-          text ?? '—',
-          style: theme.type.body.secondary,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-      ),
-    );
-    return Semantics(
-      label: isSkipped ? 'Подход $number пропущен' : null,
-      child: _SetColumns(
-        height: 28,
-        number: Text(
-          '$number',
-          textAlign: TextAlign.center,
-          style: isSkipped ? theme.type.bodySmall.secondary : theme.type.bodySmall.main,
-        ),
-        target: Text(
-          target,
-          textAlign: TextAlign.center,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: isSkipped ? theme.type.bodySmall.secondary : theme.type.bodySmall.main,
-        ),
-        weight: isSkipped
-            ? skippedValue(firstValue)
-            : isDone
-            ? completedValue(firstValue)
-            : _SetNumberField(
-                value: weight!,
-                enabled: enabled,
-                label: 'Вес подхода $number',
-                onChanged: onWeightChanged!,
-              ),
-        repetitions: isSkipped
-            ? skippedValue(secondValue)
-            : isDone
-            ? completedValue(secondValue)
-            : _SetNumberField(
-                value: repetitions!,
-                enabled: enabled,
-                label: 'Повторения подхода $number',
-                onChanged: onRepetitionsChanged!,
-              ),
-        action: isSkipped
-            ? SizedBox.square(
-                dimension: 28,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(color: theme.colors.bgSecondary, borderRadius: BorderRadius.circular(8)),
-                  child: Center(
-                    child: SvgPicture.asset(
-                      Assets.uikit.iconSkippedSet.path,
-                      colorFilter: ColorFilter.mode(theme.colors.textSecondary, BlendMode.srcIn),
-                      excludeFromSemantics: true,
-                    ),
-                  ),
-                ),
-              )
-            : isDone
-            ? SizedBox.square(
-                dimension: 28,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(color: theme.colors.bgControl, borderRadius: BorderRadius.circular(8)),
-                  child: Icon(Icons.check, size: 20, color: theme.colors.textSuccess),
-                ),
-              )
-            : UiKitIconButton(
-                iconAsset: Assets.uikit.iconCheck.path,
-                label: isLogging ? 'Сохранение подхода $number' : 'Записать подход $number',
-                onPressed: enabled && !isLogging ? onComplete : null,
-                loading: isLogging,
-                variant: UiKitIconButtonVariant.square,
-              ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => _WorkoutListSetRow(row: this);
 }
 
 @Preview(name: 'Completed workout set')
@@ -230,29 +128,6 @@ Widget uiKitSkippedSetRowPreview() => const SizedBox(
   child: UiKitSetRow.skipped(number: 3, target: '72 кг × 10', firstValue: '72', secondValue: '10'),
 );
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
-class UiKitSetRowHeader extends StatelessWidget {
-  const UiKitSetRowHeader({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final style = UiKitTheme.of(context).type.caption.secondary;
-    return _SetColumns(
-      height: 16,
-      number: OverflowBox(
-        alignment: Alignment.centerLeft,
-        maxWidth: 50,
-        child: Text('Подход', style: style, softWrap: false),
-      ),
-      target: Text('Цель', style: style, textAlign: TextAlign.center),
-      weight: Text('Вес, кг', style: style, textAlign: TextAlign.center),
-      repetitions: Text('Повтор', style: style, textAlign: TextAlign.center),
-      action: const SizedBox.shrink(),
-    );
-  }
-}
-
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitSetLog extends StatelessWidget {
   const UiKitSetLog({
     super.key,
@@ -262,7 +137,6 @@ class UiKitSetLog extends StatelessWidget {
     this.restLabel = 'Отдых',
     this.onRest,
     required this.onAddSet,
-    this.listStyle = false,
     this.firstColumnLabel = 'KG',
     this.secondColumnLabel = 'REPS',
     this.restEnabled = true,
@@ -270,7 +144,7 @@ class UiKitSetLog extends StatelessWidget {
 
   final String firstColumnLabel, secondColumnLabel;
   final bool restEnabled;
-  final bool listStyle;
+
   final List<Widget> rows;
   final bool showRest;
   final bool blurActions;
@@ -281,151 +155,22 @@ class UiKitSetLog extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      if (listStyle)
-        _WorkoutListSetHeader(firstColumnLabel: firstColumnLabel, secondColumnLabel: secondColumnLabel)
-      else
-        const UiKitSetRowHeader(),
-      SizedBox(height: listStyle && rows.length > 1 ? 8 : 4),
-      if (listStyle) Column(spacing: 4, children: rows) else Column(spacing: 8, children: rows),
-      SizedBox(height: listStyle ? 12 : 8),
-      if (listStyle)
-        _WorkoutListSetActions(
-          blur: blurActions,          showRest: showRest,
-          restEnabled: restEnabled,
-          restLabel: restLabel,
-          onRest: onRest,
-          onAddSet: onAddSet,
-        )
-      else
-        _UiKitSetActions(showRest: showRest, restLabel: restLabel, onRest: onRest, onAddSet: onAddSet),
+      _WorkoutListSetHeader(firstColumnLabel: firstColumnLabel, secondColumnLabel: secondColumnLabel),
+      SizedBox(height: rows.length > 1 ? 8 : 4),
+      Column(spacing: 4, children: rows),
+      const SizedBox(height: 12),
+      _WorkoutListSetActions(
+        blur: blurActions,
+        showRest: showRest,
+        restEnabled: restEnabled,
+        restLabel: restLabel,
+        onRest: onRest,
+        onAddSet: onAddSet,
+      ),
     ],
   );
 }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
-class _UiKitSetActions extends StatelessWidget {
-  const _UiKitSetActions({this.showRest = false, this.restLabel = 'Отдых', this.onRest, required this.onAddSet});
-
-  final bool showRest;
-  final String restLabel;
-  final VoidCallback? onRest;
-  final VoidCallback? onAddSet;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = UiKitTheme.of(context);
-    Widget button({required Widget child, required VoidCallback? onTap, required double minWidth}) => ConstrainedBox(
-      constraints: BoxConstraints(minWidth: minWidth, minHeight: 32),
-      child: Material(
-        color: theme.colors.bgAccentSubtle,
-        borderRadius: BorderRadius.circular(10),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(10),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-            child: child,
-          ),
-        ),
-      ),
-    );
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final availableWidth = constraints.hasBoundedWidth ? constraints.maxWidth : MediaQuery.sizeOf(context).width;
-        final width = math.max(availableWidth, 290.0);
-        return SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          physics: width == availableWidth ? const NeverScrollableScrollPhysics() : null,
-          child: SizedBox(
-            width: width,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                if (showRest) ...[
-                  button(
-                    minWidth: 80,
-                    onTap: onRest,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        SvgPicture.asset(
-                          Assets.uikit.iconRest.path,
-                          colorFilter: ColorFilter.mode(theme.colors.textAccent, BlendMode.srcIn),
-                        ),
-                        const SizedBox(width: 4),
-                        Text(restLabel, style: theme.type.caption.accent),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                ],
-                button(
-                  minWidth: 112,
-                  onTap: onAddSet,
-                  child: Text('Добавить подход', textAlign: TextAlign.center, style: theme.type.caption.accent),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
-class _SetColumns extends StatelessWidget {
-  const _SetColumns({
-    required this.height,
-    required this.number,
-    required this.target,
-    required this.weight,
-    required this.repetitions,
-    required this.action,
-  });
-
-  final double height;
-  final Widget number;
-  final Widget target;
-  final Widget weight;
-  final Widget repetitions;
-  final Widget action;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final availableWidth = constraints.hasBoundedWidth ? constraints.maxWidth : MediaQuery.sizeOf(context).width;
-      final width = math.max(availableWidth, 290.0);
-      final fieldWidth = math.max(72.0, (width - 96) * 72 / 255);
-      return SizedBox(
-        height: height,
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          physics: width == availableWidth ? const NeverScrollableScrollPhysics() : null,
-          child: SizedBox(
-            width: width,
-            child: Row(
-              children: [
-                SizedBox(width: 20, child: number),
-                const SizedBox(width: 12),
-                Expanded(child: target),
-                const SizedBox(width: 12),
-                SizedBox(width: fieldWidth, child: weight),
-                const SizedBox(width: 12),
-                SizedBox(width: fieldWidth, child: repetitions),
-                const SizedBox(width: 12),
-                SizedBox(width: 28, child: action),
-              ],
-            ),
-          ),
-        ),
-      );
-    },
-  );
-}
-
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _WorkoutListColumns extends StatelessWidget {
   const _WorkoutListColumns({
     this.header = false,
@@ -579,7 +324,6 @@ class _WorkoutListSetRowState extends State<_WorkoutListSetRow> {
                   enabled: enabled,
                   label: 'Вес подхода ${row.number}',
                   onChanged: row.onWeightChanged!,
-                  listStyle: true,
                   showEmptyAsDash: true,
                 ),
           second: locked
@@ -591,7 +335,6 @@ class _WorkoutListSetRowState extends State<_WorkoutListSetRow> {
                   enabled: enabled,
                   label: 'Повторения подхода ${row.number}',
                   onChanged: row.onRepetitionsChanged!,
-                  listStyle: true,
                 ),
           action: Container(
             height: 36,
@@ -651,7 +394,6 @@ class _WorkoutListSetRowState extends State<_WorkoutListSetRow> {
   }
 }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _InlineSetValue extends StatefulWidget {
   const _InlineSetValue({required this.text, required this.editor, required this.style});
   final String text;
@@ -724,7 +466,6 @@ class _InlineSetValueState extends State<_InlineSetValue> {
   }
 }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _DashedSetBorder extends CustomPainter {
   const _DashedSetBorder(this.color);
   final Color color;
@@ -793,7 +534,9 @@ class _WorkoutListSetActions extends StatelessWidget {
           ),
         ),
       );
-      return Expanded(child: UiKitGradientSurface(blur: blur, boundedBlur: blur, child: content));
+      return Expanded(
+        child: UiKitGradientSurface(blur: blur, boundedBlur: blur, child: content),
+      );
     }
 
     return Row(
@@ -832,17 +575,14 @@ class _WorkoutListSetActions extends StatelessWidget {
   }
 }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class _SetNumberField extends StatelessWidget {
   const _SetNumberField({
     required this.value,
     required this.enabled,
     required this.label,
     required this.onChanged,
-    this.listStyle = false,
     this.showEmptyAsDash = false,
   });
-  final bool listStyle;
 
   final bool showEmptyAsDash;
   final int value;
@@ -853,28 +593,24 @@ class _SetNumberField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
-    final showDash = listStyle && showEmptyAsDash && value == 0;
+    final showDash = showEmptyAsDash && value == 0;
     return Focus(
       canRequestFocus: false,
       child: Builder(
         builder: (context) {
-          final highlighted = listStyle && Focus.of(context).hasFocus;
+          final highlighted = Focus.of(context).hasFocus;
           return SizedBox(
-            height: listStyle ? 36 : 28,
+            height: 36,
             child: Semantics(
               label: label,
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: listStyle
-                      ? (highlighted ? theme.colors.bgAccentSubtle : theme.colors.bgControl)
-                      : theme.colors.bgSecondary,
-                  border: listStyle
-                      ? Border.all(
-                          color: highlighted ? theme.colors.borderAccent : theme.colors.borderMain,
-                          width: highlighted ? 1.5 : 1,
-                        )
-                      : null,
-                  borderRadius: BorderRadius.circular(listStyle ? 12 : 8),
+                  color: highlighted ? theme.colors.bgAccentSubtle : theme.colors.bgControl,
+                  border: Border.all(
+                    color: highlighted ? theme.colors.borderAccent : theme.colors.borderMain,
+                    width: highlighted ? 1.5 : 1,
+                  ),
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: TextSelectionTheme(
                   data: TextSelectionTheme.of(context).copyWith(
@@ -891,15 +627,13 @@ class _SetNumberField extends StatelessWidget {
                     maxLines: null,
                     textAlign: TextAlign.center,
                     textAlignVertical: TextAlignVertical.center,
-                    style: listStyle
-                        ? (highlighted ? theme.type.body.main : theme.type.body.secondary)
-                        : (enabled ? theme.type.body.main : theme.type.body.secondary),
+                    style: highlighted ? theme.type.body.main : theme.type.body.secondary,
                     scrollPadding: const EdgeInsets.only(bottom: 100),
                     decoration: InputDecoration(
                       isCollapsed: true,
                       hintText: showDash ? '—' : null,
                       hintStyle: showDash ? theme.type.body.secondary : null,
-                      contentPadding: EdgeInsets.only(left: listStyle && !highlighted ? 7 : 4, right: 4),
+                      contentPadding: EdgeInsets.only(left: !highlighted ? 7 : 4, right: 4),
                       filled: false,
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
                       enabledBorder: OutlineInputBorder(
@@ -908,7 +642,7 @@ class _SetNumberField extends StatelessWidget {
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
-                        borderSide: listStyle ? BorderSide.none : BorderSide(color: theme.colors.borderAccent),
+                        borderSide: BorderSide.none,
                       ),
                       disabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
@@ -931,36 +665,13 @@ class _SetNumberField extends StatelessWidget {
 }
 
 @Preview(name: 'Workout set rows')
-Widget uiKitSetRowPreview() => Builder(
-  builder: (context) => Material(
-    color: UiKitTheme.of(context).colors.bgSecondary,
-    child: SizedBox(
-      width: 320,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const UiKitSetRowHeader(),
-          const SizedBox(height: 4),
-          for (var index = 0; index < 3; index++) ...[
-            if (index > 0) const SizedBox(height: 8),
-            if (index == 0)
-              const UiKitSetRow.completed(number: 1, target: '20 кг × 12', firstValue: '20', secondValue: '12')
-            else
-              UiKitSetRow(
-                number: index + 1,
-                repetitions: 12,
-                weight: 20,
-                target: '20 кг × 12',
-                isActive: index == 1,
-                onRepetitionsChanged: (_) {},
-                onWeightChanged: (_) {},
-                onComplete: () {},
-              ),
-          ],
-          const SizedBox(height: 8),
-          _UiKitSetActions(showRest: true, onRest: () {}, onAddSet: () {}),
-        ],
-      ),
-    ),
+Widget uiKitSetRowPreview() => SizedBox(
+  width: 350,
+  child: UiKitSetLog(
+    rows: const [
+      UiKitSetRow.completed(number: 1, target: '20 kg × 12', firstValue: '20', secondValue: '12'),
+      UiKitSetRow.skipped(number: 2, target: '20 kg × 12'),
+    ],
+    onAddSet: () {},
   ),
 );

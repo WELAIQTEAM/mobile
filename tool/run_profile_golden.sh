@@ -17,6 +17,7 @@ case "$scenario" in
   all_exercises) owner=AllExercisesPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
   progress) owner=ProgressPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
   sets-per-muscle|sets|volume) owner=MetricDetailPage; defines=(--dart-define="metric=$scenario") ;;
+  new_program) owner=NewProgramPage; defines=() ;;
   home) owner=HomePage; defines=() ;;
   reorder) owner=WorkoutReorderPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
   overview|exercise_actions) owner=WorkoutOverviewPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;

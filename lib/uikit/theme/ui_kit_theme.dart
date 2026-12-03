@@ -44,8 +44,7 @@ class UiKitThemeData {
     ],
   );
   late final confirmationSheetRim = _glassGradient([.35, .08, .05], [0, .4, 1]);
-  late final glassRim = glassRimFor(colors.textMain);
-  LinearGradient glassRimFor(Color tint) => _glassGradient([.45, .07, .22], [0, .45, 1], tint);
+  late final glassRim = _glassGradient([.45, .07, .22], [0, .45, 1]);
   late final glassHighlight = BoxShadow(
     color: colors.textMain.withValues(alpha: .18),
     offset: const Offset(0, 1),
@@ -83,151 +82,33 @@ class UiKitThemeData {
 
   UiKitThemeData({
     this.colors = const UiKitPalette(),
-    this.textPrimary = UiKitColors.white,
-    this.glassText = UiKitColors.white,
-    this.textSecondary = UiKitColors.taupe,
+    Color textPrimary = UiKitColors.white,
+    Color glassText = UiKitColors.white,
+    Color textSecondary = UiKitColors.taupe,
     this.textMuted = UiKitColors.gray500,
-    this.background = UiKitColors.espresso,
     this.surface = UiKitColors.umber,
-    this.surfaceSelected = UiKitColors.brown950,
     this.menuSheetSurface = UiKitColors.ink88,
-    this.goldLight = UiKitColors.sand300,
-    this.goldDark = UiKitColors.ochre500,
     this.onGold = UiKitColors.brown900,
     this.workoutHeaderSurface = UiKitColors.warmInk,
-    this.restCardSurface = UiKitColors.walnut80,
-    this.controlSheetSurface = UiKitColors.oliveBlack88,
-    this.mutedGold = UiKitColors.gold400,
-    this.actionDestructive = UiKitColors.coral500,
     this.glassDivider = UiKitColors.white8,
-    this.calendarSurface = UiKitColors.darkOlive,
-    this.navigationSurface = UiKitColors.bronze28,
-    this.actionSheetBarrier = UiKitColors.black55,
-    this.sheetBarrier = UiKitColors.black40,
     this.success = UiKitColors.green700,
-    this.successSurface = UiKitColors.green950,
-    this.destructive = UiKitColors.red700,
-    this.overlay = UiKitColors.black24,
-    this.overlayStrong = UiKitColors.black84,
-    this.overlayBright = UiKitColors.white8,
     this.accent = UiKitColors.gold400,
-    this.accentBorder = UiKitColors.gold40,
-    this.chartBorder = UiKitColors.gold12,
-    this.chartHighlight = UiKitColors.wheat,
-    this.chartLine = UiKitColors.gold400,
-    this.tabSurface = UiKitColors.white4,
-    this.progressSuccessSurface = UiKitColors.green20,
-    this.textOnAccent = UiKitColors.ink950,
-    this.textOnGradient = UiKitColors.ink950,
-    this.primaryGradient = const LinearGradient(
-      begin: Alignment(-1, -1),
-      end: Alignment(1, 1),
-      colors: [UiKitColors.gold400, UiKitColors.gold400],
-      stops: [0.055543, 0.98374],
-    ),
-    this.compactPrimaryGradient = const LinearGradient(
-      begin: Alignment(-1, -0.16),
-      end: Alignment(1, 0.16),
-      colors: [UiKitColors.gold400, UiKitColors.gold400],
-      stops: [0.055543, 0.98374],
-    ),
   }) : text = UiKitTypography(
          primary: textPrimary,
          glassText: glassText,
          secondary: textSecondary,
          muted: textMuted,
-         onAccent: textOnAccent,
          accent: accent,
-         onGradient: textOnGradient,
        );
 
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  final Color textPrimary;
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  final Color glassText;
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  final Color textSecondary;
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
   final Color textMuted;
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  final Color background;
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
   final Color surface;
-      @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  final Color surfaceSelected;
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
   final Color menuSheetSurface;
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  final Color goldLight, goldDark, onGold;
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
+  final Color onGold;
   final Color workoutHeaderSurface;
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  final Color controlSheetSurface;
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  final Color restCardSurface;
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  final Color mutedGold;
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  final Color actionDestructive;
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
   final Color glassDivider;
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  late final TextStyle exerciseBadgeText = text.pillLabel.copyWith(color: mutedGold);
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  late final TextStyle destructiveTileText = text.workoutExerciseTitle.copyWith(color: actionDestructive);
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  final Color calendarSurface;
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  final Color navigationSurface;
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  final Color sheetBarrier;
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  final Color actionSheetBarrier;
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
   final Color success;
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  final Color successSurface;
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  late final TextStyle successValueText = text.s16.w400.primary.copyWith(color: success, height: 1);
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  final Color destructive;
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  final Color overlay;
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  final Color overlayStrong;
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  final Color overlayBright;
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
   final Color accent;
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  final Color accentBorder;
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  final Color chartBorder;
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  final Color chartHighlight;
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  final Color chartLine;
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  final Color tabSurface;
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  final Color progressSuccessSurface;
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  late final TextStyle progressNegativeText = text.s12.w400.primary.copyWith(color: destructive);
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  late final TextStyle progressChangeText = text.s12.w400.primary.copyWith(color: success);
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  late final TextStyle chartLabelText = text.s10.w400.primary.copyWith(color: textMuted, height: 1.2);
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  late final TextStyle historyBadgeText = text.s10.w400.primary.copyWith(color: surface, height: 1.2);
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  final Color textOnAccent;
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  final Color textOnGradient;
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  final Gradient primaryGradient;
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
-  final Gradient compactPrimaryGradient;
-  @Deprecated('Legacy FitAI UI. Replace during screen migration.')
   final UiKitTypography text;
 }
 

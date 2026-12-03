@@ -5,7 +5,6 @@ import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 
 /// Common navigation bar with a circular back button and optional actions.
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitAppBar extends StatelessWidget implements PreferredSizeWidget {
   const UiKitAppBar({
     super.key,
@@ -18,7 +17,6 @@ class UiKitAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.toolbarHeight = kToolbarHeight,
     this.backgroundColor,
     this.blur = false,
-    this.tinted = false,
     this.backButton,
     this.leadingWidth,
     this.titleSpacing,
@@ -34,7 +32,6 @@ class UiKitAppBar extends StatelessWidget implements PreferredSizeWidget {
   final double toolbarHeight;
   final Color? backgroundColor;
   final bool blur;
-  final bool tinted;
   final Widget? backButton;
   final double? leadingWidth, titleSpacing;
   final Clip? clipBehavior;
@@ -65,7 +62,6 @@ class UiKitAppBar extends StatelessWidget implements PreferredSizeWidget {
                     iconAsset: Assets.uikit.chevronRight.path,
                     label: backLabel,
                     onPressed: onBack,
-                    variant: UiKitIconButtonVariant.circle,
                     iconOffset: const Offset(-1, 0),
                   ),
             )
@@ -78,7 +74,7 @@ class UiKitAppBar extends StatelessWidget implements PreferredSizeWidget {
             ],
     );
 
-    if (!blur && !tinted) return appBar;
-    return UiKitBlurredSurface(blur: blur, child: appBar);
+    if (!blur) return appBar;
+    return UiKitBlurredSurface(child: appBar);
   }
 }

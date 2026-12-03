@@ -13,7 +13,6 @@ class SetStatesScene extends StatelessWidget {
     const target = '72 kg × 10';
     Widget pending(String name, {bool locked = false}) => UiKitSetRow(
       key: ValueKey(name),
-      listStyle: true,
       number: 1,
       weight: 72,
       repetitions: 10,
@@ -34,13 +33,13 @@ class SetStatesScene extends StatelessWidget {
             pending('Pending'),
             pending('Active'),
             const UiKitSetRow.completed(
-              listStyle: true,
+
               number: 1,
               target: target,
               firstValue: '72',
               secondValue: '10',
             ),
-            const UiKitSetRow.skipped(listStyle: true, number: 1, target: target, firstValue: '72', secondValue: '10'),
+            const UiKitSetRow.skipped(number: 1, target: target, firstValue: '72', secondValue: '10'),
             pending('Locked', locked: true),
           ],
         ),

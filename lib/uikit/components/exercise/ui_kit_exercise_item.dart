@@ -3,7 +3,6 @@ import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitExerciseItem extends StatelessWidget {
   const UiKitExerciseItem({
     super.key,
@@ -15,12 +14,10 @@ class UiKitExerciseItem extends StatelessWidget {
     this.imageBackgroundColor,
     this.imageRadius = 8,
     this.imageSpacing = 8,
-    this.onTap,
     this.trailing,
     this.titleStyle,
     this.subtitleStyle,
     this.subtitleSpacing = 0,
-    this.crossAxisAlignment = CrossAxisAlignment.center,
     this.titleMaxLines,
     this.titlePrefix,
     this.subtitleLeading,
@@ -35,12 +32,10 @@ class UiKitExerciseItem extends StatelessWidget {
   final Color? imageBackgroundColor;
   final double imageRadius;
   final double imageSpacing;
-  final VoidCallback? onTap;
   final Widget? trailing;
   final TextStyle? titleStyle;
   final TextStyle? subtitleStyle;
   final double subtitleSpacing;
-  final CrossAxisAlignment crossAxisAlignment;
   final int? titleMaxLines;
   final Widget? titlePrefix;
   final Widget? subtitleLeading;
@@ -67,59 +62,49 @@ class UiKitExerciseItem extends StatelessWidget {
             filterQuality: imageFilterQuality,
             errorBuilder: (_, _, _) => placeholder,
           );
-    return Semantics(
-      button: onTap != null,
-      child: GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: Row(
-          crossAxisAlignment: crossAxisAlignment,
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(imageRadius),
-              child: imageBackgroundColor == null
-                  ? thumbnail
-                  : ColoredBox(color: imageBackgroundColor!, child: thumbnail),
-            ),
-            SizedBox(width: imageSpacing),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ?titlePrefix,
-                  Text(
-                    title,
-                    style: titleStyle ?? text.body.main,
-                    maxLines: titleMaxLines,
-                    overflow: titleMaxLines == null ? null : TextOverflow.ellipsis,
-                  ),
-                  if (subtitle.isNotEmpty) ...[
-                    if (subtitleSpacing > 0) SizedBox(height: subtitleSpacing),
-                    if (subtitleLeading case final leading?)
-                      InkWell(
-                        onTap: onSubtitleTap,
-                        child: Row(
-                          children: [
-                            leading,
-                            const SizedBox(width: 4),
-                            Flexible(child: Text(subtitle, style: subtitleStyle ?? text.bodySmall.secondary)),
-                          ],
-                        ),
-                      )
-                    else
-                      Text(subtitle, style: subtitleStyle ?? text.bodySmall.secondary),
-                  ],
-                ],
-              ),
-            ),
-            if (trailing != null) ...[
-              const SizedBox(width: 8),
-              trailing!,
-            ],
-          ],
+    return Row(
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(imageRadius),
+          child: imageBackgroundColor == null ? thumbnail : ColoredBox(color: imageBackgroundColor!, child: thumbnail),
         ),
-      ),
+        SizedBox(width: imageSpacing),
+        Expanded(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ?titlePrefix,
+              Text(
+                title,
+                style: titleStyle ?? text.body.main,
+                maxLines: titleMaxLines,
+                overflow: titleMaxLines == null ? null : TextOverflow.ellipsis,
+              ),
+              if (subtitle.isNotEmpty) ...[
+                if (subtitleSpacing > 0) SizedBox(height: subtitleSpacing),
+                if (subtitleLeading case final leading?)
+                  InkWell(
+                    onTap: onSubtitleTap,
+                    child: Row(
+                      children: [
+                        leading,
+                        const SizedBox(width: 4),
+                        Flexible(child: Text(subtitle, style: subtitleStyle ?? text.bodySmall.secondary)),
+                      ],
+                    ),
+                  )
+                else
+                  Text(subtitle, style: subtitleStyle ?? text.bodySmall.secondary),
+              ],
+            ],
+          ),
+        ),
+        if (trailing != null) ...[
+          const SizedBox(width: 8),
+          trailing!,
+        ],
+      ],
     );
   }
 }
@@ -158,7 +143,6 @@ Widget uiKitExerciseActionHeaderPreview() => Builder(
           titleStyle: text.h3.main,
           subtitleStyle: text.bodySmall.secondary,
           subtitleSpacing: 4,
-          crossAxisAlignment: CrossAxisAlignment.end,
         ),
       ),
     );

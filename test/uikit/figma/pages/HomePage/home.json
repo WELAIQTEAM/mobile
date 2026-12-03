@@ -1,29 +1,11 @@
 {
-  "node": "https://www.figma.com/design/SyWOL2DT4qucmLpyXBNGtI/Fitness--Copy-?node-id=927-22862",
+  "node": "https://www.figma.com/design/1bn14LSY3e0HBqLjtm3lOd/Fitness--Copy-?node-id=1045-7585",
   "logicalSize": [
     393,
-    2095
+    2149
   ],
-  "exportScale": 1,
-  "excludedRows": [
-    594,
-    837
-  ],
+  "exportScale": 2.7480916030534353,
   "systemChromeHeight": 44,
-  "components": [
-    "components/HomeProgramHeader/program_header",
-    "components/HomeProgramHeader/program_chip",
-    "components/HomeWeekCalendar/week",
-    "components/HomeWeekCalendar/day_past",
-    "components/HomeWeekCalendar/day_selected",
-    "components/HomeWeekCalendar/day_future",
-    "components/HomeWorkoutSections/today_heading",
-    "components/HomeFeaturedWorkoutCard/today",
-    "components/HomeFeaturedWorkoutCard/recommended_tag",
-    "components/HomeFeaturedWorkoutCard/exercise",
-    "components/HomeFeaturedWorkoutCard/review_button",
-    "components/HomeWorkoutSections/available_heading",
-    "components/UiKitWorkoutCard/available_workout",
-    "components/UiKitBottomNavigation/workout_selected"
-  ]
+  "components": [],
+  "nativeComparison": true
 }

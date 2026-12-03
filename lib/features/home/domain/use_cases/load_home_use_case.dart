@@ -28,13 +28,21 @@ class LoadHomeUseCase {
     return right(some(HomeLiveWorkout(workout, muscles: ids.map((id) => names[id]).whereType<String>().toList())));
   }
 
-  Future<Either<HomeFailure, HomeContent>> loadMonth(DateTime month) async {
+  Future<Either<HomeFailure, HomeContent>> loadMonth(DateTime month) => _loadRange(
+    DateTime(month.year, month.month),
+    DateTime(month.year, month.month + 1, 0),
+  );
+
+  Future<Either<HomeFailure, HomeContent>> execute({required DateTime weekStart}) =>
+      _loadRange(weekStart, DateTime(weekStart.year, weekStart.month, weekStart.day + 6));
+
+  Future<Either<HomeFailure, HomeContent>> _loadRange(DateTime from, DateTime to) async {
     final workouts = <Workout>[];
     while (true) {
       final result = await _workouts.list(
         status: const ['scheduled', 'in_progress'],
-        scheduledFrom: DateTime(month.year, month.month),
-        scheduledTo: DateTime(month.year, month.month + 1, 0),
+        scheduledFrom: from,
+        scheduledTo: to,
         limit: 100,
         offset: workouts.length,
       );
@@ -44,17 +52,5 @@ class LoadHomeUseCase {
       workouts.addAll(page);
       if (page.length < 100) return right(HomeContent(workouts: List.unmodifiable(workouts)));
     }
-  }
-
-  Future<Either<HomeFailure, HomeContent>> execute({required DateTime weekStart}) async {
-    final result = await _workouts.list(
-      status: const ['scheduled', 'in_progress'],
-      scheduledFrom: weekStart,
-      scheduledTo: DateTime(weekStart.year, weekStart.month, weekStart.day + 6),
-      limit: 100,
-    );
-    return result
-        .leftMap((error) => HomeFailure(HomeFailureType.workouts, error))
-        .map((workouts) => HomeContent(workouts: List.unmodifiable(workouts)));
   }
 }

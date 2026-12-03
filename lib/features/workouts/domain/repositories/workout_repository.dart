@@ -22,6 +22,7 @@ import 'package:fitai/core/domain/model/api_error.dart';
 
 abstract class WorkoutRepository {
   Future<Either<ApiError, List<Workout>>> list({
+    String? programId,
     List<String>? status,
     DateTime? scheduledFrom,
     DateTime? scheduledTo,
@@ -31,6 +32,7 @@ abstract class WorkoutRepository {
 
   Future<Either<ApiError, Workout>> getById(String id);
   Future<Either<ApiError, Workout>> create({
+    required String programId,
     required String title,
     DateTime? scheduledDate,
     bool startNow = false,
@@ -41,12 +43,6 @@ abstract class WorkoutRepository {
     required String workoutId,
     required String plannedExerciseId,
     required int restSeconds,
-  });
-
-  Future<Either<ApiError, String>> selectExercise({
-    required String workoutId,
-    String? plannedExerciseId,
-    required String actualExerciseId,
   });
 
   Future<Either<ApiError, String>> recordSet({

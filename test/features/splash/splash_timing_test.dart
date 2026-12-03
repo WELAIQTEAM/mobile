@@ -1,6 +1,12 @@
 import 'dart:async';
 
 import 'package:dartz/dartz.dart';
+import 'package:fitai/features/auth/domain/model/auth_failure.dart';
+import 'package:fitai/features/auth/domain/repositories/auth_repository.dart';
+import 'package:fitai/features/auth/domain/use_cases/resolve_auth_destination_use_case.dart';
+import 'package:fitai/features/profile/domain/model/profile_failure.dart';
+import 'package:fitai/features/profile/domain/model/user_profile.dart';
+import 'package:fitai/features/profile/domain/repositories/profile_repository.dart';
 import 'package:fitai/features/splash/domain/model/launch_destination.dart';
 import 'package:fitai/features/splash/domain/model/resolve_launch_failure.dart';
 import 'package:fitai/features/splash/domain/use_cases/resolve_launch_destination_use_case.dart';
@@ -26,30 +32,45 @@ class _Navigator extends Fake implements SplashNavigator {
   void openHome() => opened++;
 }
 
+class _SignedIn extends Fake implements AuthRepository {
+  @override
+  Future<Either<AuthFailure, String?>> currentSubject() async => right('me');
+}
+
+class _Profiles extends Fake implements ProfileRepository {
+  final response = Completer<Either<ProfileFailure, UserProfile>>();
+  @override
+  Future<Either<ProfileFailure, UserProfile>> getProfile() => response.future;
+}
+
 void main() {
-  test('Home prefetch starts during the animation and cannot hold up navigation', () async {
-    final resolver = _Resolve();
+  test('Signed-in Home prefetch can start before the profile returns and does not delay navigation', () async {
+    final profiles = _Profiles();
+    final pending = Completer<void>();
+    final subjects = <String?>[];
+    final auth = ResolveAuthDestinationUseCase(_SignedIn(), profiles, (subject) {
+      subjects.add(subject);
+      unawaited(pending.future);
+    });
     final navigator = _Navigator();
-    final prefetch = Completer<void>();
-    var requests = 0;
     final vm = SplashViewModel(
       SplashPresentationViewState.initial(const SplashInitialParams()),
       navigator,
-      resolver,
-      () {
-        requests++;
-        return prefetch.future;
-      },
+      ResolveLaunchDestinationUseCase(auth),
     )..initialize();
     addTearDown(vm.close);
-    resolver.response.complete(right(const LaunchDestination(LaunchDestinationType.home, subject: 'me')));
     await Future<void>.delayed(Duration.zero);
-    expect(requests, 1);
-    expect(navigator.opened, 0);
+    expect(subjects, ['me']);
     vm.onAnimationFinished();
+    expect(navigator.opened, 0);
+    profiles.response.complete(
+      right(
+        const UserProfile(id: 'me', gender: 'male', weightKg: 80, maxPushUps: null, benchPressKg: null, squatKg: null),
+      ),
+    );
     await Future<void>.delayed(Duration.zero);
     expect(navigator.opened, 1);
-    prefetch.complete();
+    pending.complete();
   });
 
   for (final slow in [false, true]) {

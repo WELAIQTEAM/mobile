@@ -100,7 +100,6 @@ class CurrentExerciseJournal extends StatelessWidget {
             child: ExerciseSetsView(
               blurActions: false,
               viewModel: model,
-              listStyle: true,
               highlightCurrent: true,
               showRest: true,
               restEnabled: seconds > 0,

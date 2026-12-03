@@ -4,6 +4,8 @@ import 'package:fitai/features/home/domain/model/home_live_workout.dart';
 import 'package:dartz/dartz.dart';
 import 'package:fitai/core/domain/model/api_error.dart';
 import 'package:fitai/features/home/data/home_reads.dart';
+import 'package:fitai/features/home/data/programs_api.dart';
+import 'package:fitai/features/home/domain/model/training_program.dart';
 import 'package:fitai/features/workouts/domain/repositories/workout_repository.dart';
 import 'package:fitai/features/home/domain/model/home_content.dart';
 import 'package:fitai/features/home/domain/model/home_failure.dart';
@@ -43,6 +45,7 @@ class _WeeklyWorkouts extends Fake implements WorkoutRepository {
 
   @override
   Future<Either<ApiError, List<Workout>>> list({
+    String? programId,
     List<String>? status,
     DateTime? scheduledFrom,
     DateTime? scheduledTo,
@@ -58,9 +61,20 @@ class _WeeklyWorkouts extends Fake implements WorkoutRepository {
     expect(status, ['scheduled', 'in_progress']);
     requests.add((scheduledFrom, scheduledTo, limit, offset));
     return right([
+      if (offset == 100) const Workout(plan: [], id: 'last', title: 'Last', status: 'scheduled'),
       if (offset == 0)
         for (var i = 0; i < 100; i++) Workout(plan: const [], id: '$i', title: 'Workout $i', status: 'scheduled'),
     ]);
+  }
+}
+
+class _Programs extends Fake implements ProgramsApi {
+  final response = Completer<Either<ApiError, List<TrainingProgram>>>();
+  int requests = 0;
+  @override
+  Future<Either<ApiError, List<TrainingProgram>>> list({String? status}) {
+    requests++;
+    return response.future;
   }
 }
 
@@ -82,7 +96,33 @@ void main() {
   final completed = Workout(id: 'a', title: 'Legs', status: 'finished', startedAt: today, plan: const []);
   final content = HomeContent(workouts: [activeWorkout]);
 
-  test('Splash and Home share one full page for Monday through Sunday across New Year', () async {
+  test('The prefetched program and phases are available while weekly workouts are still loading', () async {
+    final programs = _Programs();
+    final active = _Active();
+    final reads = HomeReads(active, _History(), programs);
+    addTearDown(reads.close);
+    final prefetch = reads.load(today);
+    final home = reads.load(today);
+    final program = TrainingProgram(
+      id: 'program',
+      title: 'Strength',
+      status: 'active',
+      startDate: today,
+      durationWeeks: 4,
+      phases: const [(title: 'Build', durationWeeks: 4)],
+      counts: (total: 3, finished: 0, skipped: 0),
+    );
+    programs.response.complete(right([program]));
+    await reads.programs!.available();
+    expect(reads.programs!.data!.single.phases.single.title, 'Build');
+    expect(reads.active!.data, isNull);
+    active.requests.single.complete(right(content));
+    await Future.wait([prefetch, home]);
+    await reads.load(today);
+    expect(programs.requests, 1);
+  });
+
+  test('Splash and Home share every page for Monday through Sunday across New Year', () async {
     final repository = _WeeklyWorkouts();
     final reads = HomeReads(LoadHomeUseCase(repository), _History());
     addTearDown(reads.close);
@@ -92,8 +132,10 @@ void main() {
     expect(repository.liveLists, 1);
     expect(repository.liveDetails, 0);
     expect(reads.liveWorkout?.workout.id, 'unscheduled');
-    expect(repository.requests, [(DateTime(2026, 12, 28), DateTime(2027, 1, 3), 100, 0)]);
-    expect(reads.active?.data?.workouts, hasLength(100));
+    expect(repository.requests, [
+      for (final offset in [0, 100]) (DateTime(2026, 12, 28), DateTime(2027, 1, 3), 100, offset),
+    ]);
+    expect(reads.active?.data?.workouts, hasLength(101));
   });
 
   test('Splash and Home join both reads, including a warm mount and a changed history range', () async {

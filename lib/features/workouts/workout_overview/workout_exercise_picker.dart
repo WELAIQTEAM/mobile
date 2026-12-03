@@ -13,7 +13,6 @@ Future<String?> showWorkoutExercisePicker(BuildContext context, LoadExercisePage
       builder: (context) => WorkoutExercisePicker(load: load, onSelected: (id) => Navigator.of(context).pop(id)),
     );
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class WorkoutExercisePicker extends StatefulWidget {
   const WorkoutExercisePicker({super.key, required this.load, required this.onSelected});
   final LoadExercisePage load;

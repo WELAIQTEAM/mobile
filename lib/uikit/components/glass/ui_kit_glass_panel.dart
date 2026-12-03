@@ -5,28 +5,9 @@ import 'package:fitai/uikit/components/ui_kit_preview_background.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
-/// A refractive surface for the redesigned workout screens.
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
+/// Frosted glass with a gradient rim and optional backdrop blur.
 class UiKitGlassPanel extends StatelessWidget {
-  const UiKitGlassPanel({
-    super.key,
-    required this.child,
-    this.radius = 20,
-    this.padding = EdgeInsets.zero,
-    this.tint,
-    this.borderColor,
-  }) : _frosted = false,
-       _blurSigma = 0,
-       boundedBlur = false,
-       _gradientOpacity = 1,
-       _innerShadow = null,
-       _innerGlow = null,
-       _fill = null,
-       _rim = null,
-       _shadows = const [];
-
   const UiKitGlassPanel.frosted({
     super.key,
     required this.child,
@@ -36,24 +17,20 @@ class UiKitGlassPanel extends StatelessWidget {
     this.borderColor,
     this._blurSigma = 14,
     this.boundedBlur = false,
-    this._gradientOpacity = 1,
     this._shadows = const [],
     this._innerShadow,
-    this._innerGlow,
     this._fill,
     this._rim,
-  }) : _frosted = true;
+  });
 
   final Widget child;
   final double radius;
   final EdgeInsetsGeometry padding;
   final Color? tint;
   final Color? borderColor;
-  final bool _frosted;
   final bool boundedBlur;
   final double _blurSigma;
-  final double _gradientOpacity;
-  final BoxShadow? _innerShadow, _innerGlow;
+  final BoxShadow? _innerShadow;
   final Gradient? _fill, _rim;
   final List<BoxShadow> _shadows;
 
@@ -62,74 +39,56 @@ class UiKitGlassPanel extends StatelessWidget {
     final theme = UiKitTheme.of(context);
     final fill = _fill ?? theme.glassFill;
     final surface = Material(
-      type: _frosted && tint == null ? MaterialType.transparency : MaterialType.canvas,
+      type: tint == null ? MaterialType.transparency : MaterialType.canvas,
       color: tint ?? theme.transparent,
       child: Ink(
         decoration: BoxDecoration(
-          gradient: _gradientOpacity == 1 ? fill : fill.scale(_gradientOpacity),
+          gradient: fill,
         ),
         child: Padding(padding: padding, child: child),
       ),
     );
 
-    if (_frosted) {
-      final corners = BorderRadius.circular(radius);
-      final panel = CustomPaint(
-        foregroundPainter: UiKitSurfaceRimPainter(
-          corners: corners,
-          gradient: _rim ?? theme.glassRim,
-          innerShadow: _innerShadow,
-          innerGlow: _innerGlow,
-          color: borderColor,
-        ),
-        child: surface,
-      );
-      return DecoratedBox(
-        decoration: BoxDecoration(borderRadius: corners, boxShadow: _shadows),
-        child: ClipRRect(
-          borderRadius: corners,
-          child: boundedBlur
-              ? UiKitBoundedBlur(sigma: _blurSigma, child: panel)
-              : BackdropFilter(
-                  enabled: _blurSigma > 0,
-                  filter: ImageFilter.blur(sigmaX: _blurSigma, sigmaY: _blurSigma),
-                  child: panel,
-                ),
-        ),
-      );
-    }
-    return GlassContainer(
-      shape: LiquidRoundedSuperellipse(borderRadius: radius),
+    final corners = BorderRadius.circular(radius);
+    final panel = CustomPaint(
+      foregroundPainter: UiKitSurfaceRimPainter(
+        corners: corners,
+        gradient: _rim ?? theme.glassRim,
+        innerShadow: _innerShadow,
+        color: borderColor,
+      ),
+      child: surface,
+    );
+    return DecoratedBox(
+      decoration: BoxDecoration(borderRadius: corners, boxShadow: _shadows),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(radius),
-        child: DecoratedBox(
-          position: DecorationPosition.foreground,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(radius),
-            border: borderColor == null ? null : Border.all(color: borderColor!),
-          ),
-          child: surface,
-        ),
+        borderRadius: corners,
+        child: boundedBlur
+            ? UiKitBoundedBlur(sigma: _blurSigma, child: panel)
+            : BackdropFilter(
+                enabled: _blurSigma > 0,
+                filter: ImageFilter.blur(sigmaX: _blurSigma, sigmaY: _blurSigma),
+                child: panel,
+              ),
       ),
     );
   }
 }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitSurfaceRimPainter extends CustomPainter {
-  const UiKitSurfaceRimPainter({required this.corners, this.gradient, this.color, this.innerShadow, this.innerGlow})
+  const UiKitSurfaceRimPainter({required this.corners, this.gradient, this.color, this.innerShadow})
     : assert(gradient != null || color != null);
 
   final Gradient? gradient;
   final BorderRadius corners;
-  final BoxShadow? innerShadow, innerGlow;
+  final BoxShadow? innerShadow;
   final Color? color;
 
   @override
   void paint(Canvas canvas, Size size) {
     final bounds = Offset.zero & size;
     final outline = corners.toRRect(bounds);
-    for (final shadow in [innerGlow, innerShadow].nonNulls) {
+    if (innerShadow case final shadow?) {
       final extent = 3 * shadow.blurSigma + shadow.offset.distance;
       canvas.save();
       canvas.clipRRect(outline);
@@ -150,7 +109,6 @@ class UiKitSurfaceRimPainter extends CustomPainter {
       gradient != oldDelegate.gradient ||
       corners != oldDelegate.corners ||
       innerShadow != oldDelegate.innerShadow ||
-      innerGlow != oldDelegate.innerGlow ||
       color != oldDelegate.color;
 }
 
@@ -161,27 +119,3 @@ Widget uiKitFrostedGlassPanelPreview() => const UiKitPreviewBackground(
     child: UiKitGlassPanel.frosted(child: SizedBox(width: 240, height: 96)),
   ),
 );
-
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
-class UiKitSurfaceGradientTransform extends GradientTransform {
-  const UiKitSurfaceGradientTransform({this.xFactor = .7, this.yFactor = .7}) : assert(xFactor != 0 || yFactor != 0);
-
-  final double xFactor, yFactor;
-
-  @override
-  Matrix4? transform(Rect bounds, {TextDirection? textDirection}) {
-    if (bounds.isEmpty) return null;
-
-    // Figma's first gradient-transform row describes progress along both normalized axes.
-    final normal = Offset(xFactor / bounds.width, yFactor / bounds.height);
-    final axis = normal / (normal.distanceSquared * bounds.width);
-    final origin = bounds.centerLeft;
-    return Matrix4.identity()
-      ..setEntry(0, 0, axis.dx)
-      ..setEntry(0, 1, -axis.dy)
-      ..setEntry(1, 0, axis.dy)
-      ..setEntry(1, 1, axis.dx)
-      ..setEntry(0, 3, bounds.left - axis.dx * origin.dx + axis.dy * origin.dy)
-      ..setEntry(1, 3, bounds.top - axis.dy * origin.dx - axis.dx * origin.dy);
-  }
-}

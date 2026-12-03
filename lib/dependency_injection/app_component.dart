@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fitai/features/journal/list/calendar_reads.dart';
 import 'package:fitai/features/progress/data/progress_reads.dart';
 import 'package:fitai/features/home/data/home_reads.dart';
@@ -51,9 +53,10 @@ void configureDependencies({
   configureCoreDependencies();
   auth.configureDependencies(
     selectSession: (subject) {
-      getIt<HomeReadSession>().select(subject);
+      final home = getIt<HomeReadSession>()..select(subject);
       getIt<ProgressReadSession>().select(subject);
       getIt<CalendarReads>().select(subject);
+      if (subject != null) unawaited(home.reads.load(DateTime.now()));
     },
   );
   getIt.registerLazySingleton<DioService>(

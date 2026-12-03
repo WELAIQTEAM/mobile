@@ -99,7 +99,6 @@ class WorkoutExerciseGroups extends StatelessWidget {
       log: ExerciseSetsView(
         blurActions: false,
         viewModel: setsForExercise(item.planned.id),
-        listStyle: true,
         highlightCurrent:
             index == state.exerciseIndex &&
             state.workout?.executions.any((entry) => entry.sets.isNotEmpty || entry.outcome == 'skipped') == false,

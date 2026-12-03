@@ -9,7 +9,6 @@ import 'package:fitai/uikit/components/workout/ui_kit_set_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class ExerciseSetsView extends StatelessWidget {
   const ExerciseSetsView({
     super.key,
@@ -19,12 +18,11 @@ class ExerciseSetsView extends StatelessWidget {
     this.blurActions = true,
     this.restLabel = 'Отдых',
     this.onRest,
-    this.listStyle = false,
     this.restEnabled = true,
   });
 
   final bool highlightCurrent;
-  final bool listStyle;
+
   final bool restEnabled;
   final ExerciseSetsViewModel viewModel;
   final bool showRest;
@@ -52,7 +50,7 @@ class ExerciseSetsView extends StatelessWidget {
               if (set.plannedSetId == null && set.outcome == WorkoutSetOutcome.performed) set,
       ];
       final extraInputs = workout.extraSetInputs[exercise.id] ?? const [];
-      final timed = listStyle && sets.any((set) => set.targetDurationSec != null && set.targetWeightKg == null);
+      final timed = sets.any((set) => set.targetDurationSec != null && set.targetWeightKg == null);
       final mixed =
           timed &&
           (sets.any((set) => set.targetDurationSec == null || set.targetWeightKg != null) ||
@@ -60,7 +58,6 @@ class ExerciseSetsView extends StatelessWidget {
               extraInputs.isNotEmpty);
       return UiKitSetLog(
         blurActions: blurActions,
-        listStyle: listStyle,
         showRest: showRest,
         restEnabled: restEnabled,
         firstColumnLabel: timed ? (mixed ? 'KG / SEC' : 'SEC') : 'KG',
@@ -97,22 +94,21 @@ class ExerciseSetsView extends StatelessWidget {
                 final targetReps = minReps != null && maxReps != null && minReps != maxReps
                     ? '$minReps–$maxReps'
                     : '${minReps ?? maxReps ?? ''}';
-                final showDuration = listStyle && planned.targetDurationSec != null && planned.targetWeightKg == null;
+                final showDuration = planned.targetDurationSec != null && planned.targetWeightKg == null;
                 final targetLoad = showDuration
                     ? (planned.targetDurationSec! >= 60 && planned.targetDurationSec! % 60 == 0
                           ? '${planned.targetDurationSec! ~/ 60} min'
                           : '${planned.targetDurationSec} sec')
                     : planned.targetWeightKg == null
                     ? null
-                    : '${planned.targetWeightKg} ${listStyle ? 'kg' : 'кг'}';
+                    : '${planned.targetWeightKg} kg';
                 final target = [
                   ?targetLoad,
-                  if (targetReps.isNotEmpty) listStyle && targetLoad == null ? '$targetReps reps' : targetReps,
+                  if (targetReps.isNotEmpty) targetLoad == null ? '$targetReps reps' : targetReps,
                 ].join(' × ');
                 final seconds = recorded == null ? null : _recordedSeconds(recorded);
                 if (done) {
                   return UiKitSetRow.completed(
-                    listStyle: listStyle,
                     key: ValueKey('${exercise.id}:${planned.id}'),
                     number: i + 1,
                     target: target.isEmpty ? '—' : target,
@@ -128,10 +124,9 @@ class ExerciseSetsView extends StatelessWidget {
                         : '${input?.repetitions ?? workout.repetitions}',
                   );
                 }
-                if (listStyle && (exerciseSkipped || recorded?.outcome == WorkoutSetOutcome.skipped)) {
+                if (exerciseSkipped || recorded?.outcome == WorkoutSetOutcome.skipped) {
                   return UiKitSetRow.skipped(
                     key: ValueKey('${exercise.id}:${planned.id}'),
-                    listStyle: true,
                     number: i + 1,
                     target: target.isEmpty ? '—' : target,
                     firstValue: showDuration
@@ -170,7 +165,6 @@ class ExerciseSetsView extends StatelessWidget {
                           : recorded?.weightKg?.round() ?? planned.targetWeightKg?.round() ?? 0),
                   target: target.isEmpty ? '—' : target,
                   isActive: true,
-                  listStyle: listStyle,
                   showDuration: showDuration,
                   durationSeconds: recalled?.durationSec ?? planned.targetDurationSec,
                   wasSkipped: recorded?.outcome == WorkoutSetOutcome.skipped,
@@ -191,7 +185,6 @@ class ExerciseSetsView extends StatelessWidget {
             ),
           for (var i = 0; i < extraSets.length; i++)
             UiKitSetRow.completed(
-              listStyle: listStyle,
               key: ValueKey('extra:${extraSets[i].id}'),
               number: sets.length + i + 1,
               target: '—',
@@ -206,7 +199,6 @@ class ExerciseSetsView extends StatelessWidget {
               weight: extraInputs[i].weight,
               target: '—',
               isActive: true,
-              listStyle: listStyle,
               isBusy: workout.isBusy,
               isLogging: state.isLogging(ExtraWorkoutSetInputTarget(exercise.id, extraInputs[i].id)),
               onRepetitionsChanged: (value) => viewModel.changeSetInput(

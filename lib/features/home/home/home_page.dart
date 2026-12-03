@@ -98,12 +98,16 @@ class _HomePageState extends State<HomePage>
       bodyBuilder: (context, insets) {
         return stateObserver(
           builder: (context, state) {
-            if (state.isLoading && !state.canRetryLoad) return const SizedBox.shrink();
             final selected = state.selectedDate;
             final today = DateUtils.dateOnly(viewModel.today);
             final isToday = DateUtils.isSameDay(selected, today);
             final dateLabel = _dateLabel(selected);
             return HomeScreenLayout(
+              program: state.program,
+              openPrograms: state.openPrograms,
+              onSelectProgram: viewModel.selectProgram,
+              programsLoaded: state.programsLoaded,
+              onAddProgram: viewModel.addProgram,
               insets: insets,
               liveBanner: switch (state.liveWorkout) {
                 final session? => HomeLiveWorkoutBanner(

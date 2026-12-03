@@ -27,7 +27,7 @@ class HomeViewModel extends AppCubit<HomeViewState> with SubscriptionsMixin<Home
     super.initialState,
     this._navigator,
     this._reads,
-    this._create,
+    this._createWorkoutUseCase,
     this._loadExerciseProgressUseCase, [
     this._prefetchProgress,
     this._prefetchCalendar,
@@ -35,7 +35,7 @@ class HomeViewModel extends AppCubit<HomeViewState> with SubscriptionsMixin<Home
 
   final HomeNavigator _navigator;
   final HomeReads _reads;
-  final CreateWorkoutUseCase _create;
+  final CreateWorkoutUseCase _createWorkoutUseCase;
   final LoadExerciseProgressUseCase _loadExerciseProgressUseCase;
   final void Function()? _prefetchProgress;
   final void Function()? _prefetchCalendar;
@@ -43,6 +43,7 @@ class HomeViewModel extends AppCubit<HomeViewState> with SubscriptionsMixin<Home
   bool visible = true;
   Object? _activeFailure;
   Object? _historyFailure;
+  Object? _programFailure;
   Object? _liveFailure;
   final _requestedStats = <String>{};
   int _loadGeneration = 0;
@@ -106,7 +107,13 @@ class HomeViewModel extends AppCubit<HomeViewState> with SubscriptionsMixin<Home
     _liveFailure = liveFailure;
     _activeFailure = activeFailure;
     _historyFailure = historyFailure;
+    final programFailure = _reads.programs?.failure;
+    if (programFailure != null && !identical(programFailure, _programFailure)) {
+      _showError(DisplayableError.fromCause(cause: programFailure, message: 'Could not load programs.'));
+    }
+    _programFailure = programFailure;
     final next = _current.copyWith(
+      programs: optionOf(_reads.programs?.data),
       live: optionOf(_reads.liveWorkout),
       liveFailed: liveFailure != null,
       calendarStart: monday,
@@ -116,6 +123,7 @@ class HomeViewModel extends AppCubit<HomeViewState> with SubscriptionsMixin<Home
       historyResult: _result(history?.data, historyFailure),
     );
     if (now != null ||
+        next.programs != _current.programs ||
         next.live != _current.live ||
         next.liveFailed != _current.liveFailed ||
         !identical(next.awaitingHistory, _current.awaitingHistory) ||
@@ -141,8 +149,10 @@ class HomeViewModel extends AppCubit<HomeViewState> with SubscriptionsMixin<Home
 
   Future<void> createWorkout() async {
     if (_current.isCreating) return;
-    await _create
-        .execute()
+    final program = state.program;
+    if (program == null) return;
+    await _createWorkoutUseCase
+        .execute(program.id)
         .doOn(
           success: (workout) {
             if (!isClosed) _navigator.openWorkout(workout);
@@ -161,6 +171,9 @@ class HomeViewModel extends AppCubit<HomeViewState> with SubscriptionsMixin<Home
   void openWorkout(Workout workout) => _navigator.openWorkout(workout);
 
   void resumeWorkout(Workout workout) => _navigator.resumeWorkout(workout);
+
+  void selectProgram(String id) => _emitWorkoutSections(_current.copyWith(selectedProgramId: id));
+  void addProgram() => _navigator.addProgram();
 
   void seeMonth() => _navigator.openCalendar();
 

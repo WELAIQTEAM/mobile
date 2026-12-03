@@ -10,7 +10,7 @@ class CreateWorkoutUseCase {
 
   final WorkoutRepository _workouts;
 
-  Future<Either<CreateWorkoutFailure, Workout>> execute() => _workouts
-      .create(title: 'Новая тренировка', scheduledDate: DateTime.now())
+  Future<Either<CreateWorkoutFailure, Workout>> execute(String programId) => _workouts
+      .create(programId: programId, title: 'Новая тренировка', scheduledDate: DateTime.now())
       .mapFailure(CreateWorkoutFailure.unknown);
 }

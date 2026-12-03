@@ -11,7 +11,7 @@ void main() {
   Future<CreateWorkoutFailure> runRequest(Interceptor interceptor) async {
     final dio = Dio(BaseOptions(baseUrl: 'https://example.test'));
     final service = DioService(client: dio, interceptors: [interceptor]);
-    final result = await CreateWorkoutUseCase(DioWorkoutRepository(service)).execute();
+    final result = await CreateWorkoutUseCase(DioWorkoutRepository(service)).execute('program-id');
     return result.fold((failure) => failure, (_) => throw StateError('Expected failure'));
   }
 

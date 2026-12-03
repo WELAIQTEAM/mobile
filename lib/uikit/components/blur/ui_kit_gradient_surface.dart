@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
 /// A gradient fill with a narrow highlight and a 1 px gradient stroke.
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitGradientSurface extends StatelessWidget {
   const UiKitGradientSurface({
     super.key,
@@ -14,7 +13,6 @@ class UiKitGradientSurface extends StatelessWidget {
     this.blur = true,
     this.boundedBlur = false,
     this.blurSigma,
-    this.rimColor,
     this.solidRimColor,
   });
   final Widget child;
@@ -23,7 +21,7 @@ class UiKitGradientSurface extends StatelessWidget {
   final bool blur;
   final bool boundedBlur;
   final double? blurSigma;
-  final Color? rimColor, solidRimColor;
+  final Color? solidRimColor;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +31,6 @@ class UiKitGradientSurface extends StatelessWidget {
       boundedBlur: boundedBlur,
       blurSigma: blur ? blurSigma ?? (panel ? 14 : 12) : 0,
       borderColor: solidRimColor,
-      rim: rimColor == null ? theme.glassRim : theme.glassRimFor(rimColor!),
       innerShadow: theme.glassHighlight,
       child: child,
     );

@@ -9,7 +9,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // await LiquidGlassWidgets.initialize();
   if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
     await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   }
@@ -23,11 +22,4 @@ Future<void> main() async {
   );
 
   runApp(const FitAiApp());
-
-  // runApp(
-  //   LiquidGlassWidgets.wrap(
-  //     child: const FitAiApp(),
-  //     brightnessResolver: Theme.maybeBrightnessOf,
-  //   ),
-  // );
 }

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:fitai/uikit/components/navigation/ui_kit_bottom_navigation.dart';
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class MainNavigationShell extends StatelessWidget {
   const MainNavigationShell({super.key, required this.navigationShell});
 

@@ -24,6 +24,7 @@ class _Workouts extends Fake implements WorkoutRepository {
   final today = DateTime.now();
   @override
   Future<Either<ApiError, List<Workout>>> list({
+    String? programId,
     List<String>? status,
     DateTime? scheduledFrom,
     DateTime? scheduledTo,
@@ -76,7 +77,7 @@ void main() {
     addTearDown(vm.close);
     final initialLoad = vm.load();
     await Future<void>.delayed(Duration.zero);
-    expect(vm.state.isLoading, isFalse);
+    expect(vm.state.showEmptyDay, isFalse);
     expect(vm.state.recommendedWorkouts.single.id, 'legs');
     expect(vm.state.featuredExercises['legs'], [(name: 'Squat', detail: '1 × 8')]);
     history.response.complete(right([]));

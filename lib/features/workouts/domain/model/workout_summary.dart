@@ -3,6 +3,7 @@ import 'package:fitai/features/workouts/domain/model/muscle_engagement.dart' as 
 
 class WorkoutSummary {
   const WorkoutSummary({
+    this.programId,
     required this.id,
     required this.title,
     required this.status,
@@ -13,6 +14,7 @@ class WorkoutSummary {
     this.exercises = const [],
   });
 
+  final String? programId;
   final String id;
   final String title;
   final String status;

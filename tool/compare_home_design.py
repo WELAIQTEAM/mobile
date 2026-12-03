@@ -27,6 +27,7 @@ def compare(reference, actual, directory, capture, mask_top=0, omit_indicator=Fa
     visible = delta[mask]
     report = dict(capture, logicalSize=[round(n / scale) for n in reference.size], physicalSize=list(reference.size), exportScale=scale, comparedPixels=int(mask.sum()),
                   strictMismatchPct=float(100 * (visible.max(axis=1) > 0).mean()),
+                  deltaOver2Pct=float(100 * (visible.max(axis=1) > 2).mean()),
                   deltaOver16Pct=float(100 * (visible.max(axis=1) > 16).mean()),
                   rgbMae=float(visible.mean()))
     directory.mkdir(parents=True, exist_ok=True)
@@ -55,7 +56,7 @@ def main(device, scenario):
     def pixel(value):
         return round(value * scale)
 
-    if scale != 1 and source.width != capture['physicalWidth']:
+    if (scale != 1 or frame.get('nativeComparison')) and source.width != capture['physicalWidth']:
         raise ValueError('Export the Figma frame at the native capture width')
     # Figma can round the fractional last scanline up. Crop it on the same
     # physical grid used to stitch the device capture.

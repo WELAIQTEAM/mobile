@@ -31,7 +31,6 @@ import 'package:fitai/features/workouts/domain/use_cases/list_workouts_use_case.
 import 'package:fitai/features/workouts/domain/use_cases/get_workout_by_id_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/create_workout_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/start_workout_by_id_use_case.dart';
-import 'package:fitai/features/workouts/domain/use_cases/select_workout_exercise_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/update_workout_set_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/delete_workout_set_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/finish_workout_use_case.dart';
@@ -110,9 +109,6 @@ void configureDependencies({void Function(Workout) Function()? completionObserve
   );
   getIt.registerFactory<StartWorkoutByIdUseCase>(
     () => StartWorkoutByIdUseCase(getIt(), getIt()),
-  );
-  getIt.registerFactory<SelectWorkoutExerciseUseCase>(
-    () => SelectWorkoutExerciseUseCase(getIt()),
   );
   getIt.registerFactory<UpdateWorkoutSetUseCase>(
     () => UpdateWorkoutSetUseCase(getIt()),
@@ -244,7 +240,6 @@ void configureDependencies({void Function(Workout) Function()? completionObserve
   getIt.registerFactoryParam<WorkoutViewModel, WorkoutInitialParams, dynamic>(
     (params, _) => WorkoutViewModel(
       getIt(param1: params),
-      getIt(),
       getIt(),
       getIt(),
       getIt(),

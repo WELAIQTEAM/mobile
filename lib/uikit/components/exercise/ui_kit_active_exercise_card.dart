@@ -224,10 +224,10 @@ Widget uiKitActiveExerciseCardPreview() => SizedBox(
   child: UiKitActiveExerciseCard(
     title: 'Cat-cow',
     log: UiKitSetLog(
-      listStyle: true,
+
       firstColumnLabel: 'SEC',
       rows: const [
-        UiKitSetRow.completed(listStyle: true, number: 1, target: '45 sec × 5', firstValue: '45', secondValue: '5'),
+        UiKitSetRow.completed(number: 1, target: '45 sec × 5', firstValue: '45', secondValue: '5'),
       ],
       onAddSet: () {},
     ),

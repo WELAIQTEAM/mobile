@@ -8,6 +8,8 @@ import 'package:fitai/features/workouts/workout_overview/workout_overview_initia
 import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:fitai/features/workouts/workout/workout_initial_params.dart';
 
+import 'package:fitai/features/home/new_program/new_program_initial_params.dart';
+
 class HomeNavigator {
   const HomeNavigator(this._navigator);
 
@@ -16,6 +18,8 @@ class HomeNavigator {
   void showError(DisplayableError error) {
     _navigator.showError(error);
   }
+
+  void addProgram() => _navigator.push(NewProgramRoute.path, extra: const NewProgramInitialParams());
 
   void openCalendar() => _navigator.push(WorkoutJournalRoute.path, extra: const WorkoutJournalInitialParams());
 

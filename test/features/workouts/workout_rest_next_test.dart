@@ -13,7 +13,6 @@ import 'package:fitai/core/presentation/displayable_error.dart';
 import 'package:fitai/features/workouts/workout/list/workout_list_progress.dart';
 import 'package:fitai/features/workouts/workout/video/journal_exercise_history.dart';
 import 'package:fitai/features/workouts/domain/use_cases/skip_workout_exercise_use_case.dart';
-import 'package:fitai/features/workouts/domain/use_cases/select_workout_exercise_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/update_workout_execution_notes_use_case.dart';
 import 'package:fitai/features/workouts/workout/video/workout_settings_sheet.dart';
 import 'package:fitai/features/workouts/rest_duration/rest_duration_initial_params.dart';
@@ -227,7 +226,6 @@ void main() {
       _Add(),
       history ?? _FakeJournalExerciseHistory(),
       _FakeSkipWorkoutExerciseUseCase(),
-      _FakeSelectWorkoutExerciseUseCase(),
       _FakeUpdateWorkoutExecutionNotesUseCase(),
     );
     addTearDown(vm.close);
@@ -524,7 +522,5 @@ class _FakeJournalExerciseHistory extends Fake implements JournalExerciseHistory
 }
 
 class _FakeSkipWorkoutExerciseUseCase extends Fake implements SkipWorkoutExerciseUseCase {}
-
-class _FakeSelectWorkoutExerciseUseCase extends Fake implements SelectWorkoutExerciseUseCase {}
 
 class _FakeUpdateWorkoutExecutionNotesUseCase extends Fake implements UpdateWorkoutExecutionNotesUseCase {}

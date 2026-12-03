@@ -1,3 +1,5 @@
+import 'package:fitai/features/home/data/programs_api.dart';
+import 'package:fitai/features/home/domain/model/training_program.dart';
 import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:fitai/features/home/domain/model/home_live_workout.dart';
@@ -30,7 +32,17 @@ class HomeReadSession {
 }
 
 class HomeReads {
-  HomeReads(this._loadHome, this._loadHistory);
+  HomeReads(this._loadHome, this._loadHistory, [ProgramsApi? programsApi]) {
+    if (programsApi != null) {
+      programs = CachedRead(
+        key: 'home-programs',
+        load: () => programsApi.list(),
+        changed: _notify,
+        unknown: (_) => const ApiError(type: ApiErrorType.unknown),
+      );
+    }
+  }
+  CachedRead<ApiError, List<TrainingProgram>>? programs;
   final LoadHomeUseCase _loadHome;
   final LoadWorkoutHistoryUseCase _loadHistory;
   final _changes = StreamController<void>.broadcast(sync: true);
@@ -106,6 +118,7 @@ class HomeReads {
     _needsRefresh = false;
     _historyInvalidated = false;
     await Future.wait([
+      if (programs != null) programs!.read(force: refreshActive),
       live.read(force: refreshActive),
       _active!.read(force: refreshActive),
       history!.read(force: refreshHistory),
@@ -161,6 +174,7 @@ class HomeReads {
   void close() {
     _active?.close();
     history?.close();
+    programs?.close();
     live.close();
     _changes.close();
   }

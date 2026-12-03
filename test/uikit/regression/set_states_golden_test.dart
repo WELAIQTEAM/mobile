@@ -46,7 +46,6 @@ void main() {
             weight: 72,
             repetitions: 10,
             target: '72 kg × 10',
-            listStyle: true,
             isActive: true,
             isLogging: true,
             onWeightChanged: (_) {},

@@ -2,12 +2,9 @@ import 'package:fitai/features/workouts/presentation/workout_exercise_group.dart
 import 'package:fitai/features/journal/domain/model/workout_history_set.dart';
 import 'package:fitai/features/workouts/workout/video/journal_exercise_sheet.dart';
 import 'package:fitai/features/workouts/workout/video/journal_exercise_history.dart';
-import 'package:fitai/features/workouts/domain/model/workout_overview_content.dart';
 import 'package:fitai/features/workouts/domain/use_cases/skip_workout_exercise_use_case.dart';
-import 'package:fitai/features/workouts/domain/use_cases/select_workout_exercise_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/update_workout_execution_notes_use_case.dart';
 import 'package:fitai/features/workouts/presentation/skip_workout_exercise_failure_displayable_error.dart';
-import 'package:fitai/features/workouts/presentation/select_workout_exercise_failure_displayable_error.dart';
 import 'package:fitai/features/workouts/presentation/update_workout_execution_notes_failure_displayable_error.dart';
 import 'package:fitai/features/workouts/workout/video/workout_settings_sheet.dart';
 import 'package:fitai/features/catalog/domain/model/catalog.dart';
@@ -60,7 +57,6 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     this._addPlannedExerciseUseCase,
     this._journalHistory,
     this._skipExerciseUseCase,
-    this._selectExerciseUseCase,
     this._updateNotesUseCase,
   );
 
@@ -96,7 +92,6 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
 
   final JournalExerciseHistory _journalHistory;
   final SkipWorkoutExerciseUseCase _skipExerciseUseCase;
-  final SelectWorkoutExerciseUseCase _selectExerciseUseCase;
   final UpdateWorkoutExecutionNotesUseCase _updateNotesUseCase;
   final GetCatalogExercisesUseCase _getCatalogExercisesUseCase;
   final AddPlannedExerciseUseCase _addPlannedExerciseUseCase;
@@ -553,9 +548,13 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
                 if (!isClosed) emit(_current.copyWith(operationResult: r.mapResult<void>((_) {})));
               });
         case JournalExerciseAction.note:
+          if (execution == null) {
+            _navigator.showError(const DisplayableError(message: 'Record a set before editing the exercise note.'));
+            return;
+          }
           var initial = note;
           ExerciseSession? previous;
-          if (execution?.notes == null && initial.isEmpty) {
+          if (execution.notes == null && initial.isEmpty) {
             try {
               final priorSessions = _loadHistory(item.exercise.id);
               previous = (await priorSessions).sessions.firstOrNull;
@@ -564,7 +563,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
             }
             if (isClosed) return;
           }
-          if (execution?.notes == null && initial.isEmpty && previous != null) {
+          if (execution.notes == null && initial.isEmpty && previous != null) {
             final prior = await _getWorkout
                 .execute(previous.id)
                 .doOn(
@@ -584,28 +583,17 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
           }
           final text = await _navigator.editExerciseNote(initial, item, label);
           if (isClosed || text == null || text == initial) return;
-          await _saveJournalNote(item, execution?.id, text);
+          await _saveJournalNote(execution.id, text);
       }
     } finally {
       _isExerciseActionsOpen = false;
     }
   }
 
-  Future<void> _saveJournalNote(WorkoutExercise item, String? executionId, String note) async {
+  Future<void> _saveJournalNote(String executionId, String note) async {
     final workoutId = _current.params.workoutId;
     _setOperationPending();
     try {
-      if (executionId == null) {
-        final result = await _selectExerciseUseCase
-            .execute(workoutId: workoutId, plannedExerciseId: item.planned.id, actualExerciseId: item.exercise.id)
-            .doOn(
-              fail: (e) {
-                if (!isClosed) _navigator.showError(e.displayableError());
-              },
-            );
-        executionId = result.getSuccess();
-      }
-      if (isClosed || executionId == null) return;
       await _updateNotesUseCase
           .execute(workoutId: workoutId, executionId: executionId, notes: note.trim())
           .doOn(

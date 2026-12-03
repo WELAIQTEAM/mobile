@@ -37,6 +37,7 @@ class DioWorkoutRepository implements WorkoutRepository {
 
   @override
   Future<Either<ApiError, List<Workout>>> list({
+    String? programId,
     List<String>? status,
     DateTime? scheduledFrom,
     DateTime? scheduledTo,
@@ -46,6 +47,7 @@ class DioWorkoutRepository implements WorkoutRepository {
     services: ApiServices.workouts,
     method: '',
     query: ListWorkoutsQuery(
+      programId: programId,
       status: status,
       scheduledFrom: scheduledFrom,
       scheduledTo: scheduledTo,
@@ -70,6 +72,7 @@ class DioWorkoutRepository implements WorkoutRepository {
 
   @override
   Future<Either<ApiError, Workout>> create({
+    required String programId,
     required String title,
     DateTime? scheduledDate,
     bool startNow = false,
@@ -78,6 +81,7 @@ class DioWorkoutRepository implements WorkoutRepository {
     services: ApiServices.workouts,
     method: '',
     data: CreateWorkoutRequest(
+      programId: programId,
       title: title,
       scheduledDate: scheduledDate == null ? null : WorkoutJsonMapper.dateToJson(scheduledDate),
       startNow: startNow,
@@ -107,23 +111,6 @@ class DioWorkoutRepository implements WorkoutRepository {
     services: ApiServices.workouts,
     method: '/${Uri.encodeComponent(id)}/start',
     mappingFunc: WorkoutJsonMapper.map,
-    errorMappingFunc: (error) => mapApiError(error),
-    httpErrorMappingFunc: (error) => mapApiError(error),
-  );
-
-  @override
-  Future<Either<ApiError, String>> selectExercise({
-    required String workoutId,
-    String? plannedExerciseId,
-    required String actualExerciseId,
-  }) => _api.post(
-    services: ApiServices.workouts,
-    method: '/${Uri.encodeComponent(workoutId)}/exercise-executions',
-    data: SelectWorkoutExerciseRequest(
-      plannedExerciseId: plannedExerciseId,
-      actualExerciseId: actualExerciseId,
-    ),
-    mappingFunc: WorkoutIdJsonMapper.map,
     errorMappingFunc: (error) => mapApiError(error),
     httpErrorMappingFunc: (error) => mapApiError(error),
   );

@@ -11,11 +11,18 @@ class CreateWorkoutUseCase {
   final WorkoutRepository _repository;
 
   Future<Either<CreateWorkoutFailure, Workout>> execute({
+    required String programId,
     required String title,
     DateTime? scheduledDate,
     bool startNow = false,
     List<PlannedExerciseInput>? exercises,
   }) => _repository
-      .create(title: title, scheduledDate: scheduledDate, startNow: startNow, exercises: exercises)
+      .create(
+        programId: programId,
+        title: title,
+        scheduledDate: scheduledDate,
+        startNow: startNow,
+        exercises: exercises,
+      )
       .mapFailure(CreateWorkoutFailure.unknown);
 }

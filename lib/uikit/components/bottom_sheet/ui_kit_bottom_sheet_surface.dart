@@ -6,7 +6,6 @@ import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitBottomSheet extends StatelessWidget {
   const UiKitBottomSheet({
     super.key,
@@ -63,7 +62,6 @@ class UiKitBottomSheet extends StatelessWidget {
   );
 }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitBottomSheetSurface extends StatelessWidget {
   static const double _confirmationRadius = 20;
 
@@ -99,7 +97,6 @@ class UiKitBottomSheetSurface extends StatelessWidget {
   }
 }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitBottomSheetHandle extends StatelessWidget {
   const UiKitBottomSheetHandle({super.key, this.spacing = 20});
   final double spacing;

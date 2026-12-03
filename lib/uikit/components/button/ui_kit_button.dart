@@ -1,35 +1,29 @@
-import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
 import 'package:fitai/uikit/components/blur/ui_kit_bounded_blur.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
-enum UiKitButtonSize { standard, compact, small, extraSmall }
+enum UiKitButtonSize { standard, compact, small }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 enum UiKitButtonWidth { content, expanded }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 enum UiKitButtonVariant { primary, secondary, text, glass }
 
-@Deprecated('Legacy FitAI UI. Replace during screen migration.')
 class UiKitButton extends StatelessWidget {
   const UiKitButton({
     super.key,
     required this.label,
     required this.onPressed,
     this.leading,
-    this.trailing,
     this.size = UiKitButtonSize.standard,
     this.width = UiKitButtonWidth.expanded,
     this.variant = UiKitButtonVariant.primary,
     this.loading = false,
     this.retainAppearanceWhenDisabled = false,
     this.boundedBlur = false,
+    this.blur = true,
     this.borderRadius,
     this.height,
     this.labelStyle,
@@ -43,38 +37,17 @@ class UiKitButton extends StatelessWidget {
     Key? key,
     required String label,
     required VoidCallback? onPressed,
-    Widget? leading,
     bool loading = false,
-    double height = 52,
-  }) : this(
-         key: key,
-         label: label,
-         onPressed: onPressed,
-         leading: leading,
-         leadingSpacing: 8,
-         loading: loading,
-         height: height,
-         borderRadius: 100,
-         glow: true,
-       );
+  }) : this(key: key, label: label, onPressed: onPressed, loading: loading);
 
-  const UiKitButton.glass({Key? key, required String label, required VoidCallback? onPressed, Widget? leading})
-    : this(
-        key: key,
-        label: label,
-        onPressed: onPressed,
-        leading: leading,
-        leadingSpacing: 8,
-        height: 52,
-        borderRadius: 100,
-        variant: UiKitButtonVariant.glass,
-      );
+  const UiKitButton.glass({Key? key, required String label, required VoidCallback? onPressed})
+    : this(key: key, label: label, onPressed: onPressed, variant: UiKitButtonVariant.glass);
 
   final bool boundedBlur;
+  final bool blur;
   final String label;
   final VoidCallback? onPressed;
   final Widget? leading;
-  final Widget? trailing;
   final UiKitButtonSize size;
   final UiKitButtonWidth width;
   final UiKitButtonVariant variant;
@@ -97,10 +70,9 @@ class UiKitButton extends StatelessWidget {
           UiKitButtonSize.standard => 52.0,
           UiKitButtonSize.compact => 44.0,
           UiKitButtonSize.small => 34.0,
-          UiKitButtonSize.extraSmall => 34.0,
         };
     final disabled = onPressed == null && !loading && !retainAppearanceWhenDisabled;
-    final compactLabel = size == UiKitButtonSize.small || size == UiKitButtonSize.extraSmall;
+    final compactLabel = size == UiKitButtonSize.small;
     final role = compactLabel ? theme.type.bodySmall : theme.type.h4;
     final primary = variant == UiKitButtonVariant.primary;
     final glass = variant == UiKitButtonVariant.secondary || variant == UiKitButtonVariant.glass;
@@ -159,13 +131,6 @@ class UiKitButton extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    if (trailing != null) ...[
-                      const SizedBox(width: 4),
-                      IconTheme(
-                        data: IconThemeData(color: textStyle.color, size: 20),
-                        child: trailing!,
-                      ),
-                    ],
                   ],
                 ),
               ),
@@ -194,6 +159,7 @@ class UiKitButton extends StatelessWidget {
     if (glass && !disabled) {
       return UiKitGradientSurface(
         radius: borderRadius ?? 100,
+        blur: blur,
         boundedBlur: boundedBlur,
         blurSigma: boundedBlur ? UiKitBoundedBlur.defaultSigma : null,
         child: content,
@@ -218,7 +184,6 @@ Widget uiKitButtonPreview() => SizedBox(
   child: UiKitButton(
     label: 'Start workout',
     onPressed: () {},
-    trailing: SvgPicture.asset(Assets.uikit.play.path),
   ),
 );
 
@@ -239,7 +204,6 @@ Widget uiKitGlassButtonPreview() => SizedBox(
   width: 361,
   child: UiKitButton.glass(
     label: 'Add exercise',
-    leading: Assets.uikit.iconActivePlus.svg(width: 16, height: 16),
     onPressed: () {},
   ),
 );

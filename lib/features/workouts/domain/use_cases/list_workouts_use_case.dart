@@ -10,6 +10,7 @@ class ListWorkoutsUseCase {
   final WorkoutRepository _repository;
 
   Future<Either<ListWorkoutsFailure, List<Workout>>> execute({
+    String? programId,
     List<String>? status,
     DateTime? scheduledFrom,
     DateTime? scheduledTo,
@@ -17,6 +18,7 @@ class ListWorkoutsUseCase {
     int offset = 0,
   }) => _repository
       .list(
+        programId: programId,
         status: status,
         scheduledFrom: scheduledFrom,
         scheduledTo: scheduledTo,

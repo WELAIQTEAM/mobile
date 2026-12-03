@@ -52,7 +52,6 @@ class JournalExerciseLog extends StatelessWidget {
         firstChanged: timed ? v.seconds != set.durationSec : v.weight != set.weightKg,
         secondChanged: distance ? v.distance != set.distanceM : v.reps != set.repetitions,
         number: index + 1,
-        listStyle: true,
         journalEntry: true,
         target: _target(target),
         firstValue: first == null ? null : journalNumber(first),
@@ -80,7 +79,6 @@ class JournalExerciseLog extends StatelessWidget {
 
     return UiKitSetLog(
       blurActions: false,
-      listStyle: true,
       firstColumnLabel: timed ? 'SEC' : 'KG',
       secondColumnLabel: distance ? 'M' : 'REPS',
       rows: [for (var i = 0; i < sets.length; i++) row(i)],

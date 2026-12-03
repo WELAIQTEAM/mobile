@@ -62,6 +62,7 @@ class _Repository extends Fake implements ProgressRepository {
 class _Workouts extends Fake implements WorkoutRepository {
   @override
   Future<Either<ApiError, List<Workout>>> list({
+    String? programId,
     List<String>? status,
     DateTime? scheduledFrom,
     DateTime? scheduledTo,

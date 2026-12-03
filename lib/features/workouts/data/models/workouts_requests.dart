@@ -124,9 +124,16 @@ class UpdateExecutionNotesRequest implements Jsonable {
 }
 
 class CreateWorkoutRequest implements Jsonable {
-  const CreateWorkoutRequest({required this.title, this.scheduledDate, this.startNow, this.exercises});
+  const CreateWorkoutRequest({
+    required this.programId,
+    required this.title,
+    this.scheduledDate,
+    this.startNow,
+    this.exercises,
+  });
   final String title;
   final String? scheduledDate;
+  final String programId;
   final bool? startNow;
   final List<PlannedExerciseRequest>? exercises;
 
@@ -134,6 +141,7 @@ class CreateWorkoutRequest implements Jsonable {
   Map<String, dynamic> toJson() => {
     'title': title,
     if (scheduledDate != null) 'scheduled_date': scheduledDate,
+    'program_id': programId,
     if (startNow != null) 'start_now': startNow,
     if (exercises != null) 'exercises': exercises!.map((item) => item.toJson()).toList(growable: false),
   };
@@ -150,20 +158,6 @@ class FinishWorkoutRequest implements Jsonable {
     if (confirmSkips != null) 'confirm_skips': confirmSkips,
     if (skipPlannedExerciseIds != null) 'skip_planned_exercise_ids': skipPlannedExerciseIds,
     if (skipPlannedSetIds != null) 'skip_planned_set_ids': skipPlannedSetIds,
-  };
-}
-
-class SelectWorkoutExerciseRequest implements Jsonable {
-  const SelectWorkoutExerciseRequest({required this.actualExerciseId, this.plannedExerciseId, this.notes});
-  final String actualExerciseId;
-  final String? plannedExerciseId;
-  final String? notes;
-
-  @override
-  Map<String, dynamic> toJson() => {
-    'actual_exercise_id': actualExerciseId,
-    if (plannedExerciseId != null) 'planned_exercise_id': plannedExerciseId,
-    if (notes != null) 'notes': notes,
   };
 }
 
@@ -194,7 +188,15 @@ class ChangeSelectedExerciseRequest implements Jsonable {
 }
 
 class ListWorkoutsQuery implements Jsonable {
-  const ListWorkoutsQuery({this.status, this.scheduledFrom, this.scheduledTo, this.limit = 50, this.offset = 0});
+  const ListWorkoutsQuery({
+    this.programId,
+    this.status,
+    this.scheduledFrom,
+    this.scheduledTo,
+    this.limit = 50,
+    this.offset = 0,
+  });
+  final String? programId;
   final List<String>? status;
   final DateTime? scheduledFrom;
   final DateTime? scheduledTo;
@@ -202,6 +204,7 @@ class ListWorkoutsQuery implements Jsonable {
   final int offset;
   @override
   Map<String, dynamic> toJson() => {
+    'program_id': ?programId,
     'status': ?status,
     if (scheduledFrom != null) 'scheduled_from': scheduledFrom!.toIso8601String().split('T').first,
     if (scheduledTo != null) 'scheduled_to': scheduledTo!.toIso8601String().split('T').first,

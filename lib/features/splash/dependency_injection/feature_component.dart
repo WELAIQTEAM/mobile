@@ -1,4 +1,3 @@
-import 'package:fitai/features/home/data/home_reads.dart';
 import 'package:fitai/core/dependency_injection/get_it.dart';
 import 'package:fitai/features/splash/domain/use_cases/resolve_launch_destination_use_case.dart';
 import 'package:fitai/features/splash/splash_initial_params.dart';
@@ -21,7 +20,6 @@ void configureDependencies() {
         getIt(param1: params),
         getIt(),
         getIt(),
-        () => getIt<HomeReadSession>().reads.load(DateTime.now()),
       ),
     );
 }

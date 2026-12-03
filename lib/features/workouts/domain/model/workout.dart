@@ -5,6 +5,7 @@ import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
 
 class Workout extends WorkoutSummary {
   const Workout({
+    super.programId,
     required super.id,
     required super.title,
     required super.status,

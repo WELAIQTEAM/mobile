@@ -16,6 +16,8 @@ import 'package:fitai/features/workouts/presentation/planned_set_format.dart';
 
 import 'package:fitai/features/home/domain/model/home_live_workout.dart';
 
+import 'package:fitai/features/home/domain/model/training_program.dart';
+
 typedef HomeFeaturedExercise = ({String name, String? detail});
 
 List<HomeFeaturedExercise> homeFeaturedExercises(Workout workout) {
@@ -59,6 +61,9 @@ DateTime? homeWorkoutDate(WorkoutSummary workout) => workout.status == 'finished
     : workout.scheduledDate ?? (workout.status == 'in_progress' ? workout.startedAt?.toLocal() : null);
 
 abstract class HomeViewState {
+  TrainingProgram? get program;
+  List<TrainingProgram> get openPrograms;
+  bool get programsLoaded;
   HomeLiveWorkout? get liveWorkout;
   DateTime get calendarStart;
   DateTime get selectedDate;
@@ -68,12 +73,13 @@ abstract class HomeViewState {
   Map<String, List<HomeFeaturedExercise>> get featuredExercises;
   ({bool planned, bool done}) markersForDay(DateTime date);
   bool get showEmptyDay;
-  bool get isLoading;
   bool get canRetryLoad;
 }
 
 class HomePresentationViewState implements HomeViewState {
   HomePresentationViewState({
+    this.selectedProgramId,
+    this.programs = const None(),
     required this.loadResult,
     required this.createResult,
     required this.calendarStart,
@@ -104,6 +110,22 @@ class HomePresentationViewState implements HomeViewState {
   final DateTime selectedDate;
 
   final FutureResult<Either<LoadWorkoutHistoryFailure, List<WorkoutHistory>>> historyResult;
+  final Option<List<TrainingProgram>> programs;
+  @override
+  bool get programsLoaded => programs.isSome();
+  final String? selectedProgramId;
+  @override
+  late final List<TrainingProgram> openPrograms = [
+    for (final p in programs.toNullable() ?? const <TrainingProgram>[])
+      if (p.status == 'active' || p.status == 'scheduled') p,
+  ];
+  @override
+  late final TrainingProgram? program =
+      openPrograms.where((p) => p.id == selectedProgramId).firstOrNull ??
+      openPrograms.where((p) => p.status == 'active').firstOrNull ??
+      openPrograms.firstOrNull;
+
+  bool _matchesProgram(String? id) => id == null || !programsLoaded || id == program?.id;
   final Option<HomeLiveWorkout> live;
   final bool liveFailed;
   @override
@@ -113,11 +135,15 @@ class HomePresentationViewState implements HomeViewState {
     for (final workout in historyResult.result?.getSuccess() ?? const <WorkoutHistory>[]) workout.id: workout,
   };
   late final List<WorkoutSummary> workouts = [
-    if (liveWorkout case final session?) session.workout,
+    if (liveWorkout case final session? when _matchesProgram(session.workout.programId)) session.workout,
     for (final workout in loadResult.result?.getSuccess()?.workouts ?? const <WorkoutSummary>[])
-      if (!historyById.containsKey(workout.id) && workout.id != liveWorkout?.workout.id) workout,
+      if (_matchesProgram(workout.programId) &&
+          !historyById.containsKey(workout.id) &&
+          workout.id != liveWorkout?.workout.id)
+        workout,
     for (final workout in awaitingHistory.values)
-      if (!historyById.containsKey(workout.id) &&
+      if (_matchesProgram(workout.programId) &&
+          !historyById.containsKey(workout.id) &&
           workout.startedAt != null &&
           !workout.startedAt!.toLocal().isBefore(calendarStart) &&
           workout.startedAt!.toLocal().isBefore(
@@ -125,13 +151,15 @@ class HomePresentationViewState implements HomeViewState {
           ))
         workout,
     for (final workout in historyById.values)
-      WorkoutSummary(
-        id: workout.id,
-        title: workout.title,
-        status: 'finished',
-        startedAt: workout.startedAt,
-        finishedAt: workout.finishedAt,
-      ),
+      if (program == null || _matchesProgram(workout.programId))
+        WorkoutSummary(
+          programId: workout.programId,
+          id: workout.id,
+          title: workout.title,
+          status: 'finished',
+          startedAt: workout.startedAt,
+          finishedAt: workout.finishedAt,
+        ),
   ];
   @override
   late final recommendedWorkouts = workouts
@@ -173,12 +201,6 @@ class HomePresentationViewState implements HomeViewState {
   bool get showEmptyDay =>
       recommendedWorkouts.isEmpty && loadResult.result?.isRight() == true && historyResult.result?.isRight() == true;
 
-  @override
-  bool get isLoading =>
-      liveWorkout == null &&
-      recommendedWorkouts.isEmpty &&
-      otherWorkouts.isEmpty &&
-      (loadResult.isNotStarted || loadResult.isPending || historyResult.isPending);
   bool get isCreating => createResult.isPending;
   @override
   bool get canRetryLoad =>
@@ -194,11 +216,15 @@ class HomePresentationViewState implements HomeViewState {
     Map<String, HomeCompletedStats>? completedStats,
     DateTime? selectedDate,
     DateTime? calendarStart,
+    String? selectedProgramId,
+    Option<List<TrainingProgram>>? programs,
     Option<HomeLiveWorkout>? live,
     bool? liveFailed,
     Map<String, Workout>? awaitingHistory,
     FutureResult<Either<LoadWorkoutHistoryFailure, List<WorkoutHistory>>>? historyResult,
   }) => HomePresentationViewState(
+    selectedProgramId: selectedProgramId ?? this.selectedProgramId,
+    programs: programs ?? this.programs,
     live: live ?? this.live,
     liveFailed: liveFailed ?? this.liveFailed,
     loadResult: loadResult ?? this.loadResult,

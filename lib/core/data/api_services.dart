@@ -1,4 +1,5 @@
 enum ApiServices {
+  programs(endpoint: '/api/v1/programs'),
   profiles(endpoint: '/api/v1'),
   catalog(endpoint: '/api/v1'),
   workouts(endpoint: '/api/v1/workouts'),
