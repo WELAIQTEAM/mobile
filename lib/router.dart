@@ -1,3 +1,8 @@
+import 'package:fitai/features/onboarding/agents/coach_visibility.dart';
+import 'package:fitai/features/onboarding/chat_gpt_setup/chat_gpt_setup_page.dart';
+import 'package:fitai/features/onboarding/chat_gpt_setup/chat_gpt_setup_initial_params.dart';
+import 'package:fitai/features/onboarding/coach_selection/coach_selection_page.dart';
+import 'package:fitai/features/onboarding/coach_selection/coach_selection_initial_params.dart';
 import 'package:fitai/features/home/new_program/new_program_initial_params.dart';
 import 'package:fitai/features/home/new_program/new_program_page.dart';
 import 'package:fitai/features/progress/all_exercises/all_exercises_initial_params.dart';
@@ -48,6 +53,7 @@ import 'package:fitai/features/onboarding/first_open/first_open_page.dart';
 
 GoRouter createAppRouter() => GoRouter(
   navigatorKey: rootNavigatorKey,
+  observers: [coachRouteObserver],
   initialLocation: SplashRoute.path,
   routes: [
     GoRoute(
@@ -75,6 +81,19 @@ GoRouter createAppRouter() => GoRouter(
       builder: (context, state) => OnboardingPage(
         initialParams: OnboardingInitialParams.fromRouteExtra(state.extra),
       ),
+    ),
+    GoRoute(
+      path: CoachSelectionRoute.path,
+      name: CoachSelectionRoute.name,
+      builder: (_, state) => CoachSelectionPage(initialParams: CoachSelectionInitialParams.fromRouteExtra(state.extra)),
+    ),
+    GoRoute(
+      path: ChatGptSetupRoute.path,
+      name: ChatGptSetupRoute.name,
+      builder: (_, state) {
+        final params = ChatGptSetupInitialParams.fromRouteExtra(state.extra);
+        return ChatGptSetupPage(key: ValueKey(params.assistant), initialParams: params);
+      },
     ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) => MainNavigationShell(navigationShell: navigationShell),

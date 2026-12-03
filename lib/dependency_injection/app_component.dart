@@ -1,3 +1,4 @@
+import 'package:fitai/features/onboarding/agents/agent_session.dart';
 import 'dart:async';
 
 import 'package:fitai/features/journal/list/calendar_reads.dart';
@@ -53,6 +54,7 @@ void configureDependencies({
   configureCoreDependencies();
   auth.configureDependencies(
     selectSession: (subject) {
+      getIt<AgentSession>().select(subject);
       final home = getIt<HomeReadSession>()..select(subject);
       getIt<ProgressReadSession>().select(subject);
       getIt<CalendarReads>().select(subject);

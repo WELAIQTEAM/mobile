@@ -17,7 +17,7 @@ class ApiEndpoints extends Equatable {
 
   factory ApiEndpoints.development() => ApiEndpoints(
     environment: AppEnvironment.development,
-    endpoint: 'http://127.0.0.1:8000',
+    endpoint: const String.fromEnvironment('API_ENDPOINT_DEVELOPMENT', defaultValue: 'http://127.0.0.1:8000'),
     logtoEndpoint: 'http://127.0.0.1:3001/',
     logtoAppId: 'stblbucq7qo4sbbjxtex7',
     logtoApiResource: 'https://api.fitness.local',
@@ -26,7 +26,7 @@ class ApiEndpoints extends Equatable {
 
   factory ApiEndpoints.staging() => ApiEndpoints(
     environment: AppEnvironment.staging,
-    endpoint: '',
+    endpoint: const String.fromEnvironment('API_ENDPOINT_STAGING'),
     logtoEndpoint: '',
     logtoAppId: '',
     logtoApiResource: '',
@@ -35,7 +35,7 @@ class ApiEndpoints extends Equatable {
 
   factory ApiEndpoints.production() => ApiEndpoints(
     environment: AppEnvironment.production,
-    endpoint: 'https://api.mindoo.ru',
+    endpoint: const String.fromEnvironment('API_ENDPOINT_PRODUCTION', defaultValue: 'https://api.mindoo.ru'),
     logtoEndpoint: 'https://auth.mindoo.ru',
     logtoAppId: '0cngito0fnm7m8fugxn23',
     logtoApiResource: 'https://api.mindoo.ru',
@@ -54,6 +54,12 @@ class ApiEndpoints extends Equatable {
   final String logtoAppId;
   final String logtoApiResource;
   final String logtoRedirectUri;
+
+  /// Public connector address configured by the MCP deployment.
+  String get mcpConnectionLink {
+    const configured = String.fromEnvironment('MCP_RESOURCE_URL');
+    return configured.isNotEmpty ? configured : Uri.parse(requireApiEndpoint()).resolve('/mcp').toString();
+  }
 
   bool get isConfigured => endpoint.isNotEmpty;
   bool get isLogtoConfigured =>

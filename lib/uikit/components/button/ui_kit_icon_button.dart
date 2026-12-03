@@ -12,12 +12,16 @@ class UiKitIconButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.iconOffset = Offset.zero,
+    this.dimension = 32,
+    this.blur = true,
   });
 
   final String iconAsset;
   final String label;
   final VoidCallback? onPressed;
   final Offset iconOffset;
+  final double dimension;
+  final bool blur;
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +34,7 @@ class UiKitIconButton extends StatelessWidget {
       enabled: !disabled,
       selected: false,
       child: SizedBox.square(
-        dimension: 32,
+        dimension: dimension,
         child: Material(
           color: disabled ? theme.colors.bgControl : theme.transparent,
           borderRadius: borderRadius,
@@ -55,7 +59,7 @@ class UiKitIconButton extends StatelessWidget {
         ),
       ),
     );
-    return !disabled ? UiKitGradientSurface(child: button) : button;
+    return !disabled ? UiKitGradientSurface(blur: blur, child: button) : button;
   }
 }
 

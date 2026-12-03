@@ -2,7 +2,7 @@ import 'package:fitai/core/presentation/displayable_error.dart';
 import 'package:fitai/core/navigation/app_navigator.dart';
 import 'package:fitai/core/navigation/app_routes.dart';
 import 'package:fitai/features/home/home/home_initial_params.dart';
-import 'package:fitai/features/onboarding/onboarding/onboarding_initial_params.dart';
+import 'package:fitai/features/onboarding/coach_selection/coach_selection_initial_params.dart';
 import 'package:fitai/features/onboarding/first_open/first_open_initial_params.dart';
 
 class SplashNavigator {
@@ -17,8 +17,8 @@ class SplashNavigator {
   void openHome() => _appNavigator.go(HomeRoute.path, extra: const HomeInitialParams());
 
   void openOnboarding({String? subject}) => _appNavigator.go(
-    OnboardingRoute.path,
-    extra: OnboardingInitialParams(subject: subject),
+    CoachSelectionRoute.path,
+    extra: const CoachSelectionInitialParams(),
   );
 
   void openFirstOpen() => _appNavigator.go(

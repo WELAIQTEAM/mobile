@@ -132,6 +132,8 @@ flutter:
     - assets/workout/overview_figma.webp
     - assets/uikit/chevron_right.svg
     - assets/uikit/drag_handle.svg
+    - assets/uikit/coach_selected.svg
+    - assets/uikit/connection_status_dot.svg
     - assets/uikit/icon_check.svg
     - assets/uikit/icon_session_trend.svg
     - assets/uikit/icon_skipped_set.svg

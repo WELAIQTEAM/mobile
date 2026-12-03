@@ -24,6 +24,7 @@ class DioService {
     required MappingFunc<R> mappingFunc,
     required ErrorMappingFunc<E> errorMappingFunc,
     required HttpErrorMappingFunc<E> httpErrorMappingFunc,
+    CancelToken? cancelToken,
     Jsonable? query,
     Jsonable? data,
   }) => _request(
@@ -35,6 +36,7 @@ class DioService {
     errorMappingFunc: errorMappingFunc,
     httpErrorMappingFunc: httpErrorMappingFunc,
     options: Options(method: 'GET'),
+    cancelToken: cancelToken,
   );
 
   Future<Either<E, R>> post<E, R>({
@@ -147,6 +149,7 @@ class DioService {
     required ErrorMappingFunc<E> errorMappingFunc,
     required HttpErrorMappingFunc<E> httpErrorMappingFunc,
     required Options options,
+    CancelToken? cancelToken,
     Jsonable? query,
     Jsonable? data,
   }) async {
@@ -156,6 +159,7 @@ class DioService {
         data: data?.toJson(),
         queryParameters: query?.toJson(),
         options: options,
+        cancelToken: cancelToken,
       );
       if (_isSuccess(response.statusCode)) {
         try {

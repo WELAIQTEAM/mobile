@@ -12,6 +12,8 @@ case "$scenario" in
   exercise_progress) owner=ExerciseProgressPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
   profile_settings) owner=ProfileSettingsPage; defines=(--dart-define-from-file=test/uikit/scenes/profile_photo.json) ;;
   splash) owner=SplashPage; defines=() ;;
+  coach_selection) owner=CoachSelectionPage; defines=() ;;
+  chat_gpt_setup) owner=ChatGptSetupPage; defines=() ;;
   welcome) owner=FirstOpenPage; defines=() ;;
   profile) owner=ProfilePage; defines=(--dart-define-from-file=test/uikit/scenes/profile_photo.json) ;;
   all_exercises) owner=AllExercisesPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;

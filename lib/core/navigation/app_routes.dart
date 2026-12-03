@@ -97,3 +97,13 @@ abstract final class WorkoutJournalDetailsRoute {
   static const path = '/journal/details';
   static const name = 'workout-journal-details';
 }
+
+abstract final class CoachSelectionRoute {
+  static const path = '/onboarding/coach';
+  static const name = 'coach_selection';
+}
+
+abstract final class ChatGptSetupRoute {
+  static const path = '/onboarding/chatgpt';
+  static const name = 'chat_gpt_setup';
+}
