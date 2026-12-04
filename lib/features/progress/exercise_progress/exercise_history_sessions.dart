@@ -42,7 +42,7 @@ class ExerciseHistorySession extends StatelessWidget {
                       journalEditorDate(DateTime.fromMillisecondsSinceEpoch(first.workoutStartedAtMs)),
                       style: t.type.body.main,
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 4),
                     Text(first.workoutTitle, style: t.type.caption.secondary),
                   ],
                 ),

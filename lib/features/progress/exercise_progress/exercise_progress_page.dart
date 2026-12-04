@@ -20,7 +20,6 @@ class _ExerciseProgressPageState extends State<ExerciseProgressPage>
     builder: (context, state) => ExerciseProgressLayout(
       state: state,
       onBack: viewModel.navigateBack,
-      onSelect: viewModel.selectPeriod,
       onRefresh: viewModel.refresh,
       onLoadMore: viewModel.loadMore,
       onDetails: viewModel.loadDetails,

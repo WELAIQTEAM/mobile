@@ -1,17 +1,15 @@
 import 'package:fitai/core/utils/future_result.dart';
 import 'package:fitai/features/progress/domain/model/progress_data.dart';
-import 'package:fitai/features/progress/domain/model/progress_period.dart';
+import 'package:fitai/features/progress/exercise_progress/exercise_history_chart.dart';
 import 'package:fitai/features/progress/exercise_progress/exercise_progress_initial_params.dart';
 
 abstract class ExerciseProgressViewState {
   String get muscleLabel;
   Map<String, int> get skippedByWorkout;
-  int? get latestReps;
+  ExerciseHistorySeries? get series;
   int? get estimatedMaxKg;
-  int? get totalReps;
   List<List<ProgressSet>> get sessions;
   String get exerciseName;
-  ProgressPeriod get period;
   ExerciseProgressDetails? get details;
   List<ProgressSet> get sets;
   FutureResult<void> get detailsStatus;
@@ -22,13 +20,11 @@ abstract class ExerciseProgressViewState {
 }
 
 class ExerciseProgressPresentationViewState implements ExerciseProgressViewState {
-  const ExerciseProgressPresentationViewState({
+  ExerciseProgressPresentationViewState({
     required this.exerciseName,
-    required this.period,
     this.details,
     this.muscleLabel = '',
     this.skippedByWorkout = const {},
-    this.historyReps,
     this.sets = const [],
     this.detailsStatus = const FutureResult.empty(),
     this.setsStatus = const FutureResult.empty(),
@@ -37,18 +33,19 @@ class ExerciseProgressPresentationViewState implements ExerciseProgressViewState
     this.hasMore = false,
   });
   factory ExerciseProgressPresentationViewState.initial(ExerciseProgressInitialParams params) =>
-      ExerciseProgressPresentationViewState(exerciseName: params.exerciseName, period: ProgressPeriod.month);
+      ExerciseProgressPresentationViewState(exerciseName: params.exerciseName);
   @override
   final String muscleLabel;
   @override
   final Map<String, int> skippedByWorkout;
-  final int? historyReps;
   @override
-  int? get latestReps {
-    final latest = details?.exercise.chart.lastOrNull;
-    if (latest == null) return null;
-    return sets.where((s) => s.workoutId == latest.workoutId && s.weightKg == latest.value).firstOrNull?.reps;
-  }
+  late final ExerciseHistorySeries? series = details == null
+      ? null
+      : ExerciseHistorySeries(
+          details!.exercise,
+          sets,
+          complete: !hasMore && (sets.isNotEmpty || setsStatus.isFulfilled && !setsError),
+        );
 
   @override
   int? get estimatedMaxKg {
@@ -58,11 +55,8 @@ class ExerciseProgressPresentationViewState implements ExerciseProgressViewState
   }
 
   @override
-  int? get totalReps =>
-      historyReps ??
-      (hasMore || !setsStatus.isFulfilled || setsError ? null : sets.fold<int>(0, (v, s) => v + (s.reps ?? 0)));
-  @override
-  List<List<ProgressSet>> get sessions {
+  late final List<List<ProgressSet>> sessions = _groupSets();
+  List<List<ProgressSet>> _groupSets() {
     final groups = <String, List<ProgressSet>>{};
     for (final s in sets) {
       (groups[s.workoutId] ??= []).add(s);
@@ -78,8 +72,6 @@ class ExerciseProgressPresentationViewState implements ExerciseProgressViewState
 
   @override
   final String exerciseName;
-  @override
-  final ProgressPeriod period;
   @override
   final ExerciseProgressDetails? details;
   @override
@@ -98,7 +90,6 @@ class ExerciseProgressPresentationViewState implements ExerciseProgressViewState
     ExerciseProgressDetails? details,
     String? muscleLabel,
     Map<String, int>? skippedByWorkout,
-    int? historyReps,
     List<ProgressSet>? sets,
     FutureResult<void>? detailsStatus,
     FutureResult<void>? setsStatus,
@@ -107,10 +98,8 @@ class ExerciseProgressPresentationViewState implements ExerciseProgressViewState
     bool? hasMore,
   }) => ExerciseProgressPresentationViewState(
     exerciseName: exerciseName,
-    period: period,
     muscleLabel: muscleLabel ?? this.muscleLabel,
     skippedByWorkout: skippedByWorkout ?? this.skippedByWorkout,
-    historyReps: historyReps ?? this.historyReps,
     details: details ?? this.details,
     sets: sets ?? this.sets,
     detailsStatus: detailsStatus ?? this.detailsStatus,

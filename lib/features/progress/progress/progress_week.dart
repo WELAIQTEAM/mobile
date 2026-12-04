@@ -20,6 +20,8 @@ enum ProgressMeasure {
 
 typedef MuscleTotal = ({String name, int sets, int target, double volume});
 
+typedef ProgressDayWorkout = ({DateTime start, String title, int sets, double volume});
+
 class ProgressWeek {
   ProgressWeek({
     required this.start,
@@ -27,6 +29,7 @@ class ProgressWeek {
     required this.today,
     required this.dailySets,
     required this.dailyVolume,
+    this.workoutsByDay = const {},
     required this.muscles,
     required this.previousSets,
     required this.previousVolume,
@@ -41,6 +44,7 @@ class ProgressWeek {
   final String? nextWorkout;
   final List<int> dailySets;
   final List<double> dailyVolume;
+  final Map<int, List<ProgressDayWorkout>> workoutsByDay;
   final List<MuscleTotal> muscles;
   late final List<MuscleTotal> trained = List.unmodifiable(muscles.where((m) => m.sets > 0));
   late final List<MuscleTotal> untrained = List.unmodifiable(muscles.where((m) => m.sets == 0));
@@ -67,6 +71,7 @@ class ProgressWeek {
     final previousMonth = DateTime(month.year, month.month - 1);
     final cutoff = month.year == now.year && month.month == now.month ? now.day : 31;
     final dailySets = List<int>.filled(7, 0), dailyVolume = List<double>.filled(7, 0);
+    final workoutsByDay = <int, List<ProgressDayWorkout>>{};
     final counts = <int, int>{}, targets = <int, int>{}, volumes = <int, double>{}, monthCounts = <int, int>{};
     final finished = <DateTime>{}, scheduled = <DateTime>{}, doneIds = <String>{};
     int priorSets = 0, monthTotal = 0, previousMonthCount = 0;
@@ -93,6 +98,8 @@ class ProgressWeek {
         finished.add(day);
         doneIds.add(w.id);
       }
+      var workoutSets = 0;
+      var workoutVolume = 0.0;
       for (final e in w.exercises) {
         final id = primary(e.muscles);
         final share = e.muscles.fold<num>(0, (n, m) => n + (m.displayPercentage > 0 ? m.displayPercentage : 0));
@@ -105,9 +112,9 @@ class ProgressWeek {
             if (working) priorSets++;
             continue;
           }
-          dailyVolume[day.weekday - 1] += kg;
+          workoutVolume += kg;
           if (working) {
-            dailySets[day.weekday - 1]++;
+            workoutSets++;
             if (id != null) counts.update(id, (n) => n + 1, ifAbsent: () => 1);
           }
           if (share > 0 && kg > 0) {
@@ -118,6 +125,15 @@ class ProgressWeek {
           }
         }
       }
+      if (!previous) {
+        final index = day.weekday - 1;
+        dailySets[index] += workoutSets;
+        dailyVolume[index] += workoutVolume;
+        (workoutsByDay[index] ??= []).add((start: d, title: w.title, sets: workoutSets, volume: workoutVolume));
+      }
+    }
+    for (final workouts in workoutsByDay.values) {
+      workouts.sort((a, b) => a.start.compareTo(b.start));
     }
     Workout? upcoming;
     final today = progressDay(now, 0);
@@ -148,6 +164,9 @@ class ProgressWeek {
       nextWorkout: upcoming == null ? null : '${progressDays[upcoming.scheduledDate!.weekday - 1]} · ${upcoming.title}',
       dailySets: List.unmodifiable(dailySets),
       dailyVolume: List.unmodifiable(dailyVolume),
+      workoutsByDay: Map.unmodifiable({
+        for (final e in workoutsByDay.entries) e.key: List<ProgressDayWorkout>.unmodifiable(e.value),
+      }),
       muscles: List.unmodifiable(muscles),
       previousSets: priorSets,
       previousVolume: priorVolume,

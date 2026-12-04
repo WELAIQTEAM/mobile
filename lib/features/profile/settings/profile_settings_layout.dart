@@ -1,3 +1,6 @@
+import 'package:fitai/features/home/domain/model/training_program.dart';
+import 'package:fitai/core/utils/future_result.dart';
+import 'package:fitai/features/home/home/home_program_header.dart';
 import 'package:fitai/features/profile/settings/profile_settings_initial_params.dart';
 import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/app_bar/ui_kit_app_bar.dart';
@@ -21,8 +24,8 @@ class ProfileSettingsLayout extends StatelessWidget {
     this.sex,
     this.height,
     this.weight,
-    this.planTitle,
-    this.programWeek,
+    this.program = const FutureResult.empty(),
+    this.onRetryProgram,
     this.subscription,
     this.connectedAgent,
     this.agentUpdate,
@@ -30,21 +33,52 @@ class ProfileSettingsLayout extends StatelessWidget {
   final ProfileSection section;
   final VoidCallback onBack, onDelete;
   final ImageProvider? photo;
-  final String? name, email, birthday, sex, height, weight, planTitle, subscription, connectedAgent, agentUpdate;
-  final int? programWeek;
+  final String? name, email, birthday, sex, height, weight, subscription, connectedAgent, agentUpdate;
+  final FutureResult<TrainingProgram> program;
+  final VoidCallback? onRetryProgram;
   @override
   Widget build(BuildContext context) {
     final t = UiKitTheme.of(context);
     final edit = section == ProfileSection.edit;
+    final isProgram = section == ProfileSection.program;
+    final plan = program.result;
+    final weeks = plan?.durationWeeks ?? 0;
+    final workouts = plan?.counts.total ?? 0;
+    final showFrequency = weeks > 0 && workouts > 0 && workouts % weeks == 0;
     final eyebrow = switch (section) {
       ProfileSection.membership => 'ACCOUNT',
-      ProfileSection.program => '12 WEEKS · 3× PER WEEK',
+
       _ => null,
     };
     return UiKitScaffold(
       appBar: UiKitAppBar(
-        toolbarHeight: 68,
-        leadingWidth: 76,
+        toolbarHeight: isProgram
+            ? 66.0 + (MediaQuery.textScalerOf(context).scale(32) - 32).clamp(0.0, double.infinity)
+            : 68,
+        titleSpacing: isProgram ? 0 : null,
+        title: isProgram
+            ? Align(
+                alignment: Alignment.centerLeft,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (plan != null)
+                      Text(
+                        '$weeks WEEKS${showFrequency ? ' · ${workouts ~/ weeks}× PER WEEK' : ''}',
+                        style: t.type.overline.accent,
+                      ),
+                    Text(
+                      (plan?.title ?? section.title).toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.type.h2.main,
+                    ),
+                  ],
+                ),
+              )
+            : null,
+        leadingWidth: isProgram ? 72 : 76,
         onBack: onBack,
         backgroundColor: t.colors.bgMain,
         backButton: UiKitGradientSurface(
@@ -73,10 +107,7 @@ class ProfileSettingsLayout extends StatelessWidget {
             ),
             children: [
               if (eyebrow != null) ...[Text(eyebrow, style: t.type.overline.accent), const SizedBox(height: 2)],
-              Text(
-                (section == ProfileSection.program ? (planTitle ?? section.title) : section.title).toUpperCase(),
-                style: t.type.h1.main,
-              ),
+              if (!isProgram) Text(section.title.toUpperCase(), style: t.type.h1.main),
               ...switch (section) {
                 ProfileSection.edit => _edit(context),
                 ProfileSection.program => _program(context),
@@ -140,12 +171,19 @@ class ProfileSettingsLayout extends StatelessWidget {
 
   List<Widget> _program(BuildContext context) => [
     const SizedBox(height: 16),
-    _ProgramStages(week: programWeek),
-    const SizedBox(height: 16),
-    const _Group([
-      _Entry('Change program', detail: 'Pick a new plan — history stays', icon: Icons.autorenew),
-      _Entry('Restart program', detail: 'Start again from week 1', icon: Icons.restart_alt),
-    ]),
+    if (program.result case final plan?)
+      HomeProgramProgress(program: plan, showHeading: false)
+    else if (program.isRejected)
+      TextButton(onPressed: onRetryProgram, child: const Text('Could not load program · Retry'))
+    else if (program.isFulfilled)
+      Text('No active program', style: UiKitTheme.of(context).type.body.secondary),
+    if (program.result != null) ...[
+      const SizedBox(height: 32),
+      const _Group([
+        _Entry('Change program', detail: 'Pick a new plan — history stays', icon: Icons.autorenew),
+        _Entry('Restart program', detail: 'Start again from week 1', icon: Icons.restart_alt),
+      ]),
+    ],
   ];
   List<Widget> _reminders(BuildContext context) => const [
     SizedBox(height: 20),
@@ -442,97 +480,6 @@ class _Agent extends StatelessWidget {
               ),
             ),
         ],
-      ),
-    );
-  }
-}
-
-class _ProgramStages extends StatelessWidget {
-  const _ProgramStages({required this.week});
-  final int? week;
-  @override
-  Widget build(BuildContext context) {
-    final t = UiKitTheme.of(context);
-    return UiKitGradientSurface(
-      blur: false,
-      radius: 20,
-      child: Padding(
-        padding: const EdgeInsets.all(17),
-        child: Column(
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Text(week?.toString().padLeft(2, '0') ?? '—', style: t.type.h1.accent),
-                const SizedBox(width: 4),
-                Text('/ 12 WEEKS', style: t.type.h4.secondary),
-                const Spacer(),
-                if (week != null) Text('Week $week · Phase ${(week! + 3) ~/ 4} of 3', style: t.type.caption.main),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (var i = 0; i < 3; i++) ...[
-                  if (i > 0)
-                    Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 8),
-                      height: 81,
-                      width: 1,
-                      color: t.colors.borderMain,
-                    ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SizedBox(
-                          height: 20,
-                          child: Row(
-                            spacing: 4,
-                            children: [
-                              Text('0${i + 1}', style: i == 0 ? t.type.overline.accent : t.type.overline.secondary),
-                              if (week != null && i == (week! - 1) ~/ 4)
-                                DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    color: t.colors.bgAccentSubtle,
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 5),
-                                    child: Text('NOW', style: t.type.overline.accent),
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Row(
-                          spacing: 3,
-                          children: [
-                            for (var j = 0; j < 4; j++)
-                              Expanded(
-                                child: Container(
-                                  height: 6,
-                                  decoration: BoxDecoration(
-                                    color: i * 4 + j < (week ?? 0) ? t.colors.bgAccent : t.colors.bgControl,
-                                    borderRadius: BorderRadius.circular(3),
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Text(['ADAPTATION', 'BUILD', 'PEAK'][i], style: i == 0 ? t.type.h4.main : t.type.h4.secondary),
-                        Text('Weeks ${1 + i * 4}–${4 + i * 4}', style: t.type.caption.secondary),
-                      ],
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ],
-        ),
       ),
     );
   }

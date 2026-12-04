@@ -22,7 +22,7 @@ class ProfileLayout extends StatelessWidget {
     this.loading = false,
     this.coach = 'Connection unavailable',
     this.coachUpdate,
-    this.program = 'Program unavailable',
+    required this.program,
     this.programDetail,
     this.week = 0,
     this.weeks = 0,

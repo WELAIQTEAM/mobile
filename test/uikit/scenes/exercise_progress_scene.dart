@@ -1,11 +1,10 @@
 import 'package:fitai/core/utils/future_result.dart';
 import 'package:fitai/features/progress/domain/model/progress_data.dart';
-import 'package:fitai/features/progress/domain/model/progress_period.dart';
 import 'package:fitai/features/progress/exercise_progress/exercise_progress_layout.dart';
 import 'package:fitai/features/progress/exercise_progress/exercise_progress_presentation_view_state.dart';
 import 'package:flutter/material.dart';
 
-const exerciseProgressSize = Size(393, 1305);
+const exerciseProgressSize = Size(393, 1173);
 
 Widget exerciseProgressScene(ImageProvider photo) {
   const weights = [60.0, 64.0, 66.0, 68.0, 72.0];
@@ -27,10 +26,8 @@ Widget exerciseProgressScene(ImageProvider photo) {
   final state = ExerciseProgressPresentationViewState(
     exerciseName: 'Romanian deadlift',
     muscleLabel: 'Glutes · Hamstrings',
-    period: ProgressPeriod.month,
     detailsStatus: const FutureResult.success(null),
     setsStatus: const FutureResult.success(null),
-    historyReps: 150,
     skippedByWorkout: const {'workout-4': 1},
     details: ExerciseProgressDetails(
       exercise: ExerciseProgress(
@@ -65,11 +62,10 @@ Widget exerciseProgressScene(ImageProvider photo) {
         state: state,
         image: photo,
         onBack: () {},
-        onSelect: (_) {},
         onRefresh: () async {},
         onDetails: () {},
         onSets: () {},
-        onLoadMore: () {},
+        onLoadMore: () async {},
       ),
     ),
   );

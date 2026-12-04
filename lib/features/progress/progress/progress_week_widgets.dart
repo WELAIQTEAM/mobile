@@ -1,5 +1,6 @@
 import 'package:fitai/uikit/components/app_bar/ui_kit_app_bar.dart';
 import 'dart:math' as math;
+import 'package:fitai/uikit/components/chart/ui_kit_bar_chart.dart';
 import 'package:fitai/features/journal/details/journal_summary_format.dart';
 import 'package:fitai/features/progress/progress/progress_panel.dart';
 import 'package:fitai/features/progress/progress/progress_week.dart';
@@ -138,13 +139,12 @@ class WeekMetricCard extends StatelessWidget {
     final peak = values.fold<num>(0, math.max), total = volume ? week.volume : week.sets;
     final prior = volume ? week.previousVolume : week.previousSets;
     final diff = volume ? (prior == 0 ? null : 100 * (total - prior) / prior) : total - prior;
-    final highlight = values.lastIndexWhere((n) => n > 0);
     final current = week.start == progressMonday(week.today);
     return WeekCard(
       onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: compact ? 12 : 4,
+        spacing: compact ? 12 : 2,
         children: [
           if (compact)
             WeekCardTitle(measure.title)
@@ -153,82 +153,107 @@ class WeekMetricCard extends StatelessWidget {
               '${volume ? 'Volume' : 'Sets'} ${current ? 'this week' : 'during week'}',
               style: t.type.bodySmall.secondary,
             ),
-          Wrap(
-            spacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text.rich(
-                TextSpan(
-                  text: journalMetricNumber(total),
-                  style: compact ? t.type.h2.main : t.type.h4.main,
-                  children: [
-                    if (volume || !compact)
-                      TextSpan(
-                        text: volume ? (compact ? ' kg' : ' KG') : ' SETS',
-                        style: compact ? t.type.caption.secondary : t.type.h4.main,
-                      ),
-                  ],
-                ),
+          if (compact)
+            Text.rich(
+              TextSpan(
+                text: journalMetricNumber(total),
+                style: t.type.h2.main,
+                children: [if (volume) TextSpan(text: ' kg', style: t.type.caption.secondary)],
               ),
-              if (!compact && diff != null)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 4,
-                  children: [
-                    if (diff != 0)
-                      RotatedBox(
-                        quarterTurns: diff < 0 ? 1 : 3,
-                        child: Assets.uikit.playTriangle.svg(
-                          width: 14,
-                          height: 14,
-                          colorFilter: ColorFilter.mode(t.colors.textAccent, BlendMode.srcIn),
-                        ),
-                      ),
-                    Text(
-                      '${volume ? diff.abs().round() : journalMetricNumber(diff.abs())}${volume ? '%' : ''} vs last week',
-                      style: t.type.bodySmall.accent,
+            )
+          else
+            Text.rich(
+              TextSpan(
+                text: '${journalMetricNumber(total)} ${volume ? 'KG' : 'SETS'}',
+                style: t.type.h4.main,
+                children: [
+                  if (diff != null) ...[
+                    const WidgetSpan(child: SizedBox(width: 8)),
+                    uiKitChartChangeSpan(
+                      '${diff < 0
+                          ? '▼ '
+                          : diff > 0
+                          ? '▲ '
+                          : ''}${volume ? diff.abs().round() : journalMetricNumber(diff.abs())}${volume ? '%' : ''} vs last week',
+                      t.type.bodySmall.accent,
                     ),
                   ],
-                ),
-            ],
-          ),
-          if (!compact) const SizedBox(height: 78),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              for (var i = 0; i < 7; i++)
-                Flexible(
-                  child: Semantics(
-                    label: '${progressDays[i]}: ${journalMetricNumber(values[i])} ${volume ? 'kg' : 'sets'}',
-                    excludeSemantics: true,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: compact ? 4 : 8,
-                      children: [
-                        Container(
-                          width: compact ? 10 : 24,
-                          height: peak == 0 ? 4 : math.max(4.0, values[i] / peak * (compact ? 36 : 96)),
-                          decoration: BoxDecoration(
-                            color: values[i] > 0 && (compact || i == highlight)
-                                ? t.colors.bgAccent
-                                : t.colors.bgControl,
-                            borderRadius: BorderRadius.circular(6),
+                ],
+              ),
+            ),
+          if (!compact) ...[
+            const SizedBox(height: 8),
+            UiKitBarChart(
+              key: ValueKey((week.start, measure)),
+              points: _weekPoints(week, volume),
+            ),
+          ] else
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                for (var i = 0; i < 7; i++)
+                  Flexible(
+                    child: Semantics(
+                      label: '${progressDays[i]}: ${journalMetricNumber(values[i])} ${volume ? 'kg' : 'sets'}',
+                      excludeSemantics: true,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: 4,
+                        children: [
+                          Container(
+                            width: 10,
+                            height: peak == 0 ? 4 : math.max(4.0, values[i] / peak * 36),
+                            decoration: BoxDecoration(
+                              color: values[i] > 0 ? t.colors.bgAccent : t.colors.bgControl,
+                              borderRadius: BorderRadius.circular(6),
+                            ),
                           ),
-                        ),
-                        Text(
-                          compact ? progressDays[i][0] : '${progressDay(week.start, i).day}\n${progressDays[i]}',
-                          textAlign: TextAlign.center,
-                          style: compact ? t.type.finePrint.secondary : t.type.caption.secondary,
-                        ),
-                      ],
+                          Text(
+                            progressDays[i][0],
+                            textAlign: TextAlign.center,
+                            style: t.type.finePrint.secondary,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-            ],
-          ),
+              ],
+            ),
         ],
       ),
     );
   }
+}
+
+List<UiKitBarPoint> _weekPoints(ProgressWeek week, bool volume) {
+  final values = volume ? week.dailyVolume : week.dailySets;
+  final unit = volume ? 'kg' : 'sets';
+  String format(num n) => '${journalMetricNumber(n)} $unit';
+  double? previous;
+  return List.generate(7, (i) {
+    final day = progressDay(week.start, i);
+    final workouts = week.workoutsByDay[i] ?? const <ProgressDayWorkout>[];
+    final value = workouts.isNotEmpty || values[i] > 0 ? values[i].toDouble() : null;
+    final delta = value != null && previous != null ? value - previous! : null;
+    if (value != null) previous = value;
+    return UiKitBarPoint(
+      label: '${day.day}\n${progressDays[i]}',
+      date: '${progressDays[i]}, ${progressMonths[day.month - 1]} ${day.day}',
+      value: value,
+      valueLabel: format(values[i]),
+      future: day.isAfter(week.today),
+      changeLabel: delta == null
+          ? null
+          : '${delta < 0
+                ? '▼ '
+                : delta > 0
+                ? '▲ '
+                : ''}${format(delta.abs())}',
+      segments: [
+        for (final w in workouts)
+          (value: volume ? w.volume : w.sets.toDouble(), label: '${w.title} · ${format(volume ? w.volume : w.sets)}'),
+      ],
+    );
+  });
 }

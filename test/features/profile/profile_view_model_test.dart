@@ -1,3 +1,6 @@
+import 'package:fitai/features/home/data/programs_api.dart';
+import 'package:fitai/features/home/domain/model/training_program.dart';
+import 'package:fitai/core/domain/model/api_error.dart';
 import 'package:fitai/features/profile/profile/profile_page.dart';
 import 'package:fitai/core/navigation/app_navigator.dart';
 import 'package:fitai/core/presentation/displayable_error.dart';
@@ -59,6 +62,24 @@ class _History extends Fake implements LoadWorkoutHistoryUseCase {
   }
 }
 
+class _Programs extends Fake implements ProgramsApi {
+  List<TrainingProgram> items = [
+    TrainingProgram(
+      id: 'plan',
+      title: 'Strength',
+      status: 'active',
+      startDate: DateTime(2026),
+      durationWeeks: 8,
+      currentWeek: 2,
+      phases: [],
+      counts: (total: 0, finished: 0, skipped: 0),
+    ),
+  ];
+
+  @override
+  Future<Either<ApiError, List<TrainingProgram>>> list({String? status}) async => right(items);
+}
+
 class _Navigator extends Fake implements ProfileNavigator {
   int opened = 0;
   DisplayableError? error;
@@ -74,6 +95,7 @@ class _Navigator extends Fake implements ProfileNavigator {
 void main() {
   test('Profile loads the signed-in identity and lifetime totals, and signs out once', () async {
     final auth = _Auth(), navigator = _Navigator();
+    final programs = _Programs();
     final vm = ProfileViewModel(
       const ProfilePresentationViewState(),
       navigator,
@@ -81,6 +103,7 @@ void main() {
       SignOutUseCase(auth),
       auth,
       _History(),
+      programs,
     );
     addTearDown(vm.close);
     await vm.load();
@@ -88,6 +111,12 @@ void main() {
     expect(vm.state.profile?.weightKg, 72);
     expect(vm.state.stats, (workouts: 1, streak: 1, records: 0, hours: 2));
     expect(vm.state.isLoading, isFalse);
+    expect(vm.state.program.result?.title, 'Strength');
+    expect(vm.state.program.result?.currentWeek, 2);
+    programs.items = [];
+    await vm.load();
+    expect(vm.state.program.isFulfilled, isTrue);
+    expect(vm.state.program.result, isNull);
     final pending = vm.signOut();
     await vm.signOut();
     expect(auth.calls, 1);
@@ -110,6 +139,7 @@ void main() {
         SignOutUseCase(auth, () => sessionCleared = true),
         auth,
         _History(),
+        _Programs(),
       );
       addTearDown(vm.close);
       auth.signOutResult.complete(left(failure));
@@ -130,6 +160,7 @@ void main() {
     addTearDown(getIt.popScope);
     addTearDown(router.dispose);
     getIt
+      ..registerSingleton<ProgramsApi>(_Programs())
       ..registerSingleton<AppNavigator>(AppNavigator(router))
       ..registerSingleton<AuthRepository>(auth)
       ..registerSingleton<GetProfileUseCase>(_Profile())
@@ -152,6 +183,10 @@ void main() {
       await tester.tap(entry);
       await tester.pumpAndSettle();
       expect(router.state.uri.path, ProfileSettingsRoute.path(section.slug));
+      if (section == ProfileSection.program) {
+        expect(find.text('STRENGTH'), findsOneWidget);
+        expect(find.text('02 / 8 WEEKS', findRichText: true), findsOneWidget);
+      }
       if (section == ProfileSection.privacy) {
         await tester.tap(find.text('Delete account'));
         await tester.pumpAndSettle();

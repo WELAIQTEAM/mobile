@@ -61,6 +61,8 @@ def main(device, scenario):
     # Figma can round the fractional last scanline up. Crop it on the same
     # physical grid used to stitch the device capture.
     expected_height = pixel(frame['logicalSize'][1])
+    if 'cardHeight' in capture and pixel(capture['cardHeight']) != expected_height:
+        raise ValueError(f"Rendered card height {capture['cardHeight']} differs from Figma {frame['logicalSize'][1]}")
     if scale != 1 and source.height == expected_height + 1:
         source = source.crop((0, 0, source.width, expected_height))
     if list(source.size) != list(map(pixel, frame['logicalSize'])):

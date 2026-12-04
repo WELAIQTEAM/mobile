@@ -23,6 +23,8 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage>
         section: params.section,
         onBack: viewModel.back,
         onDelete: viewModel.confirmDelete,
+        program: state.program,
+        onRetryProgram: viewModel.loadProgram,
         name: params.name,
         photo: uri != null && uri.scheme == 'https' && uri.host.isNotEmpty ? NetworkImage(uri.toString()) : null,
         sex: params.profile?.gender,

@@ -174,7 +174,7 @@ class HomeProgramHeader extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 32),
-                _ProgramProgress(p),
+                HomeProgramProgress(program: p),
                 const SizedBox(height: 32),
               ] else if (loaded)
                 Text('BUILD A NEW PROGRAM', style: theme.type.h1.main),
@@ -186,8 +186,9 @@ class HomeProgramHeader extends StatelessWidget {
   }
 }
 
-class _ProgramProgress extends StatelessWidget {
-  const _ProgramProgress(this.program);
+class HomeProgramProgress extends StatelessWidget {
+  const HomeProgramProgress({super.key, required this.program, this.showHeading = true});
+  final bool showHeading;
   static const _inset = 17.0;
   final TrainingProgram program;
   @override
@@ -200,11 +201,13 @@ class _ProgramProgress extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          current == null ? 'PROGRAM OVERVIEW' : 'PHASE $phase · ${current.title.toUpperCase()}',
-          style: theme.type.h2.main,
-        ),
-        const SizedBox(height: 12),
+        if (showHeading) ...[
+          Text(
+            current == null ? 'PROGRAM OVERVIEW' : 'PHASE $phase · ${current.title.toUpperCase()}',
+            style: theme.type.h2.main,
+          ),
+          const SizedBox(height: 12),
+        ],
         UiKitGradientSurface(
           radius: 22,
           panel: true,

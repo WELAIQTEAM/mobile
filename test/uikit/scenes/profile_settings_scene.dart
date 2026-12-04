@@ -1,3 +1,5 @@
+import 'package:fitai/features/home/domain/model/training_program.dart';
+import 'package:fitai/core/utils/future_result.dart';
 import 'dart:async';
 import 'package:fitai/features/profile/profile/profile_layout.dart';
 import 'package:fitai/features/profile/settings/profile_confirmation_sheet.dart';
@@ -37,8 +39,23 @@ Widget profileSettingsScene(String scene, ImageProvider photo) => Builder(
             sex: 'Male',
             height: '180 cm',
             weight: '84 kg',
-            planTitle: 'Full body strength',
-            programWeek: 1,
+            program: FutureResult.success(
+              TrainingProgram(
+                id: 'strength',
+                title: 'Full body strength',
+                status: 'active',
+                startDate: DateTime(2026),
+                durationWeeks: 12,
+                currentWeek: 1,
+                currentPhase: 1,
+                phases: const [
+                  (title: 'Adaptation', durationWeeks: 4),
+                  (title: 'Build', durationWeeks: 4),
+                  (title: 'Peak', durationWeeks: 4),
+                ],
+                counts: (total: 36, finished: 0, skipped: 0),
+              ),
+            ),
             subscription: 'Yearly · £59.99 · renews 12 Oct 2027',
             connectedAgent: 'ChatGPT',
             agentUpdate: '● Active · last update 2 days ago',

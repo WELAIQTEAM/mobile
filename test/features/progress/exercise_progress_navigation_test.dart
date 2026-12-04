@@ -82,7 +82,7 @@ class _Muscles extends Fake implements GetCatalogMusclesUseCase {
 }
 
 void main() {
-  testWidgets('An exercise opens its own history, switches period and returns to Progress', (tester) async {
+  testWidgets('An exercise opens its own history, loads all sessions and returns to Progress', (tester) async {
     for (final (family, file) in [
       (FontFamily.onest, 'Onest.ttf'),
       (FontFamily.firaSansExtraCondensed, 'FiraSansExtraCondensed-ExtraBold.ttf'),
@@ -118,9 +118,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(router.state.uri.path, ExerciseProgressRoute.path);
     expect(find.text('ROMANIAN DEADLIFT'), findsOneWidget);
-    await tester.tap(find.text('Week'));
-    await tester.pumpAndSettle();
-    expect(repository.requests, [('deadlift', ProgressPeriod.month), ('deadlift', ProgressPeriod.week)]);
+    expect(repository.requests, [('deadlift', ProgressPeriod.allTime)]);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(router.state.uri.path, AllExercisesRoute.path);

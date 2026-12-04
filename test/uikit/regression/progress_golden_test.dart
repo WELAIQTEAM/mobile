@@ -1,4 +1,6 @@
 import '../scenes/all_exercises_scene.dart';
+import '../scenes/bar_chart_scene.dart';
+import 'package:fitai/features/progress/progress/progress_week_widgets.dart';
 import 'package:fitai/features/progress/progress/progress_week.dart';
 import 'package:fitai/features/progress/progress/progress_panels.dart';
 import 'dart:convert';
@@ -89,6 +91,35 @@ void main() {
       await expectLater(find.byKey(key), matchesGoldenFile('goldens/pages/MetricDetailPage/${measure.slug}.png'));
     });
   }
+  testWidgets('Bar chart weekly selection and scrollable history', (tester) async {
+    final original = goldenFileComparator;
+    goldenFileComparator = DesignGoldenComparator('progress_golden_test.dart');
+    addTearDown(() => goldenFileComparator = original);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = detailSceneSize(ProgressMeasure.volume);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await _loadFonts();
+    const key = ValueKey('volume-chart');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: RepaintBoundary(key: key, child: barChartWeekScene()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final chart = find.byType(WeekMetricCard);
+    await compareComponents(tester, find.byKey(key), [(chart, 'UiKitBarChart/week')]);
+    await tester.tap(find.descendant(of: chart, matching: find.text('9\nMon')));
+    await tester.pumpAndSettle();
+    await compareComponents(tester, find.byKey(key), [(chart, 'UiKitBarChart/week_selected')]);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: RepaintBoundary(key: key, child: barChartHistoryScene()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await compareComponents(tester, find.byKey(key), [(find.byType(WeekCard), 'UiKitBarChart/history')]);
+  });
 }
 
 Future<void> _loadFonts() async {

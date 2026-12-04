@@ -26,3 +26,9 @@ class TrainingProgram {
   final DateTime? closedAt;
   final String? closureReason, replacedByProgramId;
 }
+
+extension CurrentTrainingProgram on Iterable<TrainingProgram> {
+  TrainingProgram? get currentProgram =>
+      where((program) => program.status == 'active').firstOrNull ??
+      where((program) => program.status == 'scheduled').firstOrNull;
+}

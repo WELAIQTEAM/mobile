@@ -19,7 +19,7 @@ void configureDependencies() {
       (params, _) => ProfileSettingsPresentationViewState.initial(params),
     )
     ..registerFactoryParam<ProfileSettingsViewModel, ProfileSettingsInitialParams, dynamic>(
-      (params, _) => ProfileSettingsViewModel(getIt(param1: params), getIt()),
+      (params, _) => ProfileSettingsViewModel(getIt(param1: params), getIt(), getIt()),
     );
 
   if (!getIt.isRegistered<GetProfileUseCase>()) {
@@ -40,7 +40,7 @@ void configureDependencies() {
   }
   if (!getIt.isRegistered<ProfileViewModel>()) {
     getIt.registerFactoryParam<ProfileViewModel, ProfileInitialParams, dynamic>(
-      (params, _) => ProfileViewModel(getIt(param1: params), getIt(), getIt(), getIt(), getIt(), getIt()),
+      (params, _) => ProfileViewModel(getIt(param1: params), getIt(), getIt(), getIt(), getIt(), getIt(), getIt()),
     );
   }
   if (getIt.isRegistered<ProfileRepository>()) return;

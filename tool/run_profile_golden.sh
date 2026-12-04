@@ -5,6 +5,7 @@ scenario=${1:?Expected home, overview or exercise_actions}
 serial=${2:?Expected an Android device serial}
 category=pages
 case "$scenario" in
+  bar_chart) category=components; owner=UiKitBarChart; defines=() ;;
   set_states) category=components; owner=UiKitSetRow; defines=() ;;
   review|history|edited) owner=WorkoutJournalDetailsPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
   journal) owner=WorkoutJournalPage; defines=() ;;
@@ -60,6 +61,10 @@ fvm flutter drive --profile --no-pub -d "$serial" --target="$target" --driver="$
 if [[ "$scenario" == profile_settings ]]; then
   for frame in edit program reminders membership privacy units agents logout delete; do
     python3 tool/compare_home_design.py "$model" --scenario "pages/$owner/$frame"
+  done
+elif [[ "$scenario" == bar_chart ]]; then
+  for frame in week week_selected history; do
+    python3 tool/compare_home_design.py "$model" --scenario "$category/$owner/$frame"
   done
 elif [[ "$scenario" == journal ]]; then
   for frame in journal calendar_done calendar_empty calendar_planned; do

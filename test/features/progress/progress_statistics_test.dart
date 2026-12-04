@@ -79,6 +79,16 @@ void main() {
     expect(week.untrained.single.name, 'Quads');
     expect(week.atTarget, 0);
   });
+  test('Two workouts on one day retain chronological contributions to volume and sets', () {
+    final later = start.add(const Duration(hours: 8));
+    final week = ProgressWeek.fromSource(start, (history: [workout(later, 40), workout(start, 60)], muscles: []), []);
+    final segments = week.workoutsByDay[0]!;
+    expect(segments.map((w) => w.start), [start, later]);
+    expect(segments.map((w) => w.volume), [600, 400]);
+    expect(segments.map((w) => w.sets), [1, 1]);
+    expect(week.dailyVolume.first, 1000);
+    expect(week.dailySets.first, 2);
+  });
   test('Empty history has no record, streak, or muscle shares', () {
     final s = ProgressStatistics.fromHistory([], [], summary);
     expect(s.streak, 0);

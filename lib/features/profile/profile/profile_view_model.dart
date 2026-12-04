@@ -1,3 +1,6 @@
+import 'package:fitai/features/home/domain/model/training_program.dart';
+import 'package:fitai/features/home/data/programs_api.dart';
+import 'package:fitai/core/utils/future_result.dart';
 import 'package:fitai/features/profile/settings/profile_settings_initial_params.dart';
 import 'package:fitai/features/auth/domain/repositories/auth_repository.dart';
 import 'package:fitai/features/journal/domain/use_cases/load_workout_history_use_case.dart';
@@ -22,8 +25,10 @@ class ProfileViewModel extends AppCubit<ProfileViewState> {
     this._signOutUseCase,
     this._authRepository,
     this._loadWorkoutHistoryUseCase,
+    this._programsApi,
   );
 
+  final ProgramsApi _programsApi;
   final AuthRepository _authRepository;
   final LoadWorkoutHistoryUseCase _loadWorkoutHistoryUseCase;
   int _generation = 0;
@@ -41,6 +46,7 @@ class ProfileViewModel extends AppCubit<ProfileViewState> {
       name: state.identity?.name,
       photo: state.identity?.photo,
       profile: state.profile,
+      program: section == ProfileSection.program ? state.program : const FutureResult.empty(),
     ),
   );
   Future<void> requestSignOut() async {
@@ -79,6 +85,21 @@ class ProfileViewModel extends AppCubit<ProfileViewState> {
     bool active() => !isClosed && generation == _generation;
     emit(_current.copyWith(isLoading: true, hasError: false));
     await Future.wait([
+      _programsApi.list().doOn(
+        success: (programs) {
+          if (!active()) return;
+          emit(_current.copyWith(program: FutureResult.success(programs.currentProgram)));
+        },
+        fail: (failure) {
+          if (!active() || failure.type == ApiErrorType.cancelled) return;
+          emit(
+            _current.copyWith(
+              hasError: true,
+              program: state.program.result == null ? const FutureResult.rejected(null) : state.program,
+            ),
+          );
+        },
+      ),
       _getProfileUseCase.execute().doOn(
         success: (profile) {
           if (active()) emit(_current.copyWith(profile: profile));
