@@ -11,7 +11,7 @@ case "$scenario" in
   journal) owner=WorkoutJournalPage; defines=() ;;
   summary|leave) owner=WorkoutCompletionPage; defines=(--dart-define-from-file=test/uikit/scenes/completion_muscles.json) ;;
   exercise_progress) owner=ExerciseProgressPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
-  profile_settings) owner=ProfileSettingsPage; defines=(--dart-define-from-file=test/uikit/scenes/profile_photo.json) ;;
+  account_deletion|profile_settings) owner=ProfileSettingsPage; defines=(--dart-define-from-file=test/uikit/scenes/profile_photo.json) ;;
   splash) owner=SplashPage; defines=() ;;
   coach_selection) owner=CoachSelectionPage; defines=() ;;
   chat_gpt_setup) owner=ChatGptSetupPage; defines=() ;;
@@ -39,6 +39,10 @@ esac
 
 target="integration_test/uikit/${scenario}_device_test.dart"
 if [[ "$owner" == MetricDetailPage ]]; then target=integration_test/uikit/progress_metric_device_test.dart; fi
+if [[ "$scenario" == account_deletion ]]; then
+  target=integration_test/uikit/profile_settings_device_test.dart
+  defines+=(--dart-define=accountDeletionOnly=true)
+fi
 apk=build/app/outputs/flutter-apk/app-profile.apk
 # A preceding release build can leave the Android registrant without dev plugins.
 if ! grep -q 'IntegrationTestPlugin' android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java; then
@@ -56,9 +60,13 @@ model=$(adb -s "$serial" shell getprop ro.product.model | tr -d '\r' | tr ' -' '
 export HOME_GOLDEN_DEVICE="$model"
 export UIKIT_SCENARIO="$category/$owner/$scenario"
 driver=test_driver/home_device.dart
-if [[ "$scenario" == profile_settings ]]; then driver=test_driver/profile_settings_device.dart; fi
+if [[ "$owner" == ProfileSettingsPage ]]; then driver=test_driver/profile_settings_device.dart; fi
 fvm flutter drive --profile --no-pub -d "$serial" --target="$target" --driver="$driver" --use-application-binary="$apk"
-if [[ "$scenario" == profile_settings ]]; then
+if [[ "$scenario" == account_deletion ]]; then
+  for frame in privacy delete; do
+    python3 tool/compare_home_design.py "$model" --scenario "pages/$owner/$frame"
+  done
+elif [[ "$scenario" == profile_settings ]]; then
   for frame in edit program reminders membership privacy units agents logout delete; do
     python3 tool/compare_home_design.py "$model" --scenario "pages/$owner/$frame"
   done

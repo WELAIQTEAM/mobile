@@ -26,12 +26,12 @@ Widget profileSettingsScene(String scene, ImageProvider photo) => Builder(
     data: MediaQuery.of(context).copyWith(padding: const EdgeInsets.only(top: 44, bottom: 34)),
     child: Navigator(
       onGenerateRoute: (_) => MaterialPageRoute<void>(
-        builder: (_) {
+        builder: (context) {
           if (scene == 'logout') return profileScene(photo);
           return ProfileSettingsLayout(
             section: scene == 'delete' ? ProfileSection.privacy : ProfileSection.values.byName(scene),
             onBack: () {},
-            onDelete: () {},
+            onDelete: () => showProfileConfirmation(context, ProfileConfirmation.delete),
             photo: photo,
             name: 'Mark Peterson',
             email: 'mark@mail.com',
@@ -67,9 +67,11 @@ Widget profileSettingsScene(String scene, ImageProvider photo) => Builder(
 );
 Future<void> prepareProfileSheet(WidgetTester tester, String scene) async {
   if (scene != 'delete' && scene != 'logout') return;
-  final context = tester.element(find.byType(scene == 'logout' ? ProfileLayout : ProfileSettingsLayout));
-  unawaited(
-    showProfileConfirmation(context, scene == 'logout' ? ProfileConfirmation.logout : ProfileConfirmation.delete),
-  );
+  if (scene == 'delete') {
+    await tester.tap(find.text('Delete account'));
+  } else {
+    final context = tester.element(find.byType(ProfileLayout));
+    unawaited(showProfileConfirmation(context, ProfileConfirmation.logout));
+  }
   await tester.pumpAndSettle();
 }

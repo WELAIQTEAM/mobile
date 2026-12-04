@@ -191,8 +191,12 @@ void main() {
         await tester.tap(find.text('Delete account'));
         await tester.pumpAndSettle();
         expect(find.text('DELETE ACCOUNT?'), findsOneWidget);
+        final confirm = find.ancestor(of: find.text('DELETE ACCOUNT'), matching: find.byType(InkWell)).first;
+        expect(tester.widget<InkWell>(confirm).onTap, isNull);
         await tester.tapAt(const Offset(10, 100));
         await tester.pumpAndSettle();
+        expect(find.text('DELETE ACCOUNT?'), findsNothing);
+        expect(router.state.uri.path, ProfileSettingsRoute.path('privacy'));
       }
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();

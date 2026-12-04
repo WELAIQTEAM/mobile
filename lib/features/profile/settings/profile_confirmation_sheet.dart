@@ -9,6 +9,9 @@ enum ProfileConfirmation { logout, delete }
 Future<bool?> showProfileConfirmation(BuildContext context, ProfileConfirmation action) =>
     showUiKitModalBottomSheet<bool>(
       context: context,
+      opaqueSheetInsets: action == ProfileConfirmation.delete && UiKitTheme.of(context).colors.bgSecondary.a == 1
+          ? UiKitBottomSheet.confirmationOpaqueInsets
+          : null,
       isScrollControlled: true,
       waitForDismissal: true,
       backgroundColor: UiKitTheme.of(context).transparent,
@@ -25,6 +28,8 @@ class ProfileConfirmationSheet extends StatelessWidget {
     final t = UiKitTheme.of(context), logout = action == ProfileConfirmation.logout;
     return UiKitBottomSheet(
       confirmation: true,
+      boundedBlur: !logout,
+      blurSigma: !logout && t.colors.bgSecondary.a == 1 ? 0 : null,
       handleSpacing: 12,
       child: Padding(
         padding: const EdgeInsets.only(bottom: 8),

@@ -41,6 +41,8 @@ class ProfileSettingsLayout extends StatelessWidget {
     final t = UiKitTheme.of(context);
     final edit = section == ProfileSection.edit;
     final isProgram = section == ProfileSection.program;
+    final privacy = section == ProfileSection.privacy;
+    final titledBar = isProgram || privacy;
     final plan = program.result;
     final weeks = plan?.durationWeeks ?? 0;
     final workouts = plan?.counts.total ?? 0;
@@ -52,24 +54,27 @@ class ProfileSettingsLayout extends StatelessWidget {
     };
     return UiKitScaffold(
       appBar: UiKitAppBar(
-        toolbarHeight: isProgram
-            ? 66.0 + (MediaQuery.textScalerOf(context).scale(32) - 32).clamp(0.0, double.infinity)
+        toolbarHeight: titledBar
+            ? (privacy ? 78.0 : 66.0) + (MediaQuery.textScalerOf(context).scale(32) - 32).clamp(0.0, double.infinity)
             : 68,
-        titleSpacing: isProgram ? 0 : null,
-        title: isProgram
+        titleSpacing: titledBar ? 0 : null,
+        title: titledBar
             ? Align(
                 alignment: Alignment.centerLeft,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (plan != null)
+                    if (privacy)
+                      Text('ACCOUNT', style: t.type.overline.accent)
+                    else if (plan != null)
                       Text(
                         '$weeks WEEKS${showFrequency ? ' · ${workouts ~/ weeks}× PER WEEK' : ''}',
                         style: t.type.overline.accent,
                       ),
+                    if (privacy) const SizedBox(height: 6),
                     Text(
-                      (plan?.title ?? section.title).toUpperCase(),
+                      (isProgram ? plan?.title ?? section.title : section.title).toUpperCase(),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: t.type.h2.main,
@@ -78,7 +83,7 @@ class ProfileSettingsLayout extends StatelessWidget {
                 ),
               )
             : null,
-        leadingWidth: isProgram ? 72 : 76,
+        leadingWidth: titledBar ? 72 : 76,
         onBack: onBack,
         backgroundColor: t.colors.bgMain,
         backButton: UiKitGradientSurface(
@@ -107,7 +112,7 @@ class ProfileSettingsLayout extends StatelessWidget {
             ),
             children: [
               if (eyebrow != null) ...[Text(eyebrow, style: t.type.overline.accent), const SizedBox(height: 2)],
-              if (!isProgram) Text(section.title.toUpperCase(), style: t.type.h1.main),
+              if (!titledBar) Text(section.title.toUpperCase(), style: t.type.h1.main),
               ...switch (section) {
                 ProfileSection.edit => _edit(context),
                 ProfileSection.program => _program(context),
@@ -235,20 +240,24 @@ class ProfileSettingsLayout extends StatelessWidget {
   }
 
   List<Widget> _privacy(BuildContext context) => [
-    const SizedBox(height: 16),
+    const SizedBox(height: 4),
     const _Group([
       _Entry('Privacy policy'),
       _Entry('Terms of use'),
       _Entry('Analytics', detail: 'Help us improve the app', trailing: _SettingSwitch(true)),
     ]),
-    const SizedBox(height: 16),
+    const SizedBox(height: 32),
     const _Group([_Entry('Export my data', detail: 'Workouts and history as a file')]),
-    const SizedBox(height: 16),
+    const SizedBox(height: 32),
     _Group([
       _Entry(
         'Delete account',
         detail: 'Removes all workouts and progress',
-        icon: Icons.delete_outline,
+        leading: Assets.uikit.iconActionDelete.svg(
+          width: 20,
+          height: 20,
+          colorFilter: ColorFilter.mode(UiKitTheme.of(context).colors.textError, BlendMode.srcIn),
+        ),
         destructive: true,
         onTap: onDelete,
         trailing: const SizedBox.shrink(),
@@ -321,6 +330,7 @@ class _Entry extends StatelessWidget {
     this.detail,
     this.value,
     this.icon,
+    this.leading,
     this.trailing,
     this.destructive = false,
     this.onTap,
@@ -329,7 +339,7 @@ class _Entry extends StatelessWidget {
   final String title;
   final String? detail, value;
   final IconData? icon;
-  final Widget? trailing;
+  final Widget? leading, trailing;
   final bool destructive;
   final VoidCallback? onTap;
   final double vertical;
@@ -343,6 +353,7 @@ class _Entry extends StatelessWidget {
         child: Row(
           spacing: 12,
           children: [
+            ?leading,
             if (icon != null) Icon(icon, size: 20, color: destructive ? t.colors.textError : t.colors.textAccent),
             Expanded(
               child: Column(
