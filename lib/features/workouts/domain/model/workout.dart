@@ -29,6 +29,20 @@ class Workout extends WorkoutSummary {
   final List<PlannedExercise> plan;
   final List<WorkoutExerciseExecution> executions;
 
+  Workout withoutSetExecution(String setId) => Workout(
+    id: id,
+    programId: programId,
+    title: title,
+    status: status,
+    scheduledDate: scheduledDate,
+    startedAt: startedAt,
+    finishedAt: finishedAt,
+    notes: notes,
+    exercises: exercises,
+    plan: plan,
+    executions: List.unmodifiable(executions.map((execution) => execution.withoutSet(setId))),
+  );
+
   int get workingSetCount => plan.fold(
     0,
     (sum, exercise) => sum + exercise.sets.where((set) => set.isWorking).length,

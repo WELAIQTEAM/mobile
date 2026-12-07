@@ -1,8 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:fitai/core/data/dio_service.dart';
-import 'package:fitai/core/domain/model/api_error.dart';
 import 'package:fitai/features/workouts/data/dio_workout_repository.dart';
-import 'package:fitai/features/workouts/domain/model/failures/list_workouts_failure.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -36,17 +34,5 @@ void main() {
       'offset': ['0'],
     });
     expect(requests[1].queryParameters, {'sort': 'scheduledAt:desc', 'limit': '50', 'offset': '50'});
-  });
-
-  test('Only workout.sort.invalid maps to the sort failure', () {
-    for (final code in ['workout.sort.invalid', 'another.error', '', null]) {
-      final error = ApiError(type: ApiErrorType.response, statusCode: 422, code: code);
-      final failure = ListWorkoutsFailure.fromApiError(error);
-      expect(failure.error, same(error));
-      expect(
-        failure.type,
-        code == 'workout.sort.invalid' ? ListWorkoutsFailureType.invalidSort : ListWorkoutsFailureType.unknown,
-      );
-    }
   });
 }

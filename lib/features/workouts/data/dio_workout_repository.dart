@@ -1,3 +1,5 @@
+import 'package:fitai/features/workouts/domain/model/failures/list_workouts_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/delete_workout_set_failure.dart';
 import 'package:fitai/core/data/api_error_mapper.dart';
 import 'package:fitai/features/workouts/domain/model/failures/get_workout_completion_preview_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/change_selected_workout_exercise_failure.dart';
@@ -36,7 +38,7 @@ class DioWorkoutRepository implements WorkoutRepository {
   final DioService _api;
 
   @override
-  Future<Either<ApiError, List<Workout>>> list({
+  Future<Either<ListWorkoutsFailure, List<Workout>>> list({
     String? programId,
     List<String>? status,
     DateTime? scheduledFrom,
@@ -57,8 +59,10 @@ class DioWorkoutRepository implements WorkoutRepository {
       offset: offset,
     ),
     mappingFunc: WorkoutJsonMapper.mapList,
-    errorMappingFunc: (error) => mapApiError(error),
-    httpErrorMappingFunc: (error) => mapApiError(error),
+    errorMappingFunc: (error) => ListWorkoutsFailure.unknown(mapApiError(error)),
+    httpErrorMappingFunc: (error) => error.code == 'workout.sort.invalid'
+        ? ListWorkoutsFailure.invalidSort(mapApiError(error))
+        : ListWorkoutsFailure.unknown(mapApiError(error)),
   );
 
   @override
@@ -284,16 +288,27 @@ class DioWorkoutRepository implements WorkoutRepository {
   );
 
   @override
-  Future<Either<ApiError, Unit>> deleteSet({
+  Future<Either<DeleteWorkoutSetFailure, Unit>> deleteSet({
     required String workoutId,
     required String setId,
-  }) => _api.delete(
-    services: ApiServices.workouts,
-    method: '/${Uri.encodeComponent(workoutId)}/set-executions/${Uri.encodeComponent(setId)}',
-    mappingFunc: (_) => unit,
-    errorMappingFunc: (error) => mapApiError(error),
-    httpErrorMappingFunc: (error) => mapApiError(error),
-  );
+  }) async {
+    final result = await _api.delete<ApiError, Unit>(
+      services: ApiServices.workouts,
+      method: '/${Uri.encodeComponent(workoutId)}/set-executions/${Uri.encodeComponent(setId)}',
+      mappingFunc: (_) => unit,
+      errorMappingFunc: mapApiError,
+      httpErrorMappingFunc: mapApiError,
+    );
+    return result.fold(
+      (error) => switch ((error.statusCode, error.code)) {
+        (404, 'workout.set_execution.not_found') => right(unit),
+        (404, 'workout.not_found') => left(DeleteWorkoutSetFailure.workoutMissing(error)),
+        (409, 'workout.not_running') => left(DeleteWorkoutSetFailure.notRunning(error)),
+        _ => left(DeleteWorkoutSetFailure.unknown(error)),
+      },
+      right,
+    );
+  }
 
   @override
   Future<Either<ApiError, Workout>> finish({

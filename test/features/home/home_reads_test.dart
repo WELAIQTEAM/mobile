@@ -1,3 +1,4 @@
+import 'package:fitai/features/workouts/domain/model/failures/list_workouts_failure.dart';
 import 'dart:async';
 import 'package:fitai/core/utils/future_result.dart';
 import 'package:fitai/features/home/home/home_presentation_view_state.dart';
@@ -57,7 +58,7 @@ class _WeeklyWorkouts extends Fake implements WorkoutRepository {
   final requests = <(String?, int, int)>[];
 
   @override
-  Future<Either<ApiError, List<Workout>>> list({
+  Future<Either<ListWorkoutsFailure, List<Workout>>> list({
     String? programId,
     List<String>? status,
     DateTime? scheduledFrom,

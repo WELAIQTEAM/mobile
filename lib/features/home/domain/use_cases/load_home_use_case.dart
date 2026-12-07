@@ -19,7 +19,7 @@ class LoadHomeUseCase {
   Future<Either<HomeFailure, Option<HomeLiveWorkout>>> live() async {
     final list = await _workouts.list(status: const ['in_progress'], limit: 1);
     final failure = list.getFailure();
-    if (failure != null) return left(HomeFailure(HomeFailureType.workouts, failure));
+    if (failure != null) return left(HomeFailure(HomeFailureType.workouts, failure.error));
     final workout = list.getSuccess()?.where((w) => w.status == 'in_progress').firstOrNull;
     if (workout == null) return right(none());
     final ids = workout.muscleIdsByEngagement;
@@ -50,7 +50,7 @@ class LoadHomeUseCase {
       limit: availablePageSize,
       offset: offset,
     );
-    return result.leftMap((error) => HomeFailure(HomeFailureType.workouts, error));
+    return result.leftMap((failure) => HomeFailure(HomeFailureType.workouts, failure.error));
   }
 
   Future<Either<HomeFailure, HomeContent>> _plans({
@@ -69,7 +69,7 @@ class LoadHomeUseCase {
     final catalog = includeMuscles && result.isRight() ? await _musclesUseCase?.execute() : null;
     final names = <int, String>{for (final m in catalog?.getSuccess() ?? []) m.id: m.name};
     return result.fold(
-      (e) => left(HomeFailure(HomeFailureType.workouts, e)),
+      (failure) => left(HomeFailure(HomeFailureType.workouts, failure.error)),
       (items) => right(HomeContent(workouts: List.unmodifiable(items), muscleNames: names)),
     );
   }

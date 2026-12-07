@@ -1,3 +1,6 @@
+import 'package:fitai/core/domain/model/api_error.dart';
+import 'package:fitai/features/workouts/domain/model/failures/delete_workout_set_failure.dart';
+import 'package:fitai/features/workouts/domain/repositories/workout_repository.dart';
 import 'package:fitai/features/workouts/workout/video/journal_exercise_sheet.dart';
 import 'package:fitai/features/workouts/workout/list/workout_list_view.dart';
 import 'package:flutter/material.dart';
@@ -8,6 +11,7 @@ import 'package:fitai/features/workouts/workout/exercise_sets/exercise_sets_pres
 import 'package:fitai/features/workouts/domain/use_cases/add_extra_workout_set_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/change_workout_set_input_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/log_workout_set_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/delete_workout_set_use_case.dart';
 import 'package:fitai/features/workouts/domain/model/failures/load_workout_overview_failure.dart';
 import 'package:fitai/core/presentation/displayable_error.dart';
 import 'package:fitai/features/workouts/workout/list/workout_list_progress.dart';
@@ -128,10 +132,12 @@ class _SettingsNavigator extends _Navigator {
 }
 
 class _Get extends Fake implements GetWorkoutByIdUseCase {
-  _Get(this.workout);
+  _Get(this.workout, this.sets);
+  final _SetRepository? sets;
   final Workout workout;
   @override
-  Future<Either<GetWorkoutByIdFailure, Workout>> execute(String id) async => right(workout);
+  Future<Either<GetWorkoutByIdFailure, Workout>> execute(String id) async =>
+      right((sets?.deleted ?? const <String>[]).fold<Workout>(workout, (state, id) => state.withoutSetExecution(id)));
 }
 
 class _Overview extends Fake implements LoadWorkoutOverviewUseCase {
@@ -175,6 +181,7 @@ void main() {
     JournalExerciseHistory? history,
     List<int>? recordedCounts,
     bool resumeFromHome = false,
+    _SetRepository? setRepository,
   }) {
     final workout = Workout(
       id: 'test',
@@ -215,7 +222,7 @@ void main() {
     final vm = WorkoutViewModel(
       resumeFromHome ? WorkoutPresentationViewState.initial(WorkoutInitialParams.fromWorkout(workout)) : state,
       navigator ?? _Navigator(),
-      _Get(workout),
+      _Get(workout, setRepository),
       const ResolveWorkoutProgressUseCase(),
       const ResolveNextWorkoutExerciseUseCase(),
       _Cache(),
@@ -227,10 +234,40 @@ void main() {
       history ?? _FakeJournalExerciseHistory(),
       _FakeSkipWorkoutExerciseUseCase(),
       _FakeUpdateWorkoutExecutionNotesUseCase(),
+      DeleteWorkoutSetUseCase(setRepository ?? _SetRepository()),
     );
     addTearDown(vm.close);
     return vm;
   }
+
+  test('Uncheck a restored set once, log it again, and undo using the POST id before GET returns it', () async {
+    final repository = _SetRepository();
+    final vm = resting(0, 0, recordedCounts: [1], setRepository: repository);
+    final sets = ExerciseSetsViewModel(
+      ExerciseSetsPresentationViewState.initial('Squat', vm.state),
+      vm,
+      LogWorkoutSetUseCase(repository),
+      const AddExtraWorkoutSetUseCase(),
+      const ChangeWorkoutSetInputUseCase(),
+    )..initialize();
+    addTearDown(sets.close);
+    const plannedId = '0-0';
+    await Future.wait([
+      sets.removeSet('log-0-0', plannedSetId: plannedId),
+      sets.removeSet('log-0-0', plannedSetId: plannedId),
+    ]);
+    expect(repository.deleted, ['log-0-0']);
+    expect(vm.state.listSetOutcomes.containsKey(plannedId), isFalse);
+    expect(vm.state.showsRecordedSet, isFalse);
+    expect(vm.state.workout!.plan.first.sets.first.id, plannedId);
+    await sets.logSet(0);
+    expect(sets.state.postedExecutionId('Squat', plannedId), 'posted-1');
+    await sets.removeSet('posted-1', plannedSetId: plannedId);
+    await sets.logSet(0);
+    expect(repository.deleted, ['log-0-0', 'posted-1']);
+    expect(repository.recorded, [plannedId, plannedId]);
+    expect(sets.state.postedExecutionId('Squat', plannedId), 'posted-2');
+  });
 
   for (final choice in [true, false, null]) {
     test('List back opens one prompt and handles choice $choice', () async {
@@ -498,6 +535,37 @@ void main() {
   test('No upcoming exercise remains after the final set', () {
     expect(resting(3, 1).restNext, isNull);
   });
+}
+
+class _SetRepository extends Fake implements WorkoutRepository {
+  final deleted = <String>[];
+  final recorded = <String?>[];
+
+  @override
+  Future<Either<DeleteWorkoutSetFailure, Unit>> deleteSet({required String workoutId, required String setId}) async {
+    expect(workoutId, 'test');
+    deleted.add(setId);
+    return right(unit);
+  }
+
+  @override
+  Future<Either<ApiError, String>> recordSet({
+    required String workoutId,
+    required String plannedExerciseId,
+    String? actualExerciseId,
+    required WorkoutSetOutcome outcome,
+    String? plannedSetId,
+    required String kind,
+    int? repetitions,
+    num? weightKg,
+    int? durationSec,
+    num? distanceM,
+    int? startedAtMs,
+    int? finishedAtMs,
+  }) async {
+    recorded.add(plannedSetId);
+    return right('posted-${recorded.length}');
+  }
 }
 
 class _Log extends Fake implements LogWorkoutSetUseCase {}

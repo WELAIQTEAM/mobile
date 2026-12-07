@@ -253,6 +253,7 @@ void configureDependencies({void Function(Workout) Function()? completionObserve
       getIt(),
       getIt(),
       getIt(),
+      getIt(),
     ),
   );
   getIt.registerFactoryParam<RestDurationViewModel, RestDurationInitialParams, dynamic>(

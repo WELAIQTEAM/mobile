@@ -1,3 +1,6 @@
+import 'package:fitai/features/workouts/domain/model/failures/delete_workout_set_failure.dart';
+import 'package:fitai/features/workouts/domain/use_cases/delete_workout_set_use_case.dart';
+import 'package:fitai/features/workouts/presentation/delete_workout_set_failure_displayable_error.dart';
 import 'package:fitai/features/workouts/presentation/workout_exercise_group.dart';
 import 'package:fitai/features/journal/domain/model/workout_history_set.dart';
 import 'package:fitai/features/workouts/workout/video/journal_exercise_sheet.dart';
@@ -58,6 +61,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     this._journalHistory,
     this._skipExerciseUseCase,
     this._updateNotesUseCase,
+    this._deleteSetUseCase,
   );
 
   final _historyRequests = <String, Future<JournalHistory>>{};
@@ -90,6 +94,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     }
   }
 
+  final DeleteWorkoutSetUseCase _deleteSetUseCase;
   final JournalExerciseHistory _journalHistory;
   final SkipWorkoutExerciseUseCase _skipExerciseUseCase;
   final UpdateWorkoutExecutionNotesUseCase _updateNotesUseCase;
@@ -300,6 +305,64 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
         }
       }
     }
+  }
+
+  Future<bool> removeSetExecution(String setId, {String? plannedSetId}) async {
+    final workout = _current.workout;
+    if (isClosed || _current.isBusy || workout == null || workout.status != 'in_progress') return false;
+    return _deleteSetUseCase
+        .execute(workoutId: workout.id, setId: setId)
+        .doOn(
+          success: (_) {
+            if (!isClosed) _onSetRemoved(setId, plannedSetId);
+          },
+          fail: (failure) {
+            final error = failure.displayableError();
+            if (!isClosed && !error.cancelled) _navigator.showError(error);
+          },
+        )
+        .then((result) async {
+          if (isClosed) return false;
+          final failure = result.getFailure();
+          if (failure == null) {
+            await _loadWorkout();
+            return true;
+          }
+          if (failure.type != DeleteWorkoutSetFailureType.unknown) {
+            final loaded = await _loadWorkout(showFailure: false);
+            if (!isClosed && (!loaded || _current.workout?.status != 'in_progress')) {
+              _navigator.closeWorkout();
+            }
+          }
+          return false;
+        })
+        .observeStatusChanges((result) {
+          if (!isClosed) emit(_current.copyWith(operationResult: result.mapResult<void>((_) {})));
+        });
+  }
+
+  void _onSetRemoved(String executionId, String? plannedSetId) {
+    _workoutLoadVersion++;
+    emit(_current.copyWith(workout: _current.workout!.withoutSetExecution(executionId)));
+    final selected = _current.exercises
+        .elementAtOrNull(_current.exerciseIndex)
+        ?.planned
+        .sessionSets
+        .elementAtOrNull(_current.setIndex);
+    if (plannedSetId == null ||
+        !_current.showsRecordedSet ||
+        (selected?.id != plannedSetId && _current.phase != WorkoutPhase.set))
+      return;
+    emit(
+      _current.copyWith(
+        showsRecordedSet: false,
+        canRetryFinish: false,
+        phase: WorkoutPhase.set,
+        seconds: 0,
+        restDuration: 0,
+      ),
+    );
+    _restoreProgress();
   }
 
   void showSetFailure(DisplayableError error) {

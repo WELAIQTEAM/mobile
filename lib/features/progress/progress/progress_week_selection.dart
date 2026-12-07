@@ -40,8 +40,8 @@ mixin ProgressWeekSelection<S> on AppCubit<S> {
     if (repository != null) {
       final result = await repository.listPages(scheduledFrom: start, scheduledTo: progressDay(start, 6));
       if (!current()) return;
-      final rows = result.fold<List<Workout>?>((error) {
-        fail(error);
+      final rows = result.fold<List<Workout>?>((failure) {
+        fail(failure.error);
         return null;
       }, (items) => items);
       if (rows == null) return;

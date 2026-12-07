@@ -1,3 +1,4 @@
+import 'package:fitai/features/workouts/domain/model/failures/list_workouts_failure.dart';
 import 'package:fitai/features/home/data/home_reads.dart';
 import 'dart:async';
 import 'package:fitai/features/journal/domain/model/workout_history.dart';
@@ -5,7 +6,6 @@ import 'package:fitai/features/journal/domain/model/failures/load_workout_histor
 import 'package:fitai/features/journal/domain/use_cases/load_workout_history_use_case.dart';
 
 import 'package:dartz/dartz.dart';
-import 'package:fitai/core/domain/model/api_error.dart';
 import 'package:fitai/features/home/domain/use_cases/create_workout_use_case.dart';
 import 'package:fitai/features/home/domain/use_cases/load_home_use_case.dart';
 import 'package:fitai/features/home/home/home_initial_params.dart';
@@ -23,7 +23,7 @@ import 'package:flutter_test/flutter_test.dart';
 class _Workouts extends Fake implements WorkoutRepository {
   final today = DateTime.now();
   @override
-  Future<Either<ApiError, List<Workout>>> list({
+  Future<Either<ListWorkoutsFailure, List<Workout>>> list({
     String? programId,
     List<String>? status,
     DateTime? scheduledFrom,

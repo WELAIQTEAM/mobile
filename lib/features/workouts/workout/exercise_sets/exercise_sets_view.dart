@@ -45,7 +45,9 @@ class ExerciseSetsView extends StatelessWidget {
       final exerciseSkipped =
           workout.workout?.executions.where((entry) => entry.plannedExerciseId == exercise.id).lastOrNull?.outcome ==
           'skipped';
-      final extraSets = [
+      final canRemove = workout.workout?.status == 'in_progress' && !workout.isBusy;
+      final extraSets = <WorkoutSetExecution>[
+        ...state.postedExtras,
         for (final execution in workout.workout?.executions ?? [])
           if (execution.plannedExerciseId == exercise.id)
             for (final set in execution.sets)
@@ -82,8 +84,10 @@ class ExerciseSetsView extends StatelessWidget {
                   }
                   if (recorded != null) break;
                 }
+                final executionId = recorded?.id ?? state.postedExecutionId(exercise.id, planned.id);
                 final done =
                     recorded?.outcome == WorkoutSetOutcome.performed ||
+                    (recorded == null && executionId != null) ||
                     (!exerciseSkipped &&
                         recorded == null &&
                         selected &&
@@ -111,6 +115,9 @@ class ExerciseSetsView extends StatelessWidget {
                 final seconds = recorded == null ? null : _recordedSeconds(recorded);
                 if (done) {
                   return UiKitSetRow.completed(
+                    onComplete: canRemove && executionId != null
+                        ? () => viewModel.removeSet(executionId, plannedSetId: planned.id)
+                        : null,
                     key: ValueKey('${exercise.id}:${planned.id}'),
                     number: i + 1,
                     target: target.isEmpty ? '—' : target,
@@ -187,6 +194,7 @@ class ExerciseSetsView extends StatelessWidget {
             ),
           for (var i = 0; i < extraSets.length; i++)
             UiKitSetRow.completed(
+              onComplete: canRemove ? () => viewModel.removeSet(extraSets[i].id) : null,
               key: ValueKey('extra:${extraSets[i].id}'),
               number: sets.length + i + 1,
               target: '—',

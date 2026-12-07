@@ -1,8 +1,8 @@
+import 'package:fitai/features/workouts/domain/model/failures/list_workouts_failure.dart';
 import 'package:fitai/features/home/data/home_reads.dart';
 import 'package:fitai/features/home/domain/use_cases/load_home_use_case.dart';
 import 'package:fitai/gen/fonts.gen.dart';
 import 'package:flutter/services.dart';
-import 'package:fitai/core/domain/model/api_error.dart';
 import 'package:fitai/features/workouts/domain/repositories/workout_repository.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:dartz/dartz.dart';
@@ -63,7 +63,7 @@ class _Repository extends Fake implements ProgressRepository {
 
 class _Workouts extends Fake implements WorkoutRepository {
   @override
-  Future<Either<ApiError, List<Workout>>> list({
+  Future<Either<ListWorkoutsFailure, List<Workout>>> list({
     String? programId,
     List<String>? status,
     DateTime? scheduledFrom,

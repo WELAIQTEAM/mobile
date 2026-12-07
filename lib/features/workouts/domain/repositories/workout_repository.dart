@@ -1,3 +1,5 @@
+import 'package:fitai/features/workouts/domain/model/failures/list_workouts_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/delete_workout_set_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/get_workout_completion_preview_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/change_selected_workout_exercise_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/cancel_workout_exercise_selection_failure.dart';
@@ -21,7 +23,7 @@ import 'package:fitai/features/workouts/domain/model/completion_preview.dart';
 import 'package:fitai/core/domain/model/api_error.dart';
 
 abstract class WorkoutRepository {
-  Future<Either<ApiError, List<Workout>>> list({
+  Future<Either<ListWorkoutsFailure, List<Workout>>> list({
     String? programId,
     List<String>? status,
     DateTime? scheduledFrom,
@@ -105,7 +107,7 @@ abstract class WorkoutRepository {
     int? finishedAtMs,
   });
 
-  Future<Either<ApiError, Unit>> deleteSet({
+  Future<Either<DeleteWorkoutSetFailure, Unit>> deleteSet({
     required String workoutId,
     required String setId,
   });
@@ -164,7 +166,7 @@ abstract class WorkoutRepository {
 }
 
 extension WorkoutListPages on WorkoutRepository {
-  Future<Either<ApiError, List<Workout>>> listPages({
+  Future<Either<ListWorkoutsFailure, List<Workout>>> listPages({
     String? programId,
     List<String>? status,
     DateTime? scheduledFrom,

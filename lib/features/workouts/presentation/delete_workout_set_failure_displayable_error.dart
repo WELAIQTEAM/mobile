@@ -4,6 +4,14 @@ import 'package:fitai/features/workouts/presentation/workout_api_error_displayab
 
 extension DeleteWorkoutSetFailureDisplay on DeleteWorkoutSetFailure {
   DisplayableError displayableError() => switch (type) {
+    DeleteWorkoutSetFailureType.workoutMissing => DisplayableError.fromCause(
+      cause: error,
+      message: 'Тренировка недоступна.',
+    ),
+    DeleteWorkoutSetFailureType.notRunning => DisplayableError.fromCause(
+      cause: error,
+      message: 'Тренировка больше не активна.',
+    ),
     DeleteWorkoutSetFailureType.unknown => workoutApiErrorDisplay(error, 'Не удалось отменить подход.'),
   };
 }

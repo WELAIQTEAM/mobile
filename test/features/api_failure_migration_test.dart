@@ -1,3 +1,4 @@
+import 'package:fitai/features/workouts/domain/model/failures/list_workouts_failure.dart';
 import 'package:dio/dio.dart';
 import 'package:fitai/core/data/dio_service.dart';
 import 'package:fitai/core/domain/model/api_error.dart';
@@ -9,6 +10,7 @@ import 'package:fitai/features/profile/domain/model/profile_failure.dart';
 import 'package:fitai/features/progress/data/dio_progress_repository.dart';
 import 'package:fitai/features/progress/domain/model/progress_period.dart';
 import 'package:fitai/features/workouts/data/dio_workout_repository.dart';
+import 'package:fitai/features/workouts/domain/model/failures/delete_workout_set_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/remove_planned_exercise_failure.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -43,6 +45,16 @@ DioService api({String? code, int status = 409, DioExceptionType type = DioExcep
 }
 
 void main() {
+  test('workout list maps only the invalid sort code and retains the API context', () async {
+    for (final code in ['workout.sort.invalid', 'another.error', '', null]) {
+      final result = await DioWorkoutRepository(api(code: code, status: 422)).list();
+      final failure = result.fold((failure) => failure, (_) => throw StateError('expected failure'));
+      expect(failure.type, code == 'workout.sort.invalid' ? ListWorkoutsFailureType.invalidSort : ListWorkoutsFailureType.unknown);
+      expect(failure.error.statusCode, 422);
+      expect(failure.error.meta['workoutId'], '123');
+    }
+  });
+
   test('profile not found remains a distinct startup outcome', () async {
     final known = (await DioProfileRepository(
       api(code: 'profile.not_found', status: 404),
@@ -74,6 +86,21 @@ void main() {
     expect(failure.type, LoadWorkoutHistoryFailureType.invalidQuery);
     expect(failure.error.code, 'workout.request.invalid');
   });
+
+  for (final (status, code, expected) in [
+    (404, 'workout.set_execution.not_found', null),
+    (404, 'workout.not_found', DeleteWorkoutSetFailureType.workoutMissing),
+    (409, 'workout.not_running', DeleteWorkoutSetFailureType.notRunning),
+    (404, 'unknown', DeleteWorkoutSetFailureType.unknown),
+    (409, 'workout.set_execution.not_found', DeleteWorkoutSetFailureType.unknown),
+  ]) {
+    test('Delete response $status $code maps to $expected', () async {
+      final repo = DioWorkoutRepository(api(status: status, code: code));
+      final result = await repo.deleteSet(workoutId: 'test', setId: 'execution');
+      expect(result.isRight(), expected == null);
+      expect(result.fold((failure) => failure.type, (_) => null), expected);
+    });
+  }
 
   test('workout conflicts remain distinct and retain metadata', () async {
     Future<RemovePlannedExerciseFailure> remove(String code) async =>
