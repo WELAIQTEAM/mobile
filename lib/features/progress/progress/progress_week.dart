@@ -18,7 +18,7 @@ enum ProgressMeasure {
   final String title, slug;
 }
 
-typedef MuscleTotal = ({String name, int sets, int target, double volume});
+typedef MuscleTotal = ({String name, int sets, int target, double volume, double plannedVolume});
 
 typedef ProgressDayWorkout = ({DateTime start, String title, int sets, double volume});
 
@@ -26,6 +26,7 @@ class ProgressWeek {
   ProgressWeek({
     required this.start,
     this.nextWorkout,
+    this.chartHint,
     required this.today,
     required this.dailySets,
     required this.dailyVolume,
@@ -41,7 +42,8 @@ class ProgressWeek {
     required this.monthTotal,
   });
   final DateTime start, today;
-  final String? nextWorkout;
+  final String? nextWorkout, chartHint;
+  late final List<MuscleTotal> chartMuscles = List.unmodifiable(muscles.where((m) => m.target > 0 || m.sets > 0));
   final List<int> dailySets;
   final List<double> dailyVolume;
   final Map<int, List<ProgressDayWorkout>> workoutsByDay;
@@ -49,7 +51,7 @@ class ProgressWeek {
   late final List<MuscleTotal> trained = List.unmodifiable(muscles.where((m) => m.sets > 0));
   late final List<MuscleTotal> untrained = List.unmodifiable(muscles.where((m) => m.sets == 0));
   late final List<MuscleTotal> byVolume = List.unmodifiable(
-    muscles.where((m) => m.volume > 0).toList()..sort((a, b) => b.volume.compareTo(a.volume)),
+    muscles.where((m) => m.volume > 0 || m.plannedVolume > 0).toList()..sort((a, b) => b.volume.compareTo(a.volume)),
   );
   late final int atTarget = trained.where((m) => m.target > 0 && m.sets >= m.target).length;
   final int previousSets, workouts, previousMonthCount, monthTotal;
@@ -73,6 +75,7 @@ class ProgressWeek {
     final dailySets = List<int>.filled(7, 0), dailyVolume = List<double>.filled(7, 0);
     final workoutsByDay = <int, List<ProgressDayWorkout>>{};
     final counts = <int, int>{}, targets = <int, int>{}, volumes = <int, double>{}, monthCounts = <int, int>{};
+    final plannedVolumes = <int, double>{};
     final finished = <DateTime>{}, scheduled = <DateTime>{}, doneIds = <String>{};
     int priorSets = 0, monthTotal = 0, previousMonthCount = 0;
     double priorVolume = 0;
@@ -146,7 +149,19 @@ class ProgressWeek {
       }
       final exercises = {for (final e in w.exercises) e.id: e};
       for (final p in w.plan) {
-        final id = primary(exercises[p.exerciseId]?.muscles ?? const []);
+        final shares = exercises[p.exerciseId]?.muscles ?? const <ExerciseMuscle>[];
+        final id = primary(shares);
+        final totalShare = shares.fold<num>(0, (sum, m) => sum + (m.displayPercentage > 0 ? m.displayPercentage : 0));
+        final kg = p.sets.fold<double>(
+          0,
+          (sum, set) => sum + (set.targetWeightKg ?? 0) * (set.minReps ?? set.maxReps ?? 0),
+        );
+        if (totalShare > 0 && kg > 0) {
+          for (final m in shares.where((m) => m.displayPercentage > 0)) {
+            final portion = kg * m.displayPercentage / totalShare;
+            plannedVolumes.update(m.muscleId, (n) => n + portion, ifAbsent: () => portion);
+          }
+        }
         if (id != null) targets.update(id, (n) => n + p.workingSets.length, ifAbsent: () => p.workingSets.length);
       }
     }
@@ -155,12 +170,45 @@ class ProgressWeek {
         if (m.parentMuscleId == null ||
             counts.containsKey(m.id) ||
             targets.containsKey(m.id) ||
-            volumes.containsKey(m.id))
-          (name: m.name, sets: counts[m.id] ?? 0, target: targets[m.id] ?? 0, volume: volumes[m.id] ?? 0.0),
+            volumes.containsKey(m.id) ||
+            plannedVolumes.containsKey(m.id))
+          (
+            name: m.name,
+            sets: counts[m.id] ?? 0,
+            target: targets[m.id] ?? 0,
+            volume: volumes[m.id] ?? 0.0,
+            plannedVolume: plannedVolumes[m.id] ?? 0.0,
+          ),
     ]..sort((a, b) => b.sets.compareTo(a.sets) != 0 ? b.sets.compareTo(a.sets) : a.name.compareTo(b.name));
+    String? chartHint;
+    if (upcoming != null) {
+      final plannedIds = upcoming.plan.where((p) => p.workingSets.isNotEmpty).map((p) => p.exerciseId).toSet();
+      final covered = upcoming.exercises.where((e) => plannedIds.contains(e.id)).map((e) => primary(e.muscles)).toSet();
+      final names = source.muscles
+          .where((m) => covered.contains(m.id) && (counts[m.id] ?? 0) == 0)
+          .map((m) => m.name.trim().toLowerCase())
+          .where((name) => name.isNotEmpty)
+          .take(3)
+          .toList();
+      if (names.isNotEmpty) {
+        final groups = names.length == 1 ? names.first : '${names.take(names.length - 1).join(', ')} and ${names.last}';
+        final day = const [
+          'Monday',
+          'Tuesday',
+          'Wednesday',
+          'Thursday',
+          'Friday',
+          'Saturday',
+          'Sunday',
+        ][upcoming.scheduledDate!.weekday - 1];
+        chartHint =
+            '${groups[0].toUpperCase()}${groups.substring(1)} ${names.length == 1 ? 'is' : 'are'} at 0 — $day’s ${upcoming.title} covers ${names.length == 1 ? 'it' : 'them'}.';
+      }
+    }
     return ProgressWeek(
       start: start,
       today: today,
+      chartHint: chartHint,
       nextWorkout: upcoming == null ? null : '${progressDays[upcoming.scheduledDate!.weekday - 1]} · ${upcoming.title}',
       dailySets: List.unmodifiable(dailySets),
       dailyVolume: List.unmodifiable(dailyVolume),

@@ -14,6 +14,7 @@ class ExerciseSetsView extends StatelessWidget {
     super.key,
     required this.viewModel,
     this.highlightCurrent = false,
+    this.upcomingSetIndex,
     this.showRest = false,
     this.blurActions = true,
     this.restLabel = 'Отдых',
@@ -22,6 +23,7 @@ class ExerciseSetsView extends StatelessWidget {
   });
 
   final bool highlightCurrent;
+  final int? upcomingSetIndex;
 
   final bool restEnabled;
   final ExerciseSetsViewModel viewModel;
@@ -153,7 +155,7 @@ class ExerciseSetsView extends StatelessWidget {
                         )
                       : null,
                   key: ValueKey((exercise.id, planned.id, workout.recalledMetrics[planned.id]?.revision)),
-                  highlightCurrent: highlightCurrent && current,
+                  highlightCurrent: upcomingSetIndex == i || highlightCurrent && current,
                   firstValue: firstValue,
                   number: i + 1,
                   repetitions:

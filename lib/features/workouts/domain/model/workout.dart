@@ -3,6 +3,14 @@ import 'package:fitai/features/workouts/domain/model/planned_exercise.dart';
 import 'package:fitai/features/workouts/domain/model/workout_exercise_execution.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
 
+enum WorkoutListSort {
+  scheduledAscending('scheduledAt:asc'),
+  scheduledDescending('scheduledAt:desc');
+
+  const WorkoutListSort(this.value);
+  final String value;
+}
+
 class Workout extends WorkoutSummary {
   const Workout({
     super.programId,

@@ -101,7 +101,8 @@ Future<void> openFinishConfirmation(WidgetTester tester, {required bool list}) a
   if (list) await scrollWorkout(tester);
   await tester.tap(find.text('FINISH').hitTestable());
   await tester.pumpAndSettle();
-  expect(find.text('2 SETS NOT LOGGED'), findsOneWidget);
+  expect(find.text('12 SETS NOT LOGGED'), findsOneWidget);
+  expect(find.text('DISCARD WORKOUT'), findsOneWidget);
 }
 
 Future<void> openWorkoutNote(WidgetTester tester, String scenario) async {

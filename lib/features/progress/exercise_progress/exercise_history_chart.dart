@@ -95,6 +95,7 @@ class ExerciseHistoryChart extends StatelessWidget {
           const SizedBox(height: 12),
           UiKitBarChart(
             points: series.points,
+            sessionLayout: true,
             totalCount: series.total,
             weightScale: series.weighted,
             historyMinimum: series.minimum,

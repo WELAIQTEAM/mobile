@@ -1,3 +1,4 @@
+import 'dart:ui' show Size;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import '../../test/uikit/scenes/active_workout_scene.dart';
@@ -12,7 +13,7 @@ void main() {
       tester,
       binding,
       scene: await activeWorkoutScene(photos, mode: WorkoutSceneMode.listStart),
-      size: activeListSize,
+      size: const Size(393, 2450),
       scenario: 'active_start',
       images: const [],
     );

@@ -1,3 +1,4 @@
+import 'package:fitai/features/progress/progress/progress_muscle_card.dart';
 import '../scenes/all_exercises_scene.dart';
 import '../scenes/bar_chart_scene.dart';
 import 'package:fitai/features/progress/progress/progress_week_widgets.dart';
@@ -16,6 +17,29 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   DesignGoldenBinding();
+  testWidgets('Muscle rings animate to weekly targets and respect reduced motion', (tester) async {
+    Future<void> show({required bool reduced}) => tester.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: MediaQueryData(disableAnimations: reduced),
+          child: Scaffold(
+            body: ProgressMuscleCard(key: ValueKey(reduced), week: progressSceneWeek(overview: true), onTap: () {}),
+          ),
+        ),
+      ),
+    );
+    double quads() =>
+        tester.widgetList<CircularProgressIndicator>(find.byType(CircularProgressIndicator)).elementAt(1).value!;
+    await show(reduced: false);
+    expect(quads(), 0);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(quads(), inExclusiveRange(0, .5));
+    await tester.pumpAndSettle();
+    expect(quads(), .5);
+    expect(tester.widgetList<CircularProgressIndicator>(find.byType(CircularProgressIndicator)).first.value, 1);
+    await show(reduced: true);
+    expect(quads(), .5);
+  });
   testWidgets('Progress at the design viewport', (tester) async {
     final original = goldenFileComparator;
     goldenFileComparator = DesignGoldenComparator('progress_golden_test.dart');
@@ -41,6 +65,8 @@ void main() {
     final root = find.byKey(const ValueKey('progress'));
     await expectLater(root, matchesGoldenFile('goldens/pages/ProgressPage/progress.png'));
     await compareComponents(tester, root, [
+      (find.byType(ProgressMuscleCard), 'ProgressMuscleCard/week'),
+      (find.byType(ProgressRecordCard), 'ProgressRecordCard/month'),
       (find.byType(ProgressExerciseList), 'ProgressExerciseList/month'),
     ]);
   });

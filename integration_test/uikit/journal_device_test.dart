@@ -18,7 +18,8 @@ void main() {
       );
       final data = binding.reportData!;
       frames[entry.key] = {
-        for (final field in ['offsets', 'dpr', 'physicalWidth', 'textScale', 'os', 'buildMode']) field: data[field],
+        for (final field in ['offsets', 'dpr', 'physicalWidth', 'sceneHeight', 'textScale', 'os', 'buildMode'])
+          field: data[field],
       };
       data['frames'] = frames;
     });

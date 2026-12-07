@@ -6,11 +6,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
 class HomeProgramPhases extends StatelessWidget {
-  const HomeProgramPhases({super.key, required this.program, this.horizontalInset = 0});
+  const HomeProgramPhases({super.key, required this.program, this.horizontalInset = 0, this.showDividers = false});
   final TrainingProgram program;
   final double horizontalInset;
+  final bool showDividers;
 
   static const _gap = 8.0;
+  static const _dividerInset = 9.0;
   static const _maxWidth = 200.0;
 
   @override
@@ -37,7 +39,8 @@ class HomeProgramPhases extends StatelessWidget {
         if (viewport <= 0) return const SizedBox.shrink();
         final contentWidth = viewport - 2 * horizontalInset;
         if (contentWidth <= 0) return const SizedBox.shrink();
-        final available = contentWidth - (phases.length - 1) * _gap;
+        final separation = _gap + (showDividers ? _dividerInset : 0);
+        final available = contentWidth - (phases.length - 1) * separation;
         final total = widths.fold(0.0, (sum, width) => sum + width);
         final overflow = phases.length > 1 && total > available;
         final fitted = [...widths];
@@ -64,20 +67,29 @@ class HomeProgramPhases extends StatelessWidget {
         for (final (i, phase) in phases.indexed) {
           final active = i + 1 == program.currentPhase;
           if (active) initialOffset = math.max(0, left + fitted[i] - viewport);
-          blocks.add(
-            SizedBox(
-              width: fitted[i],
-              child: _PhaseBlock(
-                phase: phase,
-                number: i + 1,
-                active: active,
-                firstWeek: firstWeek,
-                currentWeek: program.currentWeek,
-              ),
+          final block = SizedBox(
+            width: fitted[i],
+            child: _PhaseBlock(
+              phase: phase,
+              number: i + 1,
+              active: active,
+              firstWeek: firstWeek,
+              currentWeek: program.currentWeek,
             ),
           );
+          blocks.add(
+            i == 0 || !showDividers
+                ? block
+                : Container(
+                    padding: const EdgeInsets.only(left: _dividerInset - 1),
+                    decoration: BoxDecoration(
+                      border: Border(left: BorderSide(color: UiKitTheme.of(context).colors.borderMain)),
+                    ),
+                    child: block,
+                  ),
+          );
           firstWeek += phase.durationWeeks;
-          left += fitted[i] + _gap;
+          left += fitted[i] + separation;
         }
         final row = Row(
           mainAxisAlignment: overflow ? MainAxisAlignment.start : MainAxisAlignment.spaceBetween,

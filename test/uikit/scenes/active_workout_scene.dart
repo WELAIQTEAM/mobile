@@ -1,4 +1,5 @@
 import 'package:fitai/features/workouts/workout/list/workout_leave_sheet.dart';
+import 'package:fitai/features/workouts/workout/list/workout_list_progress.dart';
 import 'package:fitai/uikit/components/exercise/ui_kit_active_exercise_card.dart';
 import 'package:fitai/uikit/components/exercise/exercise_note_sheet.dart';
 import 'package:fitai/features/workouts/workout/workout_finish_sheet.dart';
@@ -68,7 +69,8 @@ class _WorkoutActions extends Fake implements WorkoutViewModel {
 
   @override
   Future<void> finishFromMenu() async {
-    await showWorkoutFinishSheet(context!, 2);
+    final progress = state.progressForList(state.listSetOutcomes);
+    await showWorkoutFinishSheet(context!, progress.total - progress.done - progress.skipped);
   }
 
   @override
@@ -117,10 +119,10 @@ class _WorkoutActions extends Fake implements WorkoutViewModel {
   @override
   final WorkoutViewState state;
   @override
-  WorkoutRestNext? get restNext => WorkoutRestNext.from(
-    state,
-    WorkoutResumeProgress(exerciseIndex: 1, setIndex: state.setNumber, weightKg: 72, repetitions: 10),
-  );
+  WorkoutResumeProgress get nextAfterRest =>
+      WorkoutResumeProgress(exerciseIndex: 1, setIndex: state.setNumber, weightKg: 72, repetitions: 10);
+  @override
+  WorkoutRestNext? get restNext => WorkoutRestNext.from(state, nextAfterRest);
   @override
   Future<void> selectExercise(int index) async {}
   @override
@@ -177,6 +179,7 @@ Future<Widget> activeWorkoutScene(
   final (workout, exercises) = await buildWorkoutSceneData(
     photos,
     initialList: starting,
+    finishList: mode == WorkoutSceneMode.finishList,
     allSetsLogged: mode == WorkoutSceneMode.listComplete,
     video: video,
     journal: journal,
@@ -264,6 +267,7 @@ Future<void> scrollWorkout(WidgetTester tester) async {
 Future<(Workout, List<WorkoutExercise>)> buildWorkoutSceneData(
   Map<String, ImageProvider> photos, {
   bool initialList = false,
+  bool finishList = false,
   bool allSetsLogged = false,
   bool listRest = false,
   bool video = false,
@@ -272,6 +276,7 @@ Future<(Workout, List<WorkoutExercise>)> buildWorkoutSceneData(
   bool savedNote = false,
   bool videoOverview = false,
   DateTime? completedAt,
+  String? programId,
 }) async {
   final completed = completedAt != null;
   final start = completedAt ?? DateTime.utc(2026);
@@ -325,7 +330,7 @@ Future<(Workout, List<WorkoutExercise>)> buildWorkoutSceneData(
       if (initialList) return false;
       if (completed || allSetsLogged) return true;
       if (listRest) return kind == 'warmup' || (superset == 'a' && set.position == 0);
-      if (resting) return kind == 'warmup' || (superset == 'a' && set.position < 2);
+      if (resting || finishList) return kind == 'warmup' || (superset == 'a' && set.position < 2);
       if (kind == 'warmup') return true;
       if (journal || videoOverview) return superset == 'a' && set.position == 0;
       return superset == 'a' && (!video || journal || set.position != (id == 'deadlift' ? 1 : 2));
@@ -367,6 +372,7 @@ Future<(Workout, List<WorkoutExercise>)> buildWorkoutSceneData(
     );
   }
   final workout = Workout(
+    programId: programId,
     id: 'test',
     title: 'Legs & glutes',
     status: completed ? 'finished' : 'in_progress',

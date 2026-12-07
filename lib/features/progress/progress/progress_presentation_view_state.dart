@@ -1,3 +1,4 @@
+import 'package:fitai/features/home/domain/model/training_program.dart';
 import 'package:fitai/features/progress/progress/progress_week.dart';
 import 'package:fitai/features/progress/progress/progress_statistics.dart';
 import 'package:fitai/core/utils/future_result.dart';
@@ -6,6 +7,7 @@ import 'package:fitai/features/progress/domain/model/progress_period.dart';
 import 'package:fitai/features/progress/progress/progress_initial_params.dart';
 
 abstract class ProgressViewState {
+  TrainingProgram? get program;
   ProgressWeek? get week;
   ProgressPeriod get selectedPeriod;
   ProgressPeriod get period;
@@ -25,6 +27,7 @@ class ProgressPresentationViewState implements ProgressViewState {
   const ProgressPresentationViewState({
     required this.period,
     this.week,
+    this.program,
     ProgressPeriod? selectedPeriod,
     this.statistics,
     this.statisticsError = false,
@@ -38,6 +41,8 @@ class ProgressPresentationViewState implements ProgressViewState {
   }) : selectedPeriod = selectedPeriod ?? period;
   factory ProgressPresentationViewState.initial(ProgressInitialParams params) =>
       const ProgressPresentationViewState(period: ProgressPeriod.month);
+  @override
+  final TrainingProgram? program;
   @override
   final ProgressWeek? week;
   @override
@@ -66,6 +71,7 @@ class ProgressPresentationViewState implements ProgressViewState {
   List<ExerciseProgress> get visibleExercises => summary?.best.take(4).toList(growable: false) ?? const [];
 
   ProgressPresentationViewState copyWith({
+    TrainingProgram? Function()? program,
     ProgressWeek? week,
     ProgressPeriod? selectedPeriod,
     ProgressSummary? summary,
@@ -80,6 +86,7 @@ class ProgressPresentationViewState implements ProgressViewState {
   }) => ProgressPresentationViewState(
     period: period,
     week: week ?? this.week,
+    program: program == null ? this.program : program(),
     selectedPeriod: selectedPeriod ?? this.selectedPeriod,
     summary: summary ?? this.summary,
     exercises: exercises ?? this.exercises,

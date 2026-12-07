@@ -18,12 +18,14 @@ class HomeProgramHeader extends StatelessWidget {
     required this.onAdd,
     required this.loaded,
     this.hasLiveBanner = false,
+    this.finishedThisWeek = 0,
   });
   // Legacy labels used by Journal and Progress.
   static const title = 'FULL BODY\nSTRENGTH';
   static const weekLabel = 'WEEK 1 OF 12';
   static const weeklyTarget = 3;
 
+  final int finishedThisWeek;
   final EdgeInsets insets;
   final TrainingProgram? program;
   final List<TrainingProgram> openPrograms;
@@ -41,16 +43,16 @@ class HomeProgramHeader extends StatelessWidget {
         ? const SizedBox.shrink()
         : UiKitGradientSurface(
             child: Padding(
-              padding: const EdgeInsets.only(left: 8, right: 14, top: 6, bottom: 6),
+              padding: const EdgeInsets.only(left: 7, right: 17, top: 5.5, bottom: 5.5),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   CircleAvatar(
-                    radius: 15,
+                    radius: 16,
                     backgroundColor: theme.colors.bgAccent,
                     child: Assets.uikit.navigation.aiAgents.svg(
-                      width: 18,
-                      height: 18,
+                      width: 20,
+                      height: 20,
                       colorFilter: ColorFilter.mode(theme.colors.textMain, BlendMode.srcIn),
                     ),
                   ),
@@ -59,7 +61,7 @@ class HomeProgramHeader extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Your program', style: theme.type.caption.accent),
+                        Text('Your program', style: theme.type.bodySmall.accent),
                         Text(p.title, style: theme.type.caption.main, maxLines: 1, overflow: TextOverflow.ellipsis),
                       ],
                     ),
@@ -71,13 +73,13 @@ class HomeProgramHeader extends StatelessWidget {
     return Stack(
       children: [
         Positioned(
-          top: -3 * scale,
+          top: -6 * scale,
           left: 0,
           right: 0,
           child: Assets.home.coach.image(excludeFromSemantics: true, fit: BoxFit.fitWidth),
         ),
         Positioned(
-          top: 393 * scale,
+          top: 350 * scale,
           height: 169 * scale,
           left: 0,
           right: 0,
@@ -106,7 +108,7 @@ class HomeProgramHeader extends StatelessWidget {
           padding: EdgeInsets.only(
             left: insets.left + 16,
             right: insets.right + 16,
-            top: insets.top + (hasLiveBanner ? 124 : 8),
+            top: insets.top + (hasLiveBanner ? 124 : 12),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -132,13 +134,17 @@ class HomeProgramHeader extends StatelessWidget {
                   UiKitGradientSurface(
                     child: IconButton(
                       tooltip: 'Add program',
+                      style: IconButton.styleFrom(
+                        fixedSize: const Size.square(44),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
                       onPressed: onAdd,
                       icon: Assets.uikit.iconActivePlus.svg(width: 24, height: 24),
                     ),
                   ),
                 ],
               ),
-              SizedBox(height: math.max(16, (hasLiveBanner ? 48 : 154) * scale)),
+              SizedBox(height: math.max(16, (hasLiveBanner ? 48 : 156) * scale)),
               if (p != null) ...[
                 Text(
                   openPrograms.isEmpty
@@ -146,7 +152,7 @@ class HomeProgramHeader extends StatelessWidget {
                       : 'PROGRAM ${openPrograms.indexWhere((item) => item.id == p.id) + 1}',
                   style: theme.type.overline.accent,
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 4),
                 ConstrainedBox(
                   constraints: BoxConstraints(
                     minHeight: 2 * MediaQuery.textScalerOf(context).scale(titleStyle.fontSize!) * titleStyle.height!,
@@ -163,7 +169,13 @@ class HomeProgramHeader extends StatelessWidget {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    for (final label in ['${p.durationWeeks} weeks', '${p.counts.total} workouts'])
+                    for (final label in [
+                      '${p.durationWeeks} weeks',
+                      if (p.durationWeeks > 0 && p.counts.total > 0 && p.counts.total % p.durationWeeks == 0)
+                        '${p.counts.total ~/ p.durationWeeks} × per week'
+                      else
+                        '${p.counts.total} workouts',
+                    ])
                       UiKitGradientSurface(
                         blur: false,
                         child: Padding(
@@ -174,7 +186,7 @@ class HomeProgramHeader extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 32),
-                HomeProgramProgress(program: p),
+                HomeProgramProgress(program: p, finishedThisWeek: finishedThisWeek),
                 const SizedBox(height: 32),
               ] else if (loaded)
                 Text('BUILD A NEW PROGRAM', style: theme.type.h1.main),
@@ -187,7 +199,8 @@ class HomeProgramHeader extends StatelessWidget {
 }
 
 class HomeProgramProgress extends StatelessWidget {
-  const HomeProgramProgress({super.key, required this.program, this.showHeading = true});
+  const HomeProgramProgress({super.key, required this.program, this.showHeading = true, this.finishedThisWeek = 0});
+  final int finishedThisWeek;
   final bool showHeading;
   static const _inset = 17.0;
   final TrainingProgram program;
@@ -223,7 +236,7 @@ class HomeProgramProgress extends StatelessWidget {
                     spacing: 12,
                     alignment: WrapAlignment.spaceBetween,
                     runSpacing: 4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.end,
                     children: [
                       Text.rich(
                         TextSpan(
@@ -237,20 +250,28 @@ class HomeProgramProgress extends StatelessWidget {
                           ],
                         ),
                       ),
-                      Text(
-                        week == null
-                            ? (p.status == 'scheduled'
-                                  ? 'Starts ${p.startDate.toIso8601String().split("T").first}'
-                                  : '${p.counts.finished} workouts finished')
-                            : 'Week $week${phase == null ? "" : " · Phase $phase of ${p.phases.length}"}',
-                        style: theme.type.caption.main,
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 3),
+                        child: Text(
+                          week == null
+                              ? (p.status == 'scheduled'
+                                    ? 'Starts ${p.startDate.toIso8601String().split("T").first}'
+                                    : '${p.counts.finished} workouts finished')
+                              : finishedThisWeek > 0 &&
+                                    p.durationWeeks > 0 &&
+                                    p.counts.total >= p.durationWeeks &&
+                                    p.counts.total % p.durationWeeks == 0
+                              ? 'Week $week · $finishedThisWeek of ${p.counts.total ~/ p.durationWeeks} workouts'
+                              : 'Week $week${phase == null ? "" : " · Phase $phase of ${p.phases.length}"}',
+                          style: theme.type.caption.main,
+                        ),
                       ),
                     ],
                   ),
                 ),
                 if (p.phases.isNotEmpty) ...[
                   const SizedBox(height: 16),
-                  HomeProgramPhases(program: p, horizontalInset: _inset),
+                  HomeProgramPhases(program: p, horizontalInset: _inset, showDividers: showHeading),
                 ],
               ],
             ),

@@ -68,6 +68,8 @@ def main(device, scenario):
     if list(source.size) != list(map(pixel, frame['logicalSize'])):
         raise ValueError('Unexpected Figma export dimensions')
     start, end = map(pixel, frame.get('excludedRows', (0, 0)))
+    if 'sceneHeight' in capture and 'excludedRows' not in frame and pixel(capture['sceneHeight']) != expected_height:
+        raise ValueError('Device scene and Figma frame have different cropped heights')
     reference = Image.new('RGB', (source.width, source.height - end + start))
     reference.paste(source.crop((0, 0, source.width, start)))
     reference.paste(source.crop((0, end, source.width, source.height)), (0, start))

@@ -4,13 +4,20 @@ import 'package:fitai/features/journal/list/workout_journal_presentation_view_st
 import 'package:flutter/material.dart';
 
 const journalSize = Size(393, 852);
-const calendarScenarios = {'journal': 10, 'calendar_done': 9, 'calendar_empty': 8, 'calendar_planned': 12};
+const calendarScenarios = {
+  'journal': 10,
+  'calendar_done': 9,
+  'calendar_empty': 8,
+  'calendar_planned': 12,
+  'calendar_future_empty': 13,
+};
 Widget workoutJournalScene({int selectedDay = 10, ValueChanged<CalendarWorkout>? onWorkout}) {
   final today = DateTime(2024, 12, 10);
   var state = WorkoutJournalPresentationViewState(
     today: today,
     selectedDate: DateTime(2024, 12, selectedDay),
     weeklyDone: 2,
+    programLabel: 'Full body strength · Week 1 of 12',
     loadStatus: const FutureResult.success(null),
     days: {
       for (final day in [2, 4, 9])

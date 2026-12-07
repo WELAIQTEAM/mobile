@@ -127,13 +127,16 @@ flutter:
     - assets/home/coach.webp
     - assets/profile/
     - assets/profile/settings/
-    - assets/workout/share_photo.png
+    - assets/workout/share_photo.webp
     - assets/workout/bench_press.jpg
     - assets/workout/overview_figma.webp
     - assets/uikit/chevron_right.svg
     - assets/uikit/drag_handle.svg
     - assets/uikit/coach_selected.svg
     - assets/uikit/connection_status_dot.svg
+    - assets/uikit/icon_journal_swap.svg
+    - assets/uikit/icon_video_next.svg
+    - assets/uikit/icon_open_log.svg
     - assets/uikit/icon_check.svg
     - assets/uikit/icon_session_trend.svg
     - assets/uikit/icon_skipped_set.svg

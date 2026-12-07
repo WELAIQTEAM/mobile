@@ -1,19 +1,24 @@
 import 'package:fitai/uikit/components/bottom_sheet/ui_kit_bottom_sheet_surface.dart';
 import 'package:fitai/uikit/components/bottom_sheet/ui_kit_modal_bottom_sheet.dart';
 import 'package:fitai/uikit/components/button/workout_action_button.dart';
-import 'package:fitai/uikit/theme/workout_design.dart';
+import 'package:fitai/uikit/components/button/ui_kit_button.dart';
+import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
-Future<bool?> showWorkoutFinishSheet(BuildContext context, int unloggedSets) => showUiKitModalBottomSheet<bool>(
-  context: context,
-  backgroundColor: Colors.transparent,
-  barrierColor: WorkoutColors.sheetBarrier,
-  barrierBlurSigma: 4,
-  isScrollControlled: true,
-  waitForDismissal: true,
-  builder: (context) => WorkoutFinishSheet(unloggedSets: unloggedSets, onChoice: Navigator.of(context).pop),
-);
+Future<bool?> showWorkoutFinishSheet(BuildContext context, int unloggedSets) {
+  final theme = UiKitTheme.of(context);
+  return showUiKitModalBottomSheet<bool>(
+    context: context,
+    backgroundColor: theme.transparent,
+    barrierColor: theme.colors.bgOverlay,
+    barrierBlurSigma: 4,
+    opaqueSheetInsets: theme.colors.bgSecondary.a == 1 ? UiKitBottomSheet.confirmationOpaqueInsets : null,
+    isScrollControlled: true,
+    waitForDismissal: true,
+    builder: (context) => WorkoutFinishSheet(unloggedSets: unloggedSets, onChoice: Navigator.of(context).pop),
+  );
+}
 
 class WorkoutFinishSheet extends StatelessWidget {
   const WorkoutFinishSheet({super.key, required this.unloggedSets, required this.onChoice});
@@ -21,32 +26,51 @@ class WorkoutFinishSheet extends StatelessWidget {
   final ValueChanged<bool> onChoice;
 
   @override
-  Widget build(BuildContext context) => UiKitBottomSheet(
-    color: WorkoutColors.actionSheet,
-    handleSpacing: 28,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          '$unloggedSets ${unloggedSets == 1 ? 'SET' : 'SETS'} NOT LOGGED',
-          textAlign: TextAlign.center,
-          style: WorkoutText.finishEyebrow,
-        ),
-        const SizedBox(height: 8),
-        const Text('FINISH WORKOUT?', textAlign: TextAlign.center, style: WorkoutText.sectionTitle),
-        const SizedBox(height: 8),
-        Text(
-          'Sets you didn’t log will be saved as skipped. You can still fix them on the next screen.',
-          textAlign: TextAlign.center,
-          style: WorkoutText.finishDescription,
-        ),
-        const SizedBox(height: 28),
-        WorkoutActionButton(label: 'Finish workout', glowRadius: 24, onPressed: () => onChoice(true)),
-        const SizedBox(height: 12),
-        WorkoutActionButton(label: 'Keep training', secondary: true, onPressed: () => onChoice(false)),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    final theme = UiKitTheme.of(context);
+    return UiKitBottomSheet(
+      confirmation: true,
+      boundedBlur: true,
+      blurSigma: theme.colors.bgSecondary.a == 1 ? 0 : null,
+      handleSpacing: 12,
+      bottomPadding: 41,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            '$unloggedSets ${unloggedSets == 1 ? 'SET' : 'SETS'} NOT LOGGED',
+            textAlign: TextAlign.center,
+            style: theme.type.overline.accent,
+          ),
+          const SizedBox(height: 12),
+          Text('FINISH WORKOUT?', textAlign: TextAlign.center, style: theme.type.h2.main),
+          const SizedBox(height: 12),
+          Text(
+            'Sets you didn’t log will be saved as skipped. You can still fix them on the next screen.',
+            textAlign: TextAlign.center,
+            style: theme.type.bodySmall.secondary,
+          ),
+          const SizedBox(height: 44),
+          WorkoutActionButton(label: 'Finish workout', onPressed: () => onChoice(true)),
+          const SizedBox(height: 12),
+          WorkoutActionButton(
+            label: 'Keep training',
+            secondary: true,
+            boundedBlur: true,
+            onPressed: () => onChoice(false),
+          ),
+          const SizedBox(height: 12),
+          UiKitButton(
+            label: 'Discard workout',
+            variant: UiKitButtonVariant.text,
+            labelStyle: theme.type.h4.error,
+            retainAppearanceWhenDisabled: true,
+            onPressed: null,
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 @Preview(name: 'Finish with unlogged sets')

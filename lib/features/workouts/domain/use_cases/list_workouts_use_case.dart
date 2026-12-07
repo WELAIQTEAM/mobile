@@ -14,6 +14,7 @@ class ListWorkoutsUseCase {
     List<String>? status,
     DateTime? scheduledFrom,
     DateTime? scheduledTo,
+    WorkoutListSort? sort,
     int limit = 50,
     int offset = 0,
   }) => _repository
@@ -22,8 +23,9 @@ class ListWorkoutsUseCase {
         status: status,
         scheduledFrom: scheduledFrom,
         scheduledTo: scheduledTo,
+        sort: sort,
         limit: limit,
         offset: offset,
       )
-      .mapFailure(ListWorkoutsFailure.unknown);
+      .mapFailure(ListWorkoutsFailure.fromApiError);
 }

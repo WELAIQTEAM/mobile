@@ -9,12 +9,14 @@ class HomeWorkoutSections extends StatelessWidget {
     super.key,
     this.dayTitle = 'TODAY',
     this.emptyDay,
+    this.onAllWorkouts,
     required this.featuredCount,
     required this.availableCount,
     required this.featuredBuilder,
     required this.availableBuilder,
   });
 
+  final VoidCallback? onAllWorkouts;
   final String dayTitle;
   final Widget? emptyDay;
   final int featuredCount;
@@ -26,16 +28,31 @@ class HomeWorkoutSections extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasDay = featuredCount > 0 || emptyDay != null;
     final headingStyle = UiKitTheme.of(context).type.h2.main;
-    Widget heading(String title, {double top = 0, required double bottom}) => SliverToBoxAdapter(
+    Widget heading(String title, {double top = 0, required double bottom, VoidCallback? action}) => SliverToBoxAdapter(
       child: Padding(
         padding: EdgeInsets.only(top: top, bottom: bottom),
-        child: Text(title, style: headingStyle),
+        child: action == null
+            ? Text(title, style: headingStyle)
+            : Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Expanded(child: Text(title, style: headingStyle)),
+                  InkWell(
+                    onTap: action,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Text('All workouts', style: UiKitTheme.of(context).type.caption.accent),
+                    ),
+                  ),
+                ],
+              ),
       ),
     );
     Widget cards(int count, IndexedWidgetBuilder builder) => SliverList.separated(
       itemCount: count,
       itemBuilder: builder,
-      separatorBuilder: (_, _) => const SizedBox(height: 8),
+      separatorBuilder: (_, _) => const SizedBox(height: 12),
     );
 
     return SliverPadding(
@@ -47,7 +64,7 @@ class HomeWorkoutSections extends StatelessWidget {
             if (featuredCount > 0) cards(featuredCount, featuredBuilder) else SliverToBoxAdapter(child: emptyDay),
           ],
           if (availableCount > 0) ...[
-            heading('ALSO AVAILABLE', top: hasDay ? 32 : 0, bottom: 8),
+            heading('ALSO AVAILABLE', top: hasDay ? 32 : 0, bottom: 12, action: onAllWorkouts),
             cards(availableCount, availableBuilder),
           ],
         ],
@@ -71,9 +88,10 @@ Widget homeWorkoutSectionPreview() => Material(
 );
 
 class HomeEmptyWorkoutCard extends StatelessWidget {
-  const HomeEmptyWorkoutCard({super.key, required this.day, required this.today});
+  const HomeEmptyWorkoutCard({super.key, required this.day, required this.today, this.restDay = false});
 
   final DateTime day, today;
+  final bool restDay;
 
   @override
   Widget build(BuildContext context) {
@@ -84,6 +102,8 @@ class HomeEmptyWorkoutCard extends StatelessWidget {
         ? 'Nothing is scheduled for today.'
         : day.isBefore(today)
         ? 'Nothing was logged on $weekday.'
+        : restDay
+        ? 'We’ll show workouts to pick from on $weekday.'
         : 'Nothing is scheduled for $weekday.';
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -105,7 +125,10 @@ class HomeEmptyWorkoutCard extends StatelessWidget {
                   width: 20,
                   height: 20,
                   excludeFromSemantics: true,
-                  colorFilter: ColorFilter.mode(theme.colors.textSecondary, BlendMode.srcIn),
+                  colorFilter: ColorFilter.mode(
+                    restDay ? theme.colors.textAccent : theme.colors.textSecondary,
+                    BlendMode.srcIn,
+                  ),
                 ),
               ),
             ),
@@ -114,7 +137,7 @@ class HomeEmptyWorkoutCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 4,
                 children: [
-                  Text('NO WORKOUT', style: theme.type.h3.main),
+                  Text(restDay ? 'REST DAY' : 'NO WORKOUT', style: theme.type.h3.main),
                   Text(message, style: theme.type.caption.secondary),
                 ],
               ),

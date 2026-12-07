@@ -1,3 +1,4 @@
+import 'package:fitai/features/home/data/home_reads.dart';
 import 'package:fitai/features/progress/all_exercises/all_exercises_view_model.dart';
 import 'package:fitai/features/progress/all_exercises/all_exercises_presentation_view_state.dart';
 import 'package:fitai/features/progress/all_exercises/all_exercises_navigator.dart';
@@ -57,7 +58,13 @@ void configureDependencies() {
       (params, _) => ExerciseProgressPresentationViewState.initial(params),
     )
     ..registerFactoryParam<ProgressViewModel, ProgressInitialParams, dynamic>(
-      (params, _) => ProgressViewModel(getIt(param1: params), getIt(), getIt<ProgressReadSession>().reads, getIt()),
+      (params, _) => ProgressViewModel(
+        getIt(param1: params),
+        getIt(),
+        getIt<ProgressReadSession>().reads,
+        getIt(),
+        getIt<HomeReadSession>().reads,
+      ),
     )
     ..registerFactoryParam<ExerciseProgressViewModel, ExerciseProgressInitialParams, dynamic>(
       (params, _) =>

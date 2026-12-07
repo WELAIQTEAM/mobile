@@ -38,7 +38,6 @@ Future<JournalExerciseAction?> showJournalExerciseSheet(
       label: label,
       hasNote: hasNote,
       history: data,
-      imageRadius: history != null || pendingHistory != null ? 12 : 16,
     );
     if (pendingHistory == null) return sheet(history);
     return FutureBuilder<JournalHistory>(
@@ -55,13 +54,11 @@ class JournalExerciseSheet extends StatefulWidget {
     required this.exercise,
     this.label,
     this.history,
-    this.imageRadius = 16,
     required this.hasNote,
   });
   final WorkoutExercise exercise;
   final String? label;
   final bool hasNote;
-  final double imageRadius;
   final JournalHistory? history;
 
   @override
@@ -95,11 +92,12 @@ class _JournalExerciseSheetState extends State<JournalExerciseSheet> {
         confirmation: true,
         boundedBlur: true,
         blurSigma: 0,
-        handleSpacing: expanded ? 8 : 16,
-        bottomPadding: 41,
+        handleSpacing: 16,
+        bottomPadding: expanded ? 9 : 41,
         child: expanded && sessions.isNotEmpty
             ? WorkoutListSessions(
                 title: exercise.exercise.name,
+                image: url == null || url.isEmpty ? null : CachedNetworkImageProvider(url),
                 sessions: sessions,
                 bestId: widget.history?.bestWorkoutId,
                 onBack: () => setState(() => expanded = false),
@@ -111,7 +109,7 @@ class _JournalExerciseSheetState extends State<JournalExerciseSheet> {
                 children: [
                   UiKitSheetExerciseHeader(
                     title: exercise.exercise.name,
-                    imageRadius: widget.imageRadius,
+                    imageRadius: 12,
                     label: widget.label,
                     description: [
                       '${sets.length} ${sets.length == 1 ? 'set' : 'sets'}',

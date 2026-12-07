@@ -38,22 +38,14 @@ mixin ProgressWeekSelection<S> on AppCubit<S> {
     final workouts = <Workout>[];
     final repository = workoutRepository;
     if (repository != null) {
-      while (true) {
-        final result = await repository.list(
-          scheduledFrom: start,
-          scheduledTo: progressDay(start, 6),
-          limit: 100,
-          offset: workouts.length,
-        );
-        if (!current()) return;
-        final rows = result.fold<List<Workout>?>((error) {
-          fail(error);
-          return null;
-        }, (v) => v);
-        if (rows == null) return;
-        workouts.addAll(rows);
-        if (rows.length < 100) break;
-      }
+      final result = await repository.listPages(scheduledFrom: start, scheduledTo: progressDay(start, 6));
+      if (!current()) return;
+      final rows = result.fold<List<Workout>?>((error) {
+        fail(error);
+        return null;
+      }, (items) => items);
+      if (rows == null) return;
+      workouts.addAll(rows);
     }
     displayWeek(ProgressWeek.fromSource(start, data, workouts));
   }

@@ -93,7 +93,7 @@ void main() {
       goldenFileComparator = DesignGoldenComparator('home_golden_test.dart');
       addTearDown(() => goldenFileComparator = original);
       tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = homeDesignSize;
+      tester.view.physicalSize = active ? homeActiveDesignSize : homeDesignSize;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       await tester.pumpWidget(
@@ -113,7 +113,7 @@ void main() {
       expect(find.text('Journal'), findsNothing);
       expect(find.text('ALSO AVAILABLE'), findsOneWidget);
       expect(find.text('All workouts'), findsNothing);
-      for (final label in ['12 weeks', '36 workouts']) {
+      for (final label in ['12 weeks', '3 × per week']) {
         final chip = find.ancestor(of: find.text(label), matching: find.byType(UiKitGradientSurface));
         expect(tester.widget<UiKitGradientSurface>(chip).blur, isFalse);
         expect(tester.getSize(chip).height, 33);

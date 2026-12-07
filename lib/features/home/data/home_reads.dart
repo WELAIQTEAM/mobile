@@ -73,19 +73,111 @@ class HomeReads {
   DateTime? get day => _day;
   DateTime? _day;
   DateTime? _monday;
+  String? _selectedProgramId;
+  String? get selectedProgramId => _selectedProgramId;
+  String? _activeProgramId;
+  DateTime? _activeWeek;
+  List<Workout> available = const [];
+  HomeFailure? availableFailure;
+  int _availableOffset = 0;
+  bool _availableEnded = false;
+  bool _availableLoaded = false;
+  int _pageGeneration = 0;
+  Future<void>? _pendingPage;
+  bool get canLoadAvailable => _availableLoaded && !_availableEnded && _pendingPage == null && availableFailure == null;
 
-  CachedRead<HomeFailure, HomeContent> _activeRead(DateTime monday, [HomeContent? seed]) => CachedRead(
-    key: ['active-workouts', monday.millisecondsSinceEpoch],
-    load: () async => (await _loadHome.execute(weekStart: monday)).map(
-      (content) => _finishedIds.isEmpty ? content : _withoutFinished(content),
-    ),
-    initialData: seed,
-    changed: _notify,
-    unknown: (error) => HomeFailure(HomeFailureType.workouts, error),
+  Future<void> loadMoreAvailable({bool retry = false}) {
+    final id = _activeProgramId;
+    if (id == null || closed || _availableEnded || (availableFailure != null && !retry)) return Future.value();
+    if (_pendingPage case final pending?) return pending;
+    final generation = _pageGeneration;
+    final offset = _availableOffset;
+    final task = _loadPage(id, generation, offset).whenComplete(() {
+      if (!closed && generation == _pageGeneration) {
+        _pendingPage = null;
+        _notify();
+      }
+    });
+    _pendingPage = task;
+    return task;
+  }
+
+  Future<void> _loadPage(String id, int generation, int offset) async {
+    try {
+      final result = await _loadHome.availablePage(id, offset);
+      if (closed || generation != _pageGeneration) return;
+      result.fold((failure) => availableFailure = failure, (rows) {
+        final previous = offset == 0 ? const <Workout>[] : available;
+        final ids = previous.map((w) => w.id).toSet();
+        available = List.unmodifiable([
+          ...previous,
+          ...rows.where((w) => !_finishedIds.contains(w.id) && ids.add(w.id)),
+        ]);
+        _availableOffset = offset + rows.length;
+        _availableEnded = rows.length < LoadHomeUseCase.availablePageSize;
+        _availableLoaded = true;
+        availableFailure = null;
+      });
+    } catch (error) {
+      if (!closed && generation == _pageGeneration) availableFailure = HomeFailure(HomeFailureType.workouts, error);
+    }
+  }
+
+  void _resetAvailable({required bool clear}) {
+    _pageGeneration++;
+    _pendingPage = null;
+    _availableOffset = 0;
+    _availableEnded = _availableLoaded = false;
+    availableFailure = null;
+    if (clear) available = const [];
+  }
+
+  Future<void> selectProgram(String id) {
+    _selectedProgramId = id;
+    return _loadProgramWorkouts();
+  }
+
+  Future<void> _loadProgramWorkouts({bool force = false}) async {
+    if (closed) return;
+    final list = programs?.data;
+    if (programs != null && list == null) return;
+    final selected =
+        list
+            ?.where((p) => p.id == _selectedProgramId && (p.status == 'active' || p.status == 'scheduled'))
+            .firstOrNull ??
+        list?.currentProgram;
+    final id = selected?.id;
+    final programChanged = _activeProgramId != id;
+    if (programChanged || force) _resetAvailable(clear: programChanged);
+    final monday = _monday!;
+    if (_active == null || programChanged || monday != _activeWeek) {
+      _activeWeek = monday;
+      _active?.close();
+      _activeProgramId = id;
+      _active = _activeRead(id, monday);
+      _notify();
+    }
+    await Future.wait([
+      _active!.read(force: force),
+      if (id != null && !_availableLoaded) loadMoreAvailable(retry: true),
+    ]);
+  }
+
+  CachedRead<HomeFailure, HomeContent> _activeRead(String? programId, DateTime monday, [HomeContent? seed]) =>
+      CachedRead(
+        key: ['active-workouts', programId, monday.millisecondsSinceEpoch],
+        load: () async => (await _loadHome.execute(programId: programId, weekStart: monday)).map(
+          (content) => _finishedIds.isEmpty ? content : _withoutFinished(content),
+        ),
+        initialData: seed,
+        changed: _notify,
+        unknown: (error) => HomeFailure(HomeFailureType.workouts, error),
+      );
+
+  HomeContent _withoutFinished(HomeContent content) => HomeContent(
+    muscleNames: content.muscleNames,
+    workouts: List.unmodifiable(content.workouts.where((w) => !_finishedIds.contains(w.id))),
   );
-
-  HomeContent _withoutFinished(HomeContent content) =>
-      HomeContent(workouts: List.unmodifiable(content.workouts.where((w) => !_finishedIds.contains(w.id))));
 
   CachedRead<LoadWorkoutHistoryFailure, List<WorkoutHistory>> _historyRead(
     DateTime monday,
@@ -103,11 +195,7 @@ class HomeReads {
     if (closed) return;
     final day = DateTime(now.year, now.month, now.day);
     final monday = DateTime(day.year, day.month, day.day - day.weekday + 1);
-    if (monday != _monday) {
-      _active?.close();
-      _active = _activeRead(monday);
-      _monday = monday;
-    }
+    _monday = monday;
     if (day != _day) {
       history?.close();
       _day = day;
@@ -118,9 +206,11 @@ class HomeReads {
     _needsRefresh = false;
     _historyInvalidated = false;
     await Future.wait([
-      if (programs != null) programs!.read(force: refreshActive),
+      if (programs case final programList?)
+        programList.read(force: refreshActive).then((_) => _loadProgramWorkouts(force: refreshActive))
+      else
+        _loadProgramWorkouts(force: refreshActive),
       live.read(force: refreshActive),
-      _active!.read(force: refreshActive),
       history!.read(force: refreshHistory),
     ]);
   }
@@ -136,7 +226,7 @@ class HomeReads {
     if (monday != null) {
       final data = _active?.data;
       _active?.close();
-      _active = _activeRead(monday, data == null ? null : _withoutFinished(data));
+      _active = _activeRead(_activeProgramId, monday, data == null ? null : _withoutFinished(data));
     }
     final start = workout.startedAt?.toLocal();
     if (day != null &&

@@ -1,3 +1,6 @@
+import 'package:fitai/features/profile/data/profile_units_store.dart';
+import 'package:fitai/features/profile/domain/model/profile_units.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fitai/features/home/data/programs_api.dart';
 import 'package:fitai/features/home/domain/model/training_program.dart';
 import 'package:fitai/core/domain/model/api_error.dart';
@@ -111,12 +114,24 @@ void main() {
     expect(vm.state.profile?.weightKg, 72);
     expect(vm.state.stats, (workouts: 1, streak: 1, records: 0, hours: 2));
     expect(vm.state.isLoading, isFalse);
-    expect(vm.state.program.result?.title, 'Strength');
-    expect(vm.state.program.result?.currentWeek, 2);
+    expect(vm.state.programs.result?.firstOrNull?.title, 'Strength');
+    expect(vm.state.programs.result?.firstOrNull?.currentWeek, 2);
+    TrainingProgram plan(String id, String status) => TrainingProgram(
+      id: id,
+      title: id,
+      status: status,
+      startDate: DateTime(2027),
+      durationWeeks: 4,
+      phases: const [],
+      counts: (total: 12, finished: 0, skipped: 0),
+    );
+    programs.items = [plan('next', 'scheduled'), ...programs.items, plan('older', 'closed'), plan('later', 'scheduled')];
+    await vm.load();
+    expect(vm.state.programs.result!.map((p) => p.id), ['plan', 'next', 'later']);
     programs.items = [];
     await vm.load();
-    expect(vm.state.program.isFulfilled, isTrue);
-    expect(vm.state.program.result, isNull);
+    expect(vm.state.programs.isFulfilled, isTrue);
+    expect(vm.state.programs.result, isEmpty);
     final pending = vm.signOut();
     await vm.signOut();
     expect(auth.calls, 1);
@@ -159,8 +174,24 @@ void main() {
     getIt.pushNewScope();
     addTearDown(getIt.popScope);
     addTearDown(router.dispose);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
     getIt
-      ..registerSingleton<ProgramsApi>(_Programs())
+      ..registerSingleton<SharedPreferences>(preferences)
+      ..registerSingleton<ProgramsApi>(
+        _Programs()
+          ..items.add(
+            TrainingProgram(
+              id: 'run',
+              title: 'Run',
+              status: 'scheduled',
+              startDate: DateTime(2027),
+              durationWeeks: 4,
+              phases: const [],
+              counts: (total: 12, finished: 0, skipped: 0),
+            ),
+          ),
+      )
       ..registerSingleton<AppNavigator>(AppNavigator(router))
       ..registerSingleton<AuthRepository>(auth)
       ..registerSingleton<GetProfileUseCase>(_Profile())
@@ -170,12 +201,19 @@ void main() {
     router.go(ProfileRoute.path);
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
     await tester.pumpAndSettle();
-    for (final section in ProfileSection.values) {
+    expect(find.text('MY PROGRAMS · 2'), findsOneWidget);
+    expect(find.text('NOT STARTED'), findsOneWidget);
+    await tester.tap(find.text('Run'));
+    await tester.pumpAndSettle();
+    expect(find.text('RUN'), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    for (final section in ProfileSection.values.where((section) => section != ProfileSection.agents)) {
       final entry = switch (section) {
         ProfileSection.edit => find.byWidgetPredicate(
           (widget) => widget is Semantics && widget.properties.label == 'Edit profile',
         ),
-        ProfileSection.program => find.text('MY PROGRAM'),
+        ProfileSection.program => find.text('Strength'),
         _ => find.descendant(of: find.byType(ProfilePage), matching: find.text(section.title)),
       };
       expect(entry, findsOneWidget, reason: 'Profile entry for ${section.name}, route ${router.state.uri.path}');
@@ -186,6 +224,15 @@ void main() {
       if (section == ProfileSection.program) {
         expect(find.text('STRENGTH'), findsOneWidget);
         expect(find.text('02 / 8 WEEKS', findRichText: true), findsOneWidget);
+      }
+      if (section == ProfileSection.units) {
+        for (final label in ['lb', 'ft', 'mi']) {
+          await tester.tap(find.text(label));
+          await tester.pumpAndSettle();
+        }
+        final units = ProfileUnitsStore(preferences).read();
+        expect(units.summary, 'lb · ft');
+        expect(units.label(ProfileUnit.distance), 'mi');
       }
       if (section == ProfileSection.privacy) {
         await tester.tap(find.text('Delete account'));
@@ -201,6 +248,10 @@ void main() {
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
       expect(router.state.uri.path, ProfileRoute.path);
+      if (section == ProfileSection.units) {
+        expect(find.text('lb · ft'), findsOneWidget);
+        expect(find.text('159 lb'), findsOneWidget);
+      }
     }
     await tester.tap(find.text('Log out'));
     await tester.pumpAndSettle();

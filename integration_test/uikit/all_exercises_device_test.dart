@@ -7,10 +7,11 @@ import 'overview_photos.dart';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-  testWidgets(
-    'Profile first layout and warm scrolling',
-    (tester) => profileProgressScroll(tester, binding, allExercisesScene(deviceOverviewPhotos())),
-  );
+  if (!const bool.fromEnvironment('visualOnly'))
+    testWidgets(
+      'Profile first layout and warm scrolling',
+      (tester) => profileProgressScroll(tester, binding, allExercisesScene(deviceOverviewPhotos())),
+    );
   testWidgets('Capture the all exercises screen on the device compositor', (tester) async {
     final photos = deviceOverviewPhotos();
     await captureDesign(

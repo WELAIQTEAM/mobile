@@ -137,11 +137,13 @@ class UiKitActiveSuperset extends StatelessWidget {
     required this.title,
     required this.exercises,
     this.showTitleWithCount = false,
+    this.showHeaderDivider = false,
     this.roundsLabel,
     this.skippedLabel,
   });
   final String title;
   final bool showTitleWithCount;
+  final bool showHeaderDivider;
   final String? roundsLabel, skippedLabel;
   final List<UiKitActiveExerciseCard> exercises;
 
@@ -195,6 +197,10 @@ class UiKitActiveSuperset extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
+            if (showHeaderDivider) ...[
+              Divider(height: 1, thickness: 1, color: theme.colors.borderMain),
+              const SizedBox(height: 8),
+            ],
             for (var i = 0; i < exercises.length; i++) ...[
               if (i > 0) ...[
                 const SizedBox(height: 16),
@@ -224,7 +230,6 @@ Widget uiKitActiveExerciseCardPreview() => SizedBox(
   child: UiKitActiveExerciseCard(
     title: 'Cat-cow',
     log: UiKitSetLog(
-
       firstColumnLabel: 'SEC',
       rows: const [
         UiKitSetRow.completed(number: 1, target: '45 sec × 5', firstValue: '45', secondValue: '5'),

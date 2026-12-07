@@ -1,3 +1,4 @@
+import 'package:fitai/uikit/components/workout/ui_kit_workout_muscles.dart';
 import 'package:fitai/uikit/components/button/ui_kit_button.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
@@ -10,6 +11,7 @@ class HomeFeaturedWorkoutCard extends StatelessWidget {
   const HomeFeaturedWorkoutCard({
     super.key,
     this.live,
+    this.muscles = const [],
     required this.tag,
     required this.title,
     required this.summary,
@@ -18,6 +20,7 @@ class HomeFeaturedWorkoutCard extends StatelessWidget {
     required this.onPressed,
   });
 
+  final List<String> muscles;
   final HomeLiveWorkout? live;
   final String tag;
   final String title;
@@ -74,25 +77,9 @@ class HomeFeaturedWorkoutCard extends StatelessWidget {
                 summary,
                 style: theme.type.caption.secondary,
               ),
-              if (session != null && session.muscles.isNotEmpty) ...[
+              if ((session?.muscles ?? muscles).isNotEmpty) ...[
                 const SizedBox(height: 8),
-                Wrap(
-                  spacing: 4,
-                  runSpacing: 4,
-                  children: [
-                    for (final name in session.muscles.take(2))
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: theme.colors.bgAccentSubtle,
-                          borderRadius: BorderRadius.circular(100),
-                        ),
-                        child: Text(name, style: theme.type.caption.accent),
-                      ),
-                    if (session.muscles.length > 2)
-                      Text('+ ${session.muscles.skip(2).join(', ')}', style: theme.type.caption.secondary),
-                  ],
-                ),
+                UiKitWorkoutMuscles(muscles: session?.muscles ?? muscles),
               ],
               if (exercises.isNotEmpty) ...[
                 const SizedBox(height: 16),

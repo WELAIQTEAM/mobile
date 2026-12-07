@@ -1,3 +1,5 @@
+import 'package:fitai/features/journal/all_workouts/all_workouts_initial_params.dart';
+import 'package:fitai/features/journal/all_workouts/all_workouts_page.dart';
 import 'package:fitai/features/onboarding/agents/coach_visibility.dart';
 import 'package:fitai/features/onboarding/chat_gpt_setup/chat_gpt_setup_page.dart';
 import 'package:fitai/features/onboarding/chat_gpt_setup/chat_gpt_setup_initial_params.dart';
@@ -139,12 +141,17 @@ GoRouter createAppRouter() => GoRouter(
       builder: (_, state) => NewProgramPage(initialParams: NewProgramInitialParams.fromRouteExtra(state.extra)),
     ),
     GoRoute(
+      path: AllWorkoutsRoute.path,
+      name: AllWorkoutsRoute.name,
+      builder: (_, state) => AllWorkoutsPage(initialParams: AllWorkoutsInitialParams.fromRouteExtra(state.extra)),
+    ),
+    GoRoute(
       path: WorkoutJournalRoute.path,
       name: WorkoutJournalRoute.name,
       pageBuilder: (_, state) => CustomTransitionPage<void>(
         key: state.pageKey,
         child: WorkoutJournalPage(initialParams: WorkoutJournalInitialParams.fromRouteExtra(state.extra)),
-        transitionsBuilder: (_, animation, __, child) => SlideTransition(
+        transitionsBuilder: (_, animation, _, child) => SlideTransition(
           position: animation.drive(
             Tween(begin: const Offset(0, 1), end: Offset.zero).chain(CurveTween(curve: Curves.easeOutCubic)),
           ),

@@ -157,7 +157,12 @@ class WorkoutVideoTitle extends StatelessWidget {
               spacing: 8,
               children: [
                 for (final (index, item) in chips.indexed) ...[
-                  if (index > 0) Icon(Icons.arrow_forward, size: 14, color: theme.colors.textSecondary),
+                  if (index > 0)
+                    Assets.uikit.iconVideoNext.svg(
+                      width: 14,
+                      height: 14,
+                      colorFilter: ColorFilter.mode(theme.colors.textSecondary, BlendMode.srcIn),
+                    ),
                   DecoratedBox(
                     decoration: BoxDecoration(
                       color: item.current ? theme.colors.bgAccentSubtle : theme.colors.bgControl,
@@ -212,7 +217,11 @@ class WorkoutVideoDock extends StatelessWidget {
       child: Row(
         spacing: 12,
         children: [
-          Icon(Icons.keyboard_arrow_up, size: 18, color: theme.colors.textMain),
+          Assets.uikit.iconOpenLog.svg(
+            width: 18,
+            height: 18,
+            colorFilter: ColorFilter.mode(theme.colors.textMain, BlendMode.srcIn),
+          ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

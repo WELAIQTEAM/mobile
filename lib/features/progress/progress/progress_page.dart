@@ -32,6 +32,7 @@ class _ProgressPageState extends State<ProgressPage>
       state: state,
       onChangeWeek: viewModel.changeWeek,
       onMetric: viewModel.openMetric,
+      onAllWorkouts: viewModel.openAllWorkouts,
       onHistory: viewModel.openHistory,
       onRefresh: viewModel.refresh,
       onExercises: viewModel.retryExercises,

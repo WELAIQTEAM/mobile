@@ -1,3 +1,4 @@
+import 'package:fitai/features/progress/progress/progress_muscle_card.dart';
 import 'package:fitai/features/home/home/home_program_header.dart';
 import 'package:fitai/features/progress/domain/model/progress_data.dart';
 import 'package:fitai/features/progress/progress/progress_panels.dart';
@@ -18,6 +19,7 @@ class ProgressLayout extends StatelessWidget {
     required this.onChangeWeek,
     required this.onMetric,
     required this.onHistory,
+    required this.onAllWorkouts,
     required this.onExercises,
     required this.onShowAll,
     required this.onOpen,
@@ -27,130 +29,163 @@ class ProgressLayout extends StatelessWidget {
   final ValueChanged<int> onChangeWeek;
   final ValueChanged<ProgressMeasure> onMetric;
   final Future<void> Function() onRefresh;
-  final VoidCallback onHistory, onExercises, onShowAll;
+  final VoidCallback onAllWorkouts, onHistory, onExercises, onShowAll;
   final void Function(String, String) onOpen;
   final ImageProvider? Function(ExerciseProgress)? imageFor;
   @override
   Widget build(BuildContext context) {
     final t = UiKitTheme.of(context), w = state.week, stats = state.statistics, exercises = state.visibleExercises;
     final today = w?.today ?? progressDay(DateTime.now(), 0);
+    final program = state.program, programWeek = program?.currentWeek, phase = program?.currentPhase;
+    final phaseName = phase == null || phase < 1 ? null : program?.phases.elementAtOrNull(phase - 1)?.title;
+    final heading = [
+      if (programWeek != null) 'Week $programWeek',
+      if (phase != null) 'Phase $phase',
+      ?phaseName,
+    ].join(' · ');
+    final barHeight = 32 + MediaQuery.textScalerOf(context).scale(72);
     return UiKitScaffold(
       backgroundColor: t.colors.bgMain,
-      appBar: UiKitAppBar(
-        showBack: false,
-        onBack: null,
-        backgroundColor: t.colors.bgMain,
-        toolbarHeight: 32 + MediaQuery.textScalerOf(context).scale(72),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 4,
-          children: [
-            Text(HomeProgramHeader.weekLabel, style: t.type.overline.accent),
-            Text('PROGRESS', style: t.type.progressHero.main),
-          ],
-        ),
-      ),
-      bodyBuilder: (_, insets) => RefreshIndicator(
-        onRefresh: onRefresh,
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsets.only(
-            top: insets.top,
-            left: insets.left + 16,
-            right: insets.right + 16,
-            bottom: insets.bottom + 24,
-          ),
-          children: [
-            if (w != null) ...[
-              WeekSwitcher(week: w, onChange: onChangeWeek, height: 44),
-              const SizedBox(height: 16),
-              WeekCard(
-                onTap: onHistory,
-                child: Column(
-                  spacing: 12,
+      appBar: PreferredSize(
+        preferredSize: Size.fromHeight(barHeight),
+        child: ClipRect(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              const ProgressBackdrop(),
+              UiKitAppBar(
+                showBack: false,
+                onBack: null,
+                backgroundColor: t.transparent,
+                toolbarHeight: barHeight,
+                title: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 4,
                   children: [
-                    WeekCardTitle(
-                      '${w.workouts} OF ${HomeProgramHeader.weeklyTarget} WORKOUTS',
-                      subtitle: HomeProgramHeader.weeklyTarget > w.workouts
-                          ? '${HomeProgramHeader.weeklyTarget - w.workouts} more to reach your weekly goal'
-                          : null,
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        for (var i = 0; i < 7; i++)
-                          Flexible(
-                            child: CalendarDayItem(
-                              weekday: progressDays[i],
-                              day: '${progressDay(w.start, i).day}',
-                              isSelected: progressDay(w.start, i) == today,
-                              isPast: progressDay(w.start, i).isBefore(today),
-                              done: w.finishedDays.contains(progressDay(w.start, i)),
-                              planned: w.scheduledDays.contains(progressDay(w.start, i)),
-                            ),
-                          ),
-                      ],
-                    ),
+                    if (heading.isNotEmpty) Text(heading.toUpperCase(), style: t.type.overline.accent),
+                    Text('PROGRESS', style: t.type.progressHero.main),
                   ],
                 ),
               ),
-              const SizedBox(height: 32),
-              WeekCard(onTap: () => onMetric(ProgressMeasure.muscles), child: const WeekCardTitle('SETS PER MUSCLE')),
-              const SizedBox(height: 32),
             ],
-            if (stats?.latest case final record?) ...[
-              ProgressRecordCard(
-                record: record,
-                count: stats!.records,
-                period: state.period,
-                onTap: () => onOpen(record.exerciseId, record.exerciseName),
-              ),
-              const SizedBox(height: 32),
-            ],
-            if (w != null)
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 12,
-                children: [
-                  for (final m in [ProgressMeasure.volume, ProgressMeasure.sets])
-                    Expanded(
-                      child: WeekMetricCard(week: w, measure: m, onTap: () => onMetric(m)),
-                    ),
-                ],
-              ),
-            const SizedBox(height: 48),
-            Text('PROGRAM', style: t.type.h2.main),
-            const SizedBox(height: 8),
-            if (exercises.isNotEmpty || state.exercises.isNotEmpty || state.hasMore)
-              ProgressExerciseList(
-                items: exercises,
-                recordExerciseIds: stats?.recordExerciseIds ?? const {},
-                imageFor: imageFor,
-                count: state.exercises.length,
-                hasMore: state.hasMore,
-                onShowAll: onShowAll,
-                onOpen: (e) => onOpen(e.id, e.name),
-              )
-            else if (state.listStatus.isFulfilled && !state.listError)
-              Text('No exercises this month.', style: t.type.bodySmall.secondary),
-            if (state.listError) TextButton(onPressed: onExercises, child: const Text('Retry exercises')),
-            if (state.summaryError || state.statisticsError)
-              TextButton(onPressed: onRefresh, child: const Text('Retry progress')),
-            if (w != null) ...[
-              const SizedBox(height: 32),
-              Row(
-                children: [
-                  Expanded(child: Text('HISTORY', style: t.type.h2.main)),
-                  TextButton(
-                    onPressed: onHistory,
-                    child: Text('All workouts', style: t.type.caption.accent),
-                  ),
-                ],
-              ),
-              _HistoryCard(week: w, today: today, onTap: onHistory),
-            ],
-          ],
+          ),
         ),
+      ),
+      bodyBuilder: (_, insets) => Stack(
+        children: [
+          const ProgressBackdrop(),
+          RefreshIndicator(
+            onRefresh: onRefresh,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsets.only(
+                top: insets.top,
+                left: insets.left + 16,
+                right: insets.right + 16,
+                bottom: insets.bottom + 24,
+              ),
+              children: [
+                if (w != null) ...[
+                  WeekSwitcher(week: w, onChange: onChangeWeek, height: 44),
+                  const SizedBox(height: 16),
+                  WeekCard(
+                    onTap: onHistory,
+                    child: Column(
+                      spacing: 12,
+                      children: [
+                        WeekCardTitle(
+                          '${w.workouts} OF ${HomeProgramHeader.weeklyTarget} WORKOUTS',
+                          subtitle: HomeProgramHeader.weeklyTarget > w.workouts
+                              ? '${HomeProgramHeader.weeklyTarget - w.workouts} more ${stats != null && stats.streak > 0 ? 'to keep your ${stats.streak}-week streak' : 'to reach your weekly goal'}'
+                              : null,
+                        ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            for (var i = 0; i < 7; i++)
+                              Flexible(
+                                child: CalendarDayItem(
+                                  weekday: progressDays[i],
+                                  day: '${progressDay(w.start, i).day}',
+                                  isSelected: progressDay(w.start, i) == today,
+                                  isPast: progressDay(w.start, i).isBefore(today),
+                                  done: w.finishedDays.contains(progressDay(w.start, i)),
+                                  planned: w.scheduledDays.contains(progressDay(w.start, i)),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 32),
+                  ProgressMuscleCard(week: w, onTap: () => onMetric(ProgressMeasure.muscles)),
+                  const SizedBox(height: 32),
+                ],
+                if (stats?.latest case final record?) ...[
+                  ProgressRecordCard(
+                    record: record,
+                    count: stats!.records,
+                    period: state.period,
+                    onTap: () => onOpen(record.exerciseId, record.exerciseName),
+                  ),
+                  const SizedBox(height: 32),
+                ],
+                if (w != null)
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 12,
+                    children: [
+                      for (final m in [ProgressMeasure.volume, ProgressMeasure.sets])
+                        Expanded(
+                          child: WeekMetricCard(week: w, measure: m, onTap: () => onMetric(m)),
+                        ),
+                    ],
+                  ),
+                const SizedBox(height: 48),
+                Row(
+                  children: [
+                    Expanded(child: Text('PROGRAM', style: t.type.h2.main)),
+                    if (programWeek != null) Text('Week 1 → $programWeek', style: t.type.caption.accent),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                if (exercises.isNotEmpty || state.exercises.isNotEmpty || state.hasMore)
+                  ProgressExerciseList(
+                    items: exercises,
+                    recordExerciseIds: stats?.recordExerciseIds ?? const {},
+                    imageFor: imageFor,
+                    count: state.exercises.length,
+                    hasMore: state.hasMore,
+                    onShowAll: onShowAll,
+                    onOpen: (e) => onOpen(e.id, e.name),
+                  )
+                else if (state.listStatus.isFulfilled && !state.listError)
+                  Text('No exercises this month.', style: t.type.bodySmall.secondary),
+                if (state.listError) TextButton(onPressed: onExercises, child: const Text('Retry exercises')),
+                if (state.summaryError || state.statisticsError)
+                  TextButton(onPressed: onRefresh, child: const Text('Retry progress')),
+                if (w != null) ...[
+                  const SizedBox(height: 48),
+                  Row(
+                    children: [
+                      Expanded(child: Text('HISTORY', style: t.type.h2.main)),
+                      InkWell(
+                        onTap: onAllWorkouts,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: Text('All workouts', style: t.type.caption.accent),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  _HistoryCard(week: w, today: today, onTap: onHistory),
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -175,13 +210,13 @@ class _HistoryCard extends StatelessWidget {
     return WeekCard(
       onTap: onTap,
       child: Column(
-        spacing: 8,
         children: [
           WeekCardTitle(
             current ? 'MONTH SO FAR' : progressMonths[month.month - 1].toUpperCase(),
             subtitle:
                 '${week.monthTotal} workouts · ${_comparison(week.monthTotal - week.previousMonthCount, current)}',
           ),
+          const SizedBox(height: 12),
           Row(
             children: [
               for (final day in progressDays)
@@ -190,7 +225,9 @@ class _HistoryCard extends StatelessWidget {
                 ),
             ],
           ),
-          for (var offset = 1 - first.weekday; offset < days; offset += 7)
+          const SizedBox(height: 12),
+          for (var offset = 1 - first.weekday; offset < days; offset += 7) ...[
+            if (offset != 1 - first.weekday) const SizedBox(height: 2),
             Row(
               children: [
                 for (var column = 1; column <= 7; column++)
@@ -201,6 +238,7 @@ class _HistoryCard extends StatelessWidget {
                         builder: (_) {
                           final d = offset + column;
                           if (d < 1 || d > days) return const SizedBox.shrink();
+                          final planned = week.scheduledDays.contains(DateTime(month.year, month.month, d));
                           final done = week.monthCounts.containsKey(d), selected = current && d == today.day;
                           return Center(
                             child: Container(
@@ -208,6 +246,7 @@ class _HistoryCard extends StatelessWidget {
                               decoration: BoxDecoration(
                                 color: selected ? t.colors.bgAccent : null,
                                 borderRadius: BorderRadius.circular(30),
+                                boxShadow: selected ? [t.selectedDayGlow] : null,
                               ),
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
@@ -220,13 +259,14 @@ class _HistoryCard extends StatelessWidget {
                                         ? t.type.h4.main
                                         : t.type.h4.secondary,
                                   ),
-                                  if (done)
+                                  if (done || planned)
                                     Container(
                                       width: 4,
                                       height: 4,
                                       decoration: BoxDecoration(
                                         shape: BoxShape.circle,
-                                        color: selected ? t.colors.textOnAccent : t.colors.bgAccent,
+                                        color: done ? (selected ? t.colors.textOnAccent : t.colors.bgAccent) : null,
+                                        border: planned ? Border.all(color: t.colors.bgAccent) : null,
                                       ),
                                     ),
                                 ],
@@ -239,6 +279,7 @@ class _HistoryCard extends StatelessWidget {
                   ),
               ],
             ),
+          ],
         ],
       ),
     );

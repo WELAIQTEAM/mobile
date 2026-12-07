@@ -1,3 +1,5 @@
+import 'package:fitai/core/utils/mvp_extensions.dart';
+import 'package:fitai/features/profile/data/profile_units_store.dart';
 import 'package:fitai/features/home/domain/model/training_program.dart';
 import 'package:fitai/features/home/data/programs_api.dart';
 import 'package:fitai/core/utils/future_result.dart';
@@ -17,7 +19,7 @@ import 'package:fitai/features/profile/domain/use_cases/get_profile_use_case.dar
 import 'package:fitai/features/profile/profile/profile_navigator.dart';
 import 'package:fitai/features/profile/profile/profile_presentation_view_state.dart';
 
-class ProfileViewModel extends AppCubit<ProfileViewState> {
+class ProfileViewModel extends AppCubit<ProfileViewState> with SubscriptionsMixin<ProfileViewState> {
   ProfileViewModel(
     super.initialState,
     this._navigator,
@@ -25,8 +27,10 @@ class ProfileViewModel extends AppCubit<ProfileViewState> {
     this._signOutUseCase,
     this._authRepository,
     this._loadWorkoutHistoryUseCase,
-    this._programsApi,
-  );
+    this._programsApi, [
+    this._unitsStore,
+  ]);
+  final ProfileUnitsStore? _unitsStore;
 
   final ProgramsApi _programsApi;
   final AuthRepository _authRepository;
@@ -38,15 +42,21 @@ class ProfileViewModel extends AppCubit<ProfileViewState> {
   ProfilePresentationViewState get _current => state as ProfilePresentationViewState;
 
   @override
-  void onInit() => load();
+  void onInit() {
+    final store = _unitsStore;
+    if (store != null) this << store.changes.listen((units) => emit(_current.copyWith(units: units)));
+    load();
+  }
 
-  void openSettings(ProfileSection section) => _navigator.openSettings(
+  void openSettings(ProfileSection section, [TrainingProgram? selected]) => _navigator.openSettings(
     ProfileSettingsInitialParams(
       section,
       name: state.identity?.name,
       photo: state.identity?.photo,
       profile: state.profile,
-      program: section == ProfileSection.program ? state.program : const FutureResult.empty(),
+      program: section == ProfileSection.program
+          ? state.programs.mapResult((items) => selected ?? items?.firstOrNull)
+          : const FutureResult.empty(),
     ),
   );
   Future<void> requestSignOut() async {
@@ -83,19 +93,28 @@ class ProfileViewModel extends AppCubit<ProfileViewState> {
     final generation = ++_generation;
     final end = DateTime.now();
     bool active() => !isClosed && generation == _generation;
-    emit(_current.copyWith(isLoading: true, hasError: false));
+    emit(_current.copyWith(isLoading: true, hasError: false, units: _unitsStore?.read()));
     await Future.wait([
       _programsApi.list().doOn(
         success: (programs) {
           if (!active()) return;
-          emit(_current.copyWith(program: FutureResult.success(programs.currentProgram)));
+          emit(
+            _current.copyWith(
+              programs: FutureResult.success(
+                List.unmodifiable([
+                  ...programs.where((p) => p.status == 'active'),
+                  ...programs.where((p) => p.status == 'scheduled'),
+                ]),
+              ),
+            ),
+          );
         },
         fail: (failure) {
           if (!active() || failure.type == ApiErrorType.cancelled) return;
           emit(
             _current.copyWith(
               hasError: true,
-              program: state.program.result == null ? const FutureResult.rejected(null) : state.program,
+              programs: state.programs.result == null ? const FutureResult.rejected(null) : state.programs,
             ),
           );
         },

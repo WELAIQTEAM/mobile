@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:fitai/features/journal/list/workout_journal_initial_params.dart';
+
 import 'package:fitai/features/journal/domain/model/workout_history.dart';
 import 'package:dartz/dartz.dart';
 import 'package:fitai/core/utils/mvp_extensions.dart';
@@ -41,6 +43,7 @@ class HomeViewModel extends AppCubit<HomeViewState> with SubscriptionsMixin<Home
   final void Function()? _prefetchCalendar;
   bool _watching = false;
   bool visible = true;
+  Object? _availableFailure;
   Object? _activeFailure;
   Object? _historyFailure;
   Object? _programFailure;
@@ -112,7 +115,15 @@ class HomeViewModel extends AppCubit<HomeViewState> with SubscriptionsMixin<Home
       _showError(DisplayableError.fromCause(cause: programFailure, message: 'Could not load programs.'));
     }
     _programFailure = programFailure;
+    final availableFailure = _reads.availableFailure;
+    if (availableFailure != null && !identical(availableFailure, _availableFailure))
+      _showError(availableFailure.displayableError());
+    _availableFailure = availableFailure;
     final next = _current.copyWith(
+      available: _reads.available,
+      availableFailed: availableFailure != null,
+      canLoadAvailable: _reads.canLoadAvailable,
+      selectedProgramId: _reads.selectedProgramId,
       programs: optionOf(_reads.programs?.data),
       live: optionOf(_reads.liveWorkout),
       liveFailed: liveFailure != null,
@@ -123,6 +134,9 @@ class HomeViewModel extends AppCubit<HomeViewState> with SubscriptionsMixin<Home
       historyResult: _result(history?.data, historyFailure),
     );
     if (now != null ||
+        next.available != _current.available ||
+        next.canLoadAvailable != _current.canLoadAvailable ||
+        next.availableFailed != _current.availableFailed ||
         next.programs != _current.programs ||
         next.live != _current.live ||
         next.liveFailed != _current.liveFailed ||
@@ -172,10 +186,16 @@ class HomeViewModel extends AppCubit<HomeViewState> with SubscriptionsMixin<Home
 
   void resumeWorkout(Workout workout) => _navigator.resumeWorkout(workout);
 
-  void selectProgram(String id) => _emitWorkoutSections(_current.copyWith(selectedProgramId: id));
+  void selectProgram(String id) {
+    unawaited(_reads.selectProgram(id));
+    _applySnapshot(now: today);
+  }
+
+  Future<void> loadMoreAvailable({bool retry = false}) => _reads.loadMoreAvailable(retry: retry);
+
   void addProgram() => _navigator.addProgram();
 
-  void seeMonth() => _navigator.openCalendar();
+  void seeMonth() => _navigator.openCalendar(WorkoutJournalInitialParams(program: state.program));
 
   void selectDate(DateTime date) => _emitWorkoutSections(_current.copyWith(selectedDate: date));
 

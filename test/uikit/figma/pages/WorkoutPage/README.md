@@ -4,8 +4,8 @@
 
 | Сценарий | Фрейм | Макет |
 | --- | --- | --- |
-| active_rest | 393 × 852 | [Отдых после первого раунда суперсета](https://www.figma.com/design/Vl86HuOuuc38psZqfXAijz/Fitness--Copy-?node-id=1045-8006). Панель закреплена поверх списка. |
-| active_start | 393 × 2459 | [Старт, 0 из 17 подходов, 0:12](https://www.figma.com/design/Vl86HuOuuc38psZqfXAijz/Fitness--Copy-?node-id=1045-7753). Сегменты прогресса сохраняют оформление приложения. |
+| active_rest | 393 × 852 | [Отдых после первого раунда суперсета](https://www.figma.com/design/VKPX2LDSMVHdsJ5VniHubE/Fitness--Copy-?node-id=1045-8006). Панель закреплена поверх списка. |
+| active_start | 393 × 2450 | [Старт, 0 из 17 подходов, 0:12](https://www.figma.com/design/VKPX2LDSMVHdsJ5VniHubE/Fitness--Copy-?node-id=1045-7753). Сегменты прогресса сохраняют оформление приложения. |
 | active_list | 393 × 2459 | [Полный список](https://www.figma.com/design/SyWOL2DT4qucmLpyXBNGtI/Fitness--Copy-?node-id=927-23145) |
 | active_scrolled | 393 × 852 | [После прокрутки](https://www.figma.com/design/SyWOL2DT4qucmLpyXBNGtI/Fitness--Copy-?node-id=927-24120) |
 | set_states | 391 × 364 | [Пять состояний Set row](https://www.figma.com/design/SyWOL2DT4qucmLpyXBNGtI/Fitness--Copy-?node-id=900-23808) |

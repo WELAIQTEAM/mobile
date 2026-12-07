@@ -62,6 +62,7 @@ DateTime? homeWorkoutDate(WorkoutSummary workout) => workout.status == 'finished
 
 abstract class HomeViewState {
   TrainingProgram? get program;
+  int get finishedThisWeek;
   List<TrainingProgram> get openPrograms;
   bool get programsLoaded;
   HomeLiveWorkout? get liveWorkout;
@@ -69,9 +70,12 @@ abstract class HomeViewState {
   DateTime get selectedDate;
   List<WorkoutSummary> get recommendedWorkouts;
   List<WorkoutSummary> get otherWorkouts;
+  Map<String, List<String>> get workoutMuscles;
   Map<String, HomeCompletedStats> get completedStats;
   Map<String, List<HomeFeaturedExercise>> get featuredExercises;
   ({bool planned, bool done}) markersForDay(DateTime date);
+  bool get canLoadAvailable;
+  bool get availableFailed;
   bool get showEmptyDay;
   bool get canRetryLoad;
 }
@@ -86,6 +90,9 @@ class HomePresentationViewState implements HomeViewState {
     required this.selectedDate,
     this.live = const None(),
     this.liveFailed = false,
+    this.available = const [],
+    this.canLoadAvailable = false,
+    this.availableFailed = false,
     this.awaitingHistory = const {},
     this.historyResult = const FutureResult.empty(),
     this.completedStats = const {},
@@ -128,19 +135,29 @@ class HomePresentationViewState implements HomeViewState {
   bool _matchesProgram(String? id) => id == null || !programsLoaded || id == program?.id;
   final Option<HomeLiveWorkout> live;
   final bool liveFailed;
+  final List<Workout> available;
+  @override
+  final bool canLoadAvailable;
+  @override
+  final bool availableFailed;
   @override
   HomeLiveWorkout? get liveWorkout => live.toNullable();
   final Map<String, Workout> awaitingHistory;
   late final historyById = {
     for (final workout in historyResult.result?.getSuccess() ?? const <WorkoutHistory>[]) workout.id: workout,
   };
+  late final _listedWorkouts = loadResult.result?.getSuccess()?.workouts ?? const <Workout>[];
   late final List<WorkoutSummary> workouts = [
-    if (liveWorkout case final session? when _matchesProgram(session.workout.programId)) session.workout,
-    for (final workout in loadResult.result?.getSuccess()?.workouts ?? const <WorkoutSummary>[])
+    if (liveWorkout case final session?
+        when _matchesProgram(session.workout.programId) &&
+            !_listedWorkouts.any((w) => w.id == session.workout.id) &&
+            !historyById.containsKey(session.workout.id))
+      session.workout,
+    for (final workout in _listedWorkouts)
       if (_matchesProgram(workout.programId) &&
           !historyById.containsKey(workout.id) &&
-          workout.id != liveWorkout?.workout.id)
-        workout,
+          !awaitingHistory.containsKey(workout.id))
+        workout.id == liveWorkout?.workout.id ? liveWorkout!.workout : workout,
     for (final workout in awaitingHistory.values)
       if (_matchesProgram(workout.programId) &&
           !historyById.containsKey(workout.id) &&
@@ -162,18 +179,49 @@ class HomePresentationViewState implements HomeViewState {
         ),
   ];
   @override
+  late final finishedThisWeek = workouts
+      .where((w) {
+        final day = homeWorkoutDate(w);
+        final end = DateTime(calendarStart.year, calendarStart.month, calendarStart.day + 7);
+        return w.status == 'finished' && day != null && !day.isBefore(calendarStart) && day.isBefore(end);
+      })
+      .map((w) => w.id)
+      .toSet()
+      .length;
+  @override
   late final recommendedWorkouts = workouts
       .where((w) => DateUtils.isSameDay(homeWorkoutDate(w), selectedDate))
       .toList(growable: false);
   @override
-  late final otherWorkouts = workouts
-      .where(
-        (w) =>
-            w.id != liveWorkout?.workout.id &&
-            w.status != 'finished' &&
-            !DateUtils.isSameDay(homeWorkoutDate(w), selectedDate),
-      )
-      .toList(growable: false);
+  late final otherWorkouts = _availableForDay();
+
+  @override
+  late final Map<String, List<String>> workoutMuscles = _workoutMuscles();
+
+  Map<String, List<String>> _workoutMuscles() {
+    final names = loadResult.result?.getSuccess()?.muscleNames;
+    if (names == null || names.isEmpty) return const {};
+    return {
+      for (final workout in [...recommendedWorkouts, ...otherWorkouts])
+        workout.id: workout.muscleIdsByEngagement.map((id) => names[id]).whereType<String>().toList(),
+    };
+  }
+
+  List<Workout> _availableForDay() {
+    final hidden = {
+      ...recommendedWorkouts.map((w) => w.id),
+      ...historyById.keys,
+      ...awaitingHistory.keys,
+      if (liveWorkout case final live?) live.workout.id,
+    };
+    return [
+      for (final workout in available)
+        if (!hidden.contains(workout.id) &&
+            _matchesProgram(workout.programId) &&
+            !DateUtils.isSameDay(homeWorkoutDate(workout), selectedDate))
+          workout,
+    ];
+  }
 
   @override
   final Map<String, HomeCompletedStats> completedStats;
@@ -220,6 +268,9 @@ class HomePresentationViewState implements HomeViewState {
     Option<List<TrainingProgram>>? programs,
     Option<HomeLiveWorkout>? live,
     bool? liveFailed,
+    List<Workout>? available,
+    bool? canLoadAvailable,
+    bool? availableFailed,
     Map<String, Workout>? awaitingHistory,
     FutureResult<Either<LoadWorkoutHistoryFailure, List<WorkoutHistory>>>? historyResult,
   }) => HomePresentationViewState(
@@ -227,6 +278,9 @@ class HomePresentationViewState implements HomeViewState {
     programs: programs ?? this.programs,
     live: live ?? this.live,
     liveFailed: liveFailed ?? this.liveFailed,
+    available: available ?? this.available,
+    canLoadAvailable: canLoadAvailable ?? this.canLoadAvailable,
+    availableFailed: availableFailed ?? this.availableFailed,
     loadResult: loadResult ?? this.loadResult,
     createResult: createResult ?? this.createResult,
     completedStats: completedStats ?? this.completedStats,

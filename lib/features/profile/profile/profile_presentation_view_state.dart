@@ -1,3 +1,4 @@
+import 'package:fitai/features/profile/domain/model/profile_units.dart';
 import 'package:fitai/features/home/domain/model/training_program.dart';
 import 'package:fitai/features/auth/domain/repositories/auth_repository.dart';
 import 'package:dartz/dartz.dart';
@@ -9,10 +10,11 @@ import 'package:fitai/features/profile/profile/profile_initial_params.dart';
 typedef ProfileLifetimeStats = ({int workouts, int streak, int records, int hours});
 
 abstract class ProfileViewState {
-  FutureResult<TrainingProgram> get program;
+  FutureResult<List<TrainingProgram>> get programs;
   ProfileIdentity? get identity;
   ProfileLifetimeStats? get stats;
   UserProfile? get profile;
+  ProfileUnits get units;
   bool get isLoading;
   bool get hasError;
   bool get isSigningOut;
@@ -21,7 +23,8 @@ abstract class ProfileViewState {
 class ProfilePresentationViewState implements ProfileViewState {
   const ProfilePresentationViewState({
     this.profile,
-    this.program = const FutureResult.empty(),
+    this.units = const ProfileUnits(),
+    this.programs = const FutureResult.empty(),
     this.identity,
     this.stats,
     this.isLoading = true,
@@ -32,9 +35,11 @@ class ProfilePresentationViewState implements ProfileViewState {
   factory ProfilePresentationViewState.initial(ProfileInitialParams params) => const ProfilePresentationViewState();
 
   @override
+  final ProfileUnits units;
+  @override
   final UserProfile? profile;
   @override
-  final FutureResult<TrainingProgram> program;
+  final FutureResult<List<TrainingProgram>> programs;
   @override
   final ProfileIdentity? identity;
   @override
@@ -50,15 +55,17 @@ class ProfilePresentationViewState implements ProfileViewState {
 
   ProfilePresentationViewState copyWith({
     UserProfile? profile,
-    FutureResult<TrainingProgram>? program,
+    ProfileUnits? units,
+    FutureResult<List<TrainingProgram>>? programs,
     ProfileIdentity? identity,
     ProfileLifetimeStats? stats,
     bool? isLoading,
     bool? hasError,
     FutureResult<Either<SignOutFailure, Unit>>? signOutResult,
   }) => ProfilePresentationViewState(
+    units: units ?? this.units,
     profile: profile ?? this.profile,
-    program: program ?? this.program,
+    programs: programs ?? this.programs,
     identity: identity ?? this.identity,
     stats: stats ?? this.stats,
     isLoading: isLoading ?? this.isLoading,

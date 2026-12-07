@@ -1,3 +1,5 @@
+import 'package:fitai/features/home/domain/model/training_program.dart';
+import 'package:fitai/features/home/data/home_reads.dart';
 import 'package:fitai/features/progress/all_exercises/all_exercises_initial_params.dart';
 import 'package:fitai/features/progress/progress/progress_week.dart';
 import 'package:fitai/core/presentation/displayable_error.dart';
@@ -21,7 +23,7 @@ import 'package:fitai/features/progress/progress/progress_statistics.dart';
 
 class ProgressViewModel extends AppCubit<ProgressViewState>
     with SubscriptionsMixin<ProgressViewState>, ProgressWeekSelection<ProgressViewState> {
-  ProgressViewModel(super.initialState, this._navigator, this._reads, [this.workoutRepository]);
+  ProgressViewModel(super.initialState, this._navigator, this._reads, [this.workoutRepository, this._home]);
   @override
   final WorkoutRepository? workoutRepository;
   @override
@@ -33,7 +35,9 @@ class ProgressViewModel extends AppCubit<ProgressViewState>
   @override
   void showWeekError(DisplayableError error) => _navigator.showError(error);
   void openMetric(ProgressMeasure m) => _navigator.openMetric(MetricDetailInitialParams(m, week: state.week));
+  void openAllWorkouts() => _navigator.openAllWorkouts(state.week?.month);
   void openHistory() => _navigator.openHistory(state.week?.month);
+  final HomeReads? _home;
   final ProgressNavigator _navigator;
   final ProgressReads _reads;
   int _generation = 0;
@@ -50,6 +54,19 @@ class ProgressViewModel extends AppCubit<ProgressViewState>
           },
           onDone: () => safeEmit(const ProgressPresentationViewState(period: ProgressPeriod.month)),
         );
+    final home = _home;
+    if (home != null) {
+      void syncProgram() {
+        final items = home.programs?.data;
+        if (isClosed || items == null) return;
+        final program = items.where((p) => p.id == home.selectedProgramId).firstOrNull ?? items.currentProgram;
+        if (!identical(program, state.program)) emit(_current.copyWith(program: () => program));
+      }
+
+      this << home.changes.listen((_) => syncProgram());
+      syncProgram();
+      unawaited(home.programs?.read());
+    }
     unawaited(_load(state.period));
     unawaited(loadWeek(selectedWeek));
   }
@@ -90,6 +107,7 @@ class ProgressViewModel extends AppCubit<ProgressViewState>
         ProgressPresentationViewState(
           period: period,
           week: state.week,
+          program: state.program,
           summary: data,
           statistics: _statistics(data, source.data),
           exercises: items?.items ?? const [],

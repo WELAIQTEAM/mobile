@@ -26,6 +26,7 @@ abstract class WorkoutRepository {
     List<String>? status,
     DateTime? scheduledFrom,
     DateTime? scheduledTo,
+    WorkoutListSort? sort,
     int limit = 50,
     int offset = 0,
   });
@@ -160,4 +161,30 @@ abstract class WorkoutRepository {
   Future<Either<GetWorkoutCompletionPreviewFailure, CompletionPreview>> completionPreview({
     required String workoutId,
   });
+}
+
+extension WorkoutListPages on WorkoutRepository {
+  Future<Either<ApiError, List<Workout>>> listPages({
+    String? programId,
+    List<String>? status,
+    DateTime? scheduledFrom,
+    DateTime? scheduledTo,
+  }) async {
+    const pageSize = 50;
+    final items = <Workout>[];
+    for (var offset = 0; ; offset += pageSize) {
+      final result = await list(
+        programId: programId,
+        status: status,
+        scheduledFrom: scheduledFrom,
+        scheduledTo: scheduledTo,
+        limit: pageSize,
+        offset: offset,
+      );
+      if (result.isLeft()) return result;
+      final page = result.getOrElse(() => const []);
+      items.addAll(page);
+      if (page.length < pageSize) return right(items);
+    }
+  }
 }

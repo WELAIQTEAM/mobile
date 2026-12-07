@@ -9,10 +9,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Summary implements WorkoutCompletionViewState {
+  _Summary(this.scenario);
+  final String scenario;
   @override
-  final int done = 15, total = 17, reps = 186;
+  final int done = 15, total = 17;
   @override
-  final double volume = 4320;
+  int get reps => scenario == 'leave' ? 186 : 153;
+  @override
+  double get volume => scenario == 'leave' ? 4320 : 6600;
   @override
   final String time = '52:18', subtitle = 'Legs & glutes · Tue, 10 Dec', eyebrow = 'Week 1 · Session 1 of 3';
   @override
@@ -30,7 +34,7 @@ class _Summary implements WorkoutCompletionViewState {
   ];
 }
 
-Size completionSize(String scenario) => Size(393, scenario == 'summary' ? 1116 : 852);
+Size completionSize(String scenario) => Size(393, scenario == 'summary' ? 1113 : 852);
 
 Future<void> cacheMuscleSceneImages(String back, String front) async {
   final images = muscleImagesForIds([1, 2]);
@@ -45,7 +49,7 @@ Future<void> cacheMuscleSceneImages(String back, String front) async {
   }
 }
 
-Future<Widget> completionScene(String back, String front) async {
+Future<Widget> completionScene(String back, String front, String scenario) async {
   await cacheMuscleSceneImages(back, front);
   return Builder(
     builder: (context) => MediaQuery(
@@ -55,7 +59,7 @@ Future<Widget> completionScene(String back, String front) async {
         child: Navigator(
           onGenerateRoute: (_) => MaterialPageRoute<void>(
             builder: (context) => WorkoutCompletionLayout(
-              state: _Summary(),
+              state: _Summary(scenario),
               onClose: () => showWorkoutCompletionLeaveSheet(context),
               onSave: () {},
               onReview: () {},

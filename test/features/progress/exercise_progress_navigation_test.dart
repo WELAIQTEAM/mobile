@@ -1,3 +1,5 @@
+import 'package:fitai/features/home/data/home_reads.dart';
+import 'package:fitai/features/home/domain/use_cases/load_home_use_case.dart';
 import 'package:fitai/gen/fonts.gen.dart';
 import 'package:flutter/services.dart';
 import 'package:fitai/core/domain/model/api_error.dart';
@@ -66,10 +68,13 @@ class _Workouts extends Fake implements WorkoutRepository {
     List<String>? status,
     DateTime? scheduledFrom,
     DateTime? scheduledTo,
+    WorkoutListSort? sort,
     int limit = 50,
     int offset = 0,
   }) async => right([]);
 }
+
+class _Home extends Fake implements LoadHomeUseCase {}
 
 class _History extends Fake implements LoadWorkoutHistoryUseCase {
   @override
@@ -97,6 +102,7 @@ void main() {
     progress.configureDependencies();
     await getIt.unregister<ProgressRepository>();
     getIt
+      ..registerSingleton<HomeReadSession>(HomeReadSession(() => HomeReads(_Home(), _History())))
       ..registerSingleton<WorkoutRepository>(_Workouts())
       ..registerSingleton<ProgressRepository>(repository)
       ..registerSingleton<AppNavigator>(AppNavigator(router))
@@ -107,6 +113,8 @@ void main() {
     await tester.pumpAndSettle();
     final link = find.text('All exercises');
     await tester.scrollUntilVisible(link, 300, scrollable: find.byType(Scrollable).first);
+    await Scrollable.ensureVisible(tester.element(link), alignment: .5);
+    await tester.pumpAndSettle();
     await tester.tap(link);
     await tester.pumpAndSettle();
     expect(router.state.uri.path, AllExercisesRoute.path);

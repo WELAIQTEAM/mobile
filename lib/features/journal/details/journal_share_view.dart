@@ -83,39 +83,52 @@ class _JournalShareViewState extends State<JournalShareView> {
               top: insets.top + 12,
               left: insets.left + 16,
               right: insets.right + 16,
-              bottom: insets.bottom + 8,
+              bottom: insets.bottom + 4,
             ),
             child: Column(
               children: [
                 DecoratedBox(
                   decoration: BoxDecoration(
-                    color: t.accent.withValues(alpha: .14),
+                    color: t.colors.bgAccentSubtle,
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.only(left: 8, right: 12, top: 4, bottom: 4),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
-                      spacing: 6,
+                      spacing: 4,
                       children: [
-                        Icon(Icons.check_circle, size: 15, color: t.accent),
-                        Text('Workout saved', style: t.text.videoEyebrow),
+                        Icon(Icons.check_circle, size: 16, color: t.colors.bgAccent),
+                        Text('Workout saved', style: t.type.caption.accent),
                       ],
                     ),
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text('SHOW IT OFF', style: t.text.sectionTitle),
-                const SizedBox(height: 20),
+                Text('SHOW IT OFF', style: t.type.h2.main),
+                const SizedBox(height: 26),
                 SizedBox(
                   width: width,
-                  child: RepaintBoundary(
-                    key: _card,
-                    child: JournalShareCard(state: widget.state, style: style),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [
+                        BoxShadow(
+                          color: t.colors.textOnAccent.withValues(alpha: .6),
+                          offset: const Offset(0, 21.6),
+                          blurRadius: 43.2,
+                        ),
+                      ],
+                    ),
+                    child: RepaintBoundary(
+                      key: _card,
+                      child: JournalShareCard(state: widget.state, style: style),
+                    ),
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 16),
                 Row(
+                  spacing: 8,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     for (final v in JournalCardStyle.values)
@@ -128,25 +141,25 @@ class _JournalShareViewState extends State<JournalShareView> {
                               }),
                         child: Container(
                           decoration: BoxDecoration(
-                            color: v == style ? t.glassDivider : null,
+                            color: v == style ? t.colors.bgControlStrong : null,
                             borderRadius: BorderRadius.circular(100),
                           ),
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                           child: Text(switch (v) {
                             JournalCardStyle.photo => 'Photo',
                             JournalCardStyle.stats => 'Stats',
                             JournalCardStyle.muscles => 'Muscles',
-                          }, style: v == style ? t.text.videoChipLabel : t.text.shareInactiveMode),
+                          }, style: v == style ? t.type.caption.main : t.type.caption.secondary),
                         ),
                       ),
                   ],
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 20),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     for (final (label, icon) in [
-                      ('Stories', Icons.camera_alt_outlined),
+                      ('Stories', Icons.photo_camera_outlined),
                       ('Messages', Icons.chat_bubble_outline),
                       ('Save image', saved ? Icons.check : Icons.download_outlined),
                       ('Copy link', Icons.link),
@@ -156,6 +169,7 @@ class _JournalShareViewState extends State<JournalShareView> {
                         child: Column(
                           children: [
                             UiKitGradientSurface(
+                              blur: false,
                               child: IconButton(
                                 tooltip: label,
                                 onPressed: busy || label == 'Copy link'
@@ -163,18 +177,18 @@ class _JournalShareViewState extends State<JournalShareView> {
                                     : () => export(toGallery: label == 'Save image'),
                                 icon: Icon(icon, size: 21),
                                 style: IconButton.styleFrom(
-                                  backgroundColor: label == 'Stories' ? t.accent : null,
-                                  foregroundColor: label == 'Stories' ? t.onGold : null,
+                                  backgroundColor: label == 'Stories' ? t.colors.bgAccent : null,
+                                  foregroundColor: label == 'Stories' ? t.colors.textOnAccent : null,
                                   minimumSize: const Size(56, 56),
                                   padding: EdgeInsets.zero,
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 6),
+                            const SizedBox(height: 4),
                             FittedBox(
                               child: Text(
                                 label == 'Save image' && saved ? 'Saved' : label,
-                                style: t.text.shareAction,
+                                style: t.type.caption.main,
                               ),
                             ),
                           ],
@@ -182,7 +196,7 @@ class _JournalShareViewState extends State<JournalShareView> {
                       ),
                   ],
                 ),
-                const SizedBox(height: 30),
+                const SizedBox(height: 32),
                 SizedBox(
                   width: double.infinity,
                   child: UiKitButton(
@@ -191,7 +205,7 @@ class _JournalShareViewState extends State<JournalShareView> {
                     variant: UiKitButtonVariant.glass,
                     height: 52,
                     borderRadius: 100,
-
+                    blur: false,
                   ),
                 ),
               ],
@@ -220,11 +234,11 @@ class JournalShareCard extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             color: t.workoutHeaderSurface,
-            borderRadius: BorderRadius.circular(26),
+            borderRadius: BorderRadius.circular(20),
           ),
           foregroundDecoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(26),
-            border: Border.all(color: t.glassDivider),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: t.colors.borderMain),
           ),
           child: Stack(
             fit: StackFit.expand,
@@ -258,8 +272,38 @@ class JournalShareCard extends StatelessWidget {
                   ),
                 ),
               ),
+              if (style != JournalCardStyle.muscles)
+                Positioned(
+                  top: 98,
+                  left: 0,
+                  right: 0,
+                  child: Center(
+                    child: SizedBox(
+                      width: 128,
+                      height: 128,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          FittedBox(
+                            child: SizedBox.square(
+                              dimension: 280,
+                              child: CompletionRing(done: m.done, total: m.total, showLabel: false),
+                            ),
+                          ),
+                          Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text('${m.done}', style: t.text.shareCount),
+                              Text('SETS', style: t.type.overline.main.copyWith(fontSize: 9.72)),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               Padding(
-                padding: const EdgeInsets.all(17),
+                padding: const EdgeInsets.only(left: 16, right: 16, top: 15, bottom: 14),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -267,49 +311,28 @@ class JournalShareCard extends StatelessWidget {
                       children: [
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 4),
-                          decoration: BoxDecoration(color: t.accent, borderRadius: BorderRadius.circular(4)),
+                          decoration: BoxDecoration(color: t.colors.bgAccent, borderRadius: BorderRadius.circular(8)),
                           child: Text('W', style: t.text.shareBrandMark),
                         ),
-                        const SizedBox(width: 6),
-                        Text('WELAIQ', style: t.text.shareBrand),
+                        const SizedBox(width: 8),
+                        Text('WELAIQ', style: t.type.h4.main.copyWith(fontSize: 15.12, letterSpacing: .756)),
                         const Spacer(),
-                        if (date != null) Text(journalEditorDate(date, weekday: false), style: t.text.shareDate),
+                        if (date != null)
+                          Text(
+                            journalEditorDate(date, weekday: false),
+                            style: t.type.caption.main.copyWith(fontSize: 10.8),
+                          ),
                       ],
                     ),
                     const Spacer(),
-                    if (style != JournalCardStyle.muscles)
-                      Transform.translate(
-                        offset: const Offset(0, 12),
-                        child: Center(
-                          child: SizedBox(
-                            width: 128,
-                            height: 128,
-                            child: Stack(
-                              alignment: Alignment.center,
-                              children: [
-                                FittedBox(
-                                  child: SizedBox.square(
-                                    dimension: 280,
-                                    child: CompletionRing(done: m.done, total: m.total, showLabel: false),
-                                  ),
-                                ),
-                                Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text('${m.done}', style: t.text.shareCount),
-                                    Text('SETS', style: t.text.shareCountLabel),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    const Spacer(),
+                    if (state.programPeriod case final period?) ...[
+                      Text(period.toUpperCase(), style: t.type.overline.accent),
+                      const SizedBox(height: 12),
+                    ],
                     Text(
                       w.title.toUpperCase(),
-                      style: t.text.shareTitle,
-                      maxLines: 3,
+                      style: t.text.shareTitle.copyWith(height: .91),
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 12),
@@ -325,25 +348,25 @@ class JournalShareCard extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(v.$1, style: t.text.shareMetric),
-                              Text(v.$2, style: t.text.shareMetricCaption),
+                              Text(v.$2, style: t.type.finePrint.main.copyWith(fontSize: 9.72)),
                             ],
                           ),
                       ],
                     ),
                     if (state.personalBests > 0) ...[
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 12),
                       DecoratedBox(
-                        decoration: BoxDecoration(color: t.accent, borderRadius: BorderRadius.circular(12)),
+                        decoration: BoxDecoration(color: t.colors.bgAccent, borderRadius: BorderRadius.circular(12)),
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          padding: const EdgeInsets.only(left: 8, right: 12, top: 4, bottom: 4),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.star, size: 12, color: t.onGold),
-                              const SizedBox(width: 4),
+                              Icon(Icons.star, size: 12, color: t.colors.textOnAccent),
+                              const SizedBox(width: 8),
                               Text(
                                 '${state.personalBests} personal best${state.personalBests == 1 ? '' : 's'}',
-                                style: t.text.shareRecord,
+                                style: t.type.caption.onAccent.copyWith(fontSize: 10.8),
                               ),
                             ],
                           ),

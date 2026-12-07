@@ -1,3 +1,4 @@
+import 'package:fitai/features/home/domain/model/training_program.dart';
 import 'package:fitai/core/presentation/fit_theme.dart';
 import 'package:fitai/features/journal/details/workout_journal_details_page.dart';
 import 'package:fitai/features/journal/details/workout_journal_details_initial_params.dart';
@@ -10,10 +11,23 @@ Future<Widget> journalDetailsScene(Map<String, ImageProvider> photos, String sce
   final review = scenario == 'review';
   final (workout, _) = await buildWorkoutSceneData(
     photos,
-    completedAt: review ? DateTime(2024, 12, 10) : DateTime(2026, 11, 20),
+    programId: scenario == 'history' ? 'program' : null,
+    completedAt: scenario != 'edited' ? DateTime(2024, 12, 10) : DateTime(2026, 11, 20),
   );
   var state = WorkoutJournalDetailsPresentationViewState(
     workout: workout,
+    programs: [
+      if (scenario == 'history')
+        TrainingProgram(
+          id: 'program',
+          title: 'Program',
+          status: 'active',
+          startDate: DateTime(2024, 11, 26),
+          durationWeeks: 12,
+          phases: const [],
+          counts: const (total: 1, finished: 1, skipped: 0),
+        ),
+    ],
     isLoading: false,
     mode: review ? JournalDetailsMode.review : JournalDetailsMode.history,
   );
@@ -55,7 +69,7 @@ Future<void> editJournalScene(WidgetTester tester) async {
 }
 
 Size journalDetailsSize(String scenario) => Size(393, switch (scenario) {
-  'review' => 2478,
-  'history' => 2424,
+  'review' => 2534,
+  'history' => 2478,
   _ => 852,
 });

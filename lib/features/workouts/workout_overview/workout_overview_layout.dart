@@ -55,24 +55,22 @@ class WorkoutOverviewLayout extends StatelessWidget {
       extendBody: true,
       bottomNavigationBar: SafeArea(
         top: false,
-        child: ClipRect(
-          child: Padding(
-            padding: const EdgeInsets.only(left: 16, right: 16, top: 4, bottom: 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 12,
-              children: [
-                startButton,
-                WorkoutActionButton(
-                  label: 'Add exercise',
-                  secondary: true,
-                  boundedBlur: true,
-                  onPressed: null,
-                  retainAppearanceWhenDisabled: true,
-                  leading: Assets.uikit.iconActivePlus.svg(width: 16, height: 16),
-                ),
-              ],
-            ),
+        child: Padding(
+          padding: const EdgeInsets.only(left: 16, right: 16, top: 4, bottom: 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 12,
+            children: [
+              startButton,
+              WorkoutActionButton(
+                label: 'Add exercise',
+                secondary: true,
+                boundedBlur: true,
+                onPressed: null,
+                retainAppearanceWhenDisabled: true,
+                leading: Assets.uikit.iconActivePlus.svg(width: 16, height: 16),
+              ),
+            ],
           ),
         ),
       ),

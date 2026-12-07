@@ -67,21 +67,15 @@ class CoachStepLayout extends StatelessWidget {
                 ],
               ),
             ),
-            ClipRect(
-              child: Column(
-                children: [
-                  UiKitButton(label: action, onPressed: onAction),
-                  if (secondaryAction != null) ...[
-                    const SizedBox(height: 8),
-                    UiKitButton(
-                      label: secondaryAction!,
-                      variant: UiKitButtonVariant.text,
-                      onPressed: onSecondaryAction,
-                    ),
-                  ],
-                ],
+            UiKitButton(label: action, onPressed: onAction),
+            if (secondaryAction != null) ...[
+              const SizedBox(height: 8),
+              UiKitButton(
+                label: secondaryAction!,
+                variant: UiKitButtonVariant.text,
+                onPressed: onSecondaryAction,
               ),
-            ),
+            ],
             if (secondaryAction == null) const SizedBox(height: 60),
           ],
         ),

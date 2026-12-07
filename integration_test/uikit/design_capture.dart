@@ -74,6 +74,7 @@ Future<void> captureDesign(
     'offsets': offsets,
     'dpr': view.devicePixelRatio,
     'physicalWidth': view.physicalSize.width,
+    'sceneHeight': size.height,
     'textScale': 1,
     'os': Platform.operatingSystemVersion,
     'buildMode': kProfileMode ? 'profile' : 'debug',

@@ -12,7 +12,8 @@ class FitAiApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp.router(
-    showPerformanceOverlay: kProfileMode || kDebugMode,
+    showPerformanceOverlay:
+        (kProfileMode || kDebugMode) && const bool.fromEnvironment('SHOW_PERFORMANCE_OVERLAY', defaultValue: true),
     title: 'FitAI',
     theme: fitTheme(),
     routerConfig: getIt<GoRouter>(),

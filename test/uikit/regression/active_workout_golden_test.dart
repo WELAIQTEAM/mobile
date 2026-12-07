@@ -1,3 +1,5 @@
+import 'package:fitai/uikit/components/workout/ui_kit_set_row.dart';
+import 'package:fitai/features/workouts/workout/list/workout_leave_sheet.dart';
 import 'package:fitai/uikit/components/progress/ui_kit_workout_progress.dart';
 import 'dart:convert';
 import 'dart:io';
@@ -15,20 +17,27 @@ void main() {
   DesignGoldenBinding();
   for (final scenario in [
     'active_rest',
+    'active_complete',
     'active_start',
+    'active_leave',
     'active_list',
     'active_scrolled',
     'list_exercise',
     'list_sessions',
   ]) {
     final history = scenario.startsWith('list_');
-    final compact = scenario != 'active_list' && scenario != 'active_start';
+    final complete = scenario == 'active_complete';
+    final compact = !complete && scenario != 'active_list' && scenario != 'active_start';
     testWidgets('Active workout list $scenario', (tester) async {
       final original = goldenFileComparator;
       goldenFileComparator = DesignGoldenComparator('active_workout_golden_test.dart');
       addTearDown(() => goldenFileComparator = original);
       tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = compact ? activeScrolledSize : activeListSize;
+      tester.view.physicalSize = complete
+          ? const Size(393, 2590)
+          : compact
+          ? activeScrolledSize
+          : activeListSize;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       for (final (family, asset) in [
@@ -45,8 +54,12 @@ void main() {
         () => activeWorkoutScene(
           photos,
           historyThroughNovember13: scenario == 'list_exercise',
-          mode: scenario == 'active_rest'
+          mode: complete
+              ? WorkoutSceneMode.listComplete
+              : scenario == 'active_rest'
               ? WorkoutSceneMode.listRest
+              : scenario == 'active_leave'
+              ? WorkoutSceneMode.listLeave
               : scenario == 'active_start'
               ? WorkoutSceneMode.listStart
               : history
@@ -94,6 +107,10 @@ void main() {
         );
       } else if (scenario == 'active_rest') {
         await scrollToRoundRest(tester);
+      } else if (scenario == 'active_leave') {
+        await tester.tap(find.byTooltip('Back'));
+        await tester.pumpAndSettle();
+        expect(find.text('LEAVE WORKOUT?'), findsOneWidget);
       } else if (compact) {
         await scrollWorkout(tester);
       }
@@ -108,9 +125,20 @@ void main() {
       } else if (scenario == 'active_rest') {
         expect(find.text('Rest · round 2 next'), findsOneWidget);
         expect(find.text('1:52'), findsOneWidget);
+        final upcoming = tester.widget<UiKitSetRow>(
+          find.byKey(const ValueKey<(String, String, int?)>(('deadlift', 'deadlift-1', null))),
+        );
+        expect(upcoming.highlightCurrent, isTrue);
+      } else if (complete) {
+        final scale = tester.widget<UiKitWorkoutScale>(find.byType(UiKitWorkoutScale));
+        expect(scale.segments, everyElement(WorkoutSegmentState.highlighted));
+        expect(find.text('All sets done · 2 skipped'), findsOneWidget);
+        expect(find.text('FINISH WORKOUT').hitTestable(), findsOneWidget);
       } else if (scenario == 'active_start') {
         expect(find.text('0:12'), findsOneWidget);
         expect(find.text('/ 17'), findsOneWidget);
+      } else if (scenario == 'active_leave') {
+        await compareComponents(tester, root, [(find.byType(WorkoutLeaveSheet), 'WorkoutLeaveSheet/active')]);
       } else if (!compact) {
         await compareComponents(tester, root, [
           (find.byType(UiKitActiveExerciseCard).first, 'UiKitActiveExerciseCard/warmup'),
@@ -132,7 +160,11 @@ void main() {
             of: button,
             matching: find.byWidgetPredicate((widget) => widget is BackdropFilter && widget.enabled),
           );
-          expect(find.descendant(of: card, matching: filters), findsNothing, reason: label);
+          expect(
+            find.descendant(of: card, matching: filters),
+            findsNothing,
+            reason: label,
+          );
         }
         await tester.drag(find.byType(CustomScrollView), const Offset(0, 1300));
         await tester.pumpAndSettle();

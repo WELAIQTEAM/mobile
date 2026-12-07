@@ -8,6 +8,7 @@ import 'package:fitai/features/workouts/workout/video/journal_exercise_history.d
 import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
 import 'package:fitai/uikit/components/statistics/ui_kit_panel.dart';
+import 'package:fitai/uikit/components/exercise/ui_kit_exercise_item.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 
@@ -129,12 +130,14 @@ class WorkoutListSessions extends StatelessWidget {
   const WorkoutListSessions({
     super.key,
     required this.title,
+    this.image,
     required this.sessions,
     required this.bestId,
     required this.onBack,
     required this.onProgress,
   });
   final String title;
+  final ImageProvider? image;
   final List<ExerciseSession> sessions;
   final String? bestId;
   final VoidCallback onBack, onProgress;
@@ -160,17 +163,21 @@ class WorkoutListSessions extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('ALL SESSIONS · ${sessions.length}', style: theme.type.overline.accent),
-                  Text(title.toUpperCase(), style: theme.type.h2.main),
-                ],
+              child: UiKitExerciseItem(
+                image: image,
+                imageSize: 64,
+                imageRadius: 12,
+                imageSpacing: 12,
+                title: title.toUpperCase(),
+                titleStyle: theme.type.h2.main,
+                titleMaxLines: 2,
+                titlePrefix: Text('ALL SESSIONS · ${sessions.length}', style: theme.type.overline.accent),
+                subtitle: '',
               ),
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 16),
         UiKitPanel(
           child: Padding(
             padding: const EdgeInsets.all(1),

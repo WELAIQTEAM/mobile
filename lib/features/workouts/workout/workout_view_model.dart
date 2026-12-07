@@ -839,7 +839,9 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     return null;
   }
 
-  WorkoutRestNext? get restNext {
+  WorkoutRestNext? get restNext => WorkoutRestNext.from(_current, nextAfterRest);
+
+  WorkoutResumeProgress? get nextAfterRest {
     final state = _current;
     WorkoutResumeProgress? next;
     if (state.showsRecordedSet && state.workout != null) {
@@ -858,7 +860,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
         );
       }
     }
-    return WorkoutRestNext.from(state, next);
+    return next;
   }
 
   Future<void> startNextSet() async {

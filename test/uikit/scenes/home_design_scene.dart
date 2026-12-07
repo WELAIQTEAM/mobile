@@ -15,11 +15,13 @@ import 'package:flutter/material.dart';
 
 import 'package:fitai/features/home/domain/model/training_program.dart';
 
-const homeDesignSize = Size(393, 2149);
+const homeDesignSize = Size(393, 2081);
+const homeDoneDesignSize = Size(393, 1614);
+const homeActiveDesignSize = Size(393, 2149);
 
 class HomeDesignScene extends StatelessWidget {
-  const HomeDesignScene({super.key, this.active = false});
-  final bool active;
+  const HomeDesignScene({super.key, this.active = false, this.completed = false});
+  final bool active, completed;
   static final session = HomeLiveWorkout(
     const Workout(
       id: 'live',
@@ -40,7 +42,7 @@ class HomeDesignScene extends StatelessWidget {
   static const workouts = [
     ('Thu', 'Upper body push', '45 min · 7 exercises'),
     ('Sat', 'Full body power', '55 min · 9 exercises'),
-    ('Next Tue', 'Legs & glutes', '50 min · 8 exercises'),
+    ('Next Tue', 'Legs & glutes', '50 min · 7 exercises'),
   ];
 
   @override
@@ -51,6 +53,7 @@ class HomeDesignScene extends StatelessWidget {
       children: [
         HomeScreenLayout(
           programsLoaded: true,
+          finishedThisWeek: completed ? 1 : 0,
           onAddProgram: () {},
           program: TrainingProgram(
             id: 'program',
@@ -76,7 +79,10 @@ class HomeDesignScene extends StatelessWidget {
             start: DateTime(2025, 6, 9),
             selected: DateTime(2025, 6, 10),
             today: DateTime(2025, 6, 10),
-            markersForDay: (day) => (planned: [10, 12, 14].contains(day.day), done: day.day == 9),
+            markersForDay: (day) => (
+              planned: [if (!completed) 10, 12, 14].contains(day.day),
+              done: day.day == 9 || (completed && day.day == 10),
+            ),
             onSeeMonth: () {},
             onSelected: (_) {},
           ),
@@ -84,29 +90,48 @@ class HomeDesignScene extends StatelessWidget {
             HomeWorkoutSections(
               featuredCount: 1,
               availableCount: workouts.length,
-              featuredBuilder: (_, _) => HomeFeaturedWorkoutCard(
-                live: active ? session : null,
-                tag: 'TUE · RECOMMENDED',
-                title: 'LEGS & GLUTES',
-                summary: active ? '1 exercise' : '50 min · 8 exercises · Gym',
-                exercises: active
-                    ? const [(name: 'Cat-cow', detail: 'Warm-up')]
-                    : const [
-                        (name: 'Cat-cow', detail: 'Warm-up'),
-                        (name: 'Romanian deadlift', detail: '4 × 8'),
-                        (name: 'Hip thrust', detail: '4 × 10'),
-                        (name: 'Bulgarian split squat', detail: '3 × 10 / leg'),
-                        (name: 'Cable kickback', detail: '3 × 12'),
-                        (name: 'Lying leg curl', detail: '3 × 12'),
-                        (name: 'Abductor machine', detail: '3 × 15'),
-                        (name: 'Standing calf raise', detail: '3 × 15'),
-                      ],
-                actionLabel: active ? 'RESUME WORKOUT' : 'REVIEW WORKOUT',
-                onPressed: () {},
-              ),
+              onAllWorkouts: completed ? () {} : null,
+              featuredBuilder: (_, _) => completed
+                  ? UiKitWorkoutCard.completed(
+                      day: 'Done today',
+                      title: 'Legs & glutes',
+                      summary: '52 min · 6,600 kg · 2 personal bests',
+                      onTap: () {},
+                    )
+                  : HomeFeaturedWorkoutCard(
+                      live: active ? session : null,
+                      muscles: const ['Glutes', 'Hamstrings', 'Quads', 'hips'],
+                      tag: 'TUE · RECOMMENDED',
+                      title: 'LEGS & GLUTES',
+                      summary: active ? '1 exercise' : '50 min · 7 exercises · Gym',
+                      exercises: active
+                          ? const [(name: 'Cat-cow', detail: 'Warm-up')]
+                          : const [
+                              (name: 'Cat-cow', detail: 'Warm-up'),
+                              (name: 'Romanian deadlift', detail: '3 × 10'),
+                              (name: 'Goblet squat', detail: '3 × 10'),
+                              (name: 'Squat hold', detail: '3 × 15'),
+                              (name: 'Cable kickback', detail: '3 × 10'),
+                              (name: 'Abductor machine', detail: '3 × 10'),
+                              (name: 'Stretching', detail: 'Cool down'),
+                            ],
+                      actionLabel: active ? 'RESUME WORKOUT' : 'REVIEW WORKOUT',
+                      onPressed: () {},
+                    ),
               availableBuilder: (_, index) {
                 final (day, title, summary) = workouts[index];
-                return UiKitWorkoutCard(day: day, title: title, summary: summary, onTap: () {});
+                const muscles = [
+                  ['Chest', 'Shoulders', 'Triceps'],
+                  ['Legs', 'Back', 'Shoulders', 'core'],
+                  ['Glutes', 'Hamstrings', 'Quads', 'hips'],
+                ];
+                return UiKitWorkoutCard(
+                  muscles: muscles[index],
+                  day: day,
+                  title: title,
+                  summary: summary,
+                  onTap: () {},
+                );
               },
             ),
           ],

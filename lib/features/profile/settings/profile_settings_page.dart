@@ -22,13 +22,15 @@ class _ProfileSettingsPageState extends State<ProfileSettingsPage>
       return ProfileSettingsLayout(
         section: params.section,
         onBack: viewModel.back,
+        units: state.units,
+        onSelectUnit: state.savingUnits ? null : viewModel.selectUnit,
         onDelete: viewModel.confirmDelete,
         program: state.program,
         onRetryProgram: viewModel.loadProgram,
         name: params.name,
         photo: uri != null && uri.scheme == 'https' && uri.host.isNotEmpty ? NetworkImage(uri.toString()) : null,
         sex: params.profile?.gender,
-        weight: params.profile == null ? null : '${params.profile!.weightKg} kg',
+        weight: params.profile == null ? null : state.units.weightLabel(params.profile!.weightKg),
       );
     },
   );

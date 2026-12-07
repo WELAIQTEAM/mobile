@@ -1,3 +1,4 @@
+import 'package:fitai/features/profile/domain/model/profile_units.dart';
 import 'package:fitai/features/home/domain/model/training_program.dart';
 import 'package:fitai/core/utils/future_result.dart';
 import 'package:fitai/features/home/home/home_program_header.dart';
@@ -17,6 +18,8 @@ class ProfileSettingsLayout extends StatelessWidget {
     required this.section,
     required this.onBack,
     required this.onDelete,
+    this.units = const ProfileUnits(),
+    this.onSelectUnit,
     this.name,
     this.photo,
     this.email,
@@ -30,6 +33,8 @@ class ProfileSettingsLayout extends StatelessWidget {
     this.connectedAgent,
     this.agentUpdate,
   });
+  final ProfileUnits units;
+  final void Function(ProfileUnit, bool)? onSelectUnit;
   final ProfileSection section;
   final VoidCallback onBack, onDelete;
   final ImageProvider? photo;
@@ -42,7 +47,9 @@ class ProfileSettingsLayout extends StatelessWidget {
     final edit = section == ProfileSection.edit;
     final isProgram = section == ProfileSection.program;
     final privacy = section == ProfileSection.privacy;
-    final titledBar = isProgram || privacy;
+    final unitsPage = section == ProfileSection.units;
+    final settingsHeader = privacy || unitsPage || edit;
+    final titledBar = isProgram || settingsHeader;
     final plan = program.result;
     final weeks = plan?.durationWeeks ?? 0;
     final workouts = plan?.counts.total ?? 0;
@@ -55,7 +62,8 @@ class ProfileSettingsLayout extends StatelessWidget {
     return UiKitScaffold(
       appBar: UiKitAppBar(
         toolbarHeight: titledBar
-            ? (privacy ? 78.0 : 66.0) + (MediaQuery.textScalerOf(context).scale(32) - 32).clamp(0.0, double.infinity)
+            ? (settingsHeader ? 78.0 : 66.0) +
+                  (MediaQuery.textScalerOf(context).scale(32) - 32).clamp(0.0, double.infinity)
             : 68,
         titleSpacing: titledBar ? 0 : null,
         title: titledBar
@@ -65,14 +73,14 @@ class ProfileSettingsLayout extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (privacy)
-                      Text('ACCOUNT', style: t.type.overline.accent)
+                    if (settingsHeader)
+                      Text(edit ? 'PROFILE' : (privacy ? 'ACCOUNT' : 'PREFERENCES'), style: t.type.overline.accent)
                     else if (plan != null)
                       Text(
                         '$weeks WEEKS${showFrequency ? ' · ${workouts ~/ weeks}× PER WEEK' : ''}',
                         style: t.type.overline.accent,
                       ),
-                    if (privacy) const SizedBox(height: 6),
+                    if (settingsHeader) const SizedBox(height: 6),
                     Text(
                       (isProgram ? plan?.title ?? section.title : section.title).toUpperCase(),
                       maxLines: 1,
@@ -150,7 +158,7 @@ class ProfileSettingsLayout extends StatelessWidget {
   List<Widget> _edit(BuildContext context) {
     final t = UiKitTheme.of(context);
     return [
-      const SizedBox(height: 20),
+      const SizedBox(height: 4),
       Center(
         child: CircleAvatar(
           radius: 44,
@@ -162,14 +170,14 @@ class ProfileSettingsLayout extends StatelessWidget {
       ),
       const SizedBox(height: 8),
       Text('Change photo', textAlign: TextAlign.center, style: t.type.body.accent),
-      const _Label('About you'),
+      const _Label('About you', gap: 24),
       _Group([
         _Entry('Name', value: name ?? '—'),
         _Entry('Email', value: email ?? '—'),
         _Entry('Date of birth', value: birthday ?? '—'),
         _Entry('Sex', value: sex ?? '—'),
       ]),
-      const _Label('Body'),
+      const _Label('Body', gap: 24),
       _Group([_Entry('Height', value: height ?? '—'), _Entry('Weight', value: weight ?? '—')]),
     ];
   }
@@ -244,11 +252,10 @@ class ProfileSettingsLayout extends StatelessWidget {
     const _Group([
       _Entry('Privacy policy'),
       _Entry('Terms of use'),
-      _Entry('Analytics', detail: 'Help us improve the app', trailing: _SettingSwitch(true)),
     ]),
-    const SizedBox(height: 32),
+    const SizedBox(height: 24),
     const _Group([_Entry('Export my data', detail: 'Workouts and history as a file')]),
-    const SizedBox(height: 32),
+    const SizedBox(height: 24),
     _Group([
       _Entry(
         'Delete account',
@@ -264,12 +271,16 @@ class ProfileSettingsLayout extends StatelessWidget {
       ),
     ]),
   ];
-  List<Widget> _units(BuildContext context) => const [
-    SizedBox(height: 16),
+  List<Widget> _units(BuildContext context) => [
+    const SizedBox(height: 4),
     _Group([
-      _Entry('Weight', vertical: 8, trailing: _UnitPair('kg', 'lb')),
-      _Entry('Height', vertical: 8, trailing: _UnitPair('cm', 'ft')),
-      _Entry('Distance', vertical: 8, trailing: _UnitPair('km', 'mi')),
+      for (final unit in ProfileUnit.values)
+        _Entry(
+          unit.title,
+          vertical: 8,
+          rightInset: 12,
+          trailing: _UnitPair(unit, units: units, onChanged: onSelectUnit),
+        ),
     ]),
   ];
   List<Widget> _agents(BuildContext context) {
@@ -335,6 +346,7 @@ class _Entry extends StatelessWidget {
     this.destructive = false,
     this.onTap,
     this.vertical = 12,
+    this.rightInset = 16,
   });
   final String title;
   final String? detail, value;
@@ -342,14 +354,14 @@ class _Entry extends StatelessWidget {
   final Widget? leading, trailing;
   final bool destructive;
   final VoidCallback? onTap;
-  final double vertical;
+  final double vertical, rightInset;
   @override
   Widget build(BuildContext context) {
     final t = UiKitTheme.of(context);
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16, vertical: vertical),
+        padding: EdgeInsets.only(left: 16, right: rightInset, top: vertical, bottom: vertical),
         child: Row(
           spacing: 12,
           children: [
@@ -417,8 +429,10 @@ class _SettingSwitch extends StatelessWidget {
 }
 
 class _UnitPair extends StatelessWidget {
-  const _UnitPair(this.metric, this.imperial);
-  final String metric, imperial;
+  const _UnitPair(this.unit, {required this.units, required this.onChanged});
+  final ProfileUnit unit;
+  final ProfileUnits units;
+  final void Function(ProfileUnit, bool)? onChanged;
   @override
   Widget build(BuildContext context) {
     final t = UiKitTheme.of(context);
@@ -429,16 +443,27 @@ class _UnitPair extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: 2,
         children: [
-          for (final label in [metric, imperial])
-            Container(
-              width: 48,
-              alignment: Alignment.center,
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              decoration: BoxDecoration(
-                color: label == metric ? t.colors.bgControlStrong : t.transparent,
+          for (final imperial in [false, true])
+            Semantics(
+              button: true,
+              selected: units.isImperial(unit) == imperial,
+              child: Material(
+                color: units.isImperial(unit) == imperial ? t.colors.bgControlStrong : t.transparent,
                 borderRadius: BorderRadius.circular(20),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: onChanged == null ? null : () => onChanged!(unit, imperial),
+                  child: Container(
+                    width: 48,
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Text(
+                      imperial ? unit.imperial : unit.metric,
+                      style: units.isImperial(unit) == imperial ? t.type.body.main : t.type.body.secondary,
+                    ),
+                  ),
+                ),
               ),
-              child: Text(label, style: label == metric ? t.type.body.main : t.type.body.secondary),
             ),
         ],
       ),

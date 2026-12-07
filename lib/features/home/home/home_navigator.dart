@@ -21,7 +21,7 @@ class HomeNavigator {
 
   void addProgram() => _navigator.push(NewProgramRoute.path, extra: const NewProgramInitialParams());
 
-  void openCalendar() => _navigator.push(WorkoutJournalRoute.path, extra: const WorkoutJournalInitialParams());
+  void openCalendar(WorkoutJournalInitialParams params) => _navigator.push(WorkoutJournalRoute.path, extra: params);
 
   void openCompletedWorkout(String id) => _navigator.push(
     WorkoutJournalDetailsRoute.path,

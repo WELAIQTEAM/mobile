@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:fitai/uikit/theme/workout_design.dart';
 import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/bottom_sheet/ui_kit_action_sheet.dart';
@@ -76,10 +77,14 @@ class JournalDetailsLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     final w = state.workout;
     final review = state.mode == JournalDetailsMode.review;
-    final date = w?.startedAt ?? w?.finishedAt ?? w?.scheduledDate;
+    final theme = UiKitTheme.of(context);
+    final history = state.history;
+    final date = w?.startedAt ?? w?.finishedAt ?? w?.scheduledDate ?? history?.startedAt;
+    final week = state.programWeek;
     final label = [
       if (review && w != null) w.title,
-      if (date != null) journalEditorDate(date),
+      if (date != null) journalEditorDate(date, monthFirst: !review),
+      if (!review && week != null) 'Week $week',
     ].join(' · ').toUpperCase();
     return PopScope(
       canPop: !state.saving,
@@ -87,7 +92,9 @@ class JournalDetailsLayout extends StatelessWidget {
         backgroundColor: WorkoutColors.header,
         appBar: UiKitAppBar(
           onBack: state.saving ? null : onBack,
-          toolbarHeight: 70,
+          toolbarHeight: review
+              ? 24 + MediaQuery.textScalerOf(context).scale(46)
+              : 22 + MediaQuery.textScalerOf(context).scale(54),
           leadingWidth: 72,
           titleSpacing: 0,
           backButton: UiKitGradientSurface(
@@ -95,7 +102,9 @@ class JournalDetailsLayout extends StatelessWidget {
             child: IconButton(
               tooltip: 'Back',
               onPressed: state.saving ? null : onBack,
-              icon: const Icon(Icons.chevron_left, size: 21),
+              icon: review
+                  ? Assets.uikit.iconActiveBack.svg(width: 20, height: 20)
+                  : const Icon(Icons.chevron_left, size: 21),
               constraints: const BoxConstraints.tightFor(width: 44, height: 44),
             ),
           ),
@@ -103,11 +112,17 @@ class JournalDetailsLayout extends StatelessWidget {
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
+            spacing: review ? 0 : 8,
             children: [
-              Text(label, style: WorkoutText.workoutDay, maxLines: 1, overflow: TextOverflow.ellipsis),
               Text(
-                review ? 'REVIEW LOG' : (w?.title ?? 'Workout').toUpperCase(),
-                style: WorkoutText.journalTitle,
+                label,
+                style: theme.type.overline.accent,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              Text(
+                review ? 'REVIEW LOG' : (w?.title ?? history?.title ?? 'Workout').toUpperCase(),
+                style: theme.type.h2.main,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -119,6 +134,10 @@ class JournalDetailsLayout extends StatelessWidget {
                 blur: false,
                 child: IconButton(
                   tooltip: 'Workout actions',
+                  style: IconButton.styleFrom(
+                    fixedSize: const Size.square(44),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
                   icon: Assets.uikit.iconExerciseMore.svg(width: 20, height: 20),
                   onPressed: state.showSave
                       ? null
@@ -156,8 +175,8 @@ class JournalDetailsLayout extends StatelessWidget {
           ],
         ),
         bodyBuilder: (context, insets) {
-          if (state.isLoading) return const Center(child: CircularProgressIndicator());
-          if (w == null || state.hasError) {
+          if (w == null && history == null && state.isLoading) return const SizedBox.shrink();
+          if (w == null && history == null) {
             return Center(
               child: TextButton(onPressed: onLoad, child: const Text('Retry')),
             );
@@ -167,20 +186,29 @@ class JournalDetailsLayout extends StatelessWidget {
             children: [
               ListView(
                 padding: EdgeInsets.only(
-                  top: insets.top + 8,
+                  top: insets.top + (review ? 4 : 8),
                   left: insets.left + 16,
                   right: insets.right + 16,
                   bottom: insets.bottom + (state.showSave ? 96 : 24),
                 ),
                 children: [
                   JournalMetrics(state: state),
+                  if (w == null && history != null) ...[
+                    const SizedBox(height: 20),
+                    for (final exercise in history.exercises)
+                      ListTile(
+                        title: Text(exercise.name ?? 'Exercise'),
+                        subtitle: Text('${exercise.sets.length} sets'),
+                      ),
+                    if (state.hasError) TextButton(onPressed: onLoad, child: const Text('Retry')),
+                  ],
                   if (review) ...[
                     const SizedBox(height: 16),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                       decoration: BoxDecoration(
-                        color: WorkoutColors.white.withValues(alpha: .04),
-                        borderRadius: BorderRadius.circular(14),
+                        color: theme.colors.bgControl,
+                        borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(
                         spacing: 8,
@@ -193,7 +221,7 @@ class JournalDetailsLayout extends StatelessWidget {
                           Expanded(
                             child: Text(
                               'Tap any number to fix weight or reps. Skipped sets aren’t counted, tick them if you did them.',
-                              style: WorkoutText.journalEditHint,
+                              style: theme.type.caption.main,
                             ),
                           ),
                         ],
@@ -202,14 +230,31 @@ class JournalDetailsLayout extends StatelessWidget {
                   ],
                   for (var i = 0; i < groups.length; i++) ...[
                     if (i == 0 || groups[i - 1].section != groups[i].section) ...[
-                      const SizedBox(height: 20),
+                      SizedBox(
+                        height: i == 0
+                            ? 20
+                            : review
+                            ? 32
+                            : 24,
+                      ),
                       Text(
                         groups[i].section == 'Main' ? 'MAIN WORKOUT' : groups[i].section.toUpperCase(),
-                        style: WorkoutText.historyEyebrow,
+                        style: theme.type.overline.secondary,
                       ),
                     ],
-                    const SizedBox(height: 8),
+                    SizedBox(height: i > 0 && groups[i - 1].section == groups[i].section ? 24 : 8),
                     _group(context, groups[i]),
+                  ],
+                  if (!review && w != null) ...[
+                    const SizedBox(height: 28),
+                    WorkoutActionButton(
+                      label: 'Add exercise',
+                      retainAppearanceWhenDisabled: true,
+                      secondary: true,
+                      blur: false,
+                      onPressed: null,
+                      leading: Assets.uikit.iconActivePlus.svg(width: 16, height: 16),
+                    ),
                   ],
                 ],
               ),
@@ -295,11 +340,13 @@ class JournalMetrics extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = state.metrics;
+    final theme = UiKitTheme.of(context);
+    final review = state.mode == JournalDetailsMode.review;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: WorkoutColors.panel,
+        color: theme.colors.bgSecondary,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: WorkoutColors.panelBorder),
+        border: Border.all(color: review ? theme.colors.borderMain : WorkoutColors.panelBorder),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 13),
@@ -307,7 +354,7 @@ class JournalMetrics extends StatelessWidget {
           child: Row(
             children: [
               for (final (i, metric) in [
-                (journalElapsed(state.workout?.duration), 'Time'),
+                (journalElapsed(state.workout?.duration ?? state.history?.duration), 'Time'),
                 ('${m.done}/${m.total}', 'Sets'),
                 (journalMetricNumber(m.volume), 'kg volume'),
                 ('${m.reps}', 'Reps'),
@@ -319,10 +366,10 @@ class JournalMetrics extends StatelessWidget {
                     children: [
                       FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: Text(metric.$1, style: WorkoutText.stageTitle),
+                        child: Text(metric.$1, style: review ? theme.type.h4.main : WorkoutText.stageTitle),
                       ),
                       const SizedBox(height: 2),
-                      Text(metric.$2, style: WorkoutText.skippedRounds),
+                      Text(metric.$2, style: review ? theme.type.finePrint.secondary : WorkoutText.skippedRounds),
                     ],
                   ),
                 ),

@@ -1,3 +1,4 @@
+import 'package:fitai/features/home/domain/model/training_program.dart';
 import 'package:fitai/features/profile/settings/profile_settings_initial_params.dart';
 import 'package:fitai/features/profile/profile/profile_components.dart';
 import 'package:fitai/features/profile/profile/profile_presentation_view_state.dart';
@@ -19,24 +20,21 @@ class ProfileLayout extends StatelessWidget {
     this.onOpen,
     this.signingOut = false,
     this.hasError = false,
-    this.loading = false,
-    this.coach = 'Connection unavailable',
-    this.coachUpdate,
-    required this.program,
-    this.programDetail,
-    this.week = 0,
-    this.weeks = 0,
-    this.agents,
+    required this.programs,
+    this.emptyProgramTitle = '—',
+    this.onProgram,
+    this.unitSummary = 'kg · cm',
     this.health,
     this.reminders,
     this.membership,
   });
-  final String name, coach, program;
-  final String? subtitle, coachUpdate, programDetail, agents, health, reminders, membership;
-  final int week, weeks;
+  final String name, emptyProgramTitle, unitSummary;
+  final List<TrainingProgram> programs;
+  final ValueChanged<TrainingProgram>? onProgram;
+  final String? subtitle, health, reminders, membership;
   final ImageProvider? photo;
   final ProfileLifetimeStats? stats;
-  final bool signingOut, hasError, loading;
+  final bool signingOut, hasError;
   final Future<void> Function() onRefresh;
   final VoidCallback onSignOut;
   final ValueChanged<ProfileSection>? onOpen;
@@ -61,7 +59,7 @@ class ProfileLayout extends StatelessWidget {
               subtitle: subtitle,
               photo: photo,
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 24),
             UiKitMetricStrip(
               items: [
                 (s?.workouts.toString() ?? '—', 'Workouts'),
@@ -70,37 +68,26 @@ class ProfileLayout extends StatelessWidget {
                 (s == null ? '—' : '${s.hours}H', 'Trained'),
               ],
             ),
-            if (loading && s == null)
-              LinearProgressIndicator(color: t.colors.bgAccent, backgroundColor: t.colors.bgControl),
             if (hasError)
               TextButton(
                 onPressed: onRefresh,
                 child: Text('Could not load profile · Retry', style: t.type.caption.accent),
               ),
-            const SizedBox(height: 20),
-            ProfileCoachCard(onTap: () => onOpen?.call(ProfileSection.agents), title: coach, detail: coachUpdate),
-            const SizedBox(height: 20),
+            const SizedBox(height: 24),
             ProfileProgramCard(
-              onTap: () => onOpen?.call(ProfileSection.program),
-              title: program,
-              detail: programDetail,
-              week: week,
-              weeks: weeks,
+              programs: programs,
+              emptyTitle: emptyProgramTitle,
+              onProgram: onProgram,
+              onEmpty: () => onOpen?.call(ProfileSection.program),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 24),
             ProfileSettingsGroup(
               title: 'Connections',
               items: [
-                ProfileSetting(
-                  icon: icons.agents,
-                  onTap: () => onOpen?.call(ProfileSection.agents),
-                  title: 'AI agents',
-                  value: agents,
-                ),
                 ProfileSetting(icon: icons.health, title: 'Apple Health', value: health),
               ],
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 24),
             ProfileSettingsGroup(
               title: 'Preferences',
               items: [
@@ -114,12 +101,12 @@ class ProfileLayout extends StatelessWidget {
                   icon: icons.units,
                   onTap: () => onOpen?.call(ProfileSection.units),
                   title: 'Units',
-                  value: 'kg · cm',
+                  value: unitSummary,
                 ),
                 ProfileSetting(icon: icons.language, title: 'Language', value: 'English'),
               ],
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 24),
             ProfileSettingsGroup(
               title: 'Account',
               items: [
@@ -138,7 +125,7 @@ class ProfileLayout extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 24),
             SizedBox(
               height: 44,
               child: TextButton(

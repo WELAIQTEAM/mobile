@@ -15,7 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 class _Plans extends Fake implements LoadHomeUseCase {
   final requests = <Completer<Either<HomeFailure, HomeContent>>>[];
   @override
-  Future<Either<HomeFailure, HomeContent>> loadMonth(DateTime month) {
+  Future<Either<HomeFailure, HomeContent>> loadMonth(DateTime month, {bool includeFinished = false}) {
     final request = Completer<Either<HomeFailure, HomeContent>>();
     requests.add(request);
     return request.future;

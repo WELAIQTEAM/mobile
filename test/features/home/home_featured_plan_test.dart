@@ -28,6 +28,7 @@ class _Workouts extends Fake implements WorkoutRepository {
     List<String>? status,
     DateTime? scheduledFrom,
     DateTime? scheduledTo,
+    WorkoutListSort? sort,
     int limit = 50,
     int offset = 0,
   }) async => right([if (status?.length != 1) detail(8)]);

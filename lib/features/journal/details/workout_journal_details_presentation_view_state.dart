@@ -1,3 +1,5 @@
+import 'package:fitai/features/journal/domain/model/workout_history.dart';
+import 'package:fitai/features/home/domain/model/training_program.dart';
 import 'package:fitai/features/workouts/domain/model/exercise.dart';
 import 'package:fitai/features/workouts/domain/model/planned_exercise.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
@@ -20,8 +22,11 @@ JournalValues valuesOf(WorkoutSetExecution set) => (
 
 abstract class WorkoutJournalDetailsViewState {
   Workout? get workout;
+  WorkoutHistory? get history;
   bool get isLoading;
   bool get hasError;
+  String? get programPeriod;
+  int? get programWeek;
   int get personalBests;
   bool get saving;
   bool get showSave;
@@ -37,6 +42,8 @@ abstract class WorkoutJournalDetailsViewState {
 class WorkoutJournalDetailsPresentationViewState implements WorkoutJournalDetailsViewState {
   WorkoutJournalDetailsPresentationViewState({
     this.workout,
+    this.history,
+    this.programs = const [],
     this.isLoading = true,
     this.hasError = false,
     this.mode = JournalDetailsMode.history,
@@ -45,12 +52,49 @@ class WorkoutJournalDetailsPresentationViewState implements WorkoutJournalDetail
     this.saving = false,
     this.personalBests = 0,
   });
-  factory WorkoutJournalDetailsPresentationViewState.initial(WorkoutJournalDetailsInitialParams params) =>
-      WorkoutJournalDetailsPresentationViewState(
-        mode: params.mode,
-        workout: params.workout,
-        isLoading: params.workout == null,
-      );
+  factory WorkoutJournalDetailsPresentationViewState.initial(
+    WorkoutJournalDetailsInitialParams params, {
+    List<TrainingProgram> programs = const [],
+  }) => WorkoutJournalDetailsPresentationViewState(
+    programs: programs,
+    mode: params.mode,
+    workout: params.workout,
+    history: params.history,
+    isLoading: params.workout == null,
+  );
+  @override
+  final WorkoutHistory? history;
+  final List<TrainingProgram> programs;
+  late final _program = programs.where((p) => p.id == (workout?.programId ?? history?.programId)).firstOrNull;
+  @override
+  late final int? programWeek = _week();
+
+  int? _week() {
+    final p = _program;
+    final date = (workout?.scheduledDate ?? workout?.startedAt ?? history?.startedAt)?.toLocal();
+    if (p == null || date == null) return null;
+    final start = p.startDate.toLocal();
+    final days = DateTime.utc(
+      date.year,
+      date.month,
+      date.day,
+    ).difference(DateTime.utc(start.year, start.month, start.day)).inDays;
+    if (days < 0 || days >= p.durationWeeks * 7) return null;
+    return days ~/ 7 + 1;
+  }
+
+  @override
+  String? get programPeriod {
+    final week = programWeek, p = _program;
+    if (week == null || p == null) return null;
+    var end = 0;
+    for (final (i, phase) in p.phases.indexed) {
+      end += phase.durationWeeks;
+      if (week <= end) return 'Week $week · Phase ${i + 1}';
+    }
+    return 'Week $week';
+  }
+
   @override
   final Workout? workout;
   @override
@@ -126,6 +170,18 @@ class WorkoutJournalDetailsPresentationViewState implements WorkoutJournalDetail
   ({int done, int total, int reps, num volume}) get metrics {
     var done = 0, total = 0, reps = 0;
     num volume = 0;
+    if (workout == null && history != null) {
+      for (final exercise in history!.exercises) {
+        for (final set in exercise.sets) {
+          total++;
+          if (set.outcome == WorkoutSetOutcome.skipped) continue;
+          done++;
+          reps += set.repetitions ?? 0;
+          volume += (set.weightKg ?? 0) * (set.repetitions ?? 0);
+        }
+      }
+      return (done: done, total: total, reps: reps, volume: volume);
+    }
     for (final group in groups) {
       for (final item in group.exercises) {
         for (final set in setsFor(item)) {
@@ -151,8 +207,10 @@ class WorkoutJournalDetailsPresentationViewState implements WorkoutJournalDetail
     Map<String, JournalValues>? edits,
     Map<String, String>? notes,
   }) => WorkoutJournalDetailsPresentationViewState(
+    programs: programs,
     personalBests: personalBests ?? this.personalBests,
     workout: workout ?? this.workout,
+    history: history,
     isLoading: isLoading ?? this.isLoading,
     hasError: hasError ?? this.hasError,
     saving: saving ?? this.saving,

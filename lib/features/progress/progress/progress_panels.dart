@@ -1,3 +1,4 @@
+import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
 import 'package:fitai/uikit/components/statistics/ui_kit_metric_strip.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:fitai/features/journal/details/journal_summary_format.dart';
@@ -71,35 +72,42 @@ class ProgressRecordCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = UiKitTheme.of(context);
-    return ProgressPanel(
-      highlighted: true,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(17),
-          child: Row(
-            spacing: 12,
-            children: [
-              CircleAvatar(
-                backgroundColor: t.colors.bgAccent,
-                radius: 24,
-                child: Icon(Icons.emoji_events, size: 22, color: t.colors.textOnAccent),
-              ),
-              Expanded(
-                child: Column(
-                  spacing: 2,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '$count PERSONAL BEST${count == 1 ? '' : 'S'} ${period.interval.toUpperCase()}',
-                      style: t.type.overline.accent,
-                    ),
-                    Text(record.title, style: t.type.body.main),
-                    Text(record.detail, style: t.type.caption.secondary),
-                  ],
+    return UiKitGradientSurface(
+      radius: 20,
+      panel: true,
+      blur: false,
+      child: Material(
+        color: t.transparent,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(17),
+            child: Row(
+              spacing: 12,
+              children: [
+                CircleAvatar(
+                  backgroundColor: t.colors.bgAccent,
+                  radius: 24,
+                  child: Icon(Icons.emoji_events, size: 22, color: t.colors.textOnAccent),
                 ),
-              ),
-            ],
+                Expanded(
+                  child: Column(
+                    spacing: 2,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '$count PERSONAL BEST${count == 1 ? '' : 'S'} ${period.interval.toUpperCase()}',
+                        style: t.type.overline.accent,
+                      ),
+                      Text(record.title, style: t.type.body.main),
+                      Text(record.detail, style: t.type.caption.secondary),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -140,11 +148,11 @@ class ProgressExerciseList extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 2,
                   children: [
-                    Text('MOST IMPROVED', style: t.type.h4.main),
+                    Text('EXERCISES', style: t.type.h4.main),
                     Text(
                       recordExerciseIds.isEmpty
-                          ? 'Progress this month'
-                          : 'Progress this month · ${recordExerciseIds.length} new PBs',
+                          ? 'Biggest gains this month'
+                          : 'Biggest gains this month · ${recordExerciseIds.length} new PBs',
                       style: t.type.caption.secondary,
                     ),
                   ],

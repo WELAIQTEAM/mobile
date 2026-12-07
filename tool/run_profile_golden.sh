@@ -8,7 +8,10 @@ case "$scenario" in
   bar_chart) category=components; owner=UiKitBarChart; defines=() ;;
   set_states) category=components; owner=UiKitSetRow; defines=() ;;
   review|history|edited) owner=WorkoutJournalDetailsPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
+  all_workouts) owner=AllWorkoutsPage; defines=() ;;
   journal) owner=WorkoutJournalPage; defines=() ;;
+  share) owner=WorkoutJournalDetailsPage; defines=() ;;
+  home_done) owner=HomePage; defines=() ;;
   summary|leave) owner=WorkoutCompletionPage; defines=(--dart-define-from-file=test/uikit/scenes/completion_muscles.json) ;;
   exercise_progress) owner=ExerciseProgressPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
   account_deletion|profile_settings) owner=ProfileSettingsPage; defines=(--dart-define-from-file=test/uikit/scenes/profile_photo.json) ;;
@@ -16,21 +19,23 @@ case "$scenario" in
   coach_selection) owner=CoachSelectionPage; defines=() ;;
   chat_gpt_setup) owner=ChatGptSetupPage; defines=() ;;
   welcome) owner=FirstOpenPage; defines=() ;;
+  profile_multiple) owner=ProfilePage; defines=(--dart-define=multiplePrograms=true --dart-define-from-file=test/uikit/scenes/profile_photo.json) ;;
   profile) owner=ProfilePage; defines=(--dart-define-from-file=test/uikit/scenes/profile_photo.json) ;;
   all_exercises) owner=AllExercisesPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
-  progress) owner=ProgressPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
+  progress|progress_visual) owner=ProgressPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
   sets-per-muscle|sets|volume) owner=MetricDetailPage; defines=(--dart-define="metric=$scenario") ;;
   new_program) owner=NewProgramPage; defines=() ;;
-  home) owner=HomePage; defines=() ;;
+  home) owner=HomePage; defines=(--dart-define=visualOnly=true) ;;
   reorder) owner=WorkoutReorderPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
-  overview|exercise_actions) owner=WorkoutOverviewPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
+  overview|exercise_actions) owner=WorkoutOverviewPage; defines=(--dart-define=visualOnly=true --dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
   active_complete|active_leave|active_rest|active_start|active_list|active_scrolled|list_exercise|list_sessions) owner=WorkoutPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
   note_empty|note_filled|note_saved|workout_video|video_journal|video_journal_scrolled|workout_rest|video_actions|journal_exercise|finish_list|finish_video)
     owner=WorkoutPage
     fixture_dir=$(mktemp -d)
     trap 'rm -f "$fixture_dir/frame.json"; rmdir "$fixture_dir"' EXIT
     still=workout_video.jpg
-    if [[ "$scenario" == workout_video || "$scenario" == workout_rest ]]; then still=workout_video_overview.webp; fi
+    if [[ "$scenario" == workout_video ]]; then still=workout_video_round.webp; fi
+    if [[ "$scenario" == workout_rest ]]; then still=workout_video_overview.webp; fi
     python3 -c 'import base64,json,sys; json.dump({"videoFrame":base64.b64encode(open(sys.argv[2],"rb").read()).decode()},open(sys.argv[1],"w"))' "$fixture_dir/frame.json" "test/uikit/scenes/$still"
     defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json --dart-define-from-file="$fixture_dir/frame.json")
     ;;
@@ -38,7 +43,13 @@ case "$scenario" in
 esac
 
 target="integration_test/uikit/${scenario}_device_test.dart"
-if [[ "$owner" == MetricDetailPage ]]; then target=integration_test/uikit/progress_metric_device_test.dart; fi
+if [[ "$scenario" == progress_visual ]]; then scenario=progress; target=integration_test/uikit/progress_device_test.dart; defines+=(--dart-define=visualOnly=true); fi
+if [[ "$scenario" == profile_multiple ]]; then target=integration_test/uikit/profile_device_test.dart; fi
+if [[ "$scenario" == all_exercises && ${3:-} == --visual-only ]]; then defines+=(--dart-define=visualOnly=true); fi
+if [[ "$owner" == MetricDetailPage ]]; then
+  target=integration_test/uikit/progress_metric_device_test.dart
+  if [[ ${3:-} == --visual-only ]]; then defines+=(--dart-define=visualOnly=true); fi
+fi
 if [[ "$scenario" == account_deletion ]]; then
   target=integration_test/uikit/profile_settings_device_test.dart
   defines+=(--dart-define=accountDeletionOnly=true)
@@ -75,7 +86,7 @@ elif [[ "$scenario" == bar_chart ]]; then
     python3 tool/compare_home_design.py "$model" --scenario "$category/$owner/$frame"
   done
 elif [[ "$scenario" == journal ]]; then
-  for frame in journal calendar_done calendar_empty calendar_planned; do
+  for frame in journal calendar_done calendar_empty calendar_planned calendar_future_empty; do
     python3 tool/compare_home_design.py "$model" --scenario "pages/$owner/$frame"
   done
 else

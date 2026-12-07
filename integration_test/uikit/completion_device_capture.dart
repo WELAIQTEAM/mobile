@@ -6,7 +6,11 @@ import 'design_capture.dart';
 void captureCompletion(String scenario) {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   testWidgets('Capture completion $scenario', (tester) async {
-    final scene = await completionScene(const String.fromEnvironment('back'), const String.fromEnvironment('front'));
+    final scene = await completionScene(
+      const String.fromEnvironment('back'),
+      const String.fromEnvironment('front'),
+      scenario,
+    );
     await captureDesign(
       tester,
       binding,

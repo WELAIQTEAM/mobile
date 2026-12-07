@@ -1,3 +1,4 @@
+import '../scenes/all_workouts_scene.dart';
 import 'package:fitai/gen/fonts.gen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -30,13 +31,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = journalSize;
     addTearDown(tester.view.reset);
-    for (final (family, asset) in [
-      ('MaterialIcons', 'fonts/MaterialIcons-Regular.otf'),
-      (FontFamily.onest, 'assets/fonts/Onest.ttf'),
-      (FontFamily.firaSansExtraCondensed, 'assets/fonts/FiraSansExtraCondensed-ExtraBold.ttf'),
-    ]) {
-      await (FontLoader(family)..addFont(rootBundle.load(asset))).load();
-    }
+    await _loadFonts();
     String? opened;
     const key = ValueKey('calendar');
     await tester.pumpWidget(
@@ -64,14 +59,11 @@ void main() {
           opened = null;
           await tester.tap(find.text('UPPER BODY PUSH'));
           expect(opened, isNull);
+        case 'calendar_future_empty':
+          expect(find.text('REST DAY'), findsOneWidget);
+          expect(find.text('We’ll show workouts to pick from on Friday.'), findsOneWidget);
       }
     }
-    await tester.tap(find.text('13').first);
-    await tester.pumpAndSettle();
-    expect(find.text('REST DAY'), findsNothing);
-    expect(find.text('NO WORKOUT'), findsOneWidget);
-    expect(find.text('Nothing is scheduled for Friday.'), findsOneWidget);
-    await expectLater(find.byKey(key), matchesGoldenFile('goldens/pages/WorkoutJournalPage/calendar_future_empty.png'));
     await tester.tap(find.byTooltip('Next month'));
     await tester.pumpAndSettle();
     expect(find.text('JANUARY'), findsOneWidget);
@@ -79,4 +71,37 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('DECEMBER'), findsOneWidget);
   });
+  testWidgets('All workouts month and completed session', (tester) async {
+    final original = goldenFileComparator;
+    goldenFileComparator = DesignGoldenComparator('workout_journal_golden_test.dart');
+    addTearDown(() => goldenFileComparator = original);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = allWorkoutsSize;
+    addTearDown(tester.view.reset);
+    await _loadFonts();
+    String? selected;
+    const key = ValueKey('historyMonth');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: RepaintBoundary(
+          key: key,
+          child: allWorkoutsScene(open: (id) => selected = id),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await expectLater(find.byKey(key), matchesGoldenFile('goldens/pages/AllWorkoutsPage/all_workouts.png'));
+    await tester.tap(find.text('UPPER BODY'));
+    expect(selected, 'w9');
+  });
+}
+
+Future<void> _loadFonts() async {
+  for (final (family, asset) in [
+    ('MaterialIcons', 'fonts/MaterialIcons-Regular.otf'),
+    (FontFamily.onest, 'assets/fonts/Onest.ttf'),
+    (FontFamily.firaSansExtraCondensed, 'assets/fonts/FiraSansExtraCondensed-ExtraBold.ttf'),
+  ]) {
+    await (FontLoader(family)..addFont(rootBundle.load(asset))).load();
+  }
 }

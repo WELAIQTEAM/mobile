@@ -1,3 +1,4 @@
+import 'package:fitai/features/home/domain/model/training_program.dart';
 import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
 import 'package:fitai/uikit/components/statistics/ui_kit_panel.dart';
@@ -21,7 +22,7 @@ class ProfileHeader extends StatelessWidget {
       children: [
         Positioned.fill(
           child: CustomPaint(
-            painter: _HeaderGlow(t.colors.bgAccentSubtle, t.colors.textSecondary.withValues(alpha: .06)),
+            painter: _HeaderGlow(t.colors.bgAccent.withValues(alpha: .10)),
           ),
         ),
         Align(
@@ -41,7 +42,7 @@ class ProfileHeader extends StatelessWidget {
                       width: 2,
                       strokeAlign: BorderSide.strokeAlignOutside,
                     ),
-                    boxShadow: [t.accentGlow],
+                    boxShadow: [t.accentGlow.copyWith(blurRadius: 20)],
                   ),
                   child: ClipOval(
                     child: photo == null
@@ -90,119 +91,147 @@ class ProfileHeader extends StatelessWidget {
 }
 
 class _HeaderGlow extends CustomPainter {
-  const _HeaderGlow(this.accent, this.cool);
-  final Color accent, cool;
+  const _HeaderGlow(this.accent);
+  final Color accent;
   @override
   void paint(Canvas canvas, Size size) {
-    final center = size.width / 2;
-    final paint = Paint()..maskFilter = const MaskFilter.blur(BlurStyle.normal, 36);
-    canvas.drawOval(Rect.fromLTWH(center - 156.5, 4, 170, 90), paint..color = cool);
-    canvas.drawOval(Rect.fromLTWH(center - 36.5, 54, 200, 90), paint..color = accent);
+    final paint = Paint()
+      ..color = accent
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 60);
+    canvas.drawOval(Rect.fromLTWH(size.width / 2 - 46.5, -16, 320, 180), paint);
   }
 
   @override
-  bool shouldRepaint(_HeaderGlow old) => old.accent != accent || old.cool != cool;
-}
-
-class ProfileCoachCard extends StatelessWidget {
-  const ProfileCoachCard({super.key, required this.title, this.onTap, this.detail});
-  final VoidCallback? onTap;
-  final String title;
-  final String? detail;
-  @override
-  Widget build(BuildContext context) {
-    final t = UiKitTheme.of(context);
-    return UiKitPanel(
-      highlighted: true,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(17),
-          child: Row(
-            spacing: 12,
-            children: [
-              CircleAvatar(
-                radius: 22,
-                backgroundColor: t.colors.bgAccent,
-                child: Assets.profile.settings.coach.svg(
-                  width: 22,
-                  height: 22,
-                  colorFilter: ColorFilter.mode(t.colors.textOnAccent, BlendMode.srcIn),
-                ),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 2,
-                  children: [
-                    Text('YOUR AI COACH', style: t.type.overline.accent),
-                    Text(title, style: t.type.body.main),
-                    if (detail != null) Text(detail!, style: t.type.caption.secondary),
-                  ],
-                ),
-              ),
-              const _Chevron(),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  bool shouldRepaint(_HeaderGlow old) => old.accent != accent;
 }
 
 class ProfileProgramCard extends StatelessWidget {
-  const ProfileProgramCard({super.key, required this.title, this.onTap, this.detail, this.weeks = 0, this.week = 0});
-  final VoidCallback? onTap;
-  final String title;
-  final String? detail;
-  final int weeks, week;
+  const ProfileProgramCard({super.key, required this.programs, this.emptyTitle = '—', this.onProgram, this.onEmpty});
+  final List<TrainingProgram> programs;
+  final String emptyTitle;
+  final ValueChanged<TrainingProgram>? onProgram;
+  final VoidCallback? onEmpty;
+
   @override
   Widget build(BuildContext context) {
     final t = UiKitTheme.of(context);
-    return UiKitPanel(
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(17),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 2,
-                      children: [
-                        Text('MY PROGRAM', style: t.type.overline.accent),
-                        Text(title.toUpperCase(), style: t.type.h3.main),
-                        if (detail != null) Text(detail!, style: t.type.caption.secondary),
-                      ],
-                    ),
-                  ),
-                  const _Chevron(),
-                ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 8),
+        Text(programs.length > 1 ? 'MY PROGRAMS · ${programs.length}' : 'MY PROGRAM', style: t.type.overline.secondary),
+        const SizedBox(height: 8),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: t.colors.textOnAccent.withValues(alpha: .4),
+                offset: const Offset(0, 14),
+                blurRadius: 32,
               ),
-              if (weeks > 0) ...[
-                const SizedBox(height: 12),
-                Row(
-                  spacing: 4,
-                  children: [
-                    for (var i = 0; i < weeks; i++)
-                      Expanded(
-                        child: Container(
-                          height: 6,
-                          decoration: BoxDecoration(
-                            color: i < week ? t.colors.bgAccent : t.colors.bgControlStrong,
-                            borderRadius: BorderRadius.circular(3),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ],
             ],
           ),
+          child: UiKitGradientSurface(
+            radius: 20,
+            blur: false,
+            panel: true,
+            child: Material(
+              color: t.transparent,
+              borderRadius: BorderRadius.circular(20),
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                children: [
+                  if (programs.isEmpty) _row(context, null),
+                  for (final (index, program) in programs.indexed) ...[
+                    if (index > 0) Divider(height: 1, thickness: 1, color: t.colors.borderMain),
+                    _row(context, program),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _row(BuildContext context, TrainingProgram? program) {
+    final t = UiKitTheme.of(context);
+    final active = program?.status == 'active';
+    final scheduled = program?.status == 'scheduled';
+    final multiple = programs.length > 1;
+    final week = program?.currentWeek;
+    final detail = program == null
+        ? null
+        : scheduled && multiple
+        ? '${program.durationWeeks} ${program.durationWeeks == 1 ? 'week' : 'weeks'}'
+        : week != null
+        ? 'Week $week of ${program.durationWeeks}'
+        : scheduled
+        ? 'Scheduled'
+        : null;
+    return InkWell(
+      onTap: program == null
+          ? onEmpty
+          : onProgram == null
+          ? null
+          : () => onProgram!(program),
+      child: Padding(
+        padding: EdgeInsets.only(
+          left: 17,
+          right: 17,
+          top: program == programs.firstOrNull ? 17 : 16,
+          bottom: program == programs.lastOrNull ? 21 : 20,
+        ),
+        child: Row(
+          spacing: 12,
+          children: [
+            Assets.uikit.navigation.workout.svg(
+              width: 26,
+              height: 26,
+              colorFilter: ColorFilter.mode(t.colors.textAccent, BlendMode.srcIn),
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 2,
+                children: [
+                  Text(program?.title ?? emptyTitle, style: t.type.body.main),
+                  if (detail != null) Text(detail!, style: t.type.bodySmall.secondary),
+                ],
+              ),
+            ),
+            if (active || scheduled && multiple)
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: active ? t.colors.bgAccentSubtle : t.colors.bgControl,
+                  border: Border.all(color: active ? t.colors.borderAccent : t.colors.borderMain),
+                  borderRadius: BorderRadius.circular(100),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 10, right: 12, top: 6, bottom: 6),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 6,
+                    children: [
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: active ? t.colors.bgAccent : t.colors.textSecondary,
+                        ),
+                        child: const SizedBox.square(dimension: 8),
+                      ),
+                      Text(
+                        active ? 'ACTIVE' : 'NOT STARTED',
+                        style: active ? t.type.overline.accent : t.type.overline.main,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            const _Chevron(),
+          ],
         ),
       ),
     );
@@ -278,15 +307,20 @@ class _Chevron extends StatelessWidget {
 
 @Preview(name: 'Profile header')
 Widget profileHeaderPreview() => const ProfileHeader(name: 'Mark Peterson', subtitle: 'Member since Oct 2026 · London');
-@Preview(name: 'AI coach')
-Widget profileCoachPreview() =>
-    const ProfileCoachCard(title: 'Connected to ChatGPT', detail: 'Last update · 2 days ago');
 @Preview(name: 'Program')
-Widget profileProgramPreview() => const ProfileProgramCard(
-  title: 'Full body strength',
-  detail: 'Week 1 of 12 · 3× per week · Gym',
-  weeks: 12,
-  week: 1,
+Widget profileProgramPreview() => ProfileProgramCard(
+  programs: [
+    TrainingProgram(
+      id: 'strength',
+      title: 'Full body strength',
+      status: 'active',
+      startDate: DateTime(2026),
+      durationWeeks: 12,
+      currentWeek: 3,
+      phases: const [],
+      counts: (total: 36, finished: 6, skipped: 0),
+    ),
+  ],
 );
 @Preview(name: 'Settings')
 Widget profileSettingsPreview() => ProfileSettingsGroup(

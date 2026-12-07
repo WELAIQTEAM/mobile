@@ -69,7 +69,8 @@ void main() {
         jsonDecode(File('test/uikit/scenes/overview_photos.json').readAsStringSync()) as Map<String, dynamic>,
       );
       final frame = switch (scenario) {
-        'workout_video' || 'workout_rest' => 'workout_video_overview.webp',
+        'workout_video' => 'workout_video_round.webp',
+        'workout_rest' => 'workout_video_overview.webp',
         _ => 'workout_video.jpg',
       };
       final still = MemoryImage(File('test/uikit/scenes/$frame').readAsBytesSync());

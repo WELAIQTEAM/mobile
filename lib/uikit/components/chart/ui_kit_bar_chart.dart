@@ -58,6 +58,7 @@ class UiKitBarChart extends StatefulWidget {
     super.key,
     required this.points,
     this.weightScale = false,
+    this.sessionLayout = false,
     this.paginationEnabled = false,
     this.onLoadOlder,
     this.totalCount,
@@ -68,6 +69,7 @@ class UiKitBarChart extends StatefulWidget {
   /// Chronological order. Null values represent missing days.
   final List<UiKitBarPoint> points;
   final bool weightScale, paginationEnabled;
+  final bool sessionLayout;
 
   /// Pass null when history is exhausted. Complete after the page is applied.
   final Future<void> Function()? onLoadOlder;
@@ -183,8 +185,9 @@ class _UiKitBarChartState extends State<UiKitBarChart> {
     final theme = UiKitTheme.of(context);
     final points = widget.points;
     final count = points.length;
-    final slots = math.max(7, count);
-    final visible = slots.clamp(7, 12);
+    final slots = math.max(widget.sessionLayout ? 1 : 7, count);
+    final visible = math.min(slots, 12);
+    final plotHeight = widget.sessionLayout ? 88.0 : 96.0;
     final total = math.max(count, widget.totalCount ?? 0);
     final pages = (total / 12).ceil();
     final latest = _latest;
@@ -193,16 +196,23 @@ class _UiKitBarChartState extends State<UiKitBarChart> {
     double height(UiKitBarPoint? p) {
       final value = p?.value ?? 0;
       if (value <= 0 || _maximum <= _minimum) return 4;
-      return (96 * (value - _minimum) / (_maximum - _minimum)).clamp(1, 96).toDouble();
+      if (widget.sessionLayout && widget.weightScale && widget.historyMinimum != null) {
+        final minimum = widget.historyMinimum!;
+        if (_maximum == minimum) return plotHeight;
+        return (40 + (plotHeight - 40) * (value - minimum) / (_maximum - minimum)).clamp(1, plotHeight).toDouble();
+      }
+      return (plotHeight * (value - _minimum) / (_maximum - _minimum)).clamp(1, plotHeight).toDouble();
     }
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
         final cell = width / visible;
-        final barWidth = math.min(cell, 32.0 - (visible - 7) * 3.2);
+        final barWidth = math.min(cell, 32.0 - math.max(0, visible - 7) * 3.2);
         final offset = _scroll.hasClients ? _scroll.offset : 0.0;
-        final center = (selected + .5 - (slots - visible)) * cell + offset;
+        final spread = widget.sessionLayout && count > 1 && count <= 12;
+        double shift(int index) => spread ? (index / (count - 1) - .5) * (cell - barWidth) : 0;
+        final center = (selected + .5 - (slots - visible)) * cell + offset + shift(selected);
         final scale = MediaQuery.textScalerOf(context);
         final labelHeight = scale.scale(12) * 2.5;
         final hintHeight =
@@ -243,7 +253,7 @@ class _UiKitBarChartState extends State<UiKitBarChart> {
                       ),
               ),
               SizedBox(
-                height: 96 + 8 + labelHeight,
+                height: plotHeight + 8 + labelHeight,
                 child: Stack(
                   children: [
                     if (hint != null)
@@ -251,7 +261,7 @@ class _UiKitBarChartState extends State<UiKitBarChart> {
                         left: center - .75,
                         top: 0,
                         width: 1.5,
-                        height: 96 - height(hint),
+                        height: plotHeight - height(hint),
                         child: ColoredBox(color: theme.colors.borderAccent),
                       ),
                     NotificationListener<ScrollNotification>(
@@ -279,6 +289,7 @@ class _UiKitBarChartState extends State<UiKitBarChart> {
                               ? () => setState(() => _hintFromEnd = count - 1 - index)
                               : null;
                           return _BarColumn(
+                            alignment: Alignment(spread ? 2 * index / (count - 1) - 1 : 0, 1),
                             point: point,
                             active: active,
                             last: last,
@@ -355,6 +366,7 @@ class _UiKitBarChartState extends State<UiKitBarChart> {
 
 class _BarColumn extends StatelessWidget {
   const _BarColumn({
+    required this.alignment,
     required this.point,
     required this.active,
     required this.last,
@@ -364,6 +376,7 @@ class _BarColumn extends StatelessWidget {
     required this.barHeight,
     required this.labelHeight,
   });
+  final Alignment alignment;
   final UiKitBarPoint? point;
   final bool active, last;
   final VoidCallback? tap;
@@ -383,42 +396,45 @@ class _BarColumn extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: tap ?? dismiss,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            SizedBox(
-              width: barWidth,
-              height: barHeight,
-              child: _Bar(
-                segments: point?.segments ?? const [],
-                active: active,
-                last: last,
-                dimmed: point == null || point.future,
-              ),
-            ),
-            const SizedBox(height: 8),
-            SizedBox(
-              height: labelHeight,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text.rich(
-                  TextSpan(
-                    text: active && newLine >= 0 ? label.substring(0, newLine) : label,
-                    style: active
-                        ? theme.type.caption.main
-                        : last
-                        ? theme.type.caption.accent
-                        : theme.type.caption.secondary,
-                    children: [
-                      if (active && newLine >= 0)
-                        TextSpan(text: label.substring(newLine), style: theme.type.caption.secondary),
-                    ],
-                  ),
-                  textAlign: TextAlign.center,
+        child: Align(
+          alignment: alignment,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              SizedBox(
+                width: barWidth,
+                height: barHeight,
+                child: _Bar(
+                  segments: point?.segments ?? const [],
+                  active: active,
+                  last: last,
+                  dimmed: point == null || point.future,
                 ),
               ),
-            ),
-          ],
+              const SizedBox(height: 8),
+              SizedBox(
+                height: labelHeight,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text.rich(
+                    TextSpan(
+                      text: active && newLine >= 0 ? label.substring(0, newLine) : label,
+                      style: active
+                          ? theme.type.caption.main
+                          : last
+                          ? theme.type.caption.accent
+                          : theme.type.caption.secondary,
+                      children: [
+                        if (active && newLine >= 0)
+                          TextSpan(text: label.substring(newLine), style: theme.type.caption.secondary),
+                      ],
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

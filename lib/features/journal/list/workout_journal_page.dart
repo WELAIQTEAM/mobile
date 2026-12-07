@@ -63,33 +63,38 @@ class WorkoutJournalLayout extends StatelessWidget {
     return UiKitScaffold(
       appBar: UiKitAppBar(
         onBack: onBack,
-        toolbarHeight: 84,
+        toolbarHeight: 78,
         leadingWidth: 72,
         titleSpacing: 0,
         backgroundColor: theme.colors.bgMain,
-        backButton: UiKitGradientSurface(
-          blur: false,
-          child: IconButton(
-            tooltip: 'Close calendar',
-            style: IconButton.styleFrom(
-              fixedSize: const Size.square(44),
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        backButton: Padding(
+          padding: const EdgeInsets.only(left: 4),
+          child: UiKitGradientSurface(
+            blur: false,
+            child: IconButton(
+              tooltip: 'Close calendar',
+              style: IconButton.styleFrom(
+                fixedSize: const Size.square(44),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              icon: Icon(Icons.expand_more, color: theme.colors.textMain),
+              onPressed: onBack,
             ),
-            icon: Icon(Icons.expand_more, color: theme.colors.textMain),
-            onPressed: onBack,
           ),
         ),
         title: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              "${HomeProgramHeader.title.replaceAll('\n', ' ')} · ${HomeProgramHeader.weekLabel}",
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.type.overline.accent,
-            ),
-            const SizedBox(height: 8),
+            if (state.programLabel case final label?) ...[
+              Text(
+                label.toUpperCase(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.type.overline.accent,
+              ),
+              const SizedBox(height: 8),
+            ],
             Text('CALENDAR', style: theme.type.h2.main),
           ],
         ),
@@ -118,7 +123,7 @@ class WorkoutJournalLayout extends StatelessWidget {
           padding: EdgeInsets.only(
             left: 16 + insets.left,
             right: 16 + insets.right,
-            top: insets.top + 4,
+            top: insets.top + 10,
             bottom: insets.bottom + 24,
           ),
           children: [
@@ -141,13 +146,16 @@ class WorkoutJournalLayout extends StatelessWidget {
               if (w.done)
                 UiKitWorkoutCard.completed(day: 'Done', title: w.title, summary: w.summary, onTap: () => onWorkout(w))
               else
-                _PlannedCard(
-                  workout: w,
-                  today: DateUtils.isSameDay(date, state.today),
+                UiKitWorkoutCard(
+                  day: DateUtils.isSameDay(date, state.today) ? 'Today' : 'Planned',
+                  title: w.title,
+                  summary: w.summary,
+                  muscles: w.muscles,
                   onTap: future ? null : () => onWorkout(w),
                 ),
             ],
-            if (entries.isEmpty && state.loadStatus.isFulfilled) HomeEmptyWorkoutCard(day: date, today: state.today),
+            if (entries.isEmpty && state.loadStatus.isFulfilled)
+              HomeEmptyWorkoutCard(day: date, today: state.today, restDay: future),
             if (future && entries.any((w) => !w.done))
               Padding(
                 padding: const EdgeInsets.only(top: 8),
@@ -158,73 +166,6 @@ class WorkoutJournalLayout extends StatelessWidget {
               ),
             if (state.loadStatus.isRejected) TextButton(onPressed: onRefresh, child: const Text('Retry')),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _PlannedCard extends StatelessWidget {
-  const _PlannedCard({required this.workout, required this.today, required this.onTap});
-  final CalendarWorkout workout;
-  final bool today;
-  final VoidCallback? onTap;
-  @override
-  Widget build(BuildContext context) {
-    final t = UiKitTheme.of(context);
-    return Material(
-      color: t.colors.bgSecondary,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: BorderSide(color: t.colors.borderMain),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 6,
-                  children: [
-                    Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(text: today ? 'TODAY' : 'PLANNED', style: t.type.overline.accent),
-                          TextSpan(text: ' · ${workout.summary}', style: t.type.caption.secondary),
-                        ],
-                      ),
-                    ),
-                    Text(workout.title.toUpperCase(), style: t.type.h4.main),
-                    if (workout.muscles.isNotEmpty)
-                      Wrap(
-                        spacing: 4,
-                        runSpacing: 4,
-                        children: [
-                          for (final name in workout.muscles.take(2))
-                            DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: t.colors.bgAccentSubtle,
-                                borderRadius: BorderRadius.circular(100),
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                child: Text(name, style: t.type.caption.accent),
-                              ),
-                            ),
-                          if (workout.muscles.length > 2)
-                            Text('+ ${workout.muscles.skip(2).join(', ')}', style: t.type.caption.secondary),
-                        ],
-                      ),
-                  ],
-                ),
-              ),
-              Icon(Icons.chevron_right, color: t.colors.textSecondary, size: 20),
-            ],
-          ),
         ),
       ),
     );

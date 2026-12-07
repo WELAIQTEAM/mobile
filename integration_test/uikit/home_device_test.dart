@@ -10,14 +10,14 @@ void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   testWidgets('Profile opening and scrolling Home with program phases', (tester) async {
     await profileProgressScroll(tester, binding, const HomeDesignScene());
-  });
+  }, skip: const bool.fromEnvironment('visualOnly'));
   testWidgets(
     'Capture an active workout on Home',
     (tester) => captureDesign(
       tester,
       binding,
       scene: const HomeDesignScene(active: true),
-      size: homeDesignSize,
+      size: homeActiveDesignSize,
       scenario: 'home_active',
       images: [Assets.home.coach.provider()],
     ),

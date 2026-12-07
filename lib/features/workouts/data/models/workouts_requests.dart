@@ -1,3 +1,4 @@
+import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:fitai/core/data/jsonable.dart';
 
 class UpdateWorkoutRequest implements Jsonable {
@@ -193,21 +194,24 @@ class ListWorkoutsQuery implements Jsonable {
     this.status,
     this.scheduledFrom,
     this.scheduledTo,
+    this.sort,
     this.limit = 50,
     this.offset = 0,
-  });
+  }) : assert(limit >= 1 && limit <= 100),
+       assert(offset >= 0);
   final String? programId;
   final List<String>? status;
-  final DateTime? scheduledFrom;
-  final DateTime? scheduledTo;
+  final DateTime? scheduledFrom, scheduledTo;
+  final WorkoutListSort? sort;
   final int limit;
   final int offset;
   @override
   Map<String, dynamic> toJson() => {
     'program_id': ?programId,
     'status': ?status,
-    if (scheduledFrom != null) 'scheduled_from': scheduledFrom!.toIso8601String().split('T').first,
-    if (scheduledTo != null) 'scheduled_to': scheduledTo!.toIso8601String().split('T').first,
+    if (scheduledFrom case final from?) 'scheduled_from': from.toIso8601String().split('T').first,
+    if (scheduledTo case final to?) 'scheduled_to': to.toIso8601String().split('T').first,
+    'sort': ?sort?.value,
     'limit': limit,
     'offset': offset,
   };

@@ -1,3 +1,4 @@
+import 'package:fitai/uikit/components/workout/ui_kit_workout_muscles.dart';
 import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
@@ -7,6 +8,7 @@ class UiKitWorkoutCard extends StatelessWidget {
   const UiKitWorkoutCard({
     super.key,
     required this.day,
+    this.muscles = const [],
     required this.title,
     required this.summary,
     required this.onTap,
@@ -18,13 +20,15 @@ class UiKitWorkoutCard extends StatelessWidget {
     required this.title,
     required this.summary,
     required this.onTap,
-  }) : _completed = true;
+  }) : _completed = true,
+       muscles = const [];
   final bool _completed;
 
+  final List<String> muscles;
   final String day;
   final String title;
   final String summary;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -54,14 +58,28 @@ class UiKitWorkoutCard extends StatelessWidget {
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 4,
+                spacing: _completed ? 4 : 8,
                 children: [
-                  Text(day.toUpperCase(), style: theme.type.overline.accent),
+                  if (_completed)
+                    Text(day.toUpperCase(), style: theme.type.overline.accent)
+                  else
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: '${day.toUpperCase()}${summary.isEmpty ? "" : " · "}',
+                            style: theme.type.overline.accent,
+                          ),
+                          if (summary.isNotEmpty) TextSpan(text: summary, style: theme.type.caption.secondary),
+                        ],
+                      ),
+                    ),
                   Text(
                     title.toUpperCase(),
                     style: _completed ? theme.type.h3.main : theme.type.h4.main,
                   ),
-                  if (summary.isNotEmpty) Text(summary, style: theme.type.caption.secondary),
+                  if (muscles.isNotEmpty) UiKitWorkoutMuscles(muscles: muscles),
+                  if (_completed && summary.isNotEmpty) Text(summary, style: theme.type.caption.secondary),
                 ],
               ),
             ),

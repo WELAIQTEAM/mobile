@@ -115,18 +115,12 @@ class CurrentExerciseJournal extends StatelessWidget {
           Row(
             spacing: 8,
             children: [
-              SizedBox(
-                width: 20,
-                height: 16,
-                child: Center(
-                  child: RotatedBox(
-                    quarterTurns: 1,
-                    child: Assets.uikit.swapVertical.svg(
-                      width: 16,
-                      height: 16,
-                      colorFilter: ColorFilter.mode(theme.colors.textAccent, BlendMode.srcIn),
-                    ),
-                  ),
+              Padding(
+                padding: const EdgeInsets.only(left: 4),
+                child: Assets.uikit.iconJournalSwap.svg(
+                  width: 16,
+                  height: 16,
+                  colorFilter: ColorFilter.mode(theme.colors.textAccent, BlendMode.srcIn),
                 ),
               ),
               Expanded(child: Text(nextHint!, style: theme.type.bodySmall.secondary)),

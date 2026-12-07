@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'package:fitai/core/utils/future_result.dart';
+import 'package:fitai/features/home/home/home_presentation_view_state.dart';
+import 'package:fitai/features/home/home/home_initial_params.dart';
 import 'package:fitai/features/home/domain/model/home_live_workout.dart';
 
 import 'package:dartz/dartz.dart';
@@ -20,11 +23,21 @@ class _Active extends Fake implements LoadHomeUseCase {
   @override
   Future<Either<HomeFailure, Option<HomeLiveWorkout>>> live() async => right(none());
 
-  final weeks = <DateTime>[];
+  final pages = <(String, int)>[];
+  @override
+  Future<Either<HomeFailure, List<Workout>>> availablePage(String programId, int offset) async {
+    pages.add((programId, offset));
+    return right([
+      for (var i = 0; i < (offset == 0 ? 10 : 1); i++)
+        Workout(id: '$programId-${offset + i}', title: 'Workout', status: 'scheduled', plan: const []),
+    ]);
+  }
+
+  final programIds = <String?>[];
   final requests = <Completer<Either<HomeFailure, HomeContent>>>[];
   @override
-  Future<Either<HomeFailure, HomeContent>> execute({required DateTime weekStart}) {
-    weeks.add(weekStart);
+  Future<Either<HomeFailure, HomeContent>> execute({String? programId, required DateTime weekStart}) {
+    programIds.add(programId);
     final request = Completer<Either<HomeFailure, HomeContent>>();
     requests.add(request);
     return request.future;
@@ -41,7 +54,7 @@ class _WeeklyWorkouts extends Fake implements WorkoutRepository {
     return right(const Workout(id: 'unscheduled', title: 'Live', status: 'in_progress', plan: []));
   }
 
-  final requests = <(DateTime?, DateTime?, int, int)>[];
+  final requests = <(String?, int, int)>[];
 
   @override
   Future<Either<ApiError, List<Workout>>> list({
@@ -49,21 +62,24 @@ class _WeeklyWorkouts extends Fake implements WorkoutRepository {
     List<String>? status,
     DateTime? scheduledFrom,
     DateTime? scheduledTo,
+    WorkoutListSort? sort,
     int limit = 50,
     int offset = 0,
   }) async {
     if (status?.length == 1) {
       expect(status, ['in_progress']);
-      expect((scheduledFrom, scheduledTo, limit), (null, null, 1));
+      expect(limit, 1);
       liveLists++;
       return right([const Workout(plan: [], id: 'unscheduled', title: 'Live', status: 'in_progress')]);
     }
     expect(status, ['scheduled', 'in_progress']);
-    requests.add((scheduledFrom, scheduledTo, limit, offset));
+    expect(scheduledFrom, DateTime(2026, 12, 28));
+    expect(scheduledTo, DateTime(2027, 1, 3));
+    requests.add((programId, limit, offset));
     return right([
-      if (offset == 100) const Workout(plan: [], id: 'last', title: 'Last', status: 'scheduled'),
+      if (offset == 50) const Workout(plan: [], id: 'last', title: 'Last', status: 'scheduled'),
       if (offset == 0)
-        for (var i = 0; i < 100; i++) Workout(plan: const [], id: '$i', title: 'Workout $i', status: 'scheduled'),
+        for (var i = 0; i < 50; i++) Workout(plan: const [], id: '$i', title: 'Workout $i', status: 'scheduled'),
     ]);
   }
 }
@@ -96,6 +112,21 @@ void main() {
   final completed = Workout(id: 'a', title: 'Legs', status: 'finished', startedAt: today, plan: const []);
   final content = HomeContent(workouts: [activeWorkout]);
 
+  test('Selecting another day reuses available pages and hides its featured workouts', () {
+    Workout session(String id, DateTime? date) =>
+        Workout(id: id, title: id, status: 'scheduled', scheduledDate: date, plan: const []);
+    final next = DateTime(today.year, today.month, today.day + 1);
+    final a = session('today', today), b = session('tomorrow', next);
+    final available = [session('past', DateTime(2025)), a, b, session('undated', null)];
+    final state = HomePresentationViewState.initial(const HomeInitialParams()).copyWith(
+      selectedDate: today,
+      loadResult: FutureResult.success(right(HomeContent(workouts: [a, b]))),
+      available: available,
+    );
+    expect(state.otherWorkouts.map((w) => w.id), ['past', 'tomorrow', 'undated']);
+    expect(state.copyWith(selectedDate: next).otherWorkouts.map((w) => w.id), ['past', 'today', 'undated']);
+  });
+
   test('The prefetched program and phases are available while weekly workouts are still loading', () async {
     final programs = _Programs();
     final active = _Active();
@@ -115,14 +146,49 @@ void main() {
     programs.response.complete(right([program]));
     await reads.programs!.available();
     expect(reads.programs!.data!.single.phases.single.title, 'Build');
-    expect(reads.active!.data, isNull);
+    expect(reads.active?.data, isNull);
+    await Future<void>.delayed(Duration.zero);
+    expect(active.programIds, ['program']);
+    expect(active.pages, [('program', 0)]);
+    expect(reads.available, hasLength(10));
+    await Future.wait([reads.loadMoreAvailable(), reads.loadMoreAvailable()]);
+    expect(active.pages, [('program', 0), ('program', 10)]);
+    expect(reads.available.last.id, 'program-10');
+    expect(reads.canLoadAvailable, isFalse);
     active.requests.single.complete(right(content));
     await Future.wait([prefetch, home]);
     await reads.load(today);
     expect(programs.requests, 1);
   });
 
-  test('Splash and Home share every page for Monday through Sunday across New Year', () async {
+  test('Switching programs fences a slow response from the previous program', () async {
+    final programs = _Programs(), plans = _Active();
+    final reads = HomeReads(plans, _History(), programs);
+    addTearDown(reads.close);
+    final initial = reads.load(today);
+    TrainingProgram plan(String id, String status) => TrainingProgram(
+      id: id,
+      title: id,
+      status: status,
+      startDate: today,
+      durationWeeks: 1,
+      phases: const [],
+      counts: (total: 0, finished: 0, skipped: 0),
+    );
+    programs.response.complete(right([plan('a', 'active'), plan('b', 'scheduled')]));
+    await programs.response.future;
+    await Future<void>.delayed(Duration.zero);
+    final switching = reads.selectProgram('b');
+    await Future<void>.delayed(Duration.zero);
+    expect(plans.programIds, ['a', 'b']);
+    plans.requests.last.complete(right(const HomeContent(workouts: [])));
+    await switching;
+    plans.requests.first.complete(right(content));
+    await initial;
+    expect(reads.active!.data!.workouts, isEmpty);
+  });
+
+  test('Splash and Home share ordered weekly pages and fetch the live workout separately', () async {
     final repository = _WeeklyWorkouts();
     final reads = HomeReads(LoadHomeUseCase(repository), _History());
     addTearDown(reads.close);
@@ -133,9 +199,9 @@ void main() {
     expect(repository.liveDetails, 0);
     expect(reads.liveWorkout?.workout.id, 'unscheduled');
     expect(repository.requests, [
-      for (final offset in [0, 100]) (DateTime(2026, 12, 28), DateTime(2027, 1, 3), 100, offset),
+      for (final offset in [0, 50]) (null, 50, offset),
     ]);
-    expect(reads.active?.data?.workouts, hasLength(101));
+    expect(reads.active?.data?.workouts.map((w) => w.id), [for (var i = 0; i < 50; i++) '$i', 'last']);
   });
 
   test('Splash and Home join both reads, including a warm mount and a changed history range', () async {
@@ -156,9 +222,7 @@ void main() {
     expect(history.ranges, hasLength(1));
     final nextWeek = reads.load(DateTime(2026, 11, 30));
     await Future<void>.delayed(Duration.zero);
-    expect(reads.active?.data, isNull);
-    expect(active.weeks, [DateTime(2026, 11, 23), DateTime(2026, 11, 30)]);
-    active.requests.last.complete(right(const HomeContent(workouts: [])));
+    active.requests.last.complete(right(content));
     await nextWeek;
     expect(history.ranges.last, (DateTime(2026, 11, 30), DateTime(2026, 11, 30)));
     expect(active.requests, hasLength(2));

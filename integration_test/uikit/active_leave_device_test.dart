@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import '../../test/uikit/scenes/active_workout_scene.dart';
@@ -17,6 +18,12 @@ void main() {
       images: const [],
       prepare: (tester) async {
         await tester.tap(find.byTooltip('Back'));
+        await tester.pumpAndSettle();
+        expect(find.text('LEAVE WORKOUT?'), findsOneWidget);
+        await tester.tap(find.text('KEEP TRAINING'));
+        await tester.pumpAndSettle();
+        // Dispatch the same route-level back request Flutter receives from Android.
+        await Navigator.of(tester.element(find.byTooltip('Back'))).maybePop();
         await tester.pumpAndSettle();
         expect(find.text('LEAVE WORKOUT?'), findsOneWidget);
         await tester.tap(find.text('DISCARD WORKOUT'));

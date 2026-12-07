@@ -34,6 +34,16 @@ void main() {
     expect(find.text('OCT 2 · LAST'), findsNothing);
   });
 
+  testWidgets('Exercise sessions span the plot and select the tapped workout', (tester) async {
+    await tester.pumpWidget(scene(UiKitBarChart(sessionLayout: true, points: [for (var i = 1; i <= 5; i++) point(i)])));
+    final plot = tester.getRect(find.byType(ListView));
+    expect(tester.getCenter(find.text('1\nOct')).dx, inInclusiveRange(plot.left + 16, plot.left + 20));
+    expect(tester.getCenter(find.text('5\nOct')).dx, inInclusiveRange(plot.right - 20, plot.right - 16));
+    await tester.tap(find.text('3\nOct'));
+    await tester.pump();
+    expect(find.text('OCT 3'), findsOneWidget);
+  });
+
   testWidgets('Selection and dismissal preserve the size and position of a segmented chart', (tester) async {
     await tester.pumpWidget(
       scene(

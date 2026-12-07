@@ -1,14 +1,14 @@
 {
-  "node": "https://www.figma.com/design/oAxQdvWhQl8GDcRKBY90RI/Fitness--Copy-?node-id=1506-42537",
+  "node": "https://www.figma.com/design/VKPX2LDSMVHdsJ5VniHubE/Fitness--Copy-?node-id=1506-42537",
   "logicalSize": [
     393,
-    2048
+    2078
   ],
   "exportScale": 2.7480916030534353,
   "systemChromeHeight": 44,
-  "excludedRows": [
-    443,
-    682
-  ],
-  "components": []
+  "components": [
+    "components/ProgressMuscleCard/week",
+    "components/ProgressRecordCard/month",
+    "components/ProgressExerciseList/month"
+  ]
 }

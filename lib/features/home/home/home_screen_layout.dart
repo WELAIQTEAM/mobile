@@ -7,6 +7,7 @@ class HomeScreenLayout extends StatelessWidget {
     super.key,
     required this.insets,
     required this.program,
+    this.finishedThisWeek = 0,
     this.openPrograms = const [],
     this.onSelectProgram,
     required this.programsLoaded,
@@ -16,6 +17,7 @@ class HomeScreenLayout extends StatelessWidget {
     required this.workouts,
     required this.onRefresh,
   });
+  final int finishedThisWeek;
   final EdgeInsets insets;
   final TrainingProgram? program;
   final List<TrainingProgram> openPrograms;
@@ -38,6 +40,7 @@ class HomeScreenLayout extends StatelessWidget {
             child: HomeProgramHeader(
               insets: insets,
               program: program,
+              finishedThisWeek: finishedThisWeek,
               loaded: programsLoaded,
               openPrograms: openPrograms,
               onSelectProgram: onSelectProgram,

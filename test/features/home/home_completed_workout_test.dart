@@ -50,6 +50,7 @@ class _Repository extends Fake implements WorkoutRepository {
     List<String>? status,
     DateTime? scheduledFrom,
     DateTime? scheduledTo,
+    WorkoutListSort? sort,
     int limit = 50,
     int offset = 0,
   }) async {
@@ -173,7 +174,7 @@ void main() {
         await tester.pumpAndSettle();
         if (!coldStart) {
           expect(find.text('RESUME'), findsOneWidget);
-          expect(find.textContaining('DONE · '), findsNothing);
+          expect(find.text('DONE TODAY'), findsNothing);
           router.go('/journal');
           await tester.pumpAndSettle();
           repo.finished = true;
@@ -181,11 +182,12 @@ void main() {
           await tester.pumpAndSettle();
           expect(repo.reads, 2);
         }
-        expect(find.textContaining('DONE · '), findsOneWidget);
+        expect(find.text('DONE TODAY'), findsOneWidget);
         expect(find.text('RESUME'), findsNothing);
         expect(find.text('52 min'), findsOneWidget);
+        expect(vm.state.finishedThisWeek, 1);
         expect(vm.state.otherWorkouts, isEmpty);
-        await tester.tap(find.textContaining('DONE · '));
+        await tester.tap(find.text('DONE TODAY'));
         expect(navigator.opened, 'one');
         final otherDay = find.byWidgetPredicate((w) => w is CalendarDayItem && !w.isToday).first;
         final pill = tester.widget<CalendarDayItem>(otherDay);
@@ -199,7 +201,7 @@ void main() {
         const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
         expect(find.text('${pill.weekday}, ${months[selected.month - 1]} ${selected.day}'), findsOneWidget);
         expect(find.text('NO WORKOUT'), findsOneWidget);
-        expect(find.textContaining('DONE · '), findsNothing);
+        expect(find.text('DONE TODAY'), findsNothing);
         await tester.pumpWidget(const SizedBox());
       },
     );

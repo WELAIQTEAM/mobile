@@ -32,8 +32,10 @@ class WorkoutJournalDetailsViewModel extends AppCubit<WorkoutJournalDetailsViewS
     this._updateSetUseCase,
     this._updateNotesUseCase,
     this._correctSkippedUseCase,
-    this._progressUseCase,
-  );
+    this._progressUseCase, [
+    this._historyChanged,
+  ]);
+  final void Function()? _historyChanged;
   final WorkoutJournalDetailsInitialParams _params;
   final WorkoutJournalDetailsNavigator _navigator;
   final GetWorkoutByIdUseCase _getWorkoutUseCase;
@@ -173,6 +175,7 @@ class WorkoutJournalDetailsViewModel extends AppCubit<WorkoutJournalDetailsViewS
           }
         }
       }
+      _historyChanged?.call();
       final refreshed = await _getWorkoutUseCase.execute(id).doOn(fail: (f) => showError(f.displayableError()));
       if (isClosed || refreshed.isFailure) return;
       _saved(refreshed.getSuccess()!);
@@ -183,6 +186,7 @@ class WorkoutJournalDetailsViewModel extends AppCubit<WorkoutJournalDetailsViewS
 
   // A batch uses separate API operations. Rebase remaining edits on the server after a partial save.
   Future<void> _refreshDraft() async {
+    _historyChanged?.call();
     if (isClosed) return;
     final fresh = (await _getWorkoutUseCase.execute(_params.workoutId)).getSuccess();
     if (isClosed || fresh == null) return;

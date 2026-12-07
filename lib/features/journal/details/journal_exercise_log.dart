@@ -74,7 +74,7 @@ class JournalExerciseLog extends StatelessWidget {
             ? null
             : () => onChange(set, edited(outcome: skipped ? WorkoutSetOutcome.performed : WorkoutSetOutcome.skipped)),
       );
-      return _JournalSwipeRow(key: ValueKey(set.id), child: row, enabled: !state.saving);
+      return _JournalSwipeRow(key: ValueKey(set.id), enabled: !state.saving, child: row);
     }
 
     return UiKitSetLog(
@@ -121,6 +121,7 @@ class _JournalSwipeRowState extends State<_JournalSwipeRow> {
           })
         : null,
     child: ClipRect(
+      clipBehavior: offset == 0 ? Clip.none : Clip.hardEdge,
       child: Stack(
         alignment: Alignment.centerRight,
         children: [

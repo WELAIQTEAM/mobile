@@ -4,6 +4,7 @@ import 'package:fitai/features/progress/exercise_progress/exercise_history_chart
 import 'package:fitai/features/progress/exercise_progress/exercise_history_sessions.dart';
 import 'package:fitai/features/progress/exercise_progress/exercise_progress_presentation_view_state.dart';
 import 'package:fitai/features/progress/progress/progress_panels.dart';
+import 'package:fitai/features/progress/progress/progress_week_widgets.dart';
 import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/button/ui_kit_icon_button.dart';
 import 'package:fitai/uikit/components/scaffold/ui_kit_scaffold.dart';
@@ -41,21 +42,7 @@ class ExerciseProgressLayout extends StatelessWidget {
     return UiKitScaffold(
       bodyBuilder: (_, insets) => Stack(
         children: [
-          Positioned(
-            top: 0,
-            right: -70,
-            width: 320,
-            height: 260,
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    colors: [t.colors.bgAccent.withValues(alpha: .09), t.colors.bgAccent.withValues(alpha: 0)],
-                  ),
-                ),
-              ),
-            ),
-          ),
+          const ProgressBackdrop(),
           RefreshIndicator(
             onRefresh: onRefresh,
             child: NotificationListener<ScrollNotification>(
@@ -64,8 +51,9 @@ class ExerciseProgressLayout extends StatelessWidget {
                     n.metrics.axis == Axis.vertical &&
                     n is ScrollUpdateNotification &&
                     (n.scrollDelta ?? 0) > 0 &&
-                    n.metrics.extentAfter < 250)
+                    n.metrics.extentAfter < 250) {
                   onLoadMore();
+                }
                 return false;
               },
               child: CustomScrollView(
@@ -119,6 +107,8 @@ class ExerciseProgressLayout extends StatelessWidget {
                                         Text(
                                           (details?.exercise.name ?? state.exerciseName).toUpperCase(),
                                           style: t.type.h2.main,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
                                         ),
                                       ],
                                     ),

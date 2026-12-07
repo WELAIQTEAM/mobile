@@ -26,7 +26,9 @@ void main() {
       }
       final images =
           jsonDecode(File('test/uikit/scenes/completion_muscles.json').readAsStringSync()) as Map<String, dynamic>;
-      final scene = await tester.runAsync(() => completionScene(images['back'] as String, images['front'] as String));
+      final scene = await tester.runAsync(
+        () => completionScene(images['back'] as String, images['front'] as String, scenario),
+      );
       const key = ValueKey('completion');
       await tester.pumpWidget(
         MaterialApp(

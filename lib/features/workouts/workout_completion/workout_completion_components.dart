@@ -1,3 +1,4 @@
+import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'dart:math' as math;
 import 'package:fitai/features/workouts/presentation/workout_muscle_images.dart';
@@ -13,6 +14,7 @@ class CompletionRing extends StatelessWidget {
   final bool showLabel;
   @override
   Widget build(BuildContext context) {
+    final type = UiKitTheme.of(context).type;
     return SizedBox(
       height: 280,
       child: Center(
@@ -20,10 +22,18 @@ class CompletionRing extends StatelessWidget {
           aspectRatio: 1,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              gradient: RadialGradient(
-                radius: .5,
-                colors: [WorkoutColors.accent.withValues(alpha: .15), WorkoutColors.accent.withValues(alpha: 0)],
-              ),
+              gradient: showLabel
+                  ? RadialGradient(
+                      radius: .5,
+                      colors: [
+                        WorkoutColors.accent.withValues(alpha: .16),
+                        WorkoutColors.accent.withValues(alpha: .15),
+                        WorkoutColors.accent.withValues(alpha: .09),
+                        WorkoutColors.accent.withValues(alpha: 0),
+                      ],
+                      stops: const [0, .40, .68, 1],
+                    )
+                  : null,
             ),
             child: Center(
               child: SizedBox.square(
@@ -36,15 +46,19 @@ class CompletionRing extends StatelessWidget {
                             fit: BoxFit.scaleDown,
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
+                              spacing: 2,
                               children: [
-                                Text.rich(
-                                  TextSpan(
-                                    text: '$done',
-                                    style: WorkoutText.completionCount,
-                                    children: [TextSpan(text: ' /$total', style: WorkoutText.completionTotal)],
-                                  ),
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                                  textBaseline: TextBaseline.alphabetic,
+                                  spacing: 4,
+                                  children: [
+                                    Text('$done', style: WorkoutText.completionCount),
+                                    Text('/$total', style: type.h2.secondary),
+                                  ],
                                 ),
-                                Text('SETS DONE', style: WorkoutText.phaseLabel),
+                                Text('SETS DONE', style: type.overline.secondary),
                               ],
                             ),
                           ),
@@ -112,6 +126,7 @@ class CompletionMetrics extends StatelessWidget {
   final int reps;
   @override
   Widget build(BuildContext context) {
+    final type = UiKitTheme.of(context).type;
     final value = volume
         .toStringAsFixed(volume == volume.roundToDouble() ? 0 : 1)
         .replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
@@ -125,9 +140,9 @@ class CompletionMetrics extends StatelessWidget {
                 children: [
                   FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text(metric.$1, style: WorkoutText.sectionTitle),
+                    child: Text(metric.$1, style: type.h2.main),
                   ),
-                  Text(metric.$2, style: WorkoutText.skippedRounds),
+                  Text(metric.$2, style: type.finePrint.secondary),
                 ],
               ),
             ),
@@ -143,16 +158,14 @@ class CompletionRecords extends StatelessWidget {
   final List<CompletionBest> records;
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: WorkoutColors.panel,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: WorkoutColors.accent.withValues(alpha: .45)),
-      ),
+    final theme = UiKitTheme.of(context);
+    return UiKitGradientSurface(
+      radius: 20,
+      blur: false,
       child: Padding(
         padding: const EdgeInsets.all(17),
         child: Row(
-          spacing: 14,
+          spacing: 12,
           children: [
             CircleAvatar(
               radius: 24,
@@ -166,12 +179,12 @@ class CompletionRecords extends StatelessWidget {
                 children: [
                   Text(
                     '${records.length} PERSONAL BEST${records.length == 1 ? '' : 'S'}',
-                    style: WorkoutText.workoutDay,
+                    style: theme.type.overline.accent,
                   ),
-                  Text(records.first.title, style: WorkoutText.featuredExerciseTitle),
+                  Text(records.first.title, style: theme.type.body.main),
                   Text(
                     [records.first.detail, ...records.skip(1).map((r) => r.title)].join(' · '),
-                    style: WorkoutText.caption,
+                    style: theme.type.caption.secondary,
                   ),
                 ],
               ),
@@ -203,37 +216,54 @@ class CompletionMuscles extends StatelessWidget {
           height: 112,
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            color: _progress ? theme.colors.bgMain : Colors.black.withValues(alpha: .3),
-            borderRadius: BorderRadius.circular(16),
+            color: _progress ? theme.colors.bgMain : theme.colors.bgOverlay,
+            borderRadius: BorderRadius.circular(_progress ? 16 : 12),
           ),
-          child: Row(
-            children: [
-              for (final image in images)
-                Expanded(
-                  child: Image(
-                    image: image,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                  ),
+          child: _progress
+              ? Row(
+                  children: [
+                    for (final image in images)
+                      Expanded(
+                        child: Image(
+                          image: image,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                        ),
+                      ),
+                  ],
+                )
+              : Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    for (final (i, image) in images.indexed)
+                      Transform.translate(
+                        offset: Offset(images.length == 1 ? 0 : (i == 0 ? -22 : 22), 0),
+                        child: Image(
+                          image: image,
+                          width: 56,
+                          height: 91,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                        ),
+                      ),
+                  ],
                 ),
-            ],
-          ),
         ),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: _progress ? theme.type.overline.secondary : WorkoutText.historyEyebrow),
+              Text(label, style: theme.type.overline.secondary),
               for (final (index, muscle) in muscles.take(3).indexed) ...[
-                SizedBox(height: _progress ? 8 : 10),
+                const SizedBox(height: 8),
                 Row(
                   children: [
                     Expanded(
-                      child: Text(muscle.name, style: _progress ? theme.type.body.main : WorkoutText.restCardTitle),
+                      child: Text(muscle.name, style: theme.type.body.main),
                     ),
                     Text(
                       '${(muscle.fraction * 100).round()}%',
-                      style: _progress ? theme.type.caption.secondary : WorkoutText.caption,
+                      style: theme.type.caption.secondary,
                     ),
                   ],
                 ),
@@ -241,10 +271,12 @@ class CompletionMuscles extends StatelessWidget {
                 LinearProgressIndicator(
                   value: muscle.fraction,
                   minHeight: 4,
-                  color: (_progress ? theme.colors.bgAccent : WorkoutColors.accent).withValues(
-                    alpha: [1.0, .7, .5][index],
-                  ),
-                  backgroundColor: _progress ? theme.colors.borderStrong : WorkoutColors.divider,
+                  color: _progress
+                      ? theme.colors.bgAccent.withValues(alpha: [1.0, .7, .5][index])
+                      : index == 2
+                      ? theme.colors.bgAccentSubtle
+                      : theme.colors.bgAccent,
+                  backgroundColor: _progress ? theme.colors.borderStrong : theme.colors.bgControlStrong,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ],
@@ -272,6 +304,7 @@ class CompletionStatsToggle extends StatelessWidget {
   final ValueChanged<bool>? onChanged;
   @override
   Widget build(BuildContext context) {
+    final theme = UiKitTheme.of(context);
     return MergeSemantics(
       child: InkWell(
         onTap: onChanged == null ? null : () => onChanged!(!value),
@@ -281,9 +314,9 @@ class CompletionStatsToggle extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Count in my stats', style: WorkoutText.restCardTitle),
+                  Text('Count in my stats', style: theme.type.body.main),
                   const SizedBox(height: 2),
-                  Text('Turn off for a test or unusual session', style: WorkoutText.caption),
+                  Text('Turn off for a test or unusual session', style: theme.type.caption.secondary),
                 ],
               ),
             ),

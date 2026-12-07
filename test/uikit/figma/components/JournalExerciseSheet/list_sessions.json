@@ -1,15 +1,21 @@
 {
-  "node": "https://www.figma.com/design/Vl86HuOuuc38psZqfXAijz/Fitness--Copy-?node-id=1233-53316",
+  "node": "https://www.figma.com/design/VKPX2LDSMVHdsJ5VniHubE/Fitness--Copy-?node-id=1233-53316",
   "sourceRect": [
     8,
-    151,
+    135,
     377,
-    693
+    717
   ],
   "logicalSize": [
     377,
-    693
+    717
   ],
   "exportScale": 2.7480916030534353,
-  "referenceFrame": "1233:53085"
+  "referenceFrame": "1233:53085",
+  "actualRect": [
+    8,
+    117.89722222222223,
+    377,
+    717
+  ]
 }

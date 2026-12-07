@@ -69,7 +69,6 @@ class ProgressStatistics {
         final bucket = chart.lastIndexWhere((b) => ms >= b.fromMs);
         if (bucket >= 0) counts[bucket]++;
       }
-      final sessionBests = <({String id, String unit}), ({num value, String name, String display})>{};
       for (final e in w.exercises) {
         double exerciseVolume = 0;
         for (final s in e.sets) {
@@ -78,23 +77,6 @@ class ProgressStatistics {
             sets++;
             exerciseVolume += (s.weightKg ?? 0) * (s.repetitions ?? 0);
           }
-          final metric = s.weightKg != null
-              ? (s.weightKg!, 'kg')
-              : s.distanceM != null
-              ? (s.distanceM!, 'm')
-              : s.durationSec != null
-              ? (s.durationSec!, 's')
-              : (s.repetitions ?? 0, 'reps');
-          final id = e.exerciseId;
-          if (id == null || metric.$1 <= 0) continue;
-          final key = (id: id, unit: metric.$2);
-          if (metric.$1 <= (sessionBests[key]?.value ?? 0)) continue;
-          final reps = metric.$2 == 'kg' && s.repetitions != null ? ' × ${s.repetitions}' : '';
-          sessionBests[key] = (
-            value: metric.$1,
-            name: e.name ?? 'Exercise',
-            display: '${journalMetricNumber(metric.$1)} ${metric.$2}$reps',
-          );
         }
         totalVolume += exerciseVolume;
         final sum = e.muscles.fold<num>(0, (v, m) => v + (m.displayPercentage > 0 ? m.displayPercentage : 0));
@@ -108,20 +90,11 @@ class ProgressStatistics {
           }
         }
       }
-      for (final entry in sessionBests.entries) {
-        final prior = best[entry.key], v = entry.value;
-        if (prior != null && v.value <= prior) continue;
-        best[entry.key] = v.value;
+      for (final record in recordsForWorkout(w, best)) {
         if (inRange) {
           records++;
-          recordExerciseIds.add(entry.key.id);
-          final delta = prior == null ? 'First best' : '+${journalMetricNumber(v.value - prior)} ${entry.key.unit}';
-          latest = (
-            exerciseId: entry.key.id,
-            exerciseName: v.name,
-            title: '${v.name} · ${v.display}',
-            detail: 'Latest: ${journalEditorDate(w.startedAt)} · $delta',
-          );
+          recordExerciseIds.add(record.exerciseId);
+          latest = record;
         }
       }
     }
@@ -144,6 +117,45 @@ class ProgressStatistics {
       latest: latest,
       muscles: muscles,
       averages: [for (final (i, b) in chart.indexed) counts[i] == 0 ? 0 : b.valueKg / counts[i]],
+    );
+  }
+}
+
+// Both the progress summary and monthly history count one best per exercise and metric per workout.
+Iterable<ProgressRecord> recordsForWorkout(WorkoutHistory w, Map<({String id, String unit}), num> best) sync* {
+  final sessionBests = <({String id, String unit}), ({num value, String name, String display})>{};
+  for (final e in w.exercises) {
+    for (final s in e.sets) {
+      if (s.outcome != WorkoutSetOutcome.performed) continue;
+      final metric = s.weightKg != null
+          ? (s.weightKg!, 'kg')
+          : s.distanceM != null
+          ? (s.distanceM!, 'm')
+          : s.durationSec != null
+          ? (s.durationSec!, 's')
+          : (s.repetitions ?? 0, 'reps');
+      final id = e.exerciseId;
+      if (id == null || metric.$1 <= 0) continue;
+      final key = (id: id, unit: metric.$2);
+      if (metric.$1 <= (sessionBests[key]?.value ?? 0)) continue;
+      final reps = metric.$2 == 'kg' && s.repetitions != null ? ' × ${s.repetitions}' : '';
+      sessionBests[key] = (
+        value: metric.$1,
+        name: e.name ?? 'Exercise',
+        display: '${journalMetricNumber(metric.$1)} ${metric.$2}$reps',
+      );
+    }
+  }
+  for (final entry in sessionBests.entries) {
+    final prior = best[entry.key], v = entry.value;
+    if (prior != null && v.value <= prior) continue;
+    best[entry.key] = v.value;
+    final delta = prior == null ? 'First best' : '+${journalMetricNumber(v.value - prior)} ${entry.key.unit}';
+    yield (
+      exerciseId: entry.key.id,
+      exerciseName: v.name,
+      title: '${v.name} · ${v.display}',
+      detail: 'Latest: ${journalEditorDate(w.startedAt)} · $delta',
     );
   }
 }

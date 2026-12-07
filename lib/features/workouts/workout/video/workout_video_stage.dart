@@ -104,7 +104,7 @@ class WorkoutVideoStage extends StatelessWidget {
                     right: insets.right + 16,
                     top: insets.top + 72,
                     bottom: insets.bottom + 19,
-                    child: ClipRect(child: rest!),
+                    child: rest!,
                   )
                 else
                   Positioned(

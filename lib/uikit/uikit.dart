@@ -19,6 +19,7 @@ export 'package:fitai/uikit/components/exercise/ui_kit_exercise_card.dart';
 export 'package:fitai/uikit/components/exercise/ui_kit_overview_superset.dart';
 export 'package:fitai/uikit/components/exercise/ui_kit_sheet_exercise_header.dart';
 export 'package:fitai/uikit/components/workout/ui_kit_workout_card.dart';
+export 'package:fitai/uikit/components/workout/ui_kit_workout_muscles.dart';
 export 'package:fitai/uikit/components/exercise/ui_kit_active_exercise_card.dart';
 export 'package:fitai/uikit/components/progress/ui_kit_workout_progress.dart';
 export 'package:fitai/uikit/components/button/workout_action_button.dart';

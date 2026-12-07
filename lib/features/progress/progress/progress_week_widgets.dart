@@ -9,11 +9,27 @@ import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 
-UiKitAppBar progressDetailAppBar(BuildContext context, String title, VoidCallback onBack) {
+class ProgressBackdrop extends StatelessWidget {
+  const ProgressBackdrop({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final t = UiKitTheme.of(context);
+    final backdrop = BoxDecoration(
+      gradient: RadialGradient(
+        center: const Alignment(.58, -.38),
+        radius: .65,
+        colors: [Color.alphaBlend(t.colors.bgAccent.withValues(alpha: .09), t.colors.bgMain), t.colors.bgMain],
+      ),
+    );
+    return Positioned(left: 0, right: 0, top: 0, height: 420, child: DecoratedBox(decoration: backdrop));
+  }
+}
+
+UiKitAppBar progressDetailAppBar(BuildContext context, String title, VoidCallback onBack, {bool transparent = false}) {
   final t = UiKitTheme.of(context);
   return UiKitAppBar(
     onBack: onBack,
-    backgroundColor: t.colors.bgMain,
+    backgroundColor: transparent ? t.transparent : t.colors.bgMain,
     leadingWidth: 72,
     titleSpacing: 0,
     toolbarHeight: 28 + MediaQuery.textScalerOf(context).scale(46),
@@ -203,7 +219,7 @@ class WeekMetricCard extends StatelessWidget {
                         children: [
                           Container(
                             width: 10,
-                            height: peak == 0 ? 4 : math.max(4.0, values[i] / peak * 36),
+                            height: peak == 0 ? 4 : math.max(4.0, values[i] / peak * 40),
                             decoration: BoxDecoration(
                               color: values[i] > 0 ? t.colors.bgAccent : t.colors.bgControl,
                               borderRadius: BorderRadius.circular(6),

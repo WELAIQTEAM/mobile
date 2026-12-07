@@ -7,14 +7,15 @@ import 'design_capture.dart';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  const multiple = bool.fromEnvironment('multiplePrograms');
   testWidgets('Capture profile on Android', (tester) async {
     final portrait = MemoryImage(base64Decode(const String.fromEnvironment('portrait')));
     await captureDesign(
       tester,
       binding,
-      scene: profileScene(portrait),
-      size: profileSize,
-      scenario: 'profile',
+      scene: profileScene(portrait, multiple: multiple),
+      size: multiple ? profileMultipleSize : profileSize,
+      scenario: multiple ? 'profile_multiple' : 'profile',
       images: [portrait],
     );
   });

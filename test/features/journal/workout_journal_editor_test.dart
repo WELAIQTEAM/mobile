@@ -1,4 +1,6 @@
 import 'package:fitai/uikit/components/exercise/exercise_note_sheet.dart';
+import 'package:fitai/features/journal/domain/model/workout_history.dart';
+import 'package:fitai/features/journal/all_workouts/all_workouts_presentation_view_state.dart';
 import 'package:flutter/material.dart';
 import 'package:fitai/features/journal/details/journal_exercise_log.dart';
 import 'package:dartz/dartz.dart';
@@ -22,6 +24,7 @@ import 'package:fitai/features/workouts/domain/use_cases/correct_skipped_workout
 import 'package:flutter_test/flutter_test.dart';
 
 class _Repo extends Fake implements WorkoutRepository {
+  int reads = 0;
   int calls = 0;
   bool fail = false;
   String? note;
@@ -51,7 +54,11 @@ class _Repo extends Fake implements WorkoutRepository {
     ],
   );
   @override
-  Future<Either<ApiError, Workout>> getById(String id) async => right(workout);
+  Future<Either<ApiError, Workout>> getById(String id) async {
+    reads++;
+    return right(workout);
+  }
+
   @override
   Future<Either<UpdateWorkoutExecutionNotesFailure, String>> updateExecutionNotes({
     required String workoutId,
@@ -117,6 +124,35 @@ void main() {
     addTearDown(vm.close);
     return vm;
   }
+
+  test('Completed rows reuse full details and keep history when the schedule date is outside the month', () async {
+    final day = DateTime(2024, 12, 10);
+    final history = WorkoutHistory(id: 'w', title: 'Test', startedAt: day, finishedAt: day, exercises: const []);
+    final row = HistoryMonth.fromWorkouts(day, [history], [repo.workout]).completed.single;
+    final params = WorkoutJournalDetailsInitialParams.fromWorkout(row.workout.plan!);
+    final vm = WorkoutJournalDetailsViewModel(
+      WorkoutJournalDetailsPresentationViewState.initial(params),
+      params,
+      nav,
+      GetWorkoutByIdUseCase(repo),
+      UpdateWorkoutSetUseCase(repo),
+      UpdateWorkoutExecutionNotesUseCase(repo),
+      CorrectSkippedWorkoutExerciseUseCase(repo),
+      _Progress(),
+    );
+    addTearDown(vm.close);
+    vm.onInit();
+    expect(vm.state.isLoading, false);
+    expect(vm.state.groups, hasLength(1));
+    expect(repo.reads, 0);
+    final unmatched = HistoryMonth.fromWorkouts(day, [history], []).completed.single;
+    expect(unmatched.workout.plan, isNull);
+    final fallback = WorkoutJournalDetailsPresentationViewState.initial(
+      WorkoutJournalDetailsInitialParams.fromHistory(unmatched.history),
+    );
+    expect(fallback.history, same(history));
+    expect(fallback.copyWith(hasError: true).history, same(history));
+  });
 
   testWidgets('Weight and reps open the keyboard in the set row and update the draft', (tester) async {
     final vm = editor(JournalDetailsMode.history);

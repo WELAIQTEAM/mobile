@@ -5,9 +5,10 @@ import 'package:fitai/features/workouts/workout_completion/workout_completion_pr
 import 'package:fitai/features/workouts/workout_completion/workout_completion_view_model.dart';
 import 'package:fitai/uikit/components/app_bar/ui_kit_app_bar.dart';
 import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
-import 'package:fitai/uikit/components/button/workout_action_button.dart';
+import 'package:fitai/uikit/components/button/ui_kit_button.dart';
 import 'package:fitai/uikit/components/scaffold/ui_kit_scaffold.dart';
 import 'package:fitai/uikit/theme/workout_design.dart';
+import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 
 class WorkoutCompletionPage extends StatefulWidget with HasInitialParams {
@@ -49,6 +50,7 @@ class WorkoutCompletionLayout extends StatelessWidget {
   final VoidCallback onClose, onReview, onSave;
   @override
   Widget build(BuildContext context) {
+    final type = UiKitTheme.of(context).type;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -66,10 +68,11 @@ class WorkoutCompletionLayout extends StatelessWidget {
             child: SizedBox.square(
               dimension: 44,
               child: UiKitGradientSurface(
+                blur: false,
                 child: IconButton(
                   tooltip: 'Close',
                   onPressed: state.saving ? null : onClose,
-                  icon: const Icon(Icons.close, size: 16),
+                  icon: const Icon(Icons.close, size: 20),
                 ),
               ),
             ),
@@ -80,6 +83,7 @@ class WorkoutCompletionLayout extends StatelessWidget {
               child: SizedBox.square(
                 dimension: 44,
                 child: UiKitGradientSurface(
+                  blur: false,
                   child: Builder(
                     builder: (anchor) => IconButton(
                       tooltip: 'Share workout',
@@ -109,12 +113,12 @@ class WorkoutCompletionLayout extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(left: 16, right: 16, top: 8, bottom: 28),
               child: Column(
-                spacing: 6,
+                spacing: 4,
                 children: [
-                  if (state.eyebrow.isNotEmpty) Text(state.eyebrow.toUpperCase(), style: WorkoutText.finishEyebrow),
-                  Text('WORKOUT COMPLETE', textAlign: TextAlign.center, style: WorkoutText.completionTitle),
+                  if (state.eyebrow.isNotEmpty) Text(state.eyebrow.toUpperCase(), style: type.overline.accent),
+                  Text('WORKOUT COMPLETE', textAlign: TextAlign.center, style: type.h1.main),
                   if (state.subtitle.isNotEmpty)
-                    Text(state.subtitle, textAlign: TextAlign.center, style: WorkoutText.finishDescription),
+                    Text(state.subtitle, textAlign: TextAlign.center, style: type.bodySmall.secondary),
                 ],
               ),
             ),
@@ -129,28 +133,22 @@ class WorkoutCompletionLayout extends StatelessWidget {
                     const SizedBox(height: 32),
                     CompletionMuscles(muscles: state.muscles),
                   ],
-                  const SizedBox(height: 52),
+                  const SizedBox(height: 68),
                   CompletionStatsToggle(value: state.countInStats, onChanged: state.saving ? null : onCountChanged),
-                  const SizedBox(height: 24),
-                  WorkoutActionButton(
-                    glowRadius: 24,
+                  const SizedBox(height: 20),
+                  UiKitButton(
+                    glowRadius: 20,
                     label: 'Save workout',
                     height: 52,
                     loading: state.saving,
                     onPressed: state.canSave ? onSave : null,
                   ),
                   const SizedBox(height: 12),
-                  Material(
-                    color: WorkoutColors.panel,
-                    shape: const StadiumBorder(side: BorderSide(color: WorkoutColors.panelBorder)),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: state.canSave ? onReview : null,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 52),
-                        child: Center(child: Text('REVIEW & EDIT LOG', style: WorkoutText.secondaryAction)),
-                      ),
-                    ),
+                  UiKitButton(
+                    label: 'Review & edit log',
+                    variant: UiKitButtonVariant.secondary,
+                    blur: false,
+                    onPressed: state.canSave ? onReview : null,
                   ),
                 ],
               ),

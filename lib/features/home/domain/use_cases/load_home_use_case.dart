@@ -28,29 +28,49 @@ class LoadHomeUseCase {
     return right(some(HomeLiveWorkout(workout, muscles: ids.map((id) => names[id]).whereType<String>().toList())));
   }
 
-  Future<Either<HomeFailure, HomeContent>> loadMonth(DateTime month) => _loadRange(
-    DateTime(month.year, month.month),
-    DateTime(month.year, month.month + 1, 0),
+  Future<Either<HomeFailure, HomeContent>> loadMonth(DateTime month, {bool includeFinished = false}) => _plans(
+    statuses: ['scheduled', 'in_progress', if (includeFinished) 'finished'],
+    from: DateTime(month.year, month.month),
+    to: DateTime(month.year, month.month + 1, 0),
   );
 
-  Future<Either<HomeFailure, HomeContent>> execute({required DateTime weekStart}) =>
-      _loadRange(weekStart, DateTime(weekStart.year, weekStart.month, weekStart.day + 6));
+  Future<Either<HomeFailure, HomeContent>> execute({String? programId, required DateTime weekStart}) => _plans(
+    includeMuscles: true,
+    programId: programId,
+    from: weekStart,
+    to: DateTime(weekStart.year, weekStart.month, weekStart.day + 6),
+  );
 
-  Future<Either<HomeFailure, HomeContent>> _loadRange(DateTime from, DateTime to) async {
-    final workouts = <Workout>[];
-    while (true) {
-      final result = await _workouts.list(
-        status: const ['scheduled', 'in_progress'],
-        scheduledFrom: from,
-        scheduledTo: to,
-        limit: 100,
-        offset: workouts.length,
-      );
-      final error = result.getFailure();
-      if (error != null) return left(HomeFailure(HomeFailureType.workouts, error));
-      final page = result.getSuccess()!;
-      workouts.addAll(page);
-      if (page.length < 100) return right(HomeContent(workouts: List.unmodifiable(workouts)));
-    }
+  static const availablePageSize = 10;
+
+  Future<Either<HomeFailure, List<Workout>>> availablePage(String programId, int offset) async {
+    final result = await _workouts.list(
+      programId: programId,
+      status: const ['scheduled', 'in_progress'],
+      limit: availablePageSize,
+      offset: offset,
+    );
+    return result.leftMap((error) => HomeFailure(HomeFailureType.workouts, error));
+  }
+
+  Future<Either<HomeFailure, HomeContent>> _plans({
+    List<String> statuses = const ['scheduled', 'in_progress'],
+    bool includeMuscles = false,
+    String? programId,
+    DateTime? from,
+    DateTime? to,
+  }) async {
+    final result = await _workouts.listPages(
+      programId: programId,
+      status: statuses,
+      scheduledFrom: from,
+      scheduledTo: to,
+    );
+    final catalog = includeMuscles && result.isRight() ? await _musclesUseCase?.execute() : null;
+    final names = <int, String>{for (final m in catalog?.getSuccess() ?? []) m.id: m.name};
+    return result.fold(
+      (e) => left(HomeFailure(HomeFailureType.workouts, e)),
+      (items) => right(HomeContent(workouts: List.unmodifiable(items), muscleNames: names)),
+    );
   }
 }

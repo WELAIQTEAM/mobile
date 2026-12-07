@@ -56,7 +56,7 @@ void main() {
     data['scrollFrameUs'] = [
       for (final frame in frames) [frame.buildDuration.inMicroseconds, frame.rasterDuration.inMicroseconds],
     ];
-  });
+  }, skip: const bool.fromEnvironment('visualOnly'));
   testWidgets('Capture the workout overview on the device compositor', (tester) async {
     final photos = deviceOverviewPhotos();
     await captureDesign(

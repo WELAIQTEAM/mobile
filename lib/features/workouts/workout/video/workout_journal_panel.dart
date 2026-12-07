@@ -207,7 +207,8 @@ class _WorkoutJournalPanelState extends State<WorkoutJournalPanel> {
                                         pinned: true,
                                         delegate: _JournalHeaderDelegate(
                                           headerHeight,
-                                          Stack(
+                                          opaque: t == 1,
+                                          child: Stack(
                                             fit: StackFit.expand,
                                             children: [
                                               if (t > .05)
@@ -282,7 +283,8 @@ class _JournalGlow extends CustomPainter {
 }
 
 class _JournalHeaderDelegate extends SliverPersistentHeaderDelegate {
-  const _JournalHeaderDelegate(this.height, this.child);
+  const _JournalHeaderDelegate(this.height, {required this.opaque, required this.child});
+  final bool opaque;
   final double height;
   final Widget child;
   @override
@@ -291,9 +293,10 @@ class _JournalHeaderDelegate extends SliverPersistentHeaderDelegate {
   double get maxExtent => height;
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) =>
-      overlapsContent ? ColoredBox(color: UiKitTheme.of(context).colors.bgMain, child: child) : child;
+      opaque || overlapsContent ? ColoredBox(color: UiKitTheme.of(context).colors.bgMain, child: child) : child;
   @override
-  bool shouldRebuild(_JournalHeaderDelegate oldDelegate) => oldDelegate.child != child || oldDelegate.height != height;
+  bool shouldRebuild(_JournalHeaderDelegate oldDelegate) =>
+      oldDelegate.child != child || oldDelegate.height != height || oldDelegate.opaque != opaque;
 }
 
 @Preview(name: 'Workout journal header')

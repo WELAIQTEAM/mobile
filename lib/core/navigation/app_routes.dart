@@ -88,6 +88,11 @@ abstract final class WorkoutRoute {
   static const name = 'workout-session';
 }
 
+abstract final class AllWorkoutsRoute {
+  static const path = '/progress/all-workouts';
+  static const name = 'all-workouts';
+}
+
 abstract final class WorkoutJournalRoute {
   static const path = '/journal';
   static const name = 'workout-journal';

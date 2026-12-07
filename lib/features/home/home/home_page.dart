@@ -104,6 +104,7 @@ class _HomePageState extends State<HomePage>
             final dateLabel = _dateLabel(selected);
             return HomeScreenLayout(
               program: state.program,
+              finishedThisWeek: state.finishedThisWeek,
               openPrograms: state.openPrograms,
               onSelectProgram: viewModel.selectProgram,
               programsLoaded: state.programsLoaded,
@@ -146,14 +147,37 @@ class _HomePageState extends State<HomePage>
                     emptyDay: state.showEmptyDay ? HomeEmptyWorkoutCard(day: selected, today: today) : null,
                     featuredCount: state.recommendedWorkouts.length,
                     availableCount: state.otherWorkouts.length,
+                    onAllWorkouts: isToday && state.recommendedWorkouts.any((w) => w.status == 'finished')
+                        ? viewModel.seeMonth
+                        : null,
                     featuredBuilder: (_, index) => _featuredWorkoutCard(
                       state.recommendedWorkouts[index],
                       state.liveWorkout,
-                      'Done · $dateLabel',
+                      isToday ? 'Done today' : 'Done · $dateLabel',
                       state.completedStats[state.recommendedWorkouts[index].id],
                       state.featuredExercises[state.recommendedWorkouts[index].id],
                     ),
                     availableBuilder: (_, index) => _workoutCard(state.otherWorkouts[index]),
+                  ),
+                if (state.availableFailed)
+                  SliverToBoxAdapter(
+                    child: TextButton(
+                      onPressed: () => viewModel.loadMoreAvailable(retry: true),
+                      child: const Text('Could not load available workouts · Retry'),
+                    ),
+                  )
+                else if (state.canLoadAvailable)
+                  SliverLayoutBuilder(
+                    builder: (_, constraints) {
+                      if (constraints.remainingCacheExtent > 0) {
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          if (mounted && _homeVisible && viewModel.state.canLoadAvailable) {
+                            unawaited(viewModel.loadMoreAvailable());
+                          }
+                        });
+                      }
+                      return const SliverToBoxAdapter(child: SizedBox.shrink());
+                    },
                   ),
               ],
             );
@@ -168,6 +192,7 @@ class _HomePageState extends State<HomePage>
     final duration = workout.duration;
     return UiKitWorkoutCard(
       day: date == null ? 'Unscheduled' : _scheduledDay(date),
+      muscles: viewModel.state.workoutMuscles[workout.id] ?? const [],
       title: workout.title,
       summary: [
         if (duration != null && duration.inMinutes > 0) '${duration.inMinutes} min',
@@ -202,6 +227,7 @@ class _HomePageState extends State<HomePage>
     final exercises = loadedExercises ?? const <HomeFeaturedExercise>[];
     return HomeFeaturedWorkoutCard(
       live: live,
+      muscles: viewModel.state.workoutMuscles[workout.id] ?? const [],
       tag: '$weekday · RECOMMENDED',
       title: workout.title.toUpperCase(),
       summary: [
