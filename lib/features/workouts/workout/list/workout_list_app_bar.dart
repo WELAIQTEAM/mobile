@@ -51,11 +51,6 @@ class WorkoutListAppBar extends SliverPersistentHeaderDelegate {
     const finishWidth = 91.0;
     final buttonTop = mix(12, 8 + (_compactProgress - 44) / 2);
     final corners = BorderRadius.vertical(bottom: Radius.circular(28 * t));
-    final backIcon = Assets.uikit.iconActiveBack.svg(
-      width: 20,
-      height: 20,
-      colorFilter: ColorFilter.mode(Color.lerp(theme.colors.textMain, theme.colors.textOnAccent, t)!, BlendMode.srcIn),
-    );
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: overlay,
@@ -98,24 +93,7 @@ class WorkoutListAppBar extends SliverPersistentHeaderDelegate {
                   clipBehavior: Clip.none,
                   leadingWidth: 76,
                   onBack: onBack,
-                  backButton: SizedBox.square(
-                    dimension: 44,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        Opacity(
-                          opacity: 1 - t,
-                          child: const UiKitGradientSurface(child: SizedBox.expand()),
-                        ),
-                        Material(
-                          color: theme.colors.textOnAccent.withValues(alpha: .14 * t),
-                          shape: const CircleBorder(),
-                          clipBehavior: Clip.antiAlias,
-                          child: IconButton(tooltip: 'Back', onPressed: onBack, icon: backIcon),
-                        ),
-                      ],
-                    ),
-                  ),
+                  backButton: _backButton(theme, t),
                   actions: [
                     Center(
                       child: SizedBox(
@@ -172,6 +150,38 @@ class WorkoutListAppBar extends SliverPersistentHeaderDelegate {
       ),
     );
   }
+
+  Widget _backButton(UiKitThemeData theme, double collapse) => SizedBox.square(
+    dimension: 44,
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        if (collapse < 1)
+          Opacity(
+            opacity: 1 - collapse,
+            // The header paints an opaque solid color throughout the transition.
+            child: const UiKitGradientSurface(blur: false, child: SizedBox.expand()),
+          ),
+        Material(
+          color: theme.colors.textOnAccent.withValues(alpha: .14 * collapse),
+          shape: const CircleBorder(),
+          clipBehavior: Clip.antiAlias,
+          child: IconButton(
+            tooltip: 'Back',
+            onPressed: onBack,
+            icon: Assets.uikit.iconActiveBack.svg(
+              width: 20,
+              height: 20,
+              colorFilter: ColorFilter.mode(
+                Color.lerp(theme.colors.textMain, theme.colors.textOnAccent, collapse)!,
+                BlendMode.srcIn,
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 
   @override
   bool shouldRebuild(WorkoutListAppBar oldDelegate) => true;

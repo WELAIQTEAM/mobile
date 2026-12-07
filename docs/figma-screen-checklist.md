@@ -65,7 +65,7 @@
 - [ ] [active_list](../test/uikit/figma/pages/WorkoutPage/active_list.json)
 - [x] [Свёрнутая шапка во время отдыха между раундами](../test/uikit/figma/pages/WorkoutPage/active_rest.json) — SM-A376E, 1080 × 2341 px. После подсветки следующего подхода доля пикселей с расхождением выше 16 в канале RGB снизилась с 7,36% до 2,57%. Отличаются оттенки сегментов прогресса в шапке. [Сравнение](../build/uikit-goldens/figma/pages/WorkoutPage/active_rest/android/SM_A376E/comparison.png)
 - [ ] [active_scrolled](../test/uikit/figma/pages/WorkoutPage/active_scrolled.json)
-- [x] [Старт тренировки в режиме списка](../test/uikit/figma/pages/WorkoutPage/active_start.json) — сверка на SM-A376E, 1080 × 6733 px. У 1,56% пикселей расхождение выше 16 в канале RGB. Отличаются первый сегмент прогресса и свечение Finish. [Сравнение](../build/uikit-goldens/figma/pages/WorkoutPage/active_start/android/SM_A376E/comparison.png)
+- [x] [Старт тренировки в режиме списка](../test/uikit/figma/pages/WorkoutPage/active_start.json) — сверка на SM-A376E, 1080 × 6733 px. У 1,55% пикселей расхождение выше 16 в канале RGB. Отличаются первый сегмент прогресса и свечение Finish. [Сравнение](../build/uikit-goldens/figma/pages/WorkoutPage/active_start/android/SM_A376E/comparison.png)
 - [x] [Подтверждение Finish из списка](../test/uikit/figma/pages/WorkoutPage/finish_list.json) — Samsung SM-A376E, 12 неотмеченных подходов. Доля пикселей с расхождением выше 16 в канале RGB — 3,34% по экрану и 6,02% по шторке. Свечение основной кнопки выходит за её границы. Discard workout отключён до поддержки сброса тренировки. [Сравнение](../build/uikit-goldens/figma/pages/WorkoutPage/finish_list/android/SM_A376E/comparison.png)
 - [ ] [finish_video](../test/uikit/figma/pages/WorkoutPage/finish_video.json)
 - [x] [Меню «…» в открытом журнале видео](../test/uikit/figma/pages/WorkoutPage/journal_exercise.json) — Samsung SM-A376E, 1080 × 2341 px, 0,85% пикселей с расхождением выше 16 в канале RGB. Проверен переход из шторки упражнения и выбор заметки, пропуска и удаления в тестах. [Сравнение](../build/uikit-goldens/figma/pages/WorkoutPage/journal_exercise/android/SM_A376E/comparison.png)
@@ -151,5 +151,7 @@
 При повторной проверке свечения убраны прямоугольные границы вокруг Leave for now, Start workout и основных кнопок на шагах выбора и подключения тренера. [Сравнение до и после](../build/uikit-goldens/regression/button-glow/before-after.png)
 
 ## Второй этап
+
+7 декабря 2026 выполнен [первый проход по производительности для всех пунктов](performance/checklist-2026-12-07.md). Флажки выше отражают статус визуальной сверки.
 
 После визуальной приёмки пройти все экраны на устройстве. Для каждого сценария записать первое открытие и прогретое взаимодействие отдельно, p50/p95 для UI и raster и долю кадров за бюджетом. Для проблемных сценариев сохранить исходный результат, повторить замер после исправления и перепроверить затронутый UI. [Журнал производительности](performance/README.md)
