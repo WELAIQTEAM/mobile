@@ -119,9 +119,7 @@ class WorkoutExerciseGroups extends StatelessWidget {
         blurActions: false,
         upcomingSetIndex: nextSetIndex,
         viewModel: setsForExercise(item.planned.id),
-        highlightCurrent:
-            index == state.exerciseIndex &&
-            state.workout?.executions.any((entry) => entry.sets.isNotEmpty || entry.outcome == 'skipped') == false,
+        highlightCurrent: true,
         showRest: true,
         restEnabled: seconds > 0,
         restLabel: seconds == 0 ? 'Rest off' : 'Rest ${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}',

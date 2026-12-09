@@ -116,18 +116,17 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
 
   Widget _exerciseCard(WorkoutExerciseGroup group, bool actionsDisabled) {
     final item = group.exercises.first;
-    final onActions = actionsDisabled
-        ? null
-        : (WorkoutExercise exercise) => viewModel.showExerciseActions(exercise, supersetNumber: group.number);
+    void onActions(WorkoutExercise exercise) => viewModel.showExerciseActions(exercise, supersetNumber: group.number);
     return group.number == null
         ? UiKitExerciseCard(
             key: ValueKey(item.planned.id),
-            row: _exerciseRow(item, onActions: onActions),
+            row: _exerciseRow(item, onActions: onActions, actionsEnabled: !actionsDisabled),
           )
         : _OverviewSuperset(
             key: ValueKey(item.planned.supersetId),
             exercises: group.exercises,
             number: group.number!,
+            actionsEnabled: !actionsDisabled,
             onActions: onActions,
             onSwap: actionsDisabled
                 ? null
@@ -142,13 +141,15 @@ class _OverviewSuperset extends StatelessWidget {
     required this.exercises,
     required this.number,
     this.onSwap,
-    this.onActions,
+    required this.onActions,
+    required this.actionsEnabled,
   });
 
   final List<WorkoutExercise> exercises;
   final int number;
   final ValueChanged<int>? onSwap;
-  final ValueChanged<WorkoutExercise>? onActions;
+  final ValueChanged<WorkoutExercise> onActions;
+  final bool actionsEnabled;
 
   @override
   Widget build(BuildContext context) {
@@ -165,6 +166,7 @@ class _OverviewSuperset extends StatelessWidget {
             exercises[index],
             badge: '${supersetLetter(number)}${index + 1}',
             roundsShown: rounds != null,
+            actionsEnabled: actionsEnabled,
             onActions: onActions,
           ),
       ],
@@ -177,7 +179,8 @@ UiKitOverviewExerciseRow _exerciseRow(
   WorkoutExercise exercise, {
   String? badge,
   bool roundsShown = false,
-  required ValueChanged<WorkoutExercise>? onActions,
+  required ValueChanged<WorkoutExercise> onActions,
+  required bool actionsEnabled,
 }) => UiKitOverviewExerciseRow(
   title: exercise.exercise.name,
   subtitle: exercise.planned.sets.isNotEmpty && exercise.planned.sets.every((s) => s.id.isEmpty)
@@ -185,7 +188,8 @@ UiKitOverviewExerciseRow _exerciseRow(
       : plannedExerciseSummary(exercise.planned, roundsShown: roundsShown),
   image: _exerciseImage(exercise),
   badge: badge,
-  onActions: onActions == null ? null : () => onActions(exercise),
+  actionsEnabled: actionsEnabled,
+  onActions: () => onActions(exercise),
 );
 
 ImageProvider? _exerciseImage(WorkoutExercise item) {

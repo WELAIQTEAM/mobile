@@ -1,3 +1,4 @@
+import 'package:fitai/features/workouts/domain/model/workout_set_execution.dart';
 import 'package:dartz/dartz.dart';
 import 'package:fitai/features/workouts/domain/model/failures/log_workout_set_failure.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
@@ -12,7 +13,7 @@ class LogWorkoutSetUseCase {
 
   final WorkoutRepository _repository;
 
-  Future<Either<LogWorkoutSetFailure, String>> execute({
+  Future<Either<LogWorkoutSetFailure, WorkoutSetExecution>> execute({
     required Workout? workout,
     required List<WorkoutExercise> exercises,
     required WorkoutSetInputTarget target,
@@ -31,6 +32,48 @@ class LogWorkoutSetUseCase {
     if (workout == null || workout.status == 'finished') {
       return left(const LogWorkoutSetFailure.unknown(ApiError(type: ApiErrorType.unknown)));
     }
+    Future<Either<LogWorkoutSetFailure, WorkoutSetExecution>> record({
+      required String exerciseId,
+      String? plannedSetId,
+      required String kind,
+      required int repetitions,
+      required num weightKg,
+      int? durationSec,
+      num? distanceM,
+      int? startedAtMs,
+      int? finishedAtMs,
+    }) async {
+      final result = await _repository.recordSet(
+        workoutId: workout.id,
+        plannedExerciseId: exerciseId,
+        plannedSetId: plannedSetId,
+        outcome: WorkoutSetOutcome.performed,
+        kind: kind,
+        repetitions: repetitions,
+        weightKg: weightKg,
+        durationSec: durationSec,
+        distanceM: distanceM,
+        startedAtMs: startedAtMs,
+        finishedAtMs: finishedAtMs,
+      );
+      return result
+          .leftMap(LogWorkoutSetFailure.unknown)
+          .map(
+            (id) => WorkoutSetExecution(
+              id: id,
+              plannedSetId: plannedSetId,
+              outcome: WorkoutSetOutcome.performed,
+              kind: kind,
+              repetitions: repetitions,
+              weightKg: weightKg,
+              durationSec: durationSec,
+              distanceM: distanceM,
+              startedAtMs: startedAtMs,
+              finishedAtMs: finishedAtMs,
+            ),
+          );
+    }
+
     switch (target) {
       case PlannedWorkoutSetInputTarget():
         final exerciseIndex = exercises.indexWhere((item) => item.planned.id == target.exerciseId);
@@ -49,11 +92,9 @@ class LogWorkoutSetUseCase {
         final input = plannedInputs[set.id];
         final current = exerciseIndex == currentExerciseIndex && setIndex == currentSetIndex;
         final now = DateTime.now().millisecondsSinceEpoch;
-        final result = await _repository.recordSet(
-          workoutId: workout.id,
-          plannedExerciseId: target.exerciseId,
+        return record(
+          exerciseId: target.exerciseId,
           plannedSetId: set.id,
-          outcome: WorkoutSetOutcome.performed,
           kind: set.kind,
           repetitions: input?.repetitions ?? (current ? currentRepetitions : set.minReps ?? 0),
           durationSec: recalledDuration,
@@ -62,19 +103,15 @@ class LogWorkoutSetUseCase {
           startedAtMs: current && isCurrentSetRunning ? now - elapsedSeconds * 1000 : null,
           finishedAtMs: current && isCurrentSetRunning ? now : null,
         );
-        return result.leftMap(LogWorkoutSetFailure.unknown);
       case ExtraWorkoutSetInputTarget():
         final input = extraInputs[target.exerciseId]?.where((item) => item.id == target.setId).firstOrNull;
         if (input == null) return left(const LogWorkoutSetFailure.unknown(ApiError(type: ApiErrorType.unknown)));
-        final result = await _repository.recordSet(
-          workoutId: workout.id,
-          plannedExerciseId: target.exerciseId,
-          outcome: WorkoutSetOutcome.performed,
+        return record(
+          exerciseId: target.exerciseId,
           kind: 'working',
           repetitions: input.repetitions,
           weightKg: input.weight,
         );
-        return result.leftMap(LogWorkoutSetFailure.unknown);
     }
   }
 }

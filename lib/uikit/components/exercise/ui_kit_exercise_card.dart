@@ -49,6 +49,7 @@ class UiKitOverviewExerciseRow extends StatelessWidget {
     this.image,
     this.badge,
     this.onActions,
+    this.actionsEnabled = true,
     this.useOverviewTypography = true,
     this.startPadding = 8,
     this.leading,
@@ -63,6 +64,7 @@ class UiKitOverviewExerciseRow extends StatelessWidget {
   final double startPadding;
   final Widget? leading, trailing;
   final VoidCallback? onActions;
+  final bool actionsEnabled;
 
   @override
   Widget build(BuildContext context) {
@@ -95,7 +97,7 @@ class UiKitOverviewExerciseRow extends StatelessWidget {
                       ? null
                       : IconButton(
                           tooltip: 'Exercise actions',
-                          onPressed: onActions,
+                          onPressed: actionsEnabled ? onActions : null,
                           constraints: const BoxConstraints(minWidth: 40, minHeight: 44),
                           padding: EdgeInsets.zero,
                           alignment: Alignment.centerRight,

@@ -18,6 +18,7 @@ class CurrentExerciseJournal extends StatelessWidget {
     required this.model,
     required this.groupLabel,
     required this.nextHint,
+    required this.upcomingSetIndex,
     required this.onNote,
     required this.onRest,
   });
@@ -25,6 +26,7 @@ class CurrentExerciseJournal extends StatelessWidget {
   final WorkoutExercise exercise;
   final ExerciseSetsViewModel model;
   final String? groupLabel, nextHint;
+  final int? upcomingSetIndex;
   final VoidCallback onNote, onRest;
   @override
   Widget build(BuildContext context) {
@@ -101,6 +103,7 @@ class CurrentExerciseJournal extends StatelessWidget {
               blurActions: false,
               viewModel: model,
               highlightCurrent: true,
+              upcomingSetIndex: upcomingSetIndex,
               showRest: true,
               restEnabled: seconds > 0,
               restLabel: seconds == 0

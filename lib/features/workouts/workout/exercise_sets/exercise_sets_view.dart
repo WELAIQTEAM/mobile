@@ -60,7 +60,17 @@ class ExerciseSetsView extends StatelessWidget {
           (sets.any((set) => set.targetDurationSec == null || set.targetWeightKg != null) ||
               extraSets.isNotEmpty ||
               extraInputs.isNotEmpty);
+      final currentRow =
+          upcomingSetIndex ??
+          (highlightCurrent && selected && workout.phase == WorkoutPhase.set && !workout.showsRecordedSet
+              ? workout.setNumber - 1
+              : null);
+      final highlighted = currentRow != null && sets.elementAtOrNull(currentRow) != null && !exerciseSkipped
+          ? currentRow
+          : null;
       return UiKitSetLog(
+        key: ValueKey(exercise.id),
+        currentRow: highlighted,
         blurActions: blurActions,
         showRest: showRest,
         restEnabled: restEnabled,
@@ -84,10 +94,10 @@ class ExerciseSetsView extends StatelessWidget {
                   }
                   if (recorded != null) break;
                 }
-                final executionId = recorded?.id ?? state.postedExecutionId(exercise.id, planned.id);
+                recorded ??= state.postedExecution(exercise.id, planned.id);
+                final executionId = recorded?.id;
                 final done =
                     recorded?.outcome == WorkoutSetOutcome.performed ||
-                    (recorded == null && executionId != null) ||
                     (!exerciseSkipped &&
                         recorded == null &&
                         selected &&
@@ -150,19 +160,21 @@ class ExerciseSetsView extends StatelessWidget {
                     : recalled?.weightKg != null && recalled!.weightKg != recalled.weightKg!.round()
                     ? historyNumber(recalled.weightKg!)
                     : null;
+                final targetInput = PlannedWorkoutSetInputTarget(exercise.id, planned.id);
+                final logging = state.isLogging(targetInput);
                 return UiKitSetRow(
-                  onEditFirst: firstValue != null && recalled?.weightKg != null
+                  onEditFirst: !logging && firstValue != null && recalled?.weightKg != null
                       ? (
                           label: 'Weight',
                           decimal: false,
                           onChanged: (value) => viewModel.changeSetInput(
-                            PlannedWorkoutSetInputTarget(exercise.id, planned.id),
+                            targetInput,
                             weight: value.round(),
                           ),
                         )
                       : null,
                   key: ValueKey((exercise.id, planned.id, workout.recalledMetrics[planned.id]?.revision)),
-                  highlightCurrent: upcomingSetIndex == i || highlightCurrent && current,
+                  highlightCurrent: highlighted == i,
                   firstValue: firstValue,
                   number: i + 1,
                   repetitions:
@@ -177,14 +189,13 @@ class ExerciseSetsView extends StatelessWidget {
                   showDuration: showDuration,
                   durationSeconds: recalled?.durationSec ?? planned.targetDurationSec,
                   wasSkipped: recorded?.outcome == WorkoutSetOutcome.skipped,
-                  isBusy: workout.isBusy,
-                  isLogging: state.isLogging(PlannedWorkoutSetInputTarget(exercise.id, planned.id)),
+                  isBusy: workout.isBusy || logging,
+                  isLogging: logging,
                   onRepetitionsChanged: (value) => viewModel.changeSetInput(
-                    PlannedWorkoutSetInputTarget(exercise.id, planned.id),
+                    targetInput,
                     repetitions: value,
                   ),
-                  onWeightChanged: (value) =>
-                      viewModel.changeSetInput(PlannedWorkoutSetInputTarget(exercise.id, planned.id), weight: value),
+                  onWeightChanged: (value) => viewModel.changeSetInput(targetInput, weight: value),
                   onComplete: () {
                     FocusScope.of(context).unfocus();
                     viewModel.logSet(i);
@@ -209,7 +220,7 @@ class ExerciseSetsView extends StatelessWidget {
               weight: extraInputs[i].weight,
               target: '—',
               isActive: true,
-              isBusy: workout.isBusy,
+              isBusy: workout.isBusy || state.isLogging(ExtraWorkoutSetInputTarget(exercise.id, extraInputs[i].id)),
               isLogging: state.isLogging(ExtraWorkoutSetInputTarget(exercise.id, extraInputs[i].id)),
               onRepetitionsChanged: (value) => viewModel.changeSetInput(
                 ExtraWorkoutSetInputTarget(exercise.id, extraInputs[i].id),

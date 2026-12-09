@@ -60,6 +60,7 @@ class _WorkoutVideoViewState extends State<WorkoutVideoView> {
     listener: (_, _) => _journalOpen = false,
     builder: (context, state) {
       final resting = state.phase == WorkoutPhase.rest;
+      final next = resting ? viewModel.nextAfterRest : null;
       final item = state.exercises.elementAtOrNull(state.exerciseIndex);
       final instruction = item?.exercise.instructionText?.trim() ?? '';
       final technique = _technique && instruction.isNotEmpty;
@@ -119,6 +120,7 @@ class _WorkoutVideoViewState extends State<WorkoutVideoView> {
                       state: state,
                       exercise: item,
                       model: widget.setsForExercise(item.planned.id),
+                      upcomingSetIndex: next?.exerciseIndex == state.exerciseIndex ? next?.setIndex : null,
                       groupLabel: groupLabel,
                       nextHint: number != null && offset + 1 < group!.exercises.length
                           ? 'Next: ${supersetLetter(number)}${offset + 2} ${group.exercises[offset + 1].exercise.name} — no rest inside a superset'

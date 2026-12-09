@@ -1,5 +1,3 @@
-import 'package:fitai/features/workouts/domain/model/workout_set_execution.dart';
-import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
 import 'package:fitai/features/journal/domain/model/workout_history_set.dart';
 import 'package:fitai/features/workouts/workout/list/workout_list_progress.dart';
 import 'package:fitai/features/workouts/presentation/log_workout_set_failure_displayable_error.dart';
@@ -63,13 +61,12 @@ class ExerciseSetsViewModel extends AppCubit<ExerciseSetsViewState> with Subscri
       final ids = {for (final set in recorded) set.id};
       final results = {..._presentation.logResults}
         ..removeWhere(
-          (_, status) => ids.contains(status.result?.getSuccess()),
+          (_, status) => ids.contains(status.result?.getSuccess()?.id),
         );
       emit(
         _presentation.copyWith(
           workout: next,
           logResults: Map.unmodifiable(results),
-          postedExtras: List.unmodifiable(_presentation.postedExtras.where((set) => !ids.contains(set.id))),
         ),
       );
     } else {
@@ -83,7 +80,7 @@ class ExerciseSetsViewModel extends AppCubit<ExerciseSetsViewState> with Subscri
     final exercise = _current.exercises[selectedIndex].planned;
     final sets = exercise.sessionSets;
     if (index < 0 || index >= sets.length) return;
-    if (state.postedExecutionId(exercise.id, sets[index].id) == null) {
+    if (state.postedExecution(exercise.id, sets[index].id) == null) {
       await _log(PlannedWorkoutSetInputTarget(exercise.id, sets[index].id));
     }
   }
@@ -93,16 +90,9 @@ class ExerciseSetsViewModel extends AppCubit<ExerciseSetsViewState> with Subscri
   Future<void> removeSet(String executionId, {String? plannedSetId}) async {
     final removed = await _workout.removeSetExecution(executionId, plannedSetId: plannedSetId);
     if (!removed || isClosed) return;
-    if (plannedSetId == null) {
-      emit(
-        _presentation.copyWith(
-          postedExtras: List.unmodifiable(_presentation.postedExtras.where((set) => set.id != executionId)),
-        ),
-      );
-      return;
-    }
-    final key = PlannedWorkoutSetInputTarget(exerciseId, plannedSetId).statusKey;
-    emit(_presentation.copyWith(logResults: Map.unmodifiable({..._presentation.logResults}..remove(key))));
+    final results = {..._presentation.logResults}
+      ..removeWhere((_, status) => status.result?.getSuccess()?.id == executionId);
+    emit(_presentation.copyWith(logResults: Map.unmodifiable(results)));
   }
 
   void addSet() {
@@ -139,7 +129,7 @@ class ExerciseSetsViewModel extends AppCubit<ExerciseSetsViewState> with Subscri
   }
 
   void changeSetInput(WorkoutSetInputTarget target, {int? weight, int? repetitions}) {
-    if (_current.isBusy) return;
+    if (_current.isBusy || state.isLogging(target)) return;
     final result = _changeSetInputUseCase.execute(
       target: target,
       exercises: _current.exercises,
@@ -182,33 +172,6 @@ class ExerciseSetsViewModel extends AppCubit<ExerciseSetsViewState> with Subscri
           elapsedSeconds: workout.seconds,
           isCurrentSetRunning: workout.phase == WorkoutPhase.set,
         )
-        .doOn(
-          success: (executionId) {
-            if (isClosed) return;
-            if (target is ExtraWorkoutSetInputTarget) {
-              final input = extraInputs[target.exerciseId]!.firstWhere((input) => input.id == target.setId);
-              emit(
-                _presentation.copyWith(
-                  postedExtras: List.unmodifiable([
-                    ..._presentation.postedExtras,
-                    WorkoutSetExecution(
-                      id: executionId,
-                      plannedSetId: null,
-                      outcome: WorkoutSetOutcome.performed,
-                      kind: 'working',
-                      weightKg: input.weight,
-                      repetitions: input.repetitions,
-                    ),
-                  ]),
-                ),
-              );
-            }
-            _workout.onSetRecorded(target, plannedInputs: plannedInputs, extraInputs: extraInputs);
-          },
-          fail: (failure) {
-            if (!isClosed) _workout.showSetFailure(failure.displayableError());
-          },
-        )
         .observeStatusChanges((status) {
           if (isClosed) return;
           emit(
@@ -216,7 +179,16 @@ class ExerciseSetsViewModel extends AppCubit<ExerciseSetsViewState> with Subscri
               logResults: Map.unmodifiable({..._presentation.logResults, target.statusKey: status}),
             ),
           );
-        });
+        })
+        .doOn(
+          success: (_) {
+            if (isClosed) return;
+            _workout.onSetRecorded(target, plannedInputs: plannedInputs, extraInputs: extraInputs);
+          },
+          fail: (failure) {
+            if (!isClosed) _workout.showSetFailure(failure.displayableError());
+          },
+        );
     await _workout.trackSetWrite(write.then<void>((_) {}));
   }
 }

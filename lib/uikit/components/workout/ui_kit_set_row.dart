@@ -5,6 +5,7 @@ import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/cupertino.dart' show CupertinoActivityIndicator;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show BoxParentData, RenderFlex;
 import 'package:flutter/services.dart';
 import 'package:flutter/widget_previews.dart';
 
@@ -139,12 +140,14 @@ class UiKitSetLog extends StatelessWidget {
     required this.onAddSet,
     this.firstColumnLabel = 'KG',
     this.secondColumnLabel = 'REPS',
+    this.currentRow,
     this.restEnabled = true,
   });
 
   final String firstColumnLabel, secondColumnLabel;
   final bool restEnabled;
 
+  final int? currentRow;
   final List<Widget> rows;
   final bool showRest;
   final bool blurActions;
@@ -157,7 +160,7 @@ class UiKitSetLog extends StatelessWidget {
     children: [
       _WorkoutListSetHeader(firstColumnLabel: firstColumnLabel, secondColumnLabel: secondColumnLabel),
       SizedBox(height: rows.length > 1 ? 8 : 4),
-      Column(spacing: 4, children: rows),
+      _SetRows(currentRow: currentRow, rows: rows),
       const SizedBox(height: 12),
       _WorkoutListSetActions(
         blur: blurActions,
@@ -169,6 +172,108 @@ class UiKitSetLog extends StatelessWidget {
       ),
     ],
   );
+}
+
+// Each exercise owns its highlight. Moving within the table changes position;
+// entering or leaving the table changes opacity at that exercise's row.
+class _SetRows extends StatefulWidget {
+  const _SetRows({required this.currentRow, required this.rows});
+  final int? currentRow;
+  final List<Widget> rows;
+
+  @override
+  State<_SetRows> createState() => _SetRowsState();
+}
+
+class _SetRowsState extends State<_SetRows> with SingleTickerProviderStateMixin {
+  final _columnKey = GlobalKey();
+  late final _motion = AnimationController(vsync: this, duration: const Duration(milliseconds: 220));
+  final _position = Tween<double>(begin: 0, end: 0);
+  final _opacity = Tween<double>(begin: 0, end: 0);
+
+  @override
+  void initState() {
+    super.initState();
+    _move();
+  }
+
+  @override
+  void didUpdateWidget(_SetRows oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.currentRow != widget.currentRow) _move();
+  }
+
+  void _move() {
+    final target = widget.currentRow;
+    final progress = Curves.easeInOut.transform(_motion.value);
+    final position = _position.transform(progress);
+    final opacity = _opacity.transform(progress);
+    final destination = target?.toDouble() ?? position;
+    _position
+      ..begin = _opacity.end == 0 && target != null ? destination : position
+      ..end = destination;
+    _opacity
+      ..begin = opacity
+      ..end = target == null ? 0 : 1;
+    if (opacity != _opacity.end || _position.begin != destination) _motion.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _motion.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    painter: _SetHighlightPainter(
+      _columnKey,
+      _motion,
+      _position,
+      _opacity,
+      UiKitTheme.of(context).colors.bgAccentSubtle,
+      MediaQuery.disableAnimationsOf(context),
+    ),
+    child: Column(key: _columnKey, spacing: 4, children: widget.rows),
+  );
+}
+
+class _SetHighlightPainter extends CustomPainter {
+  _SetHighlightPainter(this.columnKey, this.motion, this.position, this.opacity, this.color, this.reduceMotion)
+    : super(repaint: motion);
+  final GlobalKey columnKey;
+  final Animation<double> motion;
+  final Tween<double> position, opacity;
+  final Color color;
+  final bool reduceMotion;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final progress = reduceMotion ? 1.0 : Curves.easeInOut.transform(motion.value);
+    final alpha = opacity.transform(progress);
+    if (alpha == 0) return;
+    final column = columnKey.currentContext?.findRenderObject() as RenderFlex?;
+    if (column == null || column.childCount == 0) return;
+    final index = position.transform(progress).clamp(0.0, (column.childCount - 1).toDouble());
+    var row = column.firstChild!;
+    for (var i = 0; i < index.floor(); i++) {
+      row = column.childAfter(row)!;
+    }
+    final next = column.childAfter(row) ?? row;
+    final rect = Rect.lerp(
+      row.paintBounds.shift((row.parentData! as BoxParentData).offset),
+      next.paintBounds.shift((next.parentData! as BoxParentData).offset),
+      index - index.floor(),
+    )!;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect, const Radius.circular(12)),
+      Paint()..color = color.withValues(alpha: color.a * alpha),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_SetHighlightPainter oldDelegate) =>
+      color != oldDelegate.color || reduceMotion != oldDelegate.reduceMotion;
 }
 
 class _WorkoutListColumns extends StatelessWidget {
@@ -296,7 +401,7 @@ class _WorkoutListSetRowState extends State<_WorkoutListSetRow> {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 4),
         decoration: BoxDecoration(
-          color: editing ? theme.colors.bgAccentSubtle : theme.transparent,
+          color: enabled && focused && !row.highlightCurrent ? theme.colors.bgAccentSubtle : theme.transparent,
           borderRadius: BorderRadius.circular(12),
         ),
         child: _WorkoutListColumns(

@@ -1,3 +1,4 @@
+import 'package:fitai/features/workouts/domain/model/workout_set_input_target.dart';
 import 'package:fitai/features/workouts/domain/use_cases/delete_workout_use_case.dart';
 import 'package:fitai/features/workouts/presentation/workout_prompt_choice.dart';
 import 'package:fitai/core/domain/model/api_error.dart';
@@ -263,13 +264,16 @@ void main() {
     expect(vm.state.listSetOutcomes.containsKey(plannedId), isFalse);
     expect(vm.state.showsRecordedSet, isFalse);
     expect(vm.state.workout!.plan.first.sets.first.id, plannedId);
+    sets.changeSetInput(const PlannedWorkoutSetInputTarget('Squat', plannedId), weight: 37, repetitions: 13);
     await sets.logSet(0);
-    expect(sets.state.postedExecutionId('Squat', plannedId), 'posted-1');
+    expect(sets.state.postedExecution('Squat', plannedId)?.id, 'posted-1');
+    final posted = sets.state.postedExecution('Squat', plannedId)!;
+    expect((posted.weightKg, posted.repetitions), (37, 13));
     await sets.removeSet('posted-1', plannedSetId: plannedId);
     await sets.logSet(0);
     expect(repository.deleted, ['log-0-0', 'posted-1']);
     expect(repository.recorded, [plannedId, plannedId]);
-    expect(sets.state.postedExecutionId('Squat', plannedId), 'posted-2');
+    expect(sets.state.postedExecution('Squat', plannedId)?.id, 'posted-2');
   });
 
   for (final choice in [true, false, null]) {
@@ -279,7 +283,13 @@ void main() {
       final back = vm.returnToWorkoutDetails();
       await vm.returnToWorkoutDetails();
       expect(nav.prompts, 1);
-      nav.answer.complete(choice == null ? null : choice ? WorkoutPromptChoice.confirm : WorkoutPromptChoice.cancel);
+      nav.answer.complete(
+        choice == null
+            ? null
+            : choice
+            ? WorkoutPromptChoice.confirm
+            : WorkoutPromptChoice.cancel,
+      );
       await back;
       expect(nav.leftWorkout, choice == true ? 'test' : null);
     });

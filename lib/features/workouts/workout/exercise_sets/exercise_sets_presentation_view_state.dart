@@ -11,7 +11,7 @@ abstract class ExerciseSetsViewState {
   int get exerciseIndex;
   Iterable<WorkoutSetExecution> get postedExtras;
   bool isLogging(WorkoutSetInputTarget target);
-  String? postedExecutionId(String exerciseId, String plannedSetId);
+  WorkoutSetExecution? postedExecution(String exerciseId, String plannedSetId);
 }
 
 class ExerciseSetsPresentationViewState implements ExerciseSetsViewState {
@@ -19,7 +19,6 @@ class ExerciseSetsPresentationViewState implements ExerciseSetsViewState {
     required this.workout,
     required this.exerciseId,
     this.logResults = const {},
-    this.postedExtras = const [],
   });
 
   factory ExerciseSetsPresentationViewState.initial(String exerciseId, WorkoutViewState workout) =>
@@ -29,14 +28,17 @@ class ExerciseSetsPresentationViewState implements ExerciseSetsViewState {
   final WorkoutViewState workout;
   final String exerciseId;
   @override
-  final List<WorkoutSetExecution> postedExtras;
-  final Map<String, FutureResult<Either<LogWorkoutSetFailure, String>>> logResults;
+  Iterable<WorkoutSetExecution> get postedExtras => logResults.values
+      .map((status) => status.result?.getSuccess())
+      .whereType<WorkoutSetExecution>()
+      .where((set) => set.plannedSetId == null);
+  final Map<String, FutureResult<Either<LogWorkoutSetFailure, WorkoutSetExecution>>> logResults;
 
   @override
   bool isLogging(WorkoutSetInputTarget target) => logResults[target.statusKey]?.isPending ?? false;
 
   @override
-  String? postedExecutionId(String exerciseId, String plannedSetId) =>
+  WorkoutSetExecution? postedExecution(String exerciseId, String plannedSetId) =>
       logResults[PlannedWorkoutSetInputTarget(exerciseId, plannedSetId).statusKey]?.result?.getSuccess();
 
   @override
@@ -44,11 +46,9 @@ class ExerciseSetsPresentationViewState implements ExerciseSetsViewState {
 
   ExerciseSetsPresentationViewState copyWith({
     WorkoutViewState? workout,
-    List<WorkoutSetExecution>? postedExtras,
-    Map<String, FutureResult<Either<LogWorkoutSetFailure, String>>>? logResults,
+    Map<String, FutureResult<Either<LogWorkoutSetFailure, WorkoutSetExecution>>>? logResults,
   }) => ExerciseSetsPresentationViewState(
     workout: workout ?? this.workout,
-    postedExtras: postedExtras ?? this.postedExtras,
     exerciseId: exerciseId,
     logResults: logResults ?? this.logResults,
   );

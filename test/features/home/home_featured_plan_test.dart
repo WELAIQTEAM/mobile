@@ -1,3 +1,4 @@
+import 'package:fitai/core/utils/future_result.dart';
 import 'package:fitai/features/workouts/domain/model/workout_template.dart';
 import 'package:fitai/features/home/domain/model/failures/load_home_failure.dart';
 import 'package:fitai/features/home/domain/model/home_content.dart';
@@ -85,6 +86,54 @@ class _Navigator extends Fake implements HomeNavigator {}
 class _Progress extends Fake implements LoadExerciseProgressUseCase {}
 
 void main() {
+  test('Completion takes the day card and leaves every template available for another start', () {
+    final day = DateTime(2026, 12, 9);
+    final legs = WorkoutTemplate(programId: 'p', templateId: 'legs', title: 'Legs', plan: []);
+    final back = WorkoutTemplate(programId: 'p', templateId: 'back', title: 'Back', plan: []);
+    final before = HomePresentationViewState(
+      selectedDate: day,
+      calendarStart: DateTime(2026, 12, 7),
+      loadResult: FutureResult.success(
+        right(HomeContent(workouts: [], recommendedId: legs.id, templates: [legs, back])),
+      ),
+    );
+    expect(before.recommendedWorkouts, [legs]);
+    expect(before.otherWorkouts, [back]);
+
+    for (final template in [legs, back]) {
+      final done = Workout(
+        id: 'session',
+        programId: 'p',
+        templateId: template.id,
+        title: template.title,
+        status: 'finished',
+        startedAt: day,
+        finishedAt: day,
+        plan: [],
+      );
+      final immediate = before.copyWith(awaitingHistory: {done.id: done});
+      final fromHistory = before.copyWith(
+        historyResult: FutureResult.success(
+          right([
+            WorkoutHistory(
+              id: done.id,
+              programId: 'p',
+              templateId: template.id,
+              title: template.title,
+              startedAt: day,
+              finishedAt: day,
+              exercises: [],
+            ),
+          ]),
+        ),
+      );
+      for (final state in [immediate, fromHistory]) {
+        expect(state.recommendedWorkouts.map((w) => w.id), [done.id]);
+        expect(state.otherWorkouts, [legs, back]);
+      }
+    }
+  });
+
   test('Featured targets come from the list while history is pending', () async {
     final workouts = _Workouts();
     final history = _History();

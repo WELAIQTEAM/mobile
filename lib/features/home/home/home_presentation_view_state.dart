@@ -164,16 +164,21 @@ class HomePresentationViewState implements HomeViewState {
       .map((w) => w.id)
       .toSet()
       .length;
+  late final _completedOnSelectedDay = workouts
+      .where((w) => w.status == 'finished' && DateUtils.isSameDay(homeWorkoutDate(w), selectedDate))
+      .toList();
+  String? get _featuredTemplateId => _completedOnSelectedDay.isEmpty ? _content?.recommendedId : null;
+
   @override
   late final recommendedWorkouts = <WorkoutSummary>[
-    ...?_content?.templates.where((t) => t.id == _content?.recommendedId),
-    ...workouts.where((w) => DateUtils.isSameDay(homeWorkoutDate(w), selectedDate)),
+    ..._completedOnSelectedDay,
+    ...?_content?.templates.where((t) => t.id == _featuredTemplateId),
   ];
   HomeContent? get _content => loadResult.result?.getSuccess();
   @override
   bool get noTemplates => program != null && _content != null && _content!.templates.isEmpty;
   @override
-  late final otherWorkouts = _content?.templates.where((t) => t.id != _content?.recommendedId).toList() ?? [];
+  late final otherWorkouts = _content?.templates.where((t) => t.id != _featuredTemplateId).toList() ?? [];
 
   @override
   late final Map<String, List<String>> workoutMuscles = _workoutMuscles();
