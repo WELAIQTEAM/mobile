@@ -1,3 +1,6 @@
+import 'package:fitai/features/workouts/presentation/delete_workout_failure_displayable_error.dart';
+import 'package:fitai/features/workouts/domain/use_cases/delete_workout_use_case.dart';
+import 'package:fitai/features/workouts/presentation/workout_prompt_choice.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'dart:async';
 import 'dart:ui' show Rect;
@@ -28,7 +31,9 @@ class WorkoutCompletionViewModel extends AppCubit<WorkoutCompletionViewState> {
     this._getWorkoutUseCase,
     this._musclesUseCase,
     this._progressUseCase,
+    this._deleteWorkoutUseCase,
   );
+  final DeleteWorkoutUseCase _deleteWorkoutUseCase;
   final WorkoutCompletionNavigator _navigator;
   final FinishWorkoutUseCase _finishUseCase;
   final GetWorkoutByIdUseCase _getWorkoutUseCase;
@@ -153,7 +158,23 @@ class WorkoutCompletionViewModel extends AppCubit<WorkoutCompletionViewState> {
     try {
       final choice = await _navigator.confirmExit();
       if (isClosed || state.saving || _finished != null) return;
-      if (choice == true) await save();
+      if (choice == WorkoutPromptChoice.confirm) await save();
+      final workout = _current.params.workout;
+      if (choice == WorkoutPromptChoice.discard && workout != null) {
+        await _deleteWorkoutUseCase
+            .execute(workoutId: workout.id)
+            .doOn(
+              success: (_) {
+                if (!isClosed) _navigator.openHome();
+              },
+              fail: (failure) {
+                if (!isClosed) _navigator.showError(failure.displayableError());
+              },
+            )
+            .observeStatusChanges((result) {
+              if (!isClosed) emit(_current.copyWith(saveStatus: result.mapResult<void>((_) {})));
+            });
+      }
     } finally {
       _exitSheetOpen = false;
     }

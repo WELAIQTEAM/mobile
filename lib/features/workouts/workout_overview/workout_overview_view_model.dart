@@ -1,3 +1,5 @@
+import 'package:fitai/features/home/data/home_reads.dart';
+import 'package:fitai/features/workouts/domain/model/failures/start_workout_failure.dart';
 import 'package:fitai/features/catalog/domain/model/catalog.dart';
 import 'package:fitai/features/catalog/domain/use_cases/get_catalog_exercises_use_case.dart';
 import 'package:fitai/features/catalog/presentation/catalog_failure_displayable_error.dart';
@@ -30,6 +32,8 @@ import 'package:fitai/features/workouts/presentation/workout_exercise_actions.da
 import 'package:fitai/features/workouts/domain/use_cases/remove_planned_exercise_use_case.dart';
 import 'package:fitai/features/workouts/workout_replace_exercise/workout_replace_exercise_initial_params.dart';
 
+import 'package:fitai/features/workouts/domain/model/workout_template.dart';
+
 class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
   WorkoutOverviewViewModel(
     super.initialState,
@@ -42,9 +46,11 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
     this._reorderExercises,
     this._removePlannedExerciseUseCase,
     this._getCatalogExercisesUseCase,
-    this._addPlannedExerciseUseCase,
-  );
+    this._addPlannedExerciseUseCase, [
+    this._home,
+  ]);
 
+  final HomeReads? _home;
   final WorkoutOverviewInitialParams _params;
   final WorkoutOverviewNavigator _navigator;
   final LoadWorkoutOverviewUseCase _loadOverview;
@@ -99,10 +105,17 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
     return true;
   }
 
-  Future<void> load() async {
-    if (!await _flushOrder()) return;
-    await _loadOverview
-        .execute(_params.workoutId)
+  Future<void> load({bool force = true, bool discardEdits = false}) async {
+    if (_current.isStarting || !await _flushOrder()) return;
+    final draft = _current.workout;
+    if (!discardEdits && draft is WorkoutTemplate && (draft.replacements.isNotEmpty || draft.exerciseOrder != null)) {
+      return;
+    }
+    final id = _params.templateId;
+    final request = id == null
+        ? _loadOverview.execute(_params.workoutId)
+        : _loadOverview.preview(_params.programId!, id, _params.date ?? DateTime.now().toUtc(), force: force);
+    await request
         .doOn(
           success: (content) {
             if (!isClosed && !_openIfCompleted(content.workout)) _warmVideos(content.workout, content.exercises);
@@ -169,7 +182,11 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
     if (_isExerciseActionsOpen || _current.isStarting) return;
     _isExerciseActionsOpen = true;
     try {
-      final action = await _navigator.showExerciseActions(exercise, supersetNumber: supersetNumber);
+      final action = await _navigator.showExerciseActions(
+        exercise,
+        supersetNumber: supersetNumber,
+        allowDelete: _params.templateId == null,
+      );
       if (isClosed) return;
       if (action == WorkoutExerciseAction.reorder) {
         await reorderExercises();
@@ -192,6 +209,7 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
       WorkoutReplaceExerciseInitialParams(
         workoutId: workout.id,
         exercise: item,
+        template: workout is WorkoutTemplate ? workout : null,
       ),
     );
     if (updated == null || isClosed || _openIfCompleted(updated)) return;
@@ -234,11 +252,16 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
         _current.exercises[position + 1].planned.supersetId != supersetId) {
       return;
     }
-    _confirmedOrder ??= content;
     final exercises = [..._current.exercises];
     final item = exercises[position];
     exercises[position] = exercises[position + 1];
     exercises[position + 1] = item;
+    if (workout is WorkoutTemplate) {
+      final updated = workout.withRows(exercises.map((e) => e.planned.id).toList());
+      emit(_current.copyWith(loadResult: FutureResult.success(_loadOverview.contentFor(updated))));
+      return;
+    }
+    _confirmedOrder ??= content;
     _orderPending = true;
     _orderReady = false;
     _orderFailed = false;
@@ -348,7 +371,7 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
 
   Future<void> start() async {
     final workout = _current.workout;
-    if (workout == null || _current.isStarting || _current.isSavingOrder) {
+    if (workout == null || _pickerOpen || _current.isStarting || _current.isSavingOrder) {
       return;
     }
     _warmVideos(workout, _current.exercises);
@@ -356,6 +379,11 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
         .execute(workout)
         .doOn(
           success: (startedWorkout) {
+            if (startedWorkout.status == 'finished') {
+              _home?.finished(startedWorkout);
+            } else {
+              _home?.started(startedWorkout);
+            }
             if (!isClosed && !_openIfCompleted(startedWorkout)) {
               _loadOverview
                   .contentFor(startedWorkout)
@@ -373,7 +401,21 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
           },
           fail: (failure) {
             _videoWarmup.clear();
-            if (!isClosed) _navigator.showError(failure.displayableError());
+            if (!isClosed) {
+              final refresh = {
+                StartWorkoutFailureType.invalidEdits,
+                StartWorkoutFailureType.keyConflict,
+                StartWorkoutFailureType.missingTemplate,
+                StartWorkoutFailureType.programDate,
+                StartWorkoutFailureType.programState,
+              }.contains(failure.type);
+              if (refresh) {
+                _home?.invalidateTemplates(_params.programId);
+                unawaited(_home?.load(DateTime.now(), force: true));
+                _navigator.close();
+              }
+              _navigator.showError(failure.displayableError());
+            }
           },
         )
         .observeStatusChanges((result) {
@@ -396,7 +438,7 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
     if (isClosed) return;
     _handingOffVideos = false;
     emit(_current.copyWith(clearStartResult: true));
-    await load();
+    await load(force: false, discardEdits: true);
   }
 
   void _warmVideos(Workout workout, List<WorkoutExercise> exercises) {

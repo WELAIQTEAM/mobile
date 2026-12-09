@@ -1,3 +1,6 @@
+import 'package:fitai/features/workouts/data/pending_workout_starts.dart';
+import 'package:fitai/features/workouts/domain/model/workout_start_request.dart';
+import 'package:fitai/features/workouts/domain/model/workout_template.dart';
 import 'dart:async';
 
 import 'package:dartz/dartz.dart';
@@ -9,22 +12,25 @@ import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:fitai/features/workouts/domain/repositories/workout_repository.dart';
 
 class StartWorkoutUseCase {
-  const StartWorkoutUseCase(this._workouts, this._watchSync);
+  const StartWorkoutUseCase(this._workouts, this._watchSync, this._pending);
+  final PendingWorkoutStarts _pending;
 
   final WorkoutRepository _workouts;
   final WatchSync _watchSync;
 
-  Future<Either<StartWorkoutFailure, Workout>> execute(Workout workout) {
-    if (workout.status != 'scheduled') {
-      return Future.value(
-        failure(const StartWorkoutFailure.alreadyStarted()),
-      );
-    }
-    return _workouts
-        .start(workout.id)
-        .doOn(
-          success: (started) => unawaited(_watchSync.startWorkout(started)),
-        )
-        .mapFailure(StartWorkoutFailure.unknown);
+  Future<Either<StartWorkoutFailure, Workout>> execute(Workout workout) async {
+    if (workout is! WorkoutTemplate) return left(const StartWorkoutFailure.alreadyStarted());
+    return (await _pending.deliver(WorkoutStartRequest.fromTemplate(workout), _send))!;
+  }
+
+  Future<StartResult?> recover() => _pending.deliver(null, _send);
+
+  Future<StartResult> _send(WorkoutStartRequest request) async {
+    var result = await _workouts.start(request);
+    final existing = result.getFailure()?.workoutId;
+    if (existing != null) result = (await _workouts.getById(existing)).leftMap(StartWorkoutFailure.unknown);
+    final started = result.getSuccess();
+    if (started?.status == 'in_progress') unawaited(_watchSync.startWorkout(started!));
+    return result;
   }
 }

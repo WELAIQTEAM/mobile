@@ -3,11 +3,11 @@ import 'package:fitai/core/presentation/displayable_error.dart';
 import 'package:fitai/features/progress/data/progress_reads.dart';
 import 'package:fitai/features/progress/progress/progress_week.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
-import 'package:fitai/features/workouts/domain/repositories/workout_repository.dart';
+import 'package:fitai/features/home/data/home_reads.dart';
 
 mixin ProgressWeekSelection<S> on AppCubit<S> {
   ProgressReads get reads;
-  WorkoutRepository? get workoutRepository;
+  HomeReads? get home;
   void displayWeek(ProgressWeek week);
   void showWeekError(DisplayableError error);
   DateTime selectedWeek = progressMonday(DateTime.now());
@@ -36,16 +36,20 @@ mixin ProgressWeekSelection<S> on AppCubit<S> {
     final data = source.data;
     if (data == null) return;
     final workouts = <Workout>[];
-    final repository = workoutRepository;
-    if (repository != null) {
-      final result = await repository.listPages(scheduledFrom: start, scheduledTo: progressDay(start, 6));
-      if (!current()) return;
-      final rows = result.fold<List<Workout>?>((failure) {
-        fail(failure.error);
-        return null;
-      }, (items) => items);
-      if (rows == null) return;
-      workouts.addAll(rows);
+    final homeReads = home;
+    if (homeReads != null) {
+      final end = progressDay(start, 6);
+      final months = {DateTime(start.year, start.month), DateTime(end.year, end.month)};
+      for (final month in months) {
+        final result = await homeReads.loadMonth(month);
+        if (!current()) return;
+        final rows = result.fold<List<Workout>?>((failure) {
+          fail(failure.error);
+          return null;
+        }, (data) => data.workouts);
+        if (rows == null) return;
+        workouts.addAll(rows.where((w) => !w.scheduledDate!.isBefore(start) && !w.scheduledDate!.isAfter(end)));
+      }
     }
     displayWeek(ProgressWeek.fromSource(start, data, workouts));
   }

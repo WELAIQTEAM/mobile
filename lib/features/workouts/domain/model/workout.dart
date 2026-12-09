@@ -14,6 +14,7 @@ enum WorkoutListSort {
 class Workout extends WorkoutSummary {
   const Workout({
     super.programId,
+    this.templateId,
     required super.id,
     required super.title,
     required super.status,
@@ -26,12 +27,14 @@ class Workout extends WorkoutSummary {
     super.exercises,
   });
 
+  final String? templateId;
   final List<PlannedExercise> plan;
   final List<WorkoutExerciseExecution> executions;
 
   Workout withoutSetExecution(String setId) => Workout(
     id: id,
     programId: programId,
+    templateId: templateId,
     title: title,
     status: status,
     scheduledDate: scheduledDate,

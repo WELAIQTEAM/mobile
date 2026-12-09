@@ -1,3 +1,4 @@
+import 'package:fitai/features/workouts/presentation/workout_prompt_choice.dart';
 import 'package:fitai/uikit/components/bottom_sheet/ui_kit_bottom_sheet_surface.dart';
 import 'package:fitai/uikit/components/bottom_sheet/ui_kit_modal_bottom_sheet.dart';
 import 'package:fitai/uikit/components/button/ui_kit_button.dart';
@@ -5,9 +6,9 @@ import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
-Future<bool?> showWorkoutLeaveSheet(BuildContext context, String elapsed, Stream<String> ticks) {
+Future<WorkoutPromptChoice?> showWorkoutLeaveSheet(BuildContext context, String elapsed, Stream<String> ticks) {
   final theme = UiKitTheme.of(context);
-  return showUiKitModalBottomSheet<bool>(
+  return showUiKitModalBottomSheet<WorkoutPromptChoice>(
     context: context,
     backgroundColor: theme.transparent,
     barrierColor: theme.colors.bgOverlay,
@@ -24,7 +25,7 @@ class WorkoutLeaveSheet extends StatelessWidget {
 
   final String elapsed;
   final Stream<String> ticks;
-  final ValueChanged<bool> onChoice;
+  final ValueChanged<WorkoutPromptChoice> onChoice;
 
   @override
   Widget build(BuildContext context) {
@@ -50,13 +51,13 @@ class WorkoutLeaveSheet extends StatelessWidget {
           const SizedBox(height: 12),
           Text('LEAVE WORKOUT?', textAlign: TextAlign.center, style: theme.type.h2.main),
           const SizedBox(height: 40),
-          UiKitButton(label: 'Leave for now', onPressed: () => onChoice(true)),
+          UiKitButton(label: 'Leave for now', onPressed: () => onChoice(WorkoutPromptChoice.confirm)),
           const SizedBox(height: 12),
           UiKitButton(
             label: 'Keep training',
             variant: UiKitButtonVariant.secondary,
             boundedBlur: true,
-            onPressed: () => onChoice(false),
+            onPressed: () => onChoice(WorkoutPromptChoice.cancel),
           ),
           const SizedBox(height: 12),
           UiKitButton(
@@ -64,7 +65,7 @@ class WorkoutLeaveSheet extends StatelessWidget {
             variant: UiKitButtonVariant.text,
             labelStyle: theme.type.h4.error,
             retainAppearanceWhenDisabled: true,
-            onPressed: null,
+            onPressed: () => onChoice(WorkoutPromptChoice.discard),
           ),
         ],
       ),

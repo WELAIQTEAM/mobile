@@ -76,7 +76,7 @@ tool/run_profile_golden.sh workout_rest RFGL74MYRAX
 
 Панель шириной 377 отступает от краёв на 8, радиус углов 36. Цвет поверхности #111316 с непрозрачностью 88%, поверх видео — чёрный слой 55% с размытием. Заголовок использует Fira Sans Extra Condensed 800, 28. Быстрые настройки используют Onest 600, 12, белый 85%. Названия действий — Onest 600, 16, описания — Onest 400, 12, #8794A2. Цвет добавления #6ED1F5, цвет выхода #FF5C5E.
 
-End without saving отображается с непрозрачностью 45% и отключён до появления операции сброса тренировки на бэкенде. Тест открывает меню нажатием на многоточие поверх видеорежима. Экспорт страницы хранится в `test/uikit/figma/pages/WorkoutPage/video_actions.png`, экспорт панели в `test/uikit/figma/components/WorkoutSettingsSheet/video.png`.
+End without saving открывает существующую панель выхода с действием Discard workout. Тест открывает меню нажатием на многоточие поверх видеорежима. Экспорт страницы хранится в `test/uikit/figma/pages/WorkoutPage/video_actions.png`, экспорт панели в `test/uikit/figma/components/WorkoutSettingsSheet/video.png`.
 
 ```sh
 tool/run_profile_golden.sh video_actions RFGL74MYRAX

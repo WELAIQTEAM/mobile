@@ -46,7 +46,9 @@ class HistoryMonth {
     }
     for (final w in plans) {
       final date = w.scheduledDate;
-      if (w.status == 'finished' || date == null || !DateUtils.isSameMonth(date, month) || !ids.add(w.id)) continue;
+      if (w.status == 'finished' || date == null || !DateUtils.isSameMonth(date, month)) continue;
+      final key = w.status == 'template' ? '${date.toIso8601String()}/${w.id}' : w.id;
+      if (!ids.add(key)) continue;
       (days[date.day] ??= []).add((id: w.id, done: false, title: w.title, plan: w, muscles: const [], summary: ''));
     }
     return HistoryMonth(

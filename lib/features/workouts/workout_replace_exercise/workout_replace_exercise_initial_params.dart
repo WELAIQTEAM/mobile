@@ -1,8 +1,10 @@
+import 'package:fitai/features/workouts/domain/model/workout_template.dart';
 import 'package:fitai/features/workouts/domain/model/workout_overview_content.dart';
 
 class WorkoutReplaceExerciseInitialParams {
-  const WorkoutReplaceExerciseInitialParams({this.workoutId = '', this.exercise});
+  const WorkoutReplaceExerciseInitialParams({this.workoutId = '', this.exercise, this.template});
 
+  final WorkoutTemplate? template;
   final String workoutId;
   final WorkoutExercise? exercise;
 

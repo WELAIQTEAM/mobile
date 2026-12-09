@@ -57,7 +57,13 @@ class WorkoutReplaceExerciseViewModel extends AppCubit<WorkoutReplaceExerciseVie
         }
         emit(
           _current.copyWith(
-            alternatives: List.unmodifiable(items),
+            alternatives: List.unmodifiable(
+              _params.template == null
+                  ? items
+                  : items.where(
+                      (item) => details.containsKey(item.id) && exercise.planned.supportsTargets(item.measurementType),
+                    ),
+            ),
             details: Map.unmodifiable(details),
             isLoading: false,
           ),
@@ -74,6 +80,18 @@ class WorkoutReplaceExerciseViewModel extends AppCubit<WorkoutReplaceExerciseVie
     final id = _current.selectedId;
     final exercise = _params.exercise;
     if (id == null || exercise == null || _current.isSaving) return;
+    if (_params.template case final template?) {
+      final replacement = _current.details[id];
+      if (replacement == null || !exercise.planned.supportsTargets(replacement.measurementType)) return;
+      _navigator.close(
+        template.withRows(
+          template.plan.map((row) => row.id).toList(),
+          replaceRow: exercise.planned.id,
+          replacement: replacement,
+        ),
+      );
+      return;
+    }
     try {
       await _replacePlannedExerciseUseCase
           .execute(

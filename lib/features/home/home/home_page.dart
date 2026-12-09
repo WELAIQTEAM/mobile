@@ -53,7 +53,7 @@ class _HomePageState extends State<HomePage>
     final returning = visible && !_homeVisible;
     _homeVisible = visible;
     viewModel.visible = visible;
-    if (returning) unawaited(viewModel.load());
+    if (returning) unawaited(viewModel.resume());
   }
 
   @override
@@ -65,8 +65,8 @@ class _HomePageState extends State<HomePage>
 
   void _scheduleMidnightRefresh() {
     _midnightTimer?.cancel();
-    final now = DateTime.now();
-    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+    final now = DateTime.now().toUtc();
+    final tomorrow = DateTime.utc(now.year, now.month, now.day + 1);
     _midnightTimer = Timer(tomorrow.difference(now), () {
       if (!mounted) return;
       if (_homeVisible) unawaited(viewModel.load());
@@ -141,10 +141,21 @@ class _HomePageState extends State<HomePage>
                       ),
                     ),
                   ),
-                if (state.showEmptyDay || state.recommendedWorkouts.isNotEmpty || state.otherWorkouts.isNotEmpty)
+                if (state.noTemplates)
+                  const SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16),
+                      child: Text('В программе пока нет шаблонов'),
+                    ),
+                  ),
+                if ((!state.noTemplates && state.showEmptyDay) ||
+                    state.recommendedWorkouts.isNotEmpty ||
+                    state.otherWorkouts.isNotEmpty)
                   HomeWorkoutSections(
                     dayTitle: isToday ? 'TODAY' : dateLabel,
-                    emptyDay: state.showEmptyDay ? HomeEmptyWorkoutCard(day: selected, today: today) : null,
+                    emptyDay: state.showEmptyDay
+                        ? HomeEmptyWorkoutCard(day: selected, today: today, restDay: state.otherWorkouts.isNotEmpty)
+                        : null,
                     featuredCount: state.recommendedWorkouts.length,
                     availableCount: state.otherWorkouts.length,
                     onAllWorkouts: isToday && state.recommendedWorkouts.any((w) => w.status == 'finished')
@@ -159,26 +170,6 @@ class _HomePageState extends State<HomePage>
                     ),
                     availableBuilder: (_, index) => _workoutCard(state.otherWorkouts[index]),
                   ),
-                if (state.availableFailed)
-                  SliverToBoxAdapter(
-                    child: TextButton(
-                      onPressed: () => viewModel.loadMoreAvailable(retry: true),
-                      child: const Text('Could not load available workouts · Retry'),
-                    ),
-                  )
-                else if (state.canLoadAvailable)
-                  SliverLayoutBuilder(
-                    builder: (_, constraints) {
-                      if (constraints.remainingCacheExtent > 0) {
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          if (mounted && _homeVisible && viewModel.state.canLoadAvailable) {
-                            unawaited(viewModel.loadMoreAvailable());
-                          }
-                        });
-                      }
-                      return const SliverToBoxAdapter(child: SizedBox.shrink());
-                    },
-                  ),
               ],
             );
           },
@@ -191,7 +182,7 @@ class _HomePageState extends State<HomePage>
     final date = workout.scheduledDate;
     final duration = workout.duration;
     return UiKitWorkoutCard(
-      day: date == null ? 'Unscheduled' : _scheduledDay(date),
+      day: date == null ? 'Available' : _scheduledDay(date),
       muscles: viewModel.state.workoutMuscles[workout.id] ?? const [],
       title: workout.title,
       summary: [

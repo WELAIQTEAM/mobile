@@ -11,19 +11,25 @@ import 'package:fitai/features/workouts/workout_reorder/workout_reorder_initial_
 import 'package:fitai/features/workouts/workout_replace_exercise/workout_replace_exercise_initial_params.dart';
 import 'package:fitai/features/workouts/presentation/workout_exercise_actions.dart';
 
+import 'package:fitai/features/workouts/domain/model/workout_template.dart';
+
 class WorkoutOverviewNavigator {
   const WorkoutOverviewNavigator(this._navigator);
 
   final AppNavigator _navigator;
 
-  Future<WorkoutExerciseAction?> showExerciseActions(WorkoutExercise exercise, {int? supersetNumber}) =>
-      _navigator.showSheet(
-        (context) => showWorkoutExerciseActions(
-          context: context,
-          exercise: exercise,
-          supersetNumber: supersetNumber,
-        ),
-      );
+  Future<WorkoutExerciseAction?> showExerciseActions(
+    WorkoutExercise exercise, {
+    int? supersetNumber,
+    bool allowDelete = true,
+  }) => _navigator.showSheet(
+    (context) => showWorkoutExerciseActions(
+      context: context,
+      exercise: exercise,
+      supersetNumber: supersetNumber,
+      allowDelete: allowDelete,
+    ),
+  );
 
   Future<String?> pickExercise(LoadExercisePage load) => _navigator.showSheet(
     (context) => showWorkoutExercisePicker(context, load),
@@ -48,7 +54,12 @@ class WorkoutOverviewNavigator {
 
   Future<Workout?> reorder(Workout workout, List<WorkoutExercise> exercises) => _navigator.push<Workout>(
     WorkoutReorderRoute.path,
-    extra: WorkoutReorderInitialParams(workoutId: workout.id, workoutTitle: workout.title, exercises: exercises),
+    extra: WorkoutReorderInitialParams(
+      workoutId: workout.id,
+      workoutTitle: workout.title,
+      exercises: exercises,
+      template: workout is WorkoutTemplate ? workout : null,
+    ),
   );
 
   Future<Workout?> replaceExercise(WorkoutReplaceExerciseInitialParams params) =>

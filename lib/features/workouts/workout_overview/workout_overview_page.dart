@@ -88,7 +88,7 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
               onPressed: busy
                   ? null
                   : switch (actionState.workout?.status) {
-                      'scheduled' => viewModel.start,
+                      'template' => viewModel.start,
                       'in_progress' => viewModel.openActiveWorkout,
                       _ => null,
                     },
@@ -114,9 +114,9 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
     ];
   }
 
-  Widget _exerciseCard(WorkoutExerciseGroup group, bool starting) {
+  Widget _exerciseCard(WorkoutExerciseGroup group, bool actionsDisabled) {
     final item = group.exercises.first;
-    final onActions = starting
+    final onActions = actionsDisabled
         ? null
         : (WorkoutExercise exercise) => viewModel.showExerciseActions(exercise, supersetNumber: group.number);
     return group.number == null
@@ -129,7 +129,9 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
             exercises: group.exercises,
             number: group.number!,
             onActions: onActions,
-            onSwap: starting ? null : (index) => viewModel.swapSupersetExercises(item.planned.supersetId!, index),
+            onSwap: actionsDisabled
+                ? null
+                : (index) => viewModel.swapSupersetExercises(item.planned.supersetId!, index),
           );
   }
 }
@@ -178,7 +180,9 @@ UiKitOverviewExerciseRow _exerciseRow(
   required ValueChanged<WorkoutExercise>? onActions,
 }) => UiKitOverviewExerciseRow(
   title: exercise.exercise.name,
-  subtitle: plannedExerciseSummary(exercise.planned, roundsShown: roundsShown),
+  subtitle: exercise.planned.sets.isNotEmpty && exercise.planned.sets.every((s) => s.id.isEmpty)
+      ? exercise.planned.sets.map(plannedSetTarget).join(' · ')
+      : plannedExerciseSummary(exercise.planned, roundsShown: roundsShown),
   image: _exerciseImage(exercise),
   badge: badge,
   onActions: onActions == null ? null : () => onActions(exercise),

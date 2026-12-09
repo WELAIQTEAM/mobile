@@ -1,3 +1,4 @@
+import 'package:fitai/features/workouts/presentation/workout_prompt_choice.dart';
 import 'package:fitai/uikit/components/bottom_sheet/ui_kit_bottom_sheet_surface.dart';
 import 'package:fitai/uikit/components/bottom_sheet/ui_kit_modal_bottom_sheet.dart';
 import 'package:fitai/uikit/components/button/workout_action_button.dart';
@@ -5,22 +6,24 @@ import 'package:fitai/uikit/theme/workout_design.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
-Future<bool?> showWorkoutCompletionLeaveSheet(BuildContext context) => showUiKitModalBottomSheet<bool>(
-  context: context,
-  barrierColor: WorkoutColors.sheetBarrier,
-  barrierBlurSigma: 4,
-  waitForDismissal: true,
-  isScrollControlled: true,
-  backgroundColor: Colors.transparent,
-  builder: (context) => WorkoutCompletionLeaveSheet(
-    onSave: () => Navigator.pop(context, true),
-    onCancel: () => Navigator.pop(context, false),
-  ),
-);
+Future<WorkoutPromptChoice?> showWorkoutCompletionLeaveSheet(BuildContext context) =>
+    showUiKitModalBottomSheet<WorkoutPromptChoice>(
+      context: context,
+      barrierColor: WorkoutColors.sheetBarrier,
+      barrierBlurSigma: 4,
+      waitForDismissal: true,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => WorkoutCompletionLeaveSheet(
+        onSave: () => Navigator.pop(context, WorkoutPromptChoice.confirm),
+        onDiscard: () => Navigator.pop(context, WorkoutPromptChoice.discard),
+        onCancel: () => Navigator.pop(context, WorkoutPromptChoice.cancel),
+      ),
+    );
 
 class WorkoutCompletionLeaveSheet extends StatelessWidget {
-  const WorkoutCompletionLeaveSheet({super.key, required this.onSave, required this.onCancel});
-  final VoidCallback onSave, onCancel;
+  const WorkoutCompletionLeaveSheet({super.key, required this.onSave, required this.onDiscard, required this.onCancel});
+  final VoidCallback onSave, onDiscard, onCancel;
   @override
   Widget build(BuildContext context) => UiKitBottomSheet(
     color: WorkoutColors.actionSheet,
@@ -40,18 +43,15 @@ class WorkoutCompletionLeaveSheet extends StatelessWidget {
         const SizedBox(height: 28),
         WorkoutActionButton(label: 'Save workout', glowRadius: 24, onPressed: onSave),
         const SizedBox(height: 12),
-        Semantics(
-          button: true,
-          enabled: false,
-          child: Container(
-            alignment: Alignment.center,
-            constraints: const BoxConstraints(minHeight: 52),
-            decoration: ShapeDecoration(
-              shape: StadiumBorder(side: BorderSide(color: WorkoutColors.destructive.withValues(alpha: .22))),
-              color: WorkoutColors.destructive.withValues(alpha: .07),
-            ),
-            child: Text('DISCARD WORKOUT', style: WorkoutText.disabledDiscard),
+        OutlinedButton(
+          onPressed: onDiscard,
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(0, 52),
+            foregroundColor: WorkoutColors.destructive,
+            side: BorderSide(color: WorkoutColors.destructive.withValues(alpha: .22)),
+            backgroundColor: WorkoutColors.destructive.withValues(alpha: .07),
           ),
+          child: const Text('DISCARD WORKOUT'),
         ),
         const SizedBox(height: 12),
         TextButton(
@@ -65,4 +65,4 @@ class WorkoutCompletionLeaveSheet extends StatelessWidget {
 }
 
 @Preview(name: 'Leave workout summary')
-Widget leaveWorkoutPreview() => WorkoutCompletionLeaveSheet(onSave: () {}, onCancel: () {});
+Widget leaveWorkoutPreview() => WorkoutCompletionLeaveSheet(onSave: () {}, onDiscard: () {}, onCancel: () {});

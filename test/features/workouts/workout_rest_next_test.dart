@@ -1,3 +1,5 @@
+import 'package:fitai/features/workouts/domain/use_cases/delete_workout_use_case.dart';
+import 'package:fitai/features/workouts/presentation/workout_prompt_choice.dart';
 import 'package:fitai/core/domain/model/api_error.dart';
 import 'package:fitai/features/workouts/domain/model/failures/delete_workout_set_failure.dart';
 import 'package:fitai/features/workouts/domain/repositories/workout_repository.dart';
@@ -59,9 +61,9 @@ class _Navigator extends Fake implements WorkoutNavigator {
   bool confirm = true;
   int? unloggedSets;
   @override
-  Future<bool?> confirmFinish(int unloggedSets) async {
+  Future<WorkoutPromptChoice?> confirmFinish(int unloggedSets) async {
     this.unloggedSets = unloggedSets;
-    return confirm;
+    return confirm ? WorkoutPromptChoice.confirm : WorkoutPromptChoice.cancel;
   }
 
   @override
@@ -77,12 +79,12 @@ class _Navigator extends Fake implements WorkoutNavigator {
 }
 
 class _LeaveNavigator extends _Navigator {
-  final answer = Completer<bool?>();
+  final answer = Completer<WorkoutPromptChoice?>();
   int prompts = 0;
   String? leftWorkout;
 
   @override
-  Future<bool?> confirmLeave(String elapsed, Stream<String> ticks) {
+  Future<WorkoutPromptChoice?> confirmLeave(String elapsed, Stream<String> ticks) {
     prompts++;
     return answer.future;
   }
@@ -235,6 +237,7 @@ void main() {
       _FakeSkipWorkoutExerciseUseCase(),
       _FakeUpdateWorkoutExecutionNotesUseCase(),
       DeleteWorkoutSetUseCase(setRepository ?? _SetRepository()),
+      DeleteWorkoutUseCase(setRepository ?? _SetRepository()),
     );
     addTearDown(vm.close);
     return vm;
@@ -276,7 +279,7 @@ void main() {
       final back = vm.returnToWorkoutDetails();
       await vm.returnToWorkoutDetails();
       expect(nav.prompts, 1);
-      nav.answer.complete(choice);
+      nav.answer.complete(choice == null ? null : choice ? WorkoutPromptChoice.confirm : WorkoutPromptChoice.cancel);
       await back;
       expect(nav.leftWorkout, choice == true ? 'test' : null);
     });

@@ -1,3 +1,4 @@
+import 'package:fitai/features/workouts/presentation/workout_prompt_choice.dart';
 import 'package:fitai/features/workouts/workout/list/workout_leave_sheet.dart';
 import 'package:fitai/features/workouts/workout/video/journal_exercise_sheet.dart';
 import 'package:fitai/uikit/components/exercise/exercise_note_sheet.dart';
@@ -100,10 +101,10 @@ class WorkoutNavigator {
     }
   }
 
-  Future<bool?> confirmLeave(String elapsed, Stream<String> ticks) =>
+  Future<WorkoutPromptChoice?> confirmLeave(String elapsed, Stream<String> ticks) =>
       _navigator.showSheet((context) => showWorkoutLeaveSheet(context, elapsed, ticks));
 
-  Future<bool?> confirmFinish(int unloggedSets) =>
+  Future<WorkoutPromptChoice?> confirmFinish(int unloggedSets) =>
       _navigator.showSheet((context) => showWorkoutFinishSheet(context, unloggedSets));
 
   Future<WorkoutCompletionResult?> openCompletion(WorkoutCompletionInitialParams params) =>
@@ -116,6 +117,8 @@ class WorkoutNavigator {
       extra: WorkoutJournalDetailsInitialParams.fromWorkout(workout, mode: mode),
     );
   }
+
+  void openHome() => _navigator.go(HomeRoute.path, extra: const HomeInitialParams());
 
   void showError(DisplayableError error) => _navigator.showError(error);
 }

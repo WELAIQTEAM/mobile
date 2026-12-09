@@ -1,3 +1,6 @@
+import 'package:fitai/core/data/api_endpoints.dart';
+import 'package:fitai/features/workouts/data/pending_workout_starts.dart';
+import 'package:fitai/features/home/data/home_reads.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:fitai/features/workouts/workout/video/journal_exercise_history.dart';
 import 'package:fitai/features/workouts/workout_completion/workout_completion_navigator.dart';
@@ -29,8 +32,6 @@ import 'package:fitai/features/workouts/domain/use_cases/open_exercise_video_url
 import 'package:fitai/features/workouts/domain/use_cases/get_exercise_by_id_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/list_workouts_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/get_workout_by_id_use_case.dart';
-import 'package:fitai/features/workouts/domain/use_cases/create_workout_use_case.dart';
-import 'package:fitai/features/workouts/domain/use_cases/start_workout_by_id_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/update_workout_set_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/delete_workout_set_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/finish_workout_use_case.dart';
@@ -71,7 +72,10 @@ import 'package:fitai/features/workouts/rest_duration/rest_duration_navigator.da
 import 'package:fitai/features/workouts/rest_duration/rest_duration_presentation_view_state.dart';
 import 'package:fitai/features/workouts/rest_duration/rest_duration_view_model.dart';
 
-void configureDependencies({void Function(Workout) Function()? completionObserver}) {
+void configureDependencies({
+  void Function(Workout) Function()? completionObserver,
+  void Function(String) Function()? discardObserver,
+}) {
   getIt.registerLazySingleton<ExerciseVideoCache>(ExerciseVideoCache.new);
   getIt.registerLazySingleton<ExerciseVideoWarmup>(() => ExerciseVideoWarmup(getIt()));
   getIt.registerFactory<AddExtraWorkoutSetUseCase>(AddExtraWorkoutSetUseCase.new);
@@ -104,12 +108,6 @@ void configureDependencies({void Function(Workout) Function()? completionObserve
   getIt.registerFactory<GetWorkoutByIdUseCase>(
     () => GetWorkoutByIdUseCase(getIt()),
   );
-  getIt.registerFactory<CreateWorkoutUseCase>(
-    () => CreateWorkoutUseCase(getIt()),
-  );
-  getIt.registerFactory<StartWorkoutByIdUseCase>(
-    () => StartWorkoutByIdUseCase(getIt(), getIt()),
-  );
   getIt.registerFactory<UpdateWorkoutSetUseCase>(
     () => UpdateWorkoutSetUseCase(getIt()),
   );
@@ -123,7 +121,7 @@ void configureDependencies({void Function(Workout) Function()? completionObserve
     () => UpdateWorkoutMetadataUseCase(getIt()),
   );
   getIt.registerFactory<DeleteWorkoutUseCase>(
-    () => DeleteWorkoutUseCase(getIt()),
+    () => DeleteWorkoutUseCase(getIt(), discardObserver?.call()),
   );
   getIt.registerFactory<AddPlannedExerciseUseCase>(() => AddPlannedExerciseUseCase(getIt()));
   getIt.registerFactory<RemovePlannedExerciseUseCase>(
@@ -166,10 +164,11 @@ void configureDependencies({void Function(Workout) Function()? completionObserve
     UrlLauncherExerciseVideoRepository.new,
   );
   getIt.registerFactory<LoadWorkoutOverviewUseCase>(
-    () => LoadWorkoutOverviewUseCase(getIt()),
+    () => LoadWorkoutOverviewUseCase(getIt(), getIt<HomeReadSession>().reads),
   );
+  getIt.registerLazySingleton<PendingWorkoutStarts>(() => PendingWorkoutStarts(getIt<ApiEndpoints>().endpoint));
   getIt.registerFactory<StartWorkoutUseCase>(
-    () => StartWorkoutUseCase(getIt(), getIt()),
+    () => StartWorkoutUseCase(getIt(), getIt(), getIt()),
   );
   getIt.registerFactory<OpenExerciseVideoUseCase>(
     () => OpenExerciseVideoUseCase(getIt()),
@@ -222,6 +221,7 @@ void configureDependencies({void Function(Workout) Function()? completionObserve
       getIt(),
       getIt(),
       getIt(),
+      getIt<HomeReadSession>().reads,
     ),
   );
   getIt.registerFactoryParam<ExerciseSetsViewModel, String, WorkoutViewModel>(
@@ -234,12 +234,14 @@ void configureDependencies({void Function(Workout) Function()? completionObserve
     ),
   );
   getIt.registerFactoryParam<WorkoutCompletionViewModel, WorkoutCompletionInitialParams, dynamic>(
-    (params, _) => WorkoutCompletionViewModel(getIt(param1: params), getIt(), getIt(), getIt(), getIt(), getIt()),
+    (params, _) =>
+        WorkoutCompletionViewModel(getIt(param1: params), getIt(), getIt(), getIt(), getIt(), getIt(), getIt()),
   );
   getIt.registerFactory<JournalExerciseHistory>(() => JournalExerciseHistory(getIt(), getIt()));
   getIt.registerFactoryParam<WorkoutViewModel, WorkoutInitialParams, dynamic>(
     (params, _) => WorkoutViewModel(
       getIt(param1: params),
+      getIt(),
       getIt(),
       getIt(),
       getIt(),

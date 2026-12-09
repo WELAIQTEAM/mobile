@@ -56,6 +56,11 @@ Figma reference only from a reviewed design export.
 
 Scroll profiling results, visual trade-offs, and upcoming experiments are tracked in the [rendering performance register](docs/performance/README.md).
 
+In the workout preview, Replace and Reorder apply to the next start only. Start persists the request body and its idempotency key before sending. A timeout or an app restart replays that request for the same account. If the server rejects the row IDs, order, superset grouping, or replacement targets (422), the app refreshes the preview data and asks the user to review the plan. A key conflict (409) prompts the user to reopen the preview.
+
+Run the workout template lifecycle on Android with `tool/run_workout_template_check.sh <serial>`.
+The runner checks the test APK's application ID and exercises preview, editing, start, completion and resume using isolated HTTP responses.
+
 ## Launcher icons
 
 The source images for the iOS, Android and Wear OS launcher icons are in

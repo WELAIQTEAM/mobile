@@ -5,6 +5,7 @@ import 'package:fitai/features/workouts/domain/model/muscle_engagement.dart' as 
 class WorkoutHistory {
   const WorkoutHistory({
     this.programId,
+    this.templateId,
     required this.id,
     required this.title,
     required this.startedAt,
@@ -12,7 +13,7 @@ class WorkoutHistory {
     required this.exercises,
   });
 
-  final String? programId;
+  final String? programId, templateId;
   final String id;
   final String title;
   final DateTime startedAt;

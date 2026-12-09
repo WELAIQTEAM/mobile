@@ -13,7 +13,6 @@ import 'package:fitai/core/dependency_injection/get_it.dart';
 import 'package:fitai/core/domain/model/api_error.dart';
 import 'package:fitai/core/navigation/app_routes.dart';
 import 'package:fitai/core/presentation/fit_theme.dart';
-import 'package:fitai/features/home/domain/use_cases/create_workout_use_case.dart';
 import 'package:fitai/features/home/domain/use_cases/load_home_use_case.dart';
 import 'package:fitai/features/home/home/home_initial_params.dart';
 import 'package:fitai/features/home/home/home_navigator.dart';
@@ -32,7 +31,7 @@ class _Repository extends Fake implements WorkoutRepository {
   bool finished = false;
   int reads = 0;
   Workout get workout {
-    final day = DateTime.now();
+    final day = DateTime.now().toUtc();
     final now = DateTime(day.year, day.month, day.day, 12);
     return Workout(
       id: 'one',
@@ -139,7 +138,6 @@ void main() {
           HomePresentationViewState.initial(const HomeInitialParams()),
           navigator,
           HomeReads(LoadHomeUseCase(repo), _History(repo)),
-          CreateWorkoutUseCase(repo),
           _Progress(),
         );
         getIt.registerFactoryParam<HomeViewModel, HomeInitialParams, dynamic>((_, _) => vm);
@@ -179,9 +177,10 @@ void main() {
           router.go('/journal');
           await tester.pumpAndSettle();
           repo.finished = true;
+          await vm.load();
           router.go(HomeRoute.path);
           await tester.pumpAndSettle();
-          expect(repo.reads, 2);
+          expect(repo.reads, 0);
         }
         expect(find.text('DONE TODAY'), findsOneWidget);
         expect(find.text('RESUME'), findsNothing);

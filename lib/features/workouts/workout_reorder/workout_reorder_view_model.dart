@@ -34,6 +34,10 @@ class WorkoutReorderViewModel extends AppCubit<WorkoutReorderViewState> {
 
   Future<void> save() async {
     if (!_current.canSave || _params.workoutId.isEmpty) return;
+    if (_params.template case final template?) {
+      _navigator.close(template.withRows(_current.orderedIds));
+      return;
+    }
     final result = await _reorder
         .execute(workoutId: _params.workoutId, plannedExerciseIds: _current.orderedIds)
         .observeStatusChanges((result) {

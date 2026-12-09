@@ -6,16 +6,16 @@ import 'package:fitai/features/progress/metric_detail/metric_detail_navigator.da
 import 'package:fitai/features/progress/metric_detail/metric_detail_presentation_view_state.dart';
 import 'package:fitai/features/progress/progress/progress_week.dart';
 import 'package:fitai/features/progress/progress/progress_week_selection.dart';
-import 'package:fitai/features/workouts/domain/repositories/workout_repository.dart';
+import 'package:fitai/features/home/data/home_reads.dart';
 
 class MetricDetailViewModel extends AppCubit<MetricDetailViewState>
     with SubscriptionsMixin<MetricDetailViewState>, ProgressWeekSelection<MetricDetailViewState> {
-  MetricDetailViewModel(super.initialState, this._navigator, this.reads, this.workoutRepository);
+  MetricDetailViewModel(super.initialState, this._navigator, this.reads, this.home);
   final MetricDetailNavigator _navigator;
   @override
   final ProgressReads reads;
   @override
-  final WorkoutRepository workoutRepository;
+  final HomeReads home;
   @override
   ProgressWeek? get visibleWeek => state.week;
   @override

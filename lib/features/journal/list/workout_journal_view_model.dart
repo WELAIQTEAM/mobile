@@ -1,3 +1,4 @@
+import 'package:fitai/features/home/presentation/home_failure_displayable_error.dart';
 import 'package:fitai/features/home/data/home_reads.dart';
 import 'package:fitai/features/journal/list/calendar_month.dart';
 import 'package:fitai/features/journal/list/calendar_reads.dart';
@@ -14,6 +15,7 @@ class WorkoutJournalViewModel extends AppCubit<WorkoutJournalViewState> {
   final CalendarReads _reads;
   final HomeReads _home;
   int _version = 0;
+  Object? _openingWorkout;
   WorkoutJournalPresentationViewState get _current => state as WorkoutJournalPresentationViewState;
 
   @override
@@ -69,8 +71,9 @@ class WorkoutJournalViewModel extends AppCubit<WorkoutJournalViewState> {
 
   void selectDate(DateTime date) {
     if (DateUtils.isSameDay(date, state.selectedDate)) return;
+    _openingWorkout = null;
     final changed = !DateUtils.isSameMonth(state.selectedDate, date);
-    emit(_current.copyWith(selectedDate: date, days: changed ? const {} : null));
+    emit(_current.copyWith(selectedDate: date));
     if (changed) _load();
   }
 
@@ -81,12 +84,28 @@ class WorkoutJournalViewModel extends AppCubit<WorkoutJournalViewState> {
   }
 
   Future<void> openWorkout(CalendarWorkout workout) async {
-    if (workout.done) {
-      await _navigator.openDetails(workout.id);
-    } else {
-      await _navigator.openPlan(workout.id, workout.plan);
+    if (_openingWorkout != null || isClosed || _home.closed) return;
+    final request = Object();
+    _openingWorkout = request;
+    final date = state.selectedDate;
+    bool current() => identical(_openingWorkout, request) && !isClosed && !_home.closed;
+    try {
+      if (workout.done) {
+        await _navigator.openDetails(workout.id);
+      } else {
+        final plan = workout.plan;
+        if (plan == null || plan.programId == null) return;
+        final result = await _home.templateFor(plan.programId!, plan.id, date);
+        if (!current()) return;
+        await result.fold(
+          (failure) async => _navigator.showError(failure.displayableError()),
+          (template) => _navigator.openPlan(template.id, template.forDisplay(day: date)),
+        );
+      }
+      if (current()) await _load();
+    } finally {
+      if (identical(_openingWorkout, request)) _openingWorkout = null;
     }
-    if (!isClosed) await load();
   }
 
   void navigateBack() => _navigator.close();

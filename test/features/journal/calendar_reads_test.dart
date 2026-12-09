@@ -1,22 +1,31 @@
+import 'package:fitai/features/journal/list/workout_journal_view_model.dart';
+import 'package:fitai/features/journal/list/workout_journal_navigator.dart';
+import 'package:fitai/features/journal/list/workout_journal_presentation_view_state.dart';
+import 'package:fitai/features/workouts/domain/model/workout_template.dart';
+import 'package:fitai/features/home/domain/model/training_program.dart';
 import 'dart:async';
 
 import 'package:dartz/dartz.dart';
 import 'package:fitai/features/catalog/domain/model/catalog.dart';
 import 'package:fitai/features/catalog/domain/use_cases/get_catalog_muscles_use_case.dart';
 import 'package:fitai/features/home/domain/model/home_content.dart';
-import 'package:fitai/features/home/domain/model/home_failure.dart';
-import 'package:fitai/features/home/domain/use_cases/load_home_use_case.dart';
+import 'package:fitai/features/home/domain/model/failures/load_home_failure.dart';
+import 'package:fitai/features/home/data/home_reads.dart';
 import 'package:fitai/features/journal/domain/model/workout_history.dart';
 import 'package:fitai/features/journal/domain/use_cases/load_workout_history_use_case.dart';
 import 'package:fitai/features/journal/list/calendar_reads.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class _Plans extends Fake implements LoadHomeUseCase {
-  final requests = <Completer<Either<HomeFailure, HomeContent>>>[];
+class _Plans extends Fake implements HomeReads {
   @override
-  Future<Either<HomeFailure, HomeContent>> loadMonth(DateTime month, {bool includeFinished = false}) {
-    final request = Completer<Either<HomeFailure, HomeContent>>();
+  TrainingProgram? get program => null;
+  @override
+  int get templateRevision => 0;
+  final requests = <Completer<Either<LoadHomeFailure, HomeContent>>>[];
+  @override
+  Future<Either<LoadHomeFailure, HomeContent>> loadMonth(DateTime month, {bool includeFinished = false}) {
+    final request = Completer<Either<LoadHomeFailure, HomeContent>>();
     requests.add(request);
     return request.future;
   }
@@ -25,6 +34,37 @@ class _Plans extends Fake implements LoadHomeUseCase {
 class _History extends Fake implements LoadWorkoutHistoryUseCase {}
 
 class _Muscles extends Fake implements GetCatalogMusclesUseCase {}
+
+class _PreviewHome extends Fake implements HomeReads {
+  @override
+  bool get closed => false;
+  final requests = <DateTime, Completer<Either<LoadHomeFailure, WorkoutTemplate>>>{};
+
+  @override
+  Future<Either<LoadHomeFailure, WorkoutTemplate>> templateFor(
+    String programId,
+    String templateId,
+    DateTime day, {
+    bool force = false,
+  }) {
+    final request = Completer<Either<LoadHomeFailure, WorkoutTemplate>>();
+    requests[day] = request;
+    return request.future;
+  }
+}
+
+class _Calendar extends Fake implements CalendarReads {}
+
+class _Navigator extends Fake implements WorkoutJournalNavigator {
+  final opened = <DateTime?>[];
+  final returned = Completer<void>();
+
+  @override
+  Future<void> openPlan(String id, Workout? workout) {
+    opened.add(workout?.scheduledDate);
+    return returned.future;
+  }
+}
 
 void main() {
   final first = DateTime(2026, 12);
@@ -39,11 +79,38 @@ void main() {
   );
   final plan = Workout(id: 'today', title: 'Today', scheduledDate: today, status: 'scheduled', plan: const []);
 
+  test('Changing the selected day invalidates a pending opening and repeated taps open once', () async {
+    final home = _PreviewHome();
+    final navigator = _Navigator();
+    final vm = WorkoutJournalViewModel(
+      WorkoutJournalPresentationViewState(today: today, selectedDate: today),
+      navigator,
+      _Calendar(),
+      home,
+    );
+    final template = WorkoutTemplate(programId: 'p', templateId: 'A', title: 'A', plan: []);
+    final CalendarWorkout card = (plan: template, id: 'A', title: 'A', done: false, summary: '', muscles: []);
+    final oldOpening = vm.openWorkout(card);
+    final nextDay = today.add(const Duration(days: 1));
+    vm.selectDate(nextDay);
+    final opening = vm.openWorkout(card);
+    await vm.openWorkout(card);
+    home.requests[today]!.complete(right(template));
+    await oldOpening;
+    expect(navigator.opened, isEmpty);
+    home.requests[nextDay]!.complete(right(template));
+    await Future<void>.delayed(Duration.zero);
+    expect(navigator.opened, [nextDay]);
+    await vm.close();
+    navigator.returned.complete();
+    await opening;
+  });
+
   test('See month joins the prefetch and reuses history across the month boundary', () async {
     final plans = _Plans();
     final reads = CalendarReads(
       _History(),
-      plans,
+      () => plans,
       _Muscles(),
       () async => (history: [previous], muscles: <CatalogMuscle>[]),
     );
@@ -69,7 +136,7 @@ void main() {
     final plans = _Plans();
     final reads = CalendarReads(
       _History(),
-      plans,
+      () => plans,
       _Muscles(),
       () async => (history: <WorkoutHistory>[], muscles: <CatalogMuscle>[]),
     );

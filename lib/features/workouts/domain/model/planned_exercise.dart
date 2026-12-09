@@ -19,6 +19,30 @@ class PlannedExercise {
   final String? supersetId;
   final List<PlannedSet> sets;
 
+  PlannedExercise forPreview(int position, String? replacementId) => PlannedExercise(
+    id: id,
+    exerciseId: replacementId ?? exerciseId,
+    position: position,
+    sets: sets,
+    restSeconds: restSeconds,
+    notes: notes,
+    supersetId: supersetId,
+  );
+
+  bool supportsTargets(String measurementType) => sets.every((set) {
+    final reps = set.minReps != null && set.maxReps != null;
+    final timed = set.targetDurationSec != null;
+    final distance = set.targetDistanceM != null;
+    final weight = set.targetWeightKg != null;
+    return switch (measurementType) {
+      'reps' => reps && !timed && !distance,
+      'reps_weight' => reps && weight && !timed && !distance,
+      'duration' => timed && !reps && !weight,
+      'distance_duration' => timed && distance && !reps && !weight,
+      _ => false,
+    };
+  });
+
   List<PlannedSet> get workingSets => sets.where((set) => set.isWorking).toList(growable: false);
 
   /// Warm-up and cool-down exercises can consist entirely of phase-specific sets.

@@ -1,3 +1,7 @@
+import 'dart:io';
+import 'package:fitai/features/workouts/data/pending_workout_starts.dart';
+import 'package:fitai/features/workouts/domain/model/workout_start_request.dart';
+import 'package:fitai/features/workouts/domain/model/workout_template.dart';
 import 'package:dartz/dartz.dart';
 import 'package:fitai/core/domain/model/api_error.dart';
 import 'package:fitai/core/watch_sync/watch_sync.dart';
@@ -23,7 +27,8 @@ class FailingWorkouts implements WorkoutRepository {
   @override
   Future<Either<ApiError, Workout>> getById(String id) async => left(error);
   @override
-  Future<Either<ApiError, Workout>> start(String id) async => left(error);
+  Future<Either<StartWorkoutFailure, Workout>> start(WorkoutStartRequest request) async =>
+      left(StartWorkoutFailure.unknown(error));
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -85,8 +90,15 @@ void main() {
   });
   test('already started remains distinct and network cancellation stays silent', () async {
     const workout = Workout(id: 'id', title: 'Workout', status: 'in_progress', plan: []);
-    const scheduled = Workout(id: 'id', title: 'Workout', status: 'scheduled', plan: []);
-    final useCase = StartWorkoutUseCase(FailingWorkouts(const ApiError(type: ApiErrorType.cancelled)), FakeWatch());
+    final scheduled = WorkoutTemplate(programId: 'p', templateId: 'id', title: 'Workout', plan: []);
+    final dir = await Directory.systemTemp.createTemp();
+    addTearDown(() => dir.delete(recursive: true));
+    final pending = PendingWorkoutStarts('test', directory: () async => dir)..select('user');
+    final useCase = StartWorkoutUseCase(
+      FailingWorkouts(const ApiError(type: ApiErrorType.cancelled)),
+      FakeWatch(),
+      pending,
+    );
     final local = (await useCase.execute(workout)).fold((e) => e, (_) => throw StateError('expected failure'));
     final network = (await useCase.execute(scheduled)).fold((e) => e, (_) => throw StateError('expected failure'));
     expect(local.type, StartWorkoutFailureType.alreadyStarted);

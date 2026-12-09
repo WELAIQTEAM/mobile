@@ -1,3 +1,10 @@
+import 'package:fitai/features/home/domain/model/failures/load_home_failure.dart';
+import 'package:fitai/features/home/domain/model/failures/set_program_schedule_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/save_workout_template_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/load_workout_template_failure.dart';
+import 'package:fitai/features/workouts/data/mappers/workout_template_mapper.dart';
+import 'package:fitai/features/workouts/domain/model/planned_exercise.dart';
+import 'package:fitai/features/workouts/domain/model/workout_template.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:fitai/core/data/api_error_mapper.dart';
@@ -78,9 +85,102 @@ class ProgramsApi {
     httpErrorMappingFunc: mapApiError,
   );
 
+  String _templates(String programId) => '/${Uri.encodeComponent(programId)}/workout-templates';
+
+  Future<Either<LoadHomeFailure, TemplatePreview>> preview(String programId, DateTime date) => _api.get(
+    services: ApiServices.programs,
+    method: _templates(programId),
+    query: _Fields({'date': date.toIso8601String().split('T').first}),
+    mappingFunc: (value) {
+      final json = jsonObject(value);
+      return (
+        date: DateTime.parse(requiredString(json, 'date')),
+        recommendedId: json['recommended_template_id'] as String?,
+        templates: List<WorkoutTemplate>.unmodifiable(jsonArray(json['templates']).map(workoutTemplateFromJson)),
+      );
+    },
+    errorMappingFunc: _previewFailure,
+    httpErrorMappingFunc: _previewFailure,
+  );
+
+  Future<Either<LoadWorkoutTemplateFailure, WorkoutTemplate>> template(String programId, String templateId) => _api.get(
+    services: ApiServices.programs,
+    method: '${_templates(programId)}/${Uri.encodeComponent(templateId)}',
+    mappingFunc: workoutTemplateFromJson,
+    errorMappingFunc: (cause) => LoadWorkoutTemplateFailure.unknown(mapApiError(cause)),
+    httpErrorMappingFunc: (cause) => LoadWorkoutTemplateFailure.unknown(mapApiError(cause)),
+  );
+
+  Future<Either<SaveWorkoutTemplateFailure, WorkoutTemplate>> saveTemplate(
+    String programId, {
+    String? templateId,
+    required String title,
+    required List<PlannedExercise> exercises,
+  }) {
+    final body = _Fields({'title': title, 'exercises': exercises.map(templateExerciseToJson).toList()});
+    if (templateId == null) {
+      return _api.post(
+        services: ApiServices.programs,
+        method: _templates(programId),
+        data: body,
+        mappingFunc: workoutTemplateFromJson,
+        errorMappingFunc: (cause) => SaveWorkoutTemplateFailure.unknown(mapApiError(cause)),
+        httpErrorMappingFunc: (cause) => SaveWorkoutTemplateFailure.unknown(mapApiError(cause)),
+      );
+    }
+    return _api.put(
+      services: ApiServices.programs,
+      method: '${_templates(programId)}/${Uri.encodeComponent(templateId)}',
+      data: body,
+      mappingFunc: workoutTemplateFromJson,
+      errorMappingFunc: (cause) => SaveWorkoutTemplateFailure.unknown(mapApiError(cause)),
+      httpErrorMappingFunc: (cause) => SaveWorkoutTemplateFailure.unknown(mapApiError(cause)),
+    );
+  }
+
+  Future<Either<SetProgramScheduleFailure, ProgramSchedule>> setSchedule(
+    String programId,
+    List<int> weekdays,
+    List<String> templateIds,
+  ) => _api.put(
+    services: ApiServices.programs,
+    method: '/${Uri.encodeComponent(programId)}/schedule',
+    data: _Fields({'weekdays': weekdays, 'template_ids': templateIds}),
+    mappingFunc: _schedule,
+    errorMappingFunc: _scheduleFailure,
+    httpErrorMappingFunc: _scheduleFailure,
+  );
+
+  static LoadHomeFailure _previewFailure(Object? cause) {
+    final error = mapApiError(cause);
+    return switch ((error.statusCode, error.code)) {
+      (404, 'program.not_found') => LoadHomeFailure.programMissing(error),
+      _ => LoadHomeFailure.unknown(error),
+    };
+  }
+
+  static SetProgramScheduleFailure _scheduleFailure(Object? cause) {
+    final error = mapApiError(cause);
+    return switch ((error.statusCode, error.code)) {
+      (404, 'program.not_found') => SetProgramScheduleFailure.programMissing(error),
+      (409, 'program.state.conflict') => SetProgramScheduleFailure.programClosed(error),
+      (422, 'program.schedule.invalid') => SetProgramScheduleFailure.invalidSchedule(error),
+      _ => SetProgramScheduleFailure.unknown(error),
+    };
+  }
+
+  static ProgramSchedule _schedule(Object? data) {
+    final json = jsonObject(data ?? const <String, dynamic>{});
+    return (
+      weekdays: List<int>.unmodifiable(json['weekdays'] ?? const []),
+      templateIds: List<String>.unmodifiable(json['template_ids'] ?? const []),
+    );
+  }
+
   static TrainingProgram _program(Object? value) {
     final json = jsonObject(value);
     final counts = jsonObject(json['counts']);
+    final schedule = _schedule(json['schedule']);
     final closed = json['closed_at_ms'] as int?;
     return TrainingProgram(
       id: requiredString(json, 'id'),
@@ -99,6 +199,8 @@ class ProgramsApi {
         finished: requiredInt(counts, 'finished'),
         skipped: requiredInt(counts, 'skipped'),
       ),
+      weekdays: schedule.weekdays,
+      templateIds: schedule.templateIds,
       currentWeek: json['current_week'] as int?,
       currentPhase: json['current_phase'] as int?,
       closureReason: json['closure_reason'] as String?,

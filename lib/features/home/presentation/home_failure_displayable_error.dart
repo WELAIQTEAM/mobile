@@ -1,12 +1,13 @@
 import 'package:fitai/core/presentation/displayable_error.dart';
-import 'package:fitai/features/home/domain/model/home_failure.dart';
+import 'package:fitai/features/home/domain/model/failures/load_home_failure.dart';
 
-extension HomeFailureDisplayableError on HomeFailure {
+extension LoadHomeFailureDisplayableError on LoadHomeFailure {
   DisplayableError displayableError() => DisplayableError.fromCause(
-    cause: cause,
+    cause: error,
     message: switch (type) {
-      HomeFailureType.profile => 'Не удалось загрузить профиль.',
-      HomeFailureType.workouts => 'Не удалось загрузить тренировки.',
+      LoadHomeFailureType.profile => 'Не удалось загрузить профиль.',
+      LoadHomeFailureType.programMissing => 'Программа недоступна.',
+      LoadHomeFailureType.unknown || LoadHomeFailureType.workouts => 'Не удалось загрузить тренировки.',
     },
   );
 }

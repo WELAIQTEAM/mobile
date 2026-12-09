@@ -11,6 +11,7 @@ Future<WorkoutExerciseAction?> showWorkoutExerciseActions({
   required BuildContext context,
   required WorkoutExercise exercise,
   int? supersetNumber,
+  bool allowDelete = true,
 }) {
   final imageUrl = exercise.exercise.imageUrl;
   final planned = exercise.planned;
@@ -31,7 +32,7 @@ Future<WorkoutExerciseAction?> showWorkoutExerciseActions({
           : null,
       image: imageUrl == null || imageUrl.isEmpty ? null : CachedNetworkImageProvider(imageUrl),
     ),
-    actions: workoutExerciseSheetActions,
+    actions: workoutExerciseSheetActions.where((a) => allowDelete || a.value != WorkoutExerciseAction.delete).toList(),
   );
 }
 

@@ -26,7 +26,8 @@ class NewProgramPresentationViewState implements NewProgramViewState {
   @override
   final bool copied;
   @override
-  String get prompt => 'Build me a new WELAIQ program: ${goal.request}, 3× a week';
+  String get prompt =>
+      'Build me a new WELAIQ program: ${goal.request}, 3× a week. Create workout templates, set the weekly schedule and template order, then activate the program.';
   NewProgramPresentationViewState copyWith({TrainingGoal? goal, bool? copied}) =>
       NewProgramPresentationViewState(goal: goal ?? this.goal, copied: copied ?? this.copied);
 }

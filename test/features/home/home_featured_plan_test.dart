@@ -1,3 +1,6 @@
+import 'package:fitai/features/workouts/domain/model/workout_template.dart';
+import 'package:fitai/features/home/domain/model/failures/load_home_failure.dart';
+import 'package:fitai/features/home/domain/model/home_content.dart';
 import 'package:fitai/features/workouts/domain/model/failures/list_workouts_failure.dart';
 import 'package:fitai/features/home/data/home_reads.dart';
 import 'dart:async';
@@ -6,7 +9,6 @@ import 'package:fitai/features/journal/domain/model/failures/load_workout_histor
 import 'package:fitai/features/journal/domain/use_cases/load_workout_history_use_case.dart';
 
 import 'package:dartz/dartz.dart';
-import 'package:fitai/features/home/domain/use_cases/create_workout_use_case.dart';
 import 'package:fitai/features/home/domain/use_cases/load_home_use_case.dart';
 import 'package:fitai/features/home/home/home_initial_params.dart';
 import 'package:fitai/features/home/home/home_navigator.dart';
@@ -51,6 +53,24 @@ class _Workouts extends Fake implements WorkoutRepository {
   );
 }
 
+class _Preview extends LoadHomeUseCase {
+  _Preview(this.repo) : super(repo);
+  final _Workouts repo;
+  @override
+  Future<Either<LoadHomeFailure, HomeContent>> execute({String? programId, required DateTime date}) async {
+    final w = repo.detail(8);
+    return right(
+      HomeContent(
+        workouts: [],
+        recommendedId: w.id,
+        templates: [
+          WorkoutTemplate(programId: 'p', templateId: w.id, title: w.title, plan: w.plan, exercises: w.exercises),
+        ],
+      ),
+    );
+  }
+}
+
 class _History extends Fake implements LoadWorkoutHistoryUseCase {
   final response = Completer<Either<LoadWorkoutHistoryFailure, List<WorkoutHistory>>>();
   @override
@@ -71,8 +91,7 @@ void main() {
     final vm = HomeViewModel(
       HomePresentationViewState.initial(const HomeInitialParams()),
       _Navigator(),
-      HomeReads(LoadHomeUseCase(workouts), history),
-      CreateWorkoutUseCase(workouts),
+      HomeReads(_Preview(workouts), history),
       _Progress(),
     );
     addTearDown(vm.close);

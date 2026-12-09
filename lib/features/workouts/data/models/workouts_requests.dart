@@ -124,30 +124,6 @@ class UpdateExecutionNotesRequest implements Jsonable {
   };
 }
 
-class CreateWorkoutRequest implements Jsonable {
-  const CreateWorkoutRequest({
-    required this.programId,
-    required this.title,
-    this.scheduledDate,
-    this.startNow,
-    this.exercises,
-  });
-  final String title;
-  final String? scheduledDate;
-  final String programId;
-  final bool? startNow;
-  final List<PlannedExerciseRequest>? exercises;
-
-  @override
-  Map<String, dynamic> toJson() => {
-    'title': title,
-    if (scheduledDate != null) 'scheduled_date': scheduledDate,
-    'program_id': programId,
-    if (startNow != null) 'start_now': startNow,
-    if (exercises != null) 'exercises': exercises!.map((item) => item.toJson()).toList(growable: false),
-  };
-}
-
 class FinishWorkoutRequest implements Jsonable {
   const FinishWorkoutRequest({this.confirmSkips, this.skipPlannedExerciseIds, this.skipPlannedSetIds});
   final bool? confirmSkips;

@@ -1,3 +1,6 @@
+import 'package:fitai/features/workouts/presentation/delete_workout_failure_displayable_error.dart';
+import 'package:fitai/features/workouts/domain/use_cases/delete_workout_use_case.dart';
+import 'package:fitai/features/workouts/presentation/workout_prompt_choice.dart';
 import 'package:fitai/features/workouts/domain/model/failures/delete_workout_set_failure.dart';
 import 'package:fitai/features/workouts/domain/use_cases/delete_workout_set_use_case.dart';
 import 'package:fitai/features/workouts/presentation/delete_workout_set_failure_displayable_error.dart';
@@ -62,6 +65,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     this._skipExerciseUseCase,
     this._updateNotesUseCase,
     this._deleteSetUseCase,
+    this._deleteWorkoutUseCase,
   );
 
   final _historyRequests = <String, Future<JournalHistory>>{};
@@ -94,6 +98,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     }
   }
 
+  final DeleteWorkoutUseCase _deleteWorkoutUseCase;
   final DeleteWorkoutSetUseCase _deleteSetUseCase;
   final JournalExerciseHistory _journalHistory;
   final SkipWorkoutExerciseUseCase _skipExerciseUseCase;
@@ -528,6 +533,8 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
         case WorkoutSettingsAction.addExercise:
           await _addExercise();
         case WorkoutSettingsAction.leave:
+          await returnToWorkoutDetails();
+          return;
         case null:
           return;
       }
@@ -1043,9 +1050,14 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
             .expand((exercise) => exercise.sets)
             .where((set) => !logged.contains(set.id))
             .length;
-        if (remaining > 0 && await _navigator.confirmFinish(remaining) != true) {
-          completed = true;
-          return;
+        if (remaining > 0) {
+          final choice = await _navigator.confirmFinish(remaining);
+          if (isClosed) return;
+          if (choice != WorkoutPromptChoice.confirm) {
+            completed = true;
+            if (choice == WorkoutPromptChoice.discard) await _deleteWorkout();
+            return;
+          }
         }
         if (isClosed) return;
       }
@@ -1076,6 +1088,19 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
       if (!completed && !isClosed) emit(_current.copyWith(canRetryFinish: true));
       _finishOperation();
     }
+  }
+
+  Future<void> _deleteWorkout() async {
+    await _deleteWorkoutUseCase
+        .execute(workoutId: _current.params.workoutId)
+        .doOn(
+          success: (_) {
+            if (!isClosed) _navigator.openHome();
+          },
+          fail: (failure) {
+            if (!isClosed) _navigator.showError(failure.displayableError());
+          },
+        );
   }
 
   Future<void> retryFinish() => _finishWorkout(allowIncomplete: _finishWithSkipped);
@@ -1110,7 +1135,17 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
         _current.elapsedLabel(),
         stream.map((state) => state.elapsedLabel()).distinct(),
       );
-      if (leave == true && !isClosed && !_current.isBusy) _navigator.openWorkoutDetails(_current.params.workoutId);
+      if (isClosed || _current.isBusy) return;
+      if (leave == WorkoutPromptChoice.confirm) _navigator.openWorkoutDetails(_current.params.workoutId);
+      if (leave == WorkoutPromptChoice.discard) {
+        _setOperationPending();
+        try {
+          await Future.wait(_pendingSetWrites.toList());
+          if (!isClosed) await _deleteWorkout();
+        } finally {
+          _finishOperation();
+        }
+      }
     } finally {
       _leavePromptOpen = false;
     }

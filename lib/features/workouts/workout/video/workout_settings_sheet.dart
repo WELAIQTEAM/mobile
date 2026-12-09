@@ -89,7 +89,6 @@ class _WorkoutSettingsSheetState extends State<WorkoutSettingsSheet> {
                 description: 'Leave and discard this workout',
                 iconAsset: Assets.uikit.iconWorkoutDiscard.path,
                 destructive: true,
-                enabled: false,
               ),
             ],
           ),

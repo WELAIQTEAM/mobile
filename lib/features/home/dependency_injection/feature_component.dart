@@ -1,6 +1,5 @@
 import 'package:fitai/core/dependency_injection/get_it.dart';
 import 'package:fitai/features/home/data/home_reads.dart';
-import 'package:fitai/features/home/domain/use_cases/create_workout_use_case.dart';
 import 'package:fitai/features/home/domain/use_cases/load_home_use_case.dart';
 import 'package:fitai/features/home/home/home_initial_params.dart';
 import 'package:fitai/features/home/home/home_navigator.dart';
@@ -23,9 +22,8 @@ void configureDependencies() {
     ..registerLazySingleton<ProgramsApi>(() => ProgramsApi(getIt()))
     ..registerLazySingleton<HomeReadSession>(() => HomeReadSession(() => HomeReads(getIt(), getIt(), getIt())))
     ..registerFactory<LoadHomeUseCase>(
-      () => LoadHomeUseCase(getIt(), getIt()),
+      () => LoadHomeUseCase(getIt(), getIt(), getIt(), getIt()),
     )
-    ..registerFactory<CreateWorkoutUseCase>(() => CreateWorkoutUseCase(getIt()))
     ..registerFactory<NewProgramNavigator>(() => NewProgramNavigator(getIt()))
     ..registerFactoryParam<NewProgramViewState, NewProgramInitialParams, dynamic>(
       (params, _) => NewProgramPresentationViewState.initial(params),
@@ -42,7 +40,6 @@ void configureDependencies() {
         getIt(param1: params),
         getIt(),
         getIt<HomeReadSession>().reads,
-        getIt(),
         getIt(),
         getIt<ProgressReadSession>().reads.prefetch,
         getIt<CalendarReads>().prefetchToday,

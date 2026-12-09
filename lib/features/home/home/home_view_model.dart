@@ -13,10 +13,7 @@ import 'package:fitai/features/progress/domain/use_cases/load_exercise_progress_
 import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
 import 'package:fitai/core/presentation/app_cubit.dart';
 import 'package:fitai/core/presentation/displayable_error.dart';
-import 'package:fitai/features/home/presentation/create_workout_failure_displayable_error.dart';
-import 'package:fitai/core/utils/bloc_extensions.dart';
 import 'package:fitai/core/utils/either_extensions.dart';
-import 'package:fitai/features/home/domain/use_cases/create_workout_use_case.dart';
 import 'package:fitai/features/home/home/home_initial_params.dart';
 import 'package:fitai/features/home/home/home_navigator.dart';
 import 'package:fitai/features/home/home/home_presentation_view_state.dart';
@@ -29,7 +26,6 @@ class HomeViewModel extends AppCubit<HomeViewState> with SubscriptionsMixin<Home
     super.initialState,
     this._navigator,
     this._reads,
-    this._createWorkoutUseCase,
     this._loadExerciseProgressUseCase, [
     this._prefetchProgress,
     this._prefetchCalendar,
@@ -37,13 +33,11 @@ class HomeViewModel extends AppCubit<HomeViewState> with SubscriptionsMixin<Home
 
   final HomeNavigator _navigator;
   final HomeReads _reads;
-  final CreateWorkoutUseCase _createWorkoutUseCase;
   final LoadExerciseProgressUseCase _loadExerciseProgressUseCase;
   final void Function()? _prefetchProgress;
   final void Function()? _prefetchCalendar;
   bool _watching = false;
   bool visible = true;
-  Object? _availableFailure;
   Object? _activeFailure;
   Object? _historyFailure;
   Object? _programFailure;
@@ -53,13 +47,15 @@ class HomeViewModel extends AppCubit<HomeViewState> with SubscriptionsMixin<Home
 
   HomePresentationViewState get _current => state as HomePresentationViewState;
 
-  DateTime get today => DateTime.now();
+  DateTime get today => DateTime.now().toUtc();
 
   @override
   void onInit() {
     unawaited(_load(force: false));
     _prefetchProgress?.call();
   }
+
+  Future<void> resume() => _load(force: false);
 
   Future<void> load() => _load(force: true);
 
@@ -115,28 +111,20 @@ class HomeViewModel extends AppCubit<HomeViewState> with SubscriptionsMixin<Home
       _showError(DisplayableError.fromCause(cause: programFailure, message: 'Could not load programs.'));
     }
     _programFailure = programFailure;
-    final availableFailure = _reads.availableFailure;
-    if (availableFailure != null && !identical(availableFailure, _availableFailure))
-      _showError(availableFailure.displayableError());
-    _availableFailure = availableFailure;
     final next = _current.copyWith(
-      available: _reads.available,
-      availableFailed: availableFailure != null,
-      canLoadAvailable: _reads.canLoadAvailable,
       selectedProgramId: _reads.selectedProgramId,
       programs: optionOf(_reads.programs?.data),
       live: optionOf(_reads.liveWorkout),
       liveFailed: liveFailure != null,
       calendarStart: monday,
-      selectedDate: DateUtils.isSameDay(state.calendarStart, monday) ? state.selectedDate : DateUtils.dateOnly(date),
+      selectedDate: _reads.selectedDate ?? DateUtils.dateOnly(date),
       awaitingHistory: _reads.awaitingHistory,
       loadResult: _result(active?.data, activeFailure),
       historyResult: _result(history?.data, historyFailure),
     );
     if (now != null ||
-        next.available != _current.available ||
-        next.canLoadAvailable != _current.canLoadAvailable ||
-        next.availableFailed != _current.availableFailed ||
+        next.selectedProgramId != _current.selectedProgramId ||
+        next.selectedDate != _current.selectedDate ||
         next.programs != _current.programs ||
         next.live != _current.live ||
         next.liveFailed != _current.liveFailed ||
@@ -161,43 +149,25 @@ class HomeViewModel extends AppCubit<HomeViewState> with SubscriptionsMixin<Home
     if (visible && !error.cancelled) _navigator.showError(error);
   }
 
-  Future<void> createWorkout() async {
-    if (_current.isCreating) return;
-    final program = state.program;
-    if (program == null) return;
-    await _createWorkoutUseCase
-        .execute(program.id)
-        .doOn(
-          success: (workout) {
-            if (!isClosed) _navigator.openWorkout(workout);
-          },
-          fail: (failure) {
-            if (!isClosed) _showError(failure.displayableError());
-          },
-        )
-        .observeStatusChanges((result) {
-          if (!isClosed) emit(_current.copyWith(createResult: result));
-        });
-  }
-
   void openCompletedWorkout(String id) => _navigator.openCompletedWorkout(id);
 
-  void openWorkout(Workout workout) => _navigator.openWorkout(workout);
+  void openWorkout(Workout workout) => _navigator.openWorkout(workout, date: state.selectedDate);
 
   void resumeWorkout(Workout workout) => _navigator.resumeWorkout(workout);
 
   void selectProgram(String id) {
-    unawaited(_reads.selectProgram(id));
-    _applySnapshot(now: today);
+    unawaited(
+      _reads.selectProgram(id).then((_) {
+        if (!isClosed && !_reads.closed && visible) _prefetchCalendar?.call();
+      }),
+    );
   }
-
-  Future<void> loadMoreAvailable({bool retry = false}) => _reads.loadMoreAvailable(retry: retry);
 
   void addProgram() => _navigator.addProgram();
 
   void seeMonth() => _navigator.openCalendar(WorkoutJournalInitialParams(program: state.program));
 
-  void selectDate(DateTime date) => _emitWorkoutSections(_current.copyWith(selectedDate: date));
+  void selectDate(DateTime date) => unawaited(_reads.selectDate(date));
 
   void _emitWorkoutSections(HomePresentationViewState next) {
     emit(next);

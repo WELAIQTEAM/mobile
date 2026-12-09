@@ -30,13 +30,13 @@ class HomeNavigator {
 
   void resumeWorkout(Workout workout) => _navigator.push(
     WorkoutRoute.path,
-    extra: WorkoutInitialParams.fromWorkout(workout),
+    extra: WorkoutInitialParams(workoutId: workout.id, workoutTitle: workout.title),
   );
 
-  void openWorkout(Workout workout) {
+  void openWorkout(Workout workout, {DateTime? date}) {
     _navigator.push(
       WorkoutOverviewRoute.path,
-      extra: WorkoutOverviewInitialParams.fromWorkout(workout),
+      extra: WorkoutOverviewInitialParams.fromWorkout(workout, previewDate: date),
     );
   }
 }

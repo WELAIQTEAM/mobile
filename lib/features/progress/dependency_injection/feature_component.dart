@@ -47,7 +47,12 @@ void configureDependencies() {
       (p, _) => MetricDetailPresentationViewState.initial(p),
     )
     ..registerFactoryParam<MetricDetailViewModel, MetricDetailInitialParams, dynamic>(
-      (p, _) => MetricDetailViewModel(getIt(param1: p), getIt(), getIt<ProgressReadSession>().reads, getIt()),
+      (p, _) => MetricDetailViewModel(
+        getIt(param1: p),
+        getIt(),
+        getIt<ProgressReadSession>().reads,
+        getIt<HomeReadSession>().reads,
+      ),
     )
     ..registerFactory<ProgressNavigator>(() => ProgressNavigator(getIt()))
     ..registerFactory<ExerciseProgressNavigator>(() => ExerciseProgressNavigator(getIt()))
@@ -62,7 +67,6 @@ void configureDependencies() {
         getIt(param1: params),
         getIt(),
         getIt<ProgressReadSession>().reads,
-        getIt(),
         getIt<HomeReadSession>().reads,
       ),
     )

@@ -22,7 +22,12 @@ import 'package:fitai/features/progress/data/progress_reads.dart';
 void configureDependencies() {
   getIt
     ..registerLazySingleton<CalendarReads>(
-      () => CalendarReads(getIt(), getIt(), getIt(), () => getIt<ProgressReadSession>().reads.source.available()),
+      () => CalendarReads(
+        getIt(),
+        () => getIt<HomeReadSession>().reads,
+        getIt(),
+        () => getIt<ProgressReadSession>().reads.source.available(),
+      ),
     )
     ..registerLazySingleton<WorkoutHistoryRepository>(() => DioWorkoutHistoryRepository(getIt()))
     ..registerFactory<LoadWorkoutHistoryUseCase>(() => LoadWorkoutHistoryUseCase(getIt()))
@@ -42,8 +47,13 @@ void configureDependencies() {
       ),
     )
     ..registerFactoryParam<AllWorkoutsViewModel, AllWorkoutsInitialParams, dynamic>(
-      (params, _) =>
-          AllWorkoutsViewModel(getIt(param1: params), getIt(), getIt(), getIt(), getIt<ProgressReadSession>().reads),
+      (params, _) => AllWorkoutsViewModel(
+        getIt(param1: params),
+        getIt(),
+        getIt(),
+        getIt<HomeReadSession>().reads,
+        getIt<ProgressReadSession>().reads,
+      ),
     )
     ..registerFactoryParam<WorkoutJournalViewModel, WorkoutJournalInitialParams, dynamic>(
       (params, _) => WorkoutJournalViewModel(getIt(param1: params), getIt(), getIt(), getIt<HomeReadSession>().reads),

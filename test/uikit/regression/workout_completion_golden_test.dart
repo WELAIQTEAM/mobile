@@ -41,9 +41,6 @@ void main() {
       if (scenario == 'leave') {
         await tester.tap(find.text('DISCARD WORKOUT'));
         await tester.pumpAndSettle();
-        expect(find.text('NOT SAVED YET'), findsOneWidget);
-        await tester.tap(find.text('Cancel'));
-        await tester.pumpAndSettle();
         expect(find.text('NOT SAVED YET'), findsNothing);
       }
     });

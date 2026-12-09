@@ -1,3 +1,4 @@
+import 'package:fitai/features/workouts/presentation/workout_prompt_choice.dart';
 import 'package:fitai/features/workouts/workout/list/workout_leave_sheet.dart';
 import 'package:fitai/features/workouts/workout/list/workout_list_back_scope.dart';
 import 'package:flutter/material.dart';
@@ -20,7 +21,7 @@ void main() {
             return WorkoutListBackScope(
               onBack: () async {
                 final leave = await showWorkoutLeaveSheet(context, '0:12', const Stream.empty());
-                if (leave == true && context.mounted) Navigator.of(context).pop();
+                if (leave == WorkoutPromptChoice.confirm && context.mounted) Navigator.of(context).pop();
               },
               child: const Scaffold(body: Text('Workout list')),
             );

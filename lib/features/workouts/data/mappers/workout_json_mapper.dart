@@ -14,6 +14,7 @@ class WorkoutJsonMapper {
     final base = WorkoutSummaryJsonMapper.map(json);
     return Workout(
       id: base.id,
+      templateId: json['template_id'] as String?,
       programId: base.programId,
       title: base.title,
       status: base.status,

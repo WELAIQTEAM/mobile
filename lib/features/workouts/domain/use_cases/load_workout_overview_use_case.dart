@@ -1,3 +1,4 @@
+import 'package:fitai/features/home/data/home_reads.dart';
 import 'package:dartz/dartz.dart';
 
 import 'package:fitai/core/utils/either_extensions.dart';
@@ -7,9 +8,20 @@ import 'package:fitai/features/workouts/domain/model/workout_overview_content.da
 import 'package:fitai/features/workouts/domain/repositories/workout_repository.dart';
 
 class LoadWorkoutOverviewUseCase {
-  const LoadWorkoutOverviewUseCase(this._workouts);
+  const LoadWorkoutOverviewUseCase(this._workouts, [this._home]);
+  final HomeReads? _home;
 
   final WorkoutRepository _workouts;
+
+  Future<Either<LoadWorkoutOverviewFailure, WorkoutOverviewContent>> preview(
+    String programId,
+    String templateId,
+    DateTime date, {
+    bool force = false,
+  }) async {
+    final result = await _home!.templateFor(programId, templateId, date, force: force);
+    return result.fold((failure) => left(LoadWorkoutOverviewFailure.unknown(failure.error)), contentFor);
+  }
 
   Future<Either<LoadWorkoutOverviewFailure, WorkoutOverviewContent>> execute(
     String workoutId,

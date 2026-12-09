@@ -1,3 +1,4 @@
+import 'package:fitai/features/workouts/data/pending_workout_starts.dart';
 import 'package:dartz/dartz.dart';
 import 'package:fitai/core/domain/model/api_error.dart';
 import 'package:fitai/core/navigation/app_navigator.dart';
@@ -98,7 +99,7 @@ void main() {
       params,
       WorkoutOverviewNavigator(navigation),
       LoadWorkoutOverviewUseCase(repository),
-      StartWorkoutUseCase(repository, watch),
+      StartWorkoutUseCase(repository, watch, PendingWorkoutStarts('test')),
       watch,
       ExerciseVideoWarmup(_Cache()),
       ReorderWorkoutExercisesUseCase(repository),

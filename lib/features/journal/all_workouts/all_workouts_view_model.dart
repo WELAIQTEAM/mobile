@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart' show DateUtils;
 import 'package:fitai/core/presentation/app_cubit.dart';
-import 'package:fitai/features/home/domain/use_cases/load_home_use_case.dart';
+import 'package:fitai/features/home/data/home_reads.dart';
 import 'package:fitai/features/home/presentation/home_failure_displayable_error.dart';
 import 'package:fitai/features/journal/domain/use_cases/load_workout_history_use_case.dart';
 import 'package:fitai/features/journal/presentation/load_workout_history_failure_displayable_error.dart';
@@ -14,7 +14,7 @@ class AllWorkoutsViewModel extends AppCubit<AllWorkoutsViewState> {
   AllWorkoutsViewModel(super.initialState, this._navigator, this._historyUseCase, this._homeUseCase, this._reads);
   final AllWorkoutsNavigator _navigator;
   final LoadWorkoutHistoryUseCase _historyUseCase;
-  final LoadHomeUseCase _homeUseCase;
+  final HomeReads _homeUseCase;
   final ProgressReads _reads;
   AllWorkoutsPresentationViewState get _current => state as AllWorkoutsPresentationViewState;
   int _generation = 0;
@@ -56,7 +56,7 @@ class AllWorkoutsViewModel extends AppCubit<AllWorkoutsViewState> {
     bool current() => !isClosed && !_reads.closed && version == _generation;
     try {
       final (plans, history) = await (
-        _homeUseCase.loadMonth(date, includeFinished: true),
+        _homeUseCase.loadMonth(date),
         () async {
           final cached = fresh ? null : await _reads.source.available();
           if (cached != null) return cached.history;

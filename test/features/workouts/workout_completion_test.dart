@@ -1,3 +1,6 @@
+import 'package:fitai/features/workouts/domain/model/failures/delete_workout_failure.dart';
+import 'package:fitai/features/workouts/domain/use_cases/delete_workout_use_case.dart';
+import 'package:fitai/features/workouts/presentation/workout_prompt_choice.dart';
 import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:fitai/core/domain/model/api_error.dart';
@@ -25,6 +28,13 @@ class _Read extends Fake implements GetWorkoutByIdUseCase {
 }
 
 class _Repo extends Fake implements WorkoutRepository {
+  final deleted = <String>[];
+  @override
+  Future<Either<DeleteWorkoutFailure, Unit>> delete({required String workoutId}) async {
+    deleted.add(workoutId);
+    return right(unit);
+  }
+
   int calls = 0;
   final response = Completer<Either<ApiError, Workout>>();
   @override
@@ -41,10 +51,13 @@ class _Repo extends Fake implements WorkoutRepository {
 class _Nav extends Fake implements WorkoutCompletionNavigator {
   final results = <WorkoutCompletionResult?>[];
   final errors = <DisplayableError>[];
-  final choice = Completer<bool?>();
+  final choice = Completer<WorkoutPromptChoice?>();
+  bool home = false;
+  @override
+  void openHome() => home = true;
   int exitSheets = 0;
   @override
-  Future<bool?> confirmExit() {
+  Future<WorkoutPromptChoice?> confirmExit() {
     exitSheets++;
     return choice.future;
   }
@@ -77,9 +90,19 @@ void main() {
       read,
       _Muscles(),
       _Progress(),
+      DeleteWorkoutUseCase(repo),
     )..initialize();
   });
   tearDown(() => vm.close());
+  test('Discard deletes the current session once and leaves without finishing it', () async {
+    final exit = vm.requestExit();
+    await vm.requestExit();
+    nav.choice.complete(WorkoutPromptChoice.discard);
+    await exit;
+    expect(repo.deleted, [running.id]);
+    expect(repo.calls, 0);
+    expect(nav.home, isTrue);
+  });
   test('Opening, toggling, closing do not finish the session; Review waits for finish', () async {
     expect(vm.state.countInStats, isTrue);
     vm.setCountInStats(false);
@@ -109,7 +132,7 @@ void main() {
   test('Cancel and repeated back presses keep completion open without finishing', () async {
     final exit = vm.requestExit();
     await vm.requestExit();
-    nav.choice.complete(false);
+    nav.choice.complete(WorkoutPromptChoice.cancel);
     await exit;
     expect(nav.exitSheets, 1);
     expect(repo.calls, 0);
@@ -117,7 +140,7 @@ void main() {
   });
   test('Save from the leave sheet waits for a successful finish', () async {
     final exit = vm.requestExit();
-    nav.choice.complete(true);
+    nav.choice.complete(WorkoutPromptChoice.confirm);
     await Future<void>.delayed(Duration.zero);
     expect(repo.calls, 1);
     expect(nav.results, isEmpty);

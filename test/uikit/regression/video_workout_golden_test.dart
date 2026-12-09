@@ -138,13 +138,10 @@ void main() {
         expect(find.text('1:52'), findsOneWidget);
         expect(find.text('Romanian deadlift + Goblet squat'), findsOneWidget);
       } else if (scenario == 'video_actions') {
-        await tester.tap(find.text('End without saving'));
-        await tester.pumpAndSettle();
-        expect(find.text('WORKOUT SETTINGS'), findsOneWidget);
         await tester.tap(find.text('Sound on'));
         await tester.pumpAndSettle();
         expect(find.text('Sound off'), findsOneWidget);
-        await tester.tap(find.text('Rest 2:15'));
+        await tester.tap(find.text('End without saving'));
         await tester.pumpAndSettle();
         expect(find.text('WORKOUT SETTINGS'), findsNothing);
         expect(activeVideoPlaying(), isTrue);

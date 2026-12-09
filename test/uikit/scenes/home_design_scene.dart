@@ -68,6 +68,7 @@ class HomeDesignScene extends StatelessWidget {
               (title: 'Build', durationWeeks: 4),
               (title: 'Peak', durationWeeks: 4),
             ],
+            weekdays: const [1, 3, 5],
             counts: (total: 36, finished: 1, skipped: 0),
           ),
           insets: const EdgeInsets.only(top: 44, bottom: 87),

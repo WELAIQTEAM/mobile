@@ -1,3 +1,5 @@
+import 'package:fitai/features/workouts/domain/use_cases/start_workout_use_case.dart';
+import 'package:fitai/features/workouts/data/pending_workout_starts.dart';
 import 'package:fitai/features/onboarding/agents/agent_session.dart';
 import 'dart:async';
 
@@ -58,7 +60,23 @@ void configureDependencies({
       final home = getIt<HomeReadSession>()..select(subject);
       getIt<ProgressReadSession>().select(subject);
       getIt<CalendarReads>().select(subject);
-      if (subject != null) unawaited(home.reads.load(DateTime.now()));
+      getIt<PendingWorkoutStarts>().select(subject);
+      if (subject != null) {
+        final reads = home.reads;
+        unawaited(reads.load(DateTime.now()));
+        unawaited(
+          getIt<StartWorkoutUseCase>().recover().then((result) {
+            if (reads.closed) return;
+            result?.fold((_) {}, (workout) {
+              if (workout.status == 'finished') {
+                reads.finished(workout);
+              } else {
+                reads.started(workout);
+              }
+            });
+          }),
+        );
+      }
     },
   );
   getIt.registerLazySingleton<DioService>(
@@ -73,6 +91,16 @@ void configureDependencies({
   profile.configureDependencies();
   onboarding.configureDependencies();
   workouts.configureDependencies(
+    discardObserver: () {
+      final homeReads = getIt<HomeReadSession>().reads;
+      final progressReads = getIt<ProgressReadSession>().reads;
+      return (id) {
+        if (homeReads.closed) return;
+        getIt<CalendarReads>().invalidate();
+        progressReads.invalidate();
+        homeReads.discarded(id);
+      };
+    },
     completionObserver: () {
       final homeReads = getIt<HomeReadSession>().reads;
       final progressReads = getIt<ProgressReadSession>().reads;

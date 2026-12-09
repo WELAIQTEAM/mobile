@@ -53,6 +53,7 @@ Widget profileSettingsScene(String scene, ImageProvider photo) => Builder(
                   (title: 'Build', durationWeeks: 4),
                   (title: 'Peak', durationWeeks: 4),
                 ],
+                weekdays: const [1, 3, 5],
                 counts: (total: 36, finished: 0, skipped: 0),
               ),
             ),

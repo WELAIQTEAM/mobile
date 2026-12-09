@@ -5,7 +5,7 @@ extension DeleteWorkoutFailureDisplay on DeleteWorkoutFailure {
   DisplayableError displayableError() => switch (type) {
     DeleteWorkoutFailureType.unknown => DisplayableError.fromCause(
       cause: error,
-      message: 'Не удалось выполнить операцию. Попробуйте ещё раз.',
+      message: 'Не удалось удалить тренировку. Попробуйте ещё раз.',
     ),
   };
 }

@@ -143,7 +143,7 @@ class ProgressWeek {
     for (final w in plans) {
       final date = w.scheduledDate;
       if (date == null || date.isBefore(start) || !date.isBefore(end)) continue;
-      if (!doneIds.contains(w.id) && (w.status == 'scheduled' || w.status == 'in_progress')) {
+      if (!doneIds.contains(w.id) && (w.status == 'template' || w.status == 'scheduled' || w.status == 'in_progress')) {
         scheduled.add(progressDay(date, 0));
         if (!date.isBefore(today) && (upcoming == null || date.isBefore(upcoming.scheduledDate!))) upcoming = w;
       }

@@ -25,7 +25,7 @@ class UiKitWorkoutMuscles extends StatelessWidget {
         if (muscles.length > 2)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-            child: Text('+ ${muscles.skip(2).join(', ')}', style: theme.type.caption.secondary),
+            child: Text('+ ${muscles.skip(2).take(2).join(', ')}', style: theme.type.caption.secondary),
           ),
       ],
     );
@@ -33,4 +33,5 @@ class UiKitWorkoutMuscles extends StatelessWidget {
 }
 
 @Preview(name: 'Workout muscles')
-Widget workoutMusclesPreview() => const UiKitWorkoutMuscles(muscles: ['Glutes', 'Hamstrings', 'Quads']);
+Widget workoutMusclesPreview() =>
+    const UiKitWorkoutMuscles(muscles: ['Glutes', 'Hamstrings', 'Quads', 'Calves', 'Abs']);

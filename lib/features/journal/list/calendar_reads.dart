@@ -1,3 +1,4 @@
+import 'package:fitai/features/home/data/home_reads.dart';
 import 'dart:async';
 
 import 'package:dartz/dartz.dart';
@@ -6,7 +7,6 @@ import 'package:fitai/core/presentation/displayable_error.dart';
 import 'package:fitai/core/utils/either_extensions.dart';
 import 'package:fitai/features/catalog/domain/use_cases/get_catalog_muscles_use_case.dart';
 import 'package:fitai/features/home/domain/model/home_content.dart';
-import 'package:fitai/features/home/domain/use_cases/load_home_use_case.dart';
 import 'package:fitai/features/home/presentation/home_failure_displayable_error.dart';
 import 'package:fitai/features/journal/domain/model/workout_history.dart';
 import 'package:fitai/features/journal/domain/use_cases/load_workout_history_use_case.dart';
@@ -17,12 +17,13 @@ import 'package:fitai/features/progress/data/progress_reads.dart';
 class CalendarReads {
   CalendarReads(this._history, this._plans, this._muscles, this._availableSource);
   final LoadWorkoutHistoryUseCase _history;
-  final LoadHomeUseCase _plans;
+  final HomeReads Function() _plans;
   final GetCatalogMusclesUseCase _muscles;
   final Future<StatisticsSource?> Function() _availableSource;
   final _months = <DateTime, CachedRead<DisplayableError, CalendarMonth>>{};
   DateTime? _today;
   String? _subject;
+  (String?, int)? _programId;
   int _generation = 0;
 
   void select(String? subject) {
@@ -45,6 +46,10 @@ class CalendarReads {
   }
 
   CachedRead<DisplayableError, CalendarMonth> month(DateTime first, DateTime today, {bool refresh = false}) {
+    final home = _plans();
+    final programId = (home.program?.id, home.templateRevision);
+    if (programId != _programId) invalidate();
+    _programId = programId;
     if (today != _today || refresh) invalidate();
     _today = today;
     final previous = _months.remove(first);
@@ -61,15 +66,19 @@ class CalendarReads {
             final (plans, records) = await (
               first.isBefore(DateTime(today.year, today.month))
                   ? Future.value(const HomeContent(workouts: []))
-                  : _plans.loadMonth(first).then((r) => r.fold((e) => throw e.displayableError(), (v) => v)),
+                  : _plans().loadMonth(first).then((r) => r.fold((e) => throw e.displayableError(), (v) => v)),
               _records(first, today, fresh, generation),
             ).wait;
             return right(
               CalendarMonth.fromWorkouts(
                 first: first,
                 today: today,
-                history: records.history,
-                week: records.week,
+                history: records.history
+                    .where((w) => home.program == null || w.programId == home.program?.id || w.programId == null)
+                    .toList(),
+                week: records.week
+                    .where((w) => home.program == null || w.programId == home.program?.id || w.programId == null)
+                    .toList(),
                 plans: plans.workouts,
                 names: records.names,
               ),

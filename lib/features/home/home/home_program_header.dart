@@ -171,10 +171,7 @@ class HomeProgramHeader extends StatelessWidget {
                   children: [
                     for (final label in [
                       '${p.durationWeeks} weeks',
-                      if (p.durationWeeks > 0 && p.counts.total > 0 && p.counts.total % p.durationWeeks == 0)
-                        '${p.counts.total ~/ p.durationWeeks} × per week'
-                      else
-                        '${p.counts.total} workouts',
+                      if (p.weekdays.isNotEmpty) '${p.weekdays.length} × per week',
                     ])
                       UiKitGradientSurface(
                         blur: false,
@@ -257,11 +254,8 @@ class HomeProgramProgress extends StatelessWidget {
                               ? (p.status == 'scheduled'
                                     ? 'Starts ${p.startDate.toIso8601String().split("T").first}'
                                     : '${p.counts.finished} workouts finished')
-                              : finishedThisWeek > 0 &&
-                                    p.durationWeeks > 0 &&
-                                    p.counts.total >= p.durationWeeks &&
-                                    p.counts.total % p.durationWeeks == 0
-                              ? 'Week $week · $finishedThisWeek of ${p.counts.total ~/ p.durationWeeks} workouts'
+                              : finishedThisWeek > 0 && p.weekdays.isNotEmpty
+                              ? 'Week $week · $finishedThisWeek of ${p.weekdays.length} workouts'
                               : 'Week $week${phase == null ? "" : " · Phase $phase of ${p.phases.length}"}',
                           style: theme.type.caption.main,
                         ),

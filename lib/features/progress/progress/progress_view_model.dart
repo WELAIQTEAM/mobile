@@ -5,7 +5,6 @@ import 'package:fitai/features/progress/progress/progress_week.dart';
 import 'package:fitai/core/presentation/displayable_error.dart';
 import 'package:fitai/features/progress/metric_detail/metric_detail_initial_params.dart';
 import 'package:fitai/features/progress/progress/progress_week_selection.dart';
-import 'package:fitai/features/workouts/domain/repositories/workout_repository.dart';
 import 'dart:async';
 import 'package:fitai/core/utils/mvp_extensions.dart';
 
@@ -23,9 +22,9 @@ import 'package:fitai/features/progress/progress/progress_statistics.dart';
 
 class ProgressViewModel extends AppCubit<ProgressViewState>
     with SubscriptionsMixin<ProgressViewState>, ProgressWeekSelection<ProgressViewState> {
-  ProgressViewModel(super.initialState, this._navigator, this._reads, [this.workoutRepository, this._home]);
+  ProgressViewModel(super.initialState, this._navigator, this._reads, [this.home]);
   @override
-  final WorkoutRepository? workoutRepository;
+  final HomeReads? home;
   @override
   ProgressReads get reads => _reads;
   @override
@@ -37,7 +36,6 @@ class ProgressViewModel extends AppCubit<ProgressViewState>
   void openMetric(ProgressMeasure m) => _navigator.openMetric(MetricDetailInitialParams(m, week: state.week));
   void openAllWorkouts() => _navigator.openAllWorkouts(state.week?.month);
   void openHistory() => _navigator.openHistory(state.week?.month);
-  final HomeReads? _home;
   final ProgressNavigator _navigator;
   final ProgressReads _reads;
   int _generation = 0;
@@ -54,7 +52,7 @@ class ProgressViewModel extends AppCubit<ProgressViewState>
           },
           onDone: () => safeEmit(const ProgressPresentationViewState(period: ProgressPeriod.month)),
         );
-    final home = _home;
+    final home = this.home;
     if (home != null) {
       void syncProgram() {
         final items = home.programs?.data;

@@ -1,3 +1,5 @@
+import 'package:fitai/features/workouts/domain/model/workout_start_request.dart';
+import 'package:fitai/features/workouts/domain/model/failures/start_workout_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/list_workouts_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/delete_workout_set_failure.dart';
 import 'package:fitai/core/data/api_error_mapper.dart';
@@ -20,6 +22,7 @@ import 'package:fitai/features/workouts/data/mappers/planned_exercise_request_ma
 import 'package:fitai/features/workouts/data/mappers/set_execution_request_mapper.dart';
 import 'package:fitai/features/workouts/data/models/workouts_requests.dart';
 import 'package:dartz/dartz.dart';
+import 'package:dio/dio.dart' show Options;
 
 import 'package:fitai/core/data/api_services.dart';
 import 'package:fitai/core/data/dio_service.dart';
@@ -77,28 +80,6 @@ class DioWorkoutRepository implements WorkoutRepository {
   );
 
   @override
-  Future<Either<ApiError, Workout>> create({
-    required String programId,
-    required String title,
-    DateTime? scheduledDate,
-    bool startNow = false,
-    List<PlannedExerciseInput>? exercises,
-  }) => _api.post(
-    services: ApiServices.workouts,
-    method: '',
-    data: CreateWorkoutRequest(
-      programId: programId,
-      title: title,
-      scheduledDate: scheduledDate == null ? null : WorkoutJsonMapper.dateToJson(scheduledDate),
-      startNow: startNow,
-      exercises: exercises?.map(PlannedExerciseRequestMapper.map).toList(growable: false),
-    ),
-    mappingFunc: WorkoutJsonMapper.map,
-    errorMappingFunc: (error) => mapApiError(error),
-    httpErrorMappingFunc: (error) => mapApiError(error),
-  );
-
-  @override
   Future<Either<UpdateRestSecondsFailure, Workout>> updateRestSeconds({
     required String workoutId,
     required String plannedExerciseId,
@@ -113,13 +94,43 @@ class DioWorkoutRepository implements WorkoutRepository {
   );
 
   @override
-  Future<Either<ApiError, Workout>> start(String id) => _api.post(
+  Future<Either<StartWorkoutFailure, Workout>> start(WorkoutStartRequest request) => _api.post(
     services: ApiServices.workouts,
-    method: '/${Uri.encodeComponent(id)}/start',
+    method: '',
+    data: request,
+    options: Options(headers: {'Idempotency-Key': request.key}),
     mappingFunc: WorkoutJsonMapper.map,
-    errorMappingFunc: (error) => mapApiError(error),
-    httpErrorMappingFunc: (error) => mapApiError(error),
+    errorMappingFunc: (cause) => StartWorkoutFailure.unknown(mapApiError(cause)),
+    httpErrorMappingFunc: (cause) {
+      final error = mapApiError(cause);
+      final id = error.meta['workoutId'];
+      return switch ((error.statusCode, error.code)) {
+        (409, 'workout.already_in_progress') when id != null && _uuid.hasMatch(id) => StartWorkoutFailure.inProgress(
+          error,
+          id,
+        ),
+        (404, 'template.not_found') => StartWorkoutFailure.missingTemplate(error),
+        (409, 'program.state.conflict') => StartWorkoutFailure.programState(error),
+        (422, 'program.date.invalid') => StartWorkoutFailure.programDate(error),
+        (409, 'workout.start.key.conflict') => StartWorkoutFailure.keyConflict(error),
+        (
+          422,
+          'workout.start.replacements.invalid' ||
+              'workout.exercise_order.invalid' ||
+              'workout.exercise_order.superset' ||
+              'workout.target.measurement_type',
+        ) =>
+          StartWorkoutFailure.invalidEdits(error),
+        _ => StartWorkoutFailure.unknown(
+          error,
+          keepPending:
+              error.statusCode == null || error.statusCode! >= 500 || const {401, 408, 429}.contains(error.statusCode),
+        ),
+      };
+    },
   );
+
+  static final _uuid = RegExp(r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$');
 
   @override
   Future<Either<ApiError, String>> recordSet({
@@ -350,13 +361,21 @@ class DioWorkoutRepository implements WorkoutRepository {
   @override
   Future<Either<DeleteWorkoutFailure, Unit>> delete({
     required String workoutId,
-  }) => _api.delete(
-    services: ApiServices.workouts,
-    method: '/${Uri.encodeComponent(workoutId)}',
-    mappingFunc: (_) => unit,
-    errorMappingFunc: (error) => DeleteWorkoutFailure.unknown(mapApiError(error)),
-    httpErrorMappingFunc: (error) => DeleteWorkoutFailure.unknown(mapApiError(error)),
-  );
+  }) async {
+    final result = await _api.delete<ApiError, Unit>(
+      services: ApiServices.workouts,
+      method: '/${Uri.encodeComponent(workoutId)}',
+      mappingFunc: (_) => unit,
+      errorMappingFunc: mapApiError,
+      httpErrorMappingFunc: mapApiError,
+    );
+    return result.fold(
+      (error) => error.statusCode == 404 && error.code == 'workout.not_found'
+          ? right(unit)
+          : left(DeleteWorkoutFailure.unknown(error)),
+      right,
+    );
+  }
 
   @override
   Future<Either<ReplaceWorkoutPlanFailure, Workout>> replacePlan({

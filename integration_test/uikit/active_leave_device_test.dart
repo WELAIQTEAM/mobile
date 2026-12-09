@@ -26,12 +26,10 @@ void main() {
         await Navigator.of(tester.element(find.byTooltip('Back'))).maybePop();
         await tester.pumpAndSettle();
         expect(find.text('LEAVE WORKOUT?'), findsOneWidget);
-        await tester.tap(find.text('DISCARD WORKOUT'));
-        await tester.pumpAndSettle();
-        expect(find.text('LEAVE WORKOUT?'), findsOneWidget);
+
       },
     );
-    await tester.tap(find.text('KEEP TRAINING'));
+    await tester.tap(find.text('DISCARD WORKOUT'));
     await tester.pumpAndSettle();
     expect(find.text('LEAVE WORKOUT?'), findsNothing);
   });

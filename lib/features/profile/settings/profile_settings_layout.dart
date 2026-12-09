@@ -52,8 +52,7 @@ class ProfileSettingsLayout extends StatelessWidget {
     final titledBar = isProgram || settingsHeader;
     final plan = program.result;
     final weeks = plan?.durationWeeks ?? 0;
-    final workouts = plan?.counts.total ?? 0;
-    final showFrequency = weeks > 0 && workouts > 0 && workouts % weeks == 0;
+    final frequency = plan?.weekdays.length ?? 0;
     final eyebrow = switch (section) {
       ProfileSection.membership => 'ACCOUNT',
 
@@ -77,7 +76,7 @@ class ProfileSettingsLayout extends StatelessWidget {
                       Text(edit ? 'PROFILE' : (privacy ? 'ACCOUNT' : 'PREFERENCES'), style: t.type.overline.accent)
                     else if (plan != null)
                       Text(
-                        '$weeks WEEKS${showFrequency ? ' · ${workouts ~/ weeks}× PER WEEK' : ''}',
+                        '$weeks WEEKS${frequency > 0 ? ' · ${frequency}× PER WEEK' : ''}',
                         style: t.type.overline.accent,
                       ),
                     if (settingsHeader) const SizedBox(height: 6),

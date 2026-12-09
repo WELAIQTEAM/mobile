@@ -1,3 +1,5 @@
+import 'package:fitai/features/workouts/domain/model/workout_start_request.dart';
+import 'package:fitai/features/workouts/domain/model/failures/start_workout_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/list_workouts_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/delete_workout_set_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/get_workout_completion_preview_failure.dart';
@@ -34,14 +36,7 @@ abstract class WorkoutRepository {
   });
 
   Future<Either<ApiError, Workout>> getById(String id);
-  Future<Either<ApiError, Workout>> create({
-    required String programId,
-    required String title,
-    DateTime? scheduledDate,
-    bool startNow = false,
-    List<PlannedExerciseInput>? exercises,
-  });
-  Future<Either<ApiError, Workout>> start(String id);
+  Future<Either<StartWorkoutFailure, Workout>> start(WorkoutStartRequest request);
   Future<Either<UpdateRestSecondsFailure, Workout>> updateRestSeconds({
     required String workoutId,
     required String plannedExerciseId,

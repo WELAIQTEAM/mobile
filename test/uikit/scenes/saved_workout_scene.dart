@@ -20,6 +20,7 @@ Widget savedWorkoutScene({VoidCallback? onDone}) {
         startDate: DateTime(2024, 12, 9),
         durationWeeks: 12,
         phases: const [(title: 'Adaptation', durationWeeks: 4)],
+        weekdays: const [1, 3, 5],
         counts: (total: 36, finished: 1, skipped: 0),
       ),
     ],
