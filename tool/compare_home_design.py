@@ -91,6 +91,18 @@ def main(device, scenario):
         raise ValueError('Incomplete device capture')
     capture['device'] = device
     compare(reference, actual, directory, capture, pixel(frame['systemChromeHeight']), frame.get('systemIndicator', True), scale)
+    if 'undoRect' in capture:
+        component = Path('components/WorkoutReorder/split_undo')
+        ref = Image.open((REFERENCES / component).with_suffix('.png')).convert('RGB')
+        bounds = capture['undoRect']
+        device_crop = Image.open(directory / 'undo.png').convert('RGB').crop(bounds)
+        # Fractional export bounds can include a final partial pixel.
+        width, height = map(pixel, metadata((REFERENCES / component).with_suffix('.json'))['logicalSize'])
+        if any(value not in (expected, expected + 1) for image in (ref, device_crop)
+               for value, expected in zip(image.size, (width, height))):
+            raise ValueError('Unexpected Undo component dimensions')
+        rect = (0, 0, width, height)
+        compare(ref.crop(rect), device_crop.crop(rect), OUTPUT / component / 'android' / device, capture, scale=scale)
     for component in frame['components']:
         path = REFERENCES / component
         component_meta = metadata(path.with_suffix('.json'))

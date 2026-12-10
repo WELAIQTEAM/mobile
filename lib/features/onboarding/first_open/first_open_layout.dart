@@ -1,3 +1,4 @@
+import 'package:fitai/uikit/components/scaffold/ui_kit_bottom_actions.dart';
 import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/button/ui_kit_button.dart';
 import 'package:fitai/uikit/components/scaffold/ui_kit_scaffold.dart';
@@ -15,6 +16,21 @@ class FirstOpenLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
     return UiKitScaffold(
+      bottomActions: UiKitBottomActions(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            UiKitButton.glowing(label: 'Get started', onPressed: onGetStarted),
+            const SizedBox(height: 12),
+            UiKitButton(
+              variant: UiKitButtonVariant.glass,
+              blur: false,
+              label: 'I already have an account',
+              onPressed: onSignIn,
+            ),
+          ],
+        ),
+      ),
       bodyBuilder: (_, insets) => Stack(
         fit: StackFit.expand,
         children: [
@@ -63,9 +79,6 @@ class FirstOpenLayout extends StatelessWidget {
                       ),
                       const Spacer(flex: 52),
                       const SizedBox(height: 16),
-                      UiKitButton.glowing(label: 'Get started', onPressed: onGetStarted),
-                      const SizedBox(height: 12),
-                      UiKitButton.glass(label: 'I already have an account', onPressed: onSignIn),
                       SizedBox(height: insets.bottom + 8),
                     ],
                   ),

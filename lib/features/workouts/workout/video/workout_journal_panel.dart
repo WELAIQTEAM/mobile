@@ -1,3 +1,4 @@
+import 'package:fitai/features/workouts/workout/workout_back_scope.dart';
 import 'dart:math' as math;
 import 'package:fitai/features/workouts/workout/video/workout_backdrop_snapshot.dart';
 
@@ -75,11 +76,13 @@ class WorkoutJournalPanel extends StatefulWidget {
     required this.insets,
     required this.dock,
     required this.headerBuilder,
+    required this.onBack,
     required this.content,
   });
   final EdgeInsets insets;
   final Widget dock;
   final JournalBuilder headerBuilder;
+  final VoidCallback onBack;
   final Widget content;
 
   static const double dockBottomGap = 20;
@@ -125,42 +128,45 @@ class _WorkoutJournalPanelState extends State<WorkoutJournalPanel> {
             .01,
             .95,
           );
-          return DraggableScrollableSheet(
-            controller: _sheet,
-            initialChildSize: minSize,
-            minChildSize: minSize,
-            maxChildSize: 1,
-            snap: true,
-            snapAnimationDuration: Duration(milliseconds: MediaQuery.disableAnimationsOf(context) ? 1 : 240),
-            shouldCloseOnMinExtent: false,
-            builder: (context, scroll) => AnimatedBuilder(
-              animation: _sheet,
-              // Lay out the journal at its open width once. Its moving outline
-              // clips the content during the transition.
-              child: SliverToBoxAdapter(
-                child: OverflowBox(
-                  fit: OverflowBoxFit.deferToChild,
-                  minWidth: box.maxWidth,
-                  maxWidth: box.maxWidth,
-                  child: RepaintBoundary(child: widget.content),
+          return WorkoutBackScope(
+            onBack: () {
+              if (_sheet.isAttached && _sheet.size > minSize) {
+                _settle(minSize);
+              } else {
+                widget.onBack();
+              }
+            },
+            child: DraggableScrollableSheet(
+              controller: _sheet,
+              initialChildSize: minSize,
+              minChildSize: minSize,
+              maxChildSize: 1,
+              snap: true,
+              snapAnimationDuration: Duration(milliseconds: MediaQuery.disableAnimationsOf(context) ? 1 : 240),
+              shouldCloseOnMinExtent: false,
+              builder: (context, scroll) => AnimatedBuilder(
+                animation: _sheet,
+                // Lay out the journal at its open width once. Its moving outline
+                // clips the content during the transition.
+                child: SliverToBoxAdapter(
+                  child: OverflowBox(
+                    fit: OverflowBoxFit.deferToChild,
+                    minWidth: box.maxWidth,
+                    maxWidth: box.maxWidth,
+                    child: RepaintBoundary(child: widget.content),
+                  ),
                 ),
-              ),
-              builder: (context, groups) {
-                final extent = _sheet.isAttached ? _sheet.size : minSize;
-                final t = ((extent - minSize) / (1 - minSize)).clamp(0.0, 1.0);
-                final fade = Curves.easeOut.transform(t);
-                final dockOpacity = (1 - t * 4).clamp(0.0, 1.0);
-                final openHeight = insets.top + 72;
-                final headerHeight = lerpDouble(dockHeight, openHeight, t)!;
-                void close() => _settle(minSize);
-                final radius = 32 * (1 - t);
-                final background = theme.colors.bgMain.withValues(alpha: fade);
-                return PopScope(
-                  canPop: t == 0,
-                  onPopInvokedWithResult: (didPop, _) {
-                    if (!didPop) close();
-                  },
-                  child: BlockSemantics(
+                builder: (context, groups) {
+                  final extent = _sheet.isAttached ? _sheet.size : minSize;
+                  final t = ((extent - minSize) / (1 - minSize)).clamp(0.0, 1.0);
+                  final fade = Curves.easeOut.transform(t);
+                  final dockOpacity = (1 - t * 4).clamp(0.0, 1.0);
+                  final openHeight = insets.top + 72;
+                  final headerHeight = lerpDouble(dockHeight, openHeight, t)!;
+                  void close() => _settle(minSize);
+                  final radius = 32 * (1 - t);
+                  final background = theme.colors.bgMain.withValues(alpha: fade);
+                  return BlockSemantics(
                     blocking: t > 0,
                     child: Padding(
                       padding: EdgeInsets.only(
@@ -255,9 +261,9 @@ class _WorkoutJournalPanelState extends State<WorkoutJournalPanel> {
                         ),
                       ),
                     ),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
           );
         },

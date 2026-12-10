@@ -19,14 +19,14 @@ class PlannedExercise {
   final String? supersetId;
   final List<PlannedSet> sets;
 
-  PlannedExercise forPreview(int position, String? replacementId) => PlannedExercise(
+  PlannedExercise forPreview(int position, String? replacementId, {bool detach = false}) => PlannedExercise(
     id: id,
     exerciseId: replacementId ?? exerciseId,
     position: position,
     sets: sets,
     restSeconds: restSeconds,
     notes: notes,
-    supersetId: supersetId,
+    supersetId: detach ? null : supersetId,
   );
 
   bool supportsTargets(String measurementType) => sets.every((set) {

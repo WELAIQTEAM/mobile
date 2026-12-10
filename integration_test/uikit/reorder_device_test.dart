@@ -4,7 +4,9 @@ import '../../test/uikit/scenes/reorder_design_scene.dart';
 import 'design_capture.dart';
 import 'overview_photos.dart';
 
-void main() {
+void main() => captureReorder();
+
+void captureReorder({bool viewport = false}) {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   testWidgets('Capture the workout reorder screen on the device compositor', (tester) async {
     final photos = deviceOverviewPhotos();
@@ -12,8 +14,8 @@ void main() {
       tester,
       binding,
       scene: reorderDesignScene(photos),
-      size: reorderSize,
-      scenario: 'reorder',
+      size: viewport ? reorderViewportSize : reorderSize,
+      scenario: viewport ? 'reorder_viewport' : 'reorder',
       images: photos.values.toList(),
     );
   });

@@ -26,7 +26,7 @@ case "$scenario" in
   sets-per-muscle|sets|volume) owner=MetricDetailPage; defines=(--dart-define="metric=$scenario") ;;
   new_program) owner=NewProgramPage; defines=() ;;
   home) owner=HomePage; defines=(--dart-define=visualOnly=true) ;;
-  reorder) owner=WorkoutReorderPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
+  reorder|reorder_viewport|drag_inner|split) owner=WorkoutReorderPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
   overview|exercise_actions) owner=WorkoutOverviewPage; defines=(--dart-define=visualOnly=true --dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
   active_complete|active_leave|active_rest|active_start|active_list|active_scrolled|list_exercise|list_sessions) owner=WorkoutPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
   note_empty|note_filled|note_saved|workout_video|video_journal|video_journal_scrolled|workout_rest|video_actions|journal_exercise|finish_list|finish_video)

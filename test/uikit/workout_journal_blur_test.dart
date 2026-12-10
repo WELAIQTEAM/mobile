@@ -25,6 +25,7 @@ void main() {
                 ],
               ),
               WorkoutJournalPanel(
+                onBack: () {},
                 insets: EdgeInsets.zero,
                 dock: const SizedBox(height: 64, width: double.infinity),
                 headerBuilder: (_) => const SizedBox.shrink(),

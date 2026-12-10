@@ -62,7 +62,6 @@ class UiKitThemeData {
     colors: [colors.bgAccent.withValues(alpha: .14), colors.bgAccent.withValues(alpha: 0)],
   );
   late final welcomePhotoFade = _glassGradient([.2, .35, 1, 1], [0, .45, .72, 1], colors.bgMain);
-  late final bottomActionFade = _glassGradient([0, .9, 1], [0, .45, 1], colors.bgMain);
 
   late final volumeBar = _glassGradient([.42, .06], [0, 1], colors.bgAccent);
   late final chartPeak = Color.lerp(colors.bgAccent, colors.textMain, .5)!;

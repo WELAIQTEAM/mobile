@@ -2,8 +2,8 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
-class WorkoutListBackScope extends StatelessWidget {
-  const WorkoutListBackScope({super.key, required this.onBack, required this.child});
+class WorkoutBackScope extends StatelessWidget {
+  const WorkoutBackScope({super.key, required this.onBack, required this.child});
 
   final VoidCallback onBack;
   final Widget child;

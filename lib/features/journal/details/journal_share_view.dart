@@ -1,3 +1,4 @@
+import 'package:fitai/uikit/components/scaffold/ui_kit_bottom_actions.dart';
 import 'dart:ui' as ui;
 import 'package:fitai/features/journal/journal_typography.dart';
 import 'package:fitai/core/presentation/displayable_error.dart';
@@ -74,16 +75,27 @@ class _JournalShareViewState extends State<JournalShareView> {
     final t = UiKitTheme.of(context);
     return UiKitScaffold(
       backgroundColor: t.workoutHeaderSurface,
+      bottomActions: UiKitBottomActions(
+        color: t.workoutHeaderSurface,
+        child: UiKitButton(
+          label: 'Done',
+          onPressed: busy ? null : widget.onDone,
+          variant: UiKitButtonVariant.glass,
+          height: 52,
+          borderRadius: 100,
+          blur: false,
+        ),
+      ),
       bodyBuilder: (context, insets) => LayoutBuilder(
         builder: (context, box) {
-          final height = (box.maxHeight - insets.vertical - 320).clamp(240.0, 454.0);
+          final height = (box.maxHeight - insets.vertical - 232).clamp(240.0, 454.0);
           final width = (height * 9 / 16).clamp(100.0, box.maxWidth - 32);
           return SingleChildScrollView(
             padding: EdgeInsets.only(
               top: insets.top + 12,
               left: insets.left + 16,
               right: insets.right + 16,
-              bottom: insets.bottom + 4,
+              bottom: insets.bottom + 16,
             ),
             child: Column(
               children: [
@@ -195,18 +207,6 @@ class _JournalShareViewState extends State<JournalShareView> {
                         ),
                       ),
                   ],
-                ),
-                const SizedBox(height: 32),
-                SizedBox(
-                  width: double.infinity,
-                  child: UiKitButton(
-                    label: 'Done',
-                    onPressed: busy ? null : widget.onDone,
-                    variant: UiKitButtonVariant.glass,
-                    height: 52,
-                    borderRadius: 100,
-                    blur: false,
-                  ),
                 ),
               ],
             ),

@@ -1,3 +1,5 @@
+import 'package:fitai/uikit/components/scaffold/ui_kit_scaffold.dart';
+import 'package:fitai/uikit/components/scaffold/ui_kit_bottom_actions.dart';
 import 'package:flutter/material.dart';
 
 import 'package:fitai/core/presentation/fit_theme.dart';
@@ -58,87 +60,89 @@ class _OnboardingPageState extends State<OnboardingPage>
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      child: stateObserver(
-        builder: (context, state) {
-          return Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
-                child: Row(
-                  children: [
-                    if (state.step == 1)
-                      IconButton(
-                        onPressed: () => _toStep(0),
-                        icon: const Icon(Icons.arrow_back),
-                      ),
-                    Expanded(
-                      child: Row(
-                        children: List.generate(
-                          2,
-                          (index) => Expanded(
-                            child: Container(
-                              height: 4,
-                              margin: const EdgeInsets.only(right: 6),
-                              decoration: BoxDecoration(
-                                color: index <= state.step ? FitColors.primary : FitColors.border,
-                                borderRadius: BorderRadius.circular(2),
-                              ),
+  Widget build(BuildContext context) => stateObserver(
+    builder: (context, state) => UiKitScaffold(
+      backgroundColor: FitColors.background,
+      bottomActions: UiKitBottomActions(
+        color: FitColors.background,
+        padding: const EdgeInsets.only(left: 20, right: 20, top: 8, bottom: 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            FilledButton(
+              onPressed: state.isSaving
+                  ? null
+                  : state.step == 0
+                  ? () => _toStep(1)
+                  : viewModel.onFinish,
+              child: Text(
+                state.isSaving
+                    ? 'Сохраняем…'
+                    : state.step == 0
+                    ? 'Продолжить'
+                    : 'Готово, к тренировкам',
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Данные можно изменить в профиле',
+              style: TextStyle(fontSize: 12, color: FitColors.muted),
+            ),
+          ],
+        ),
+      ),
+      bodyBuilder: (context, insets) => Padding(
+        padding: EdgeInsets.only(top: insets.top, left: insets.left, right: insets.right),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(left: 20, right: 20, top: 16, bottom: 12),
+              child: Row(
+                children: [
+                  if (state.step == 1)
+                    IconButton(
+                      onPressed: () => _toStep(0),
+                      icon: const Icon(Icons.arrow_back),
+                    ),
+                  Expanded(
+                    child: Row(
+                      children: List.generate(
+                        2,
+                        (index) => Expanded(
+                          child: Container(
+                            height: 4,
+                            margin: const EdgeInsets.only(right: 6),
+                            decoration: BoxDecoration(
+                              color: index <= state.step ? FitColors.primary : FitColors.border,
+                              borderRadius: BorderRadius.circular(2),
                             ),
                           ),
                         ),
                       ),
                     ),
-                    Text(
-                      'Шаг ${state.step + 1} из 2',
-                      style: const TextStyle(color: FitColors.accent),
-                    ),
-                  ],
-                ),
+                  ),
+                  Text(
+                    'Шаг ${state.step + 1} из 2',
+                    style: const TextStyle(color: FitColors.accent),
+                  ),
+                ],
               ),
-              Expanded(
-                child: PageView(
-                  controller: _pager,
-                  onPageChanged: (index) => index == 0 ? viewModel.onBack() : viewModel.onNext(),
-                  children: [_about(state), _strength(state)],
-                ),
+            ),
+            Expanded(
+              child: PageView(
+                controller: _pager,
+                onPageChanged: (index) => index == 0 ? viewModel.onBack() : viewModel.onNext(),
+                children: [_about(state, insets.bottom), _strength(state, insets.bottom)],
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-                child: Column(
-                  children: [
-                    FilledButton(
-                      onPressed: state.isSaving
-                          ? null
-                          : state.step == 0
-                          ? () => _toStep(1)
-                          : viewModel.onFinish,
-                      child: Text(
-                        state.isSaving
-                            ? 'Сохраняем…'
-                            : state.step == 0
-                            ? 'Продолжить'
-                            : 'Готово, к тренировкам',
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Данные можно изменить в профиле',
-                      style: TextStyle(fontSize: 12, color: FitColors.muted),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          );
-        },
+            ),
+          ],
+        ),
       ),
     ),
   );
 
-  Widget _about(OnboardingViewState state) => ListView(
-    padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+  Widget _about(OnboardingViewState state, double bottomInset) => ListView(
+    padding: EdgeInsets.only(left: 20, top: 16, right: 20, bottom: bottomInset + 20),
     children: [
       Text('Немного о себе', style: Theme.of(context).textTheme.headlineMedium),
       const SizedBox(height: 8),
@@ -204,8 +208,8 @@ class _OnboardingPageState extends State<OnboardingPage>
     );
   }
 
-  Widget _strength(OnboardingViewState state) => ListView(
-    padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+  Widget _strength(OnboardingViewState state, double bottomInset) => ListView(
+    padding: EdgeInsets.only(left: 20, top: 16, right: 20, bottom: bottomInset + 20),
     children: [
       Text('С чего начнём?', style: Theme.of(context).textTheme.headlineMedium),
       const SizedBox(height: 8),

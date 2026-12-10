@@ -1,3 +1,4 @@
+import 'package:fitai/uikit/components/scaffold/ui_kit_bottom_actions.dart';
 import 'dart:ui';
 import 'package:fitai/features/workouts/workout/video/workout_backdrop_snapshot.dart';
 
@@ -42,27 +43,7 @@ class WorkoutVideoStage extends StatelessWidget {
                   imageFilter: ImageFilter.blur(sigmaX: 4, sigmaY: 4, tileMode: TileMode.clamp),
                   child: video,
                 ),
-                if (rest != null) ...[
-                  ColoredBox(color: theme.colors.bgOverlay),
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    height: 240,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            theme.colors.bgMain.withValues(alpha: 0),
-                            theme.colors.bgMain.withValues(alpha: .8),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                if (rest != null) ColoredBox(color: theme.colors.bgOverlay),
                 Positioned(
                   top: 0,
                   left: 0,
@@ -100,26 +81,34 @@ class WorkoutVideoStage extends StatelessWidget {
                 ),
                 if (rest != null)
                   Positioned(
-                    left: insets.left + 16,
-                    right: insets.right + 16,
+                    left: 0,
+                    right: 0,
                     top: insets.top + 72,
-                    bottom: insets.bottom + 19,
+                    bottom: 0,
                     child: rest!,
                   )
                 else
                   Positioned(
-                    left: insets.left + 16,
-                    right: insets.right + 16,
-                    bottom: insets.bottom + WorkoutJournalPanel.dockBottomGap,
-                    child: Column(
-                      children: [
-                        mode,
-                        const SizedBox(height: 6),
-                        if (journalBuilder == null)
-                          UiKitGradientSurface(boundedBlur: true, child: dock)
-                        else
-                          SizedBox(height: WorkoutJournalPanel.dockHeight(context)),
-                      ],
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: UiKitBottomActions(
+                      padding: const EdgeInsets.only(
+                        left: 16,
+                        right: 16,
+                        top: 8,
+                        bottom: WorkoutJournalPanel.dockBottomGap,
+                      ),
+                      child: Column(
+                        children: [
+                          mode,
+                          const SizedBox(height: 6),
+                          if (journalBuilder == null)
+                            UiKitGradientSurface(blur: false, child: dock)
+                          else
+                            SizedBox(height: WorkoutJournalPanel.dockHeight(context)),
+                        ],
+                      ),
                     ),
                   ),
               ],

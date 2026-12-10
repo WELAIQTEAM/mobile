@@ -1,3 +1,4 @@
+import 'package:fitai/uikit/components/scaffold/ui_kit_bottom_actions.dart';
 import 'package:fitai/core/utils/mvp_extensions.dart';
 import 'package:fitai/features/workouts/workout_completion/workout_completion_components.dart';
 import 'package:fitai/features/workouts/workout_completion/workout_completion_initial_params.dart';
@@ -101,56 +102,30 @@ class WorkoutCompletionLayout extends StatelessWidget {
             ),
           ],
         ),
-        extendBody: true,
-        bottomNavigationBar: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            IgnorePointer(
-              child: SizedBox(
-                height: 48,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [WorkoutColors.header.withValues(alpha: 0), WorkoutColors.header],
-                    ),
-                  ),
-                ),
+        bottomActions: UiKitBottomActions(
+          color: WorkoutColors.header,
+          padding: const EdgeInsets.only(left: 16, right: 16, top: 8, bottom: 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              CompletionStatsToggle(value: state.countInStats, onChanged: state.saving ? null : onCountChanged),
+              const SizedBox(height: 20),
+              UiKitButton(
+                glowRadius: 20,
+                label: 'Save workout',
+                height: 52,
+                onPressed: state.canSave ? onClose : null,
               ),
-            ),
-            ColoredBox(
-              color: WorkoutColors.header,
-              child: SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 16, right: 16, top: 8, bottom: 24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      CompletionStatsToggle(value: state.countInStats, onChanged: state.saving ? null : onCountChanged),
-                      const SizedBox(height: 20),
-                      UiKitButton(
-                        glowRadius: 20,
-                        label: 'Save workout',
-                        height: 52,
-                        onPressed: state.canSave ? onClose : null,
-                      ),
-                      const SizedBox(height: 4),
-                      UiKitButton(
-                        label: 'Discard workout',
-                        variant: UiKitButtonVariant.text,
-                        labelStyle: type.h4.error,
-                        onPressed: state.canSave ? onDiscard : null,
-                      ),
-                    ],
-                  ),
-                ),
+              const SizedBox(height: 4),
+              UiKitButton(
+                label: 'Discard workout',
+                variant: UiKitButtonVariant.text,
+                labelStyle: type.h4.error,
+                onPressed: state.canSave ? onDiscard : null,
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         bodyBuilder: (context, insets) => SingleChildScrollView(
           padding: EdgeInsets.only(

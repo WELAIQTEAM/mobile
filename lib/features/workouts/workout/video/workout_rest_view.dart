@@ -1,3 +1,4 @@
+import 'package:fitai/uikit/components/scaffold/ui_kit_bottom_actions.dart';
 import 'dart:ui';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:fitai/features/workouts/workout/video/workout_rest_next.dart';
@@ -62,15 +63,21 @@ class WorkoutRestView extends StatelessWidget {
             ),
           ),
         ),
-        if (next case final item?) _NextCard(item: item),
+        if (next case final item?)
+          SafeArea(
+            top: false,
+            bottom: false,
+            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: _NextCard(item: item)),
+          ),
         if (next == null && !retry) Text('Up next · Finish workout', style: theme.type.overline.accent),
         if (retry) Text('Не удалось завершить тренировку', style: theme.type.body.main),
-        const SizedBox(height: 12),
-        WorkoutActionButton(
-          glowRadius: theme.accentGlow.blurRadius,
-          label: retry ? 'Повторить завершение' : 'Skip rest',
-          height: 52,
-          onPressed: onSkip,
+        UiKitBottomActions(
+          child: WorkoutActionButton(
+            glowRadius: theme.accentGlow.blurRadius,
+            label: retry ? 'Повторить завершение' : 'Skip rest',
+            height: 52,
+            onPressed: onSkip,
+          ),
         ),
       ],
     );

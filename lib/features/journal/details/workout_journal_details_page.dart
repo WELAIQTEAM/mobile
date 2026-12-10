@@ -1,3 +1,4 @@
+import 'package:fitai/uikit/components/scaffold/ui_kit_bottom_actions.dart';
 import 'dart:math' as math;
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:fitai/uikit/theme/workout_design.dart';
@@ -174,6 +175,22 @@ class JournalDetailsLayout extends StatelessWidget {
               ),
           ],
         ),
+        extendBody: true,
+        bottomNavigationBar: AnimatedSize(
+          alignment: Alignment.bottomCenter,
+          duration: const Duration(milliseconds: 240),
+          curve: Curves.easeOutCubic,
+          child: state.showSave && (w != null || history != null)
+              ? UiKitBottomActions(
+                  color: WorkoutColors.header,
+                  child: WorkoutActionButton(
+                    label: review ? 'Save workout' : 'Save changes',
+                    onPressed: state.saving ? null : onSave,
+                    loading: state.saving,
+                  ),
+                )
+              : const SizedBox.shrink(),
+        ),
         bodyBuilder: (context, insets) {
           if (w == null && history == null && state.isLoading) return const SizedBox.shrink();
           if (w == null && history == null) {
@@ -182,106 +199,78 @@ class JournalDetailsLayout extends StatelessWidget {
             );
           }
           final groups = state.groups;
-          return Stack(
+          return ListView(
+            padding: EdgeInsets.only(
+              top: insets.top + (review ? 4 : 8),
+              left: insets.left + 16,
+              right: insets.right + 16,
+              bottom: insets.bottom + 24,
+            ),
             children: [
-              ListView(
-                padding: EdgeInsets.only(
-                  top: insets.top + (review ? 4 : 8),
-                  left: insets.left + 16,
-                  right: insets.right + 16,
-                  bottom: insets.bottom + (state.showSave ? 96 : 24),
-                ),
-                children: [
-                  JournalMetrics(state: state),
-                  if (w == null && history != null) ...[
-                    const SizedBox(height: 20),
-                    for (final exercise in history.exercises)
-                      ListTile(
-                        title: Text(exercise.name ?? 'Exercise'),
-                        subtitle: Text('${exercise.sets.length} sets'),
+              JournalMetrics(state: state),
+              if (w == null && history != null) ...[
+                const SizedBox(height: 20),
+                for (final exercise in history.exercises)
+                  ListTile(
+                    title: Text(exercise.name ?? 'Exercise'),
+                    subtitle: Text('${exercise.sets.length} sets'),
+                  ),
+                if (state.hasError) TextButton(onPressed: onLoad, child: const Text('Retry')),
+              ],
+              if (review) ...[
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: theme.colors.bgControl,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    spacing: 8,
+                    children: [
+                      Assets.uikit.iconActivePen.svg(
+                        width: 16,
+                        height: 16,
+                        colorFilter: const ColorFilter.mode(WorkoutColors.accent, BlendMode.srcIn),
                       ),
-                    if (state.hasError) TextButton(onPressed: onLoad, child: const Text('Retry')),
-                  ],
-                  if (review) ...[
-                    const SizedBox(height: 16),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: theme.colors.bgControl,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        spacing: 8,
-                        children: [
-                          Assets.uikit.iconActivePen.svg(
-                            width: 16,
-                            height: 16,
-                            colorFilter: const ColorFilter.mode(WorkoutColors.accent, BlendMode.srcIn),
-                          ),
-                          Expanded(
-                            child: Text(
-                              'Tap any number to fix weight or reps. Skipped sets aren’t counted, tick them if you did them.',
-                              style: theme.type.caption.main,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                  for (var i = 0; i < groups.length; i++) ...[
-                    if (i == 0 || groups[i - 1].section != groups[i].section) ...[
-                      SizedBox(
-                        height: i == 0
-                            ? 20
-                            : review
-                            ? 32
-                            : 24,
-                      ),
-                      Text(
-                        groups[i].section == 'Main' ? 'MAIN WORKOUT' : groups[i].section.toUpperCase(),
-                        style: theme.type.overline.secondary,
-                      ),
-                    ],
-                    SizedBox(height: i > 0 && groups[i - 1].section == groups[i].section ? 24 : 8),
-                    _group(context, groups[i]),
-                  ],
-                  if (!review && w != null) ...[
-                    const SizedBox(height: 28),
-                    WorkoutActionButton(
-                      label: 'Add exercise',
-                      retainAppearanceWhenDisabled: true,
-                      secondary: true,
-                      blur: false,
-                      onPressed: null,
-                      leading: Assets.uikit.iconActivePlus.svg(width: 16, height: 16),
-                    ),
-                  ],
-                ],
-              ),
-              Positioned(
-                left: insets.left,
-                right: insets.right,
-                bottom: 0,
-                child: IgnorePointer(
-                  ignoring: !state.showSave,
-                  child: ExcludeSemantics(
-                    excluding: !state.showSave,
-                    child: AnimatedSlide(
-                      duration: const Duration(milliseconds: 240),
-                      curve: Curves.easeOutCubic,
-                      offset: state.showSave ? Offset.zero : const Offset(0, 1),
-                      child: Padding(
-                        padding: EdgeInsets.only(left: 16, right: 16, top: 14, bottom: insets.bottom + 8),
-                        child: WorkoutActionButton(
-                          label: review ? 'Save workout' : 'Save changes',
-                          onPressed: state.saving ? null : onSave,
-                          loading: state.saving,
+                      Expanded(
+                        child: Text(
+                          'Tap any number to fix weight or reps. Skipped sets aren’t counted, tick them if you did them.',
+                          style: theme.type.caption.main,
                         ),
                       ),
-                    ),
+                    ],
                   ),
                 ),
-              ),
+              ],
+              for (var i = 0; i < groups.length; i++) ...[
+                if (i == 0 || groups[i - 1].section != groups[i].section) ...[
+                  SizedBox(
+                    height: i == 0
+                        ? 20
+                        : review
+                        ? 32
+                        : 24,
+                  ),
+                  Text(
+                    groups[i].section == 'Main' ? 'MAIN WORKOUT' : groups[i].section.toUpperCase(),
+                    style: theme.type.overline.secondary,
+                  ),
+                ],
+                SizedBox(height: i > 0 && groups[i - 1].section == groups[i].section ? 24 : 8),
+                _group(context, groups[i]),
+              ],
+              if (!review && w != null) ...[
+                const SizedBox(height: 28),
+                WorkoutActionButton(
+                  label: 'Add exercise',
+                  retainAppearanceWhenDisabled: true,
+                  secondary: true,
+                  blur: false,
+                  onPressed: null,
+                  leading: Assets.uikit.iconActivePlus.svg(width: 16, height: 16),
+                ),
+              ],
             ],
           );
         },

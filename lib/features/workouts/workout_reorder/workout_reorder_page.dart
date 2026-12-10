@@ -22,6 +22,8 @@ class _WorkoutReorderPageState extends State<WorkoutReorderPage>
       state: state,
       onBack: viewModel.onTapClose,
       onSave: viewModel.save,
+      onSplit: viewModel.splitSuperset,
+      onUndo: viewModel.undoSplit,
       onReorder: viewModel.reorder,
       onMoveWithinSuperset: viewModel.moveWithinSuperset,
     ),

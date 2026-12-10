@@ -1,3 +1,4 @@
+import 'package:fitai/uikit/components/scaffold/ui_kit_bottom_actions.dart';
 import 'package:fitai/features/profile/domain/model/profile_units.dart';
 import 'package:fitai/features/home/domain/model/training_program.dart';
 import 'package:fitai/core/utils/future_result.dart';
@@ -108,47 +109,30 @@ class ProfileSettingsLayout extends StatelessWidget {
           ),
         ),
       ),
-      bodyBuilder: (context, insets) => Stack(
+      bottomActions: edit
+          ? const UiKitBottomActions(
+              child: UiKitButton(label: 'Save', onPressed: null, retainAppearanceWhenDisabled: true),
+            )
+          : null,
+      bodyBuilder: (context, insets) => ListView(
+        padding: EdgeInsets.only(
+          left: 16 + insets.left,
+          right: 16 + insets.right,
+          top: insets.top,
+          bottom: insets.bottom + 24,
+        ),
         children: [
-          ListView(
-            padding: EdgeInsets.only(
-              left: 16 + insets.left,
-              right: 16 + insets.right,
-              top: insets.top,
-              bottom: insets.bottom + (edit ? 92 : 24),
-            ),
-            children: [
-              if (eyebrow != null) ...[Text(eyebrow, style: t.type.overline.accent), const SizedBox(height: 2)],
-              if (!titledBar) Text(section.title.toUpperCase(), style: t.type.h1.main),
-              ...switch (section) {
-                ProfileSection.edit => _edit(context),
-                ProfileSection.program => _program(context),
-                ProfileSection.reminders => _reminders(context),
-                ProfileSection.membership => _membership(context),
-                ProfileSection.privacy => _privacy(context),
-                ProfileSection.units => _units(context),
-                ProfileSection.agents => _agents(context),
-              },
-            ],
-          ),
-          if (edit)
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: DecoratedBox(
-                decoration: BoxDecoration(gradient: t.bottomActionFade),
-                child: Padding(
-                  padding: EdgeInsets.only(
-                    left: 16 + insets.left,
-                    right: 16 + insets.right,
-                    bottom: insets.bottom + 10,
-                    top: 24,
-                  ),
-                  child: const UiKitButton(label: 'Save', onPressed: null, retainAppearanceWhenDisabled: true),
-                ),
-              ),
-            ),
+          if (eyebrow != null) ...[Text(eyebrow, style: t.type.overline.accent), const SizedBox(height: 2)],
+          if (!titledBar) Text(section.title.toUpperCase(), style: t.type.h1.main),
+          ...switch (section) {
+            ProfileSection.edit => _edit(context),
+            ProfileSection.program => _program(context),
+            ProfileSection.reminders => _reminders(context),
+            ProfileSection.membership => _membership(context),
+            ProfileSection.privacy => _privacy(context),
+            ProfileSection.units => _units(context),
+            ProfileSection.agents => _agents(context),
+          },
         ],
       ),
     );

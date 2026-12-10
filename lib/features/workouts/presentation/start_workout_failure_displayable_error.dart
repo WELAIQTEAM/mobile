@@ -12,7 +12,7 @@ extension StartWorkoutFailureDisplay on StartWorkoutFailure {
     ),
     StartWorkoutFailureType.programDate => const DisplayableError(message: 'Сегодняшняя дата вне срока программы.'),
     StartWorkoutFailureType.invalidEdits => const DisplayableError(
-      message: 'Проверьте замены и порядок упражнений в обновлённом плане.',
+      message: 'Проверьте замены, порядок упражнений и состав суперсетов в обновлённом плане.',
     ),
     StartWorkoutFailureType.keyConflict => const DisplayableError(
       message: 'Запрос старта отличается от сохранённого. Откройте превью снова.',

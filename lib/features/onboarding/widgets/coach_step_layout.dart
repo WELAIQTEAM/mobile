@@ -1,3 +1,4 @@
+import 'package:fitai/uikit/components/scaffold/ui_kit_bottom_actions.dart';
 import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/app_bar/ui_kit_app_bar.dart';
 import 'package:fitai/uikit/components/button/ui_kit_button.dart';
@@ -42,31 +43,10 @@ class CoachStepLayout extends StatelessWidget {
           onPressed: onBack,
         ),
       ),
-      bodyBuilder: (context, insets) => Padding(
-        padding: EdgeInsets.only(
-          top: insets.top,
-          left: insets.left + 16,
-          right: insets.right + 16,
-          bottom: insets.bottom + 16,
-        ),
+      bottomActions: UiKitBottomActions(
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Expanded(
-              child: ListView(
-                padding: EdgeInsets.zero,
-                children: [
-                  Text(step.toUpperCase(), style: type.overline.accent),
-                  const SizedBox(height: 4),
-                  Text(title.toUpperCase(), style: type.h1.main),
-                  if (description != null) ...[
-                    const SizedBox(height: 4),
-                    Text(description!, style: type.body.secondary),
-                  ],
-                  for (final section in content) ...[const SizedBox(height: 24), section],
-                  const SizedBox(height: 16),
-                ],
-              ),
-            ),
             UiKitButton(label: action, onPressed: onAction),
             if (secondaryAction != null) ...[
               const SizedBox(height: 8),
@@ -79,6 +59,24 @@ class CoachStepLayout extends StatelessWidget {
             if (secondaryAction == null) const SizedBox(height: 60),
           ],
         ),
+      ),
+      bodyBuilder: (context, insets) => ListView(
+        padding: EdgeInsets.only(
+          top: insets.top,
+          left: insets.left + 16,
+          right: insets.right + 16,
+          bottom: insets.bottom + 16,
+        ),
+        children: [
+          Text(step.toUpperCase(), style: type.overline.accent),
+          const SizedBox(height: 4),
+          Text(title.toUpperCase(), style: type.h1.main),
+          if (description != null) ...[
+            const SizedBox(height: 4),
+            Text(description!, style: type.body.secondary),
+          ],
+          for (final section in content) ...[const SizedBox(height: 24), section],
+        ],
       ),
     );
   }

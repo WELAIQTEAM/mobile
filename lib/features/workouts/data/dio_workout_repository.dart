@@ -116,6 +116,8 @@ class DioWorkoutRepository implements WorkoutRepository {
         (
           422,
           'workout.start.replacements.invalid' ||
+              'workout.start.supersets.invalid' ||
+              'workout.start.detach.invalid' ||
               'workout.exercise_order.invalid' ||
               'workout.exercise_order.superset' ||
               'workout.target.measurement_type',

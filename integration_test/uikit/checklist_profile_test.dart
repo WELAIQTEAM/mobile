@@ -24,6 +24,7 @@ import '../../test/uikit/scenes/profile_scene.dart';
 import '../../test/uikit/scenes/profile_settings_scene.dart';
 import '../../test/uikit/scenes/progress_design_scene.dart';
 import '../../test/uikit/scenes/reorder_design_scene.dart';
+import '../../test/uikit/scenes/reorder_drop_check.dart';
 import '../../test/uikit/scenes/saved_workout_scene.dart';
 import '../../test/uikit/scenes/video_capture_scene.dart';
 import '../../test/uikit/scenes/welcome_scene.dart';
@@ -39,7 +40,13 @@ void main() {
   final only = const String.fromEnvironment('profileOnly').split(',');
   final photos = deviceOverviewPhotos();
   final portrait = MemoryImage(base64Decode(const String.fromEnvironment('portrait')));
-  void scenario(String name, FutureOr<Widget> Function() build, {_Prepare? prepare, _Prepare? interaction}) {
+  void scenario(
+    String name,
+    FutureOr<Widget> Function() build, {
+    _Prepare? prepare,
+    _Prepare? interaction,
+    String action = 'dismiss-open',
+  }) {
     if (only.first.isNotEmpty && !only.contains(name)) return;
     testWidgets('Profile $name', (tester) async {
       final previous = binding.framePolicy;
@@ -103,7 +110,7 @@ void main() {
       final result = {
         'openUs': watch.elapsedMicroseconds,
         'action': interaction != null
-            ? 'dismiss-open'
+            ? action
             : position == null
             ? 'reopen'
             : 'scroll-${position.axis.name}',
@@ -144,6 +151,34 @@ void main() {
   scenario('exercise_actions', () => ExerciseActionsScene(photos));
   scenario('overview', () => overviewDesignScene(photos));
   scenario('reorder', () => reorderDesignScene(photos));
+  scenario(
+    'reorder_drag',
+    () => reorderDesignScene(photos),
+    action: 'drag-and-return',
+    interaction: (tester) async {
+      final drag = await tester.startGesture(tester.getCenter(find.text('A2')));
+      for (final dy in [-4.0, 4.0]) {
+        for (var i = 0; i < 21; i++) {
+          await drag.moveBy(Offset(0, dy));
+          await tester.pump(const Duration(milliseconds: 8));
+        }
+      }
+      await drag.up();
+      await tester.pumpAndSettle();
+    },
+  );
+  scenario(
+    'superset_split',
+    () => splitDesignScene(photos),
+    action: 'split-and-undo',
+    interaction: (tester) async {
+      final drag = await pullSupersetRow(tester, 'A2');
+      await drag.up();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+    },
+  );
   scenario('replace_exercise', () => replacementProfileScene(photos));
   scenario('rest_duration', restProfileScene);
   for (final (name, mode, prepare) in <(String, WorkoutSceneMode, _Prepare?)>[

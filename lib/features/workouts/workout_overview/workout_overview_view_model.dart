@@ -108,7 +108,7 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
   Future<void> load({bool force = true, bool discardEdits = false}) async {
     if (_current.isStarting || !await _flushOrder()) return;
     final draft = _current.workout;
-    if (!discardEdits && draft is WorkoutTemplate && (draft.replacements.isNotEmpty || draft.exerciseOrder != null)) {
+    if (!discardEdits && draft is WorkoutTemplate && draft.hasLocalEdits) {
       return;
     }
     final id = _params.templateId;

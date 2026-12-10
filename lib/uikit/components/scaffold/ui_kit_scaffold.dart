@@ -1,3 +1,4 @@
+import 'package:fitai/uikit/components/scaffold/ui_kit_bottom_actions.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 
@@ -10,40 +11,48 @@ class UiKitScaffold extends StatelessWidget {
     required this.bodyBuilder,
     this.appBar,
     this.bottomNavigationBar,
+    this.bottomActions,
     this.extendBody = false,
     this.backgroundColor,
-  });
+  }) : assert(bottomActions == null || bottomNavigationBar == null);
 
   final Widget Function(BuildContext context, EdgeInsets insets) bodyBuilder;
   final PreferredSizeWidget? appBar;
   final Widget? bottomNavigationBar;
+  final UiKitBottomActions? bottomActions;
   final bool extendBody;
   final Color? backgroundColor;
 
   @override
   Widget build(BuildContext context) {
+    final bar = bottomActions ?? bottomNavigationBar;
+    final behindBar = bottomActions != null || extendBody;
     final padding = MediaQuery.paddingOf(context);
     final insets = EdgeInsets.only(
       left: padding.left,
       top: padding.top + (appBar?.preferredSize.height ?? 0),
       right: padding.right,
-      bottom: bottomNavigationBar == null ? padding.bottom : 0,
+      bottom: bar == null ? padding.bottom : 0,
     );
 
-    return Scaffold(
+    final scaffold = Scaffold(
       backgroundColor: backgroundColor ?? UiKitTheme.of(context).colors.bgMain,
-      extendBody: extendBody,
+      extendBody: behindBar,
       extendBodyBehindAppBar: appBar != null,
       appBar: appBar,
-      bottomNavigationBar: bottomNavigationBar,
+      bottomNavigationBar: bar,
       body: Builder(
         builder: (context) => bodyBuilder(
           context,
-          extendBody && bottomNavigationBar != null
-              ? insets.copyWith(bottom: MediaQuery.paddingOf(context).bottom)
-              : insets,
+          behindBar && bar != null ? insets.copyWith(bottom: MediaQuery.paddingOf(context).bottom) : insets,
         ),
       ),
+    );
+    if (bottomActions == null) return scaffold;
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    return Padding(
+      padding: EdgeInsets.only(bottom: keyboard),
+      child: MediaQuery.removeViewInsets(context: context, removeBottom: true, child: scaffold),
     );
   }
 }

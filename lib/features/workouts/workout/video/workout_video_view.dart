@@ -1,3 +1,4 @@
+import 'package:fitai/features/workouts/workout/workout_back_scope.dart';
 import 'package:fitai/features/workouts/workout/workout_elapsed_time.dart';
 import 'package:fitai/features/workouts/workout/video/workout_rest_view.dart';
 import 'package:fitai/features/workouts/workout/video/current_exercise_journal.dart';
@@ -75,7 +76,7 @@ class _WorkoutVideoViewState extends State<WorkoutVideoView> {
       final offset = state.exerciseIndex - (group?.start ?? 0);
       final groupLabel = number == null ? null : 'Superset $number · ${supersetLetter(number)}${offset + 1}';
       final playVideo = !resting && !state.canRetryFinish && !_journalOpen && (ModalRoute.isCurrentOf(context) ?? true);
-      return WorkoutVideoStage(
+      final stage = WorkoutVideoStage(
         freezeBackdrop: _journalOpen && !resting && !state.canRetryFinish,
         rest: resting || state.canRetryFinish
             ? WorkoutRestView(
@@ -101,6 +102,7 @@ class _WorkoutVideoViewState extends State<WorkoutVideoView> {
             return false;
           },
           child: WorkoutJournalPanel(
+            onBack: viewModel.showWorkoutList,
             insets: insets,
             dock: dock,
             headerBuilder: (close) => WorkoutJournalHeader(
@@ -228,6 +230,10 @@ class _WorkoutVideoViewState extends State<WorkoutVideoView> {
             ),
         ],
       );
+      // During rest there is no journal panel to handle the route's back gesture.
+      return resting || state.canRetryFinish
+          ? WorkoutBackScope(onBack: viewModel.showWorkoutList, child: stage)
+          : stage;
     },
   );
 }

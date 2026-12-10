@@ -8,6 +8,7 @@ class WorkoutStartRequest implements Jsonable {
 
   factory WorkoutStartRequest.fromTemplate(WorkoutTemplate template) {
     final replacements = template.replacements;
+    final groups = template.supersetEdits;
     return WorkoutStartRequest(const Uuid().v4(), {
       'template_id': template.id,
       if (replacements.isNotEmpty)
@@ -15,6 +16,8 @@ class WorkoutStartRequest implements Jsonable {
           for (final row in replacements.entries) {'template_exercise_id': row.key, 'exercise_id': row.value},
         ],
       'exercise_order': ?template.exerciseOrder,
+      if (groups.dissolved.isNotEmpty) 'dissolve_superset_ids': groups.dissolved.toList(),
+      if (groups.detached.isNotEmpty) 'detach_template_exercise_ids': groups.detached,
     });
   }
 

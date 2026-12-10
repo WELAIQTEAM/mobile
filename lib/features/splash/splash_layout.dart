@@ -1,3 +1,4 @@
+import 'package:fitai/uikit/components/scaffold/ui_kit_bottom_actions.dart';
 import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/button/ui_kit_button.dart';
 import 'package:fitai/uikit/components/scaffold/ui_kit_scaffold.dart';
@@ -39,6 +40,11 @@ class _SplashLayoutState extends State<SplashLayout> with SingleTickerProviderSt
     final theme = UiKitTheme.of(context);
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
     return UiKitScaffold(
+      bottomActions: widget.onRetry == null
+          ? null
+          : UiKitBottomActions(
+              child: UiKitButton.glass(label: 'Повторить', onPressed: widget.onRetry),
+            ),
       bodyBuilder: (_, insets) => Stack(
         fit: StackFit.expand,
         children: [
@@ -106,13 +112,6 @@ class _SplashLayoutState extends State<SplashLayout> with SingleTickerProviderSt
               ),
             ),
           ),
-          if (widget.onRetry != null)
-            Positioned(
-              left: insets.left + 16,
-              right: insets.right + 16,
-              bottom: insets.bottom + 16,
-              child: UiKitButton.glass(label: 'Повторить', onPressed: widget.onRetry),
-            ),
         ],
       ),
     );

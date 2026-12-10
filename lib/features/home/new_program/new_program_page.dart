@@ -1,3 +1,4 @@
+import 'package:fitai/uikit/components/scaffold/ui_kit_bottom_actions.dart';
 import 'package:fitai/core/utils/mvp_extensions.dart';
 import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/features/home/new_program/new_program_initial_params.dart';
@@ -70,15 +71,16 @@ class NewProgramLayout extends StatelessWidget {
           ),
         ),
       ),
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: WorkoutActionButton(label: 'Open ChatGPT', onPressed: onOpen, glowRadius: 14),
-        ),
+      bottomActions: UiKitBottomActions(
+        child: WorkoutActionButton(label: 'Open ChatGPT', onPressed: onOpen, glowRadius: 14),
       ),
       bodyBuilder: (context, insets) => ListView(
-        padding: EdgeInsets.only(top: insets.top + 8, left: insets.left + 16, right: insets.right + 16, bottom: 24),
+        padding: EdgeInsets.only(
+          top: insets.top + 8,
+          left: insets.left + 16,
+          right: insets.right + 16,
+          bottom: insets.bottom + 24,
+        ),
         children: [
           Text('NEW PROGRAM · CHATGPT', style: t.overline.accent),
           const SizedBox(height: 4),

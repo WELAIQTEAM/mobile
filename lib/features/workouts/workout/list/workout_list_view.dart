@@ -11,7 +11,7 @@ import 'package:fitai/uikit/components/progress/ui_kit_workout_progress.dart';
 import 'package:fitai/uikit/components/scaffold/ui_kit_scaffold.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
-import 'package:fitai/features/workouts/workout/list/workout_list_back_scope.dart';
+import 'package:fitai/features/workouts/workout/workout_back_scope.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class WorkoutListView extends StatelessWidget {
@@ -33,7 +33,7 @@ class WorkoutListView extends StatelessWidget {
     final outcomes = state.listSetOutcomes;
     final progress = state.progressForList(outcomes);
     final allLogged = progress.total > 0 && progress.done + progress.skipped == progress.total;
-    return WorkoutListBackScope(
+    return WorkoutBackScope(
       onBack: viewModel.returnToWorkoutDetails,
       child: UiKitScaffold(
         backgroundColor: UiKitTheme.of(context).colors.bgMain,

@@ -20,7 +20,12 @@ class WorkoutTemplate extends Workout {
   List<PlannedExercise> get originalPlan => _originalPlan ?? plan;
   final List<PlannedExercise>? _originalPlan;
 
-  WorkoutTemplate withRows(List<String> ids, {String? replaceRow, Exercise? replacement}) {
+  WorkoutTemplate withRows(
+    List<String> ids, {
+    String? replaceRow,
+    Exercise? replacement,
+    Set<String> detachRows = const {},
+  }) {
     final rows = {for (final row in plan) row.id: row};
     final catalog = {for (final exercise in exercises) exercise.id: exercise};
     if (replacement != null) catalog[replacement.id] = replacement;
@@ -33,7 +38,11 @@ class WorkoutTemplate extends Workout {
       exercises: catalog.values.toList(),
       plan: [
         for (final (position, rowId) in ids.indexed)
-          rows[rowId]!.forPreview(position, rowId == replaceRow ? replacement?.id : null),
+          rows[rowId]!.forPreview(
+            position,
+            rowId == replaceRow ? replacement?.id : null,
+            detach: detachRows.contains(rowId),
+          ),
       ],
     );
   }
@@ -51,11 +60,41 @@ class WorkoutTemplate extends Workout {
     return listEquals(ids, originalPlan.map((row) => row.id).toList()) ? null : ids;
   }
 
+  ({Set<String> dissolved, List<String> detached}) get supersetEdits {
+    final survivingGroups = {
+      for (final row in plan)
+        if (row.supersetId != null) row.supersetId!,
+    };
+    final standaloneRows = {
+      for (final row in plan)
+        if (row.supersetId == null) row.id,
+    };
+    final dissolved = <String>{};
+    final detached = <String>[];
+    for (final row in originalPlan) {
+      final group = row.supersetId;
+      if (group == null || group.isEmpty || !standaloneRows.contains(row.id)) continue;
+      if (survivingGroups.contains(group)) {
+        detached.add(row.id);
+      } else {
+        dissolved.add(group);
+      }
+    }
+    return (dissolved: dissolved, detached: detached);
+  }
+
+  bool get hasLocalEdits {
+    if (replacements.isNotEmpty || exerciseOrder != null) return true;
+    final edits = supersetEdits;
+    return edits.dissolved.isNotEmpty || edits.detached.isNotEmpty;
+  }
+
   WorkoutTemplate forDisplay({DateTime? day, List<Exercise>? catalog}) => WorkoutTemplate(
     programId: programId!,
     templateId: id,
     title: title,
     plan: plan,
+    originalPlan: originalPlan,
     exercises: catalog ?? exercises,
     scheduledDate: day,
   );
