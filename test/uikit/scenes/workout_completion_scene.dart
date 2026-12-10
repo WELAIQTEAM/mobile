@@ -12,6 +12,13 @@ class _Summary implements WorkoutCompletionViewState {
   _Summary(this.scenario);
   final String scenario;
   @override
+  final logRows = [
+    (title: 'Romanian deadlift', detail: '3 × 10 · 72 kg'),
+    (title: 'Goblet squat', detail: '3 × 10 · 60 kg'),
+    (title: 'Abductor machine', detail: '1 of 3 sets'),
+    for (int i = 0; i < 4; i++) (title: 'Exercise', detail: '2 sets'),
+  ];
+  @override
   final int done = 15, total = 17;
   @override
   int get reps => scenario == 'leave' ? 186 : 153;
@@ -34,7 +41,7 @@ class _Summary implements WorkoutCompletionViewState {
   ];
 }
 
-Size completionSize(String scenario) => Size(393, scenario == 'summary' ? 1113 : 852);
+Size completionSize(String scenario) => Size(393, scenario == 'summary' ? 1331 : 852);
 
 Future<void> cacheMuscleSceneImages(String back, String front) async {
   final images = muscleImagesForIds([1, 2]);
@@ -60,8 +67,8 @@ Future<Widget> completionScene(String back, String front, String scenario) async
           onGenerateRoute: (_) => MaterialPageRoute<void>(
             builder: (context) => WorkoutCompletionLayout(
               state: _Summary(scenario),
-              onClose: () => showWorkoutCompletionLeaveSheet(context),
-              onSave: () {},
+              onDiscard: () => showWorkoutCompletionLeaveSheet(context, 'Legs & glutes'),
+              onClose: () {},
               onReview: () {},
               onCountChanged: (_) {},
               onShare: (_) {},
@@ -74,7 +81,10 @@ Future<Widget> completionScene(String back, String front, String scenario) async
 }
 
 Future<void> openCompletionLeave(WidgetTester tester) async {
-  await tester.tap(find.byTooltip('Close'));
+  final list = tester.state<ScrollableState>(find.byType(Scrollable).first);
+  list.position.jumpTo(list.position.maxScrollExtent);
   await tester.pumpAndSettle();
-  expect(find.text('LEAVE WITHOUT SAVING?'), findsOneWidget);
+  await tester.tap(find.text('DISCARD WORKOUT'));
+  await tester.pumpAndSettle();
+  expect(find.text('DISCARD WORKOUT?'), findsOneWidget);
 }

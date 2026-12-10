@@ -12,7 +12,7 @@ case "$scenario" in
   journal) owner=WorkoutJournalPage; defines=() ;;
   share) owner=WorkoutJournalDetailsPage; defines=() ;;
   home_done) owner=HomePage; defines=() ;;
-  summary|leave) owner=WorkoutCompletionPage; defines=(--dart-define-from-file=test/uikit/scenes/completion_muscles.json) ;;
+  summary|summary_viewport|leave) owner=WorkoutCompletionPage; defines=(--dart-define-from-file=test/uikit/scenes/completion_muscles.json) ;;
   exercise_progress) owner=ExerciseProgressPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
   account_deletion|profile_settings) owner=ProfileSettingsPage; defines=(--dart-define-from-file=test/uikit/scenes/profile_photo.json) ;;
   splash) owner=SplashPage; defines=() ;;

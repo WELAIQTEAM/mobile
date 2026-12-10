@@ -11,32 +11,31 @@ import 'package:fitai/features/workouts/domain/model/failures/get_workout_by_id_
 import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:fitai/features/workouts/domain/repositories/workout_repository.dart';
 import 'package:fitai/features/workouts/domain/use_cases/get_workout_by_id_use_case.dart';
-import 'package:fitai/features/workouts/domain/use_cases/finish_workout_use_case.dart';
 import 'package:fitai/features/workouts/workout_completion/workout_completion_initial_params.dart';
 import 'package:fitai/features/workouts/workout_completion/workout_completion_navigator.dart';
 import 'package:fitai/features/workouts/workout_completion/workout_completion_presentation_view_state.dart';
 import 'package:fitai/features/workouts/workout_completion/workout_completion_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const running = Workout(id: 'one', title: 'Workout', status: 'in_progress', plan: []);
 const finished = Workout(id: 'one', title: 'Workout', status: 'finished', plan: []);
 
 class _Read extends Fake implements GetWorkoutByIdUseCase {
-  Workout workout = running;
+  Workout workout = finished;
   @override
   Future<Either<GetWorkoutByIdFailure, Workout>> execute(String id) async => right(workout);
 }
 
 class _Repo extends Fake implements WorkoutRepository {
   final deleted = <String>[];
+  DeleteWorkoutFailure? deleteFailure;
   @override
   Future<Either<DeleteWorkoutFailure, Unit>> delete({required String workoutId}) async {
     deleted.add(workoutId);
-    return right(unit);
+    final failure = deleteFailure;
+    return failure == null ? right(unit) : left(failure);
   }
 
   int calls = 0;
-  final response = Completer<Either<ApiError, Workout>>();
   @override
   Future<Either<ApiError, Workout>> finish({
     required String workoutId,
@@ -44,26 +43,24 @@ class _Repo extends Fake implements WorkoutRepository {
     required List<String> skippedPlannedSetIds,
   }) {
     calls++;
-    return response.future;
+    throw StateError('Results must not finish the workout');
   }
 }
 
 class _Nav extends Fake implements WorkoutCompletionNavigator {
-  final results = <WorkoutCompletionResult?>[];
+  int closes = 0;
   final errors = <DisplayableError>[];
   final choice = Completer<WorkoutPromptChoice?>();
-  bool home = false;
-  @override
-  void openHome() => home = true;
+
   int exitSheets = 0;
   @override
-  Future<WorkoutPromptChoice?> confirmExit() {
+  Future<WorkoutPromptChoice?> confirmDiscard(String title) {
     exitSheets++;
     return choice.future;
   }
 
   @override
-  void close([WorkoutCompletionResult? result]) => results.add(result);
+  void close() => closes++;
   @override
   void showError(DisplayableError error) => errors.add(error);
 }
@@ -73,20 +70,17 @@ class _Muscles extends Fake implements GetCatalogMusclesUseCase {}
 class _Progress extends Fake implements LoadExerciseProgressUseCase {}
 
 void main() {
-  late List<Workout> published;
   late _Repo repo;
   late _Read read;
   late _Nav nav;
   late WorkoutCompletionViewModel vm;
   setUp(() {
-    published = [];
     repo = _Repo();
     read = _Read();
     nav = _Nav();
     vm = WorkoutCompletionViewModel(
-      WorkoutCompletionPresentationViewState.initial(const WorkoutCompletionInitialParams(workout: running)),
+      WorkoutCompletionPresentationViewState.initial(const WorkoutCompletionInitialParams(workout: finished)),
       nav,
-      FinishWorkoutUseCase(repo, published.add),
       read,
       _Muscles(),
       _Progress(),
@@ -95,72 +89,39 @@ void main() {
   });
   tearDown(() => vm.close());
   test('Discard deletes the current session once and leaves without finishing it', () async {
-    final exit = vm.requestExit();
-    await vm.requestExit();
+    final exit = vm.discard();
+    await vm.discard();
     nav.choice.complete(WorkoutPromptChoice.discard);
     await exit;
-    expect(repo.deleted, [running.id]);
+    expect(repo.deleted, [finished.id]);
     expect(repo.calls, 0);
-    expect(nav.home, isTrue);
+    expect(nav.closes, 1);
   });
-  test('Opening, toggling, closing do not finish the session; Review waits for finish', () async {
-    expect(vm.state.countInStats, isTrue);
-    vm.setCountInStats(false);
-    expect(vm.state.countInStats, isFalse);
+  test('Closing results does not write to the server or ask for confirmation', () {
     vm.dismiss();
+    expect(nav.closes, 1);
+    expect(nav.exitSheets, 0);
     expect(repo.calls, 0);
-    final result = vm.review();
-    expect(nav.results, [null]);
-    repo.response.complete(right(finished));
-    await result;
-    expect(repo.calls, 1);
-    expect(nav.results, [null, (destination: WorkoutCompletionDestination.review, workout: finished)]);
+    expect(repo.deleted, isEmpty);
   });
-  test('Concurrent Save and Review finish once and keep the first destination', () async {
-    vm.setCountInStats(false);
-    final first = vm.save();
-    await vm.review();
-    expect(vm.state.saving, isTrue);
-    vm.dismiss();
-    expect(nav.results, isEmpty);
-    repo.response.complete(right(finished));
-    await first;
-    expect(repo.calls, 1);
-    expect(published, [finished]);
-    expect(nav.results, [(destination: WorkoutCompletionDestination.saved, workout: finished)]);
-  });
-  test('Cancel and repeated back presses keep completion open without finishing', () async {
-    final exit = vm.requestExit();
-    await vm.requestExit();
+  test('Keep workout dismisses only the confirmation', () async {
+    final exit = vm.discard();
+    await vm.discard();
     nav.choice.complete(WorkoutPromptChoice.cancel);
     await exit;
     expect(nav.exitSheets, 1);
     expect(repo.calls, 0);
-    expect(nav.results, isEmpty);
+    expect(nav.closes, 0);
   });
-  test('Save from the leave sheet waits for a successful finish', () async {
-    final exit = vm.requestExit();
-    nav.choice.complete(WorkoutPromptChoice.confirm);
-    await Future<void>.delayed(Duration.zero);
-    expect(repo.calls, 1);
-    expect(nav.results, isEmpty);
-    repo.response.complete(right(finished));
-    await exit;
-    expect(published, [finished]);
-    expect(nav.results, [(destination: WorkoutCompletionDestination.saved, workout: finished)]);
-  });
-
-  test('A lost response can be retried without finishing twice', () async {
-    repo.response.complete(left(const ApiError(type: ApiErrorType.timeout)));
-    await vm.save();
-    expect(vm.state.canSave, isTrue);
+  test('Failed deletion keeps results open and allows a retry', () async {
+    repo.deleteFailure = const DeleteWorkoutFailure.unknown(ApiError(type: ApiErrorType.network));
+    nav.choice.complete(WorkoutPromptChoice.discard);
+    await vm.discard();
     expect(nav.errors, hasLength(1));
-    expect(nav.results, isEmpty);
-    expect(published, isEmpty);
-    read.workout = finished;
-    await vm.save();
-    expect(repo.calls, 1);
-    expect(published, [finished]);
-    expect(nav.results, [(destination: WorkoutCompletionDestination.saved, workout: finished)]);
+    expect(nav.closes, 0);
+    expect(vm.state.canSave, isTrue);
+    repo.deleteFailure = null;
+    await vm.discard();
+    expect(nav.closes, 1);
   });
 }

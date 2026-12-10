@@ -9,7 +9,7 @@ import 'design_golden_binding.dart';
 
 void main() {
   DesignGoldenBinding();
-  for (final scenario in ['summary', 'leave']) {
+  for (final scenario in ['summary', 'summary_viewport', 'leave']) {
     testWidgets('Workout completion $scenario', (tester) async {
       final original = goldenFileComparator;
       goldenFileComparator = DesignGoldenComparator('workout_completion_golden_test.dart');
@@ -38,10 +38,24 @@ void main() {
       await tester.pumpAndSettle();
       if (scenario == 'leave') await openCompletionLeave(tester);
       await expectLater(find.byKey(key), matchesGoldenFile('goldens/pages/WorkoutCompletionPage/$scenario.png'));
-      if (scenario == 'leave') {
-        await tester.tap(find.text('DISCARD WORKOUT'));
+      if (scenario == 'summary_viewport') {
+        final save = find.text('SAVE WORKOUT');
+        final discard = find.text('DISCARD WORKOUT');
+        final toggle = find.text('Count in my stats');
+        final controls = [toggle, save, discard];
+        final initial = controls.map(tester.getCenter).toList();
+        expect(discard.hitTestable(), findsOneWidget);
+        final scroll = tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+        expect(scroll.maxScrollExtent, greaterThan(0));
+        scroll.jumpTo(scroll.maxScrollExtent);
         await tester.pumpAndSettle();
-        expect(find.text('NOT SAVED YET'), findsNothing);
+        expect(controls.map(tester.getCenter).toList(), initial);
+        expect(tester.getBottomLeft(find.text('Quads · Calves')).dy, lessThan(tester.getTopLeft(toggle).dy));
+      }
+      if (scenario == 'leave') {
+        await tester.tap(find.text('DISCARD WORKOUT').last);
+        await tester.pumpAndSettle();
+        expect(find.text('DISCARD WORKOUT?'), findsNothing);
       }
     });
   }

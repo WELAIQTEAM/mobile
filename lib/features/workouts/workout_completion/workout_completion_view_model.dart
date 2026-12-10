@@ -1,7 +1,6 @@
 import 'package:fitai/features/workouts/presentation/delete_workout_failure_displayable_error.dart';
 import 'package:fitai/features/workouts/domain/use_cases/delete_workout_use_case.dart';
 import 'package:fitai/features/workouts/presentation/workout_prompt_choice.dart';
-import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'dart:async';
 import 'dart:ui' show Rect;
 import 'package:fitai/features/catalog/presentation/catalog_failure_displayable_error.dart';
@@ -15,9 +14,7 @@ import 'package:fitai/features/progress/domain/model/progress_period.dart';
 import 'package:fitai/features/progress/domain/use_cases/load_exercise_progress_use_case.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_execution.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
-import 'package:fitai/features/workouts/domain/use_cases/finish_workout_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/get_workout_by_id_use_case.dart';
-import 'package:fitai/features/workouts/presentation/finish_workout_failure_displayable_error.dart';
 import 'package:fitai/features/workouts/presentation/get_workout_by_id_failure_displayable_error.dart';
 import 'package:fitai/features/workouts/workout_completion/workout_completion_initial_params.dart';
 import 'package:fitai/features/workouts/workout_completion/workout_completion_navigator.dart';
@@ -27,7 +24,6 @@ class WorkoutCompletionViewModel extends AppCubit<WorkoutCompletionViewState> {
   WorkoutCompletionViewModel(
     super.initialState,
     this._navigator,
-    this._finishUseCase,
     this._getWorkoutUseCase,
     this._musclesUseCase,
     this._progressUseCase,
@@ -35,7 +31,6 @@ class WorkoutCompletionViewModel extends AppCubit<WorkoutCompletionViewState> {
   );
   final DeleteWorkoutUseCase _deleteWorkoutUseCase;
   final WorkoutCompletionNavigator _navigator;
-  final FinishWorkoutUseCase _finishUseCase;
   final GetWorkoutByIdUseCase _getWorkoutUseCase;
   final GetCatalogMusclesUseCase _musclesUseCase;
   final LoadExerciseProgressUseCase _progressUseCase;
@@ -111,15 +106,15 @@ class WorkoutCompletionViewModel extends AppCubit<WorkoutCompletionViewState> {
               if (candidates.isEmpty) return;
               final set = candidates.first;
               final value = metric(set)!;
-              final prior = details.personalBest?.metricValue;
-              if (prior != null && prior >= value || details.personalBest?.workoutId == workout.id) return;
+              final best = details.personalBest;
+              if (best == null || best.workoutId != workout.id) return;
               final unit = details.exercise.metric.unit;
               String number(num n) => n == n.round() ? n.round().toString() : n.toString();
               final label =
                   '${number(value)} $unit${type == 'weight' && set.repetitions != null ? ' × ${set.repetitions}' : ''}';
               bests.add((
                 title: '${details.exercise.name} · $label',
-                detail: prior == null ? 'First recorded best' : '+${number(value - prior)} $unit vs previous best',
+                detail: 'Personal best this session',
               ));
             },
           );
@@ -152,20 +147,19 @@ class WorkoutCompletionViewModel extends AppCubit<WorkoutCompletionViewState> {
   }
 
   bool _exitSheetOpen = false;
-  Future<void> requestExit() async {
-    if (_exitSheetOpen || state.saving || _finished != null) return;
+  Future<void> discard() async {
+    if (_exitSheetOpen || _closing || state.saving) return;
     _exitSheetOpen = true;
     try {
-      final choice = await _navigator.confirmExit();
-      if (isClosed || state.saving || _finished != null) return;
-      if (choice == WorkoutPromptChoice.confirm) await save();
+      final choice = await _navigator.confirmDiscard(_current.params.workout?.title ?? 'Workout');
+      if (isClosed || state.saving) return;
       final workout = _current.params.workout;
       if (choice == WorkoutPromptChoice.discard && workout != null) {
         await _deleteWorkoutUseCase
             .execute(workoutId: workout.id)
             .doOn(
               success: (_) {
-                if (!isClosed) _navigator.openHome();
+                if (!isClosed) _close();
               },
               fail: (failure) {
                 if (!isClosed) _navigator.showError(failure.displayableError());
@@ -180,46 +174,38 @@ class WorkoutCompletionViewModel extends AppCubit<WorkoutCompletionViewState> {
     }
   }
 
+  bool _closing = false;
   void dismiss() {
-    if (!state.saving) _navigator.close();
+    if (state.saving || _closing) return;
+    _close();
   }
 
-  Future<void> review() => _finishAndClose(WorkoutCompletionDestination.review);
+  void _close() {
+    _closing = true;
+    _navigator.close();
+  }
 
-  Workout? _finished;
-  Future<void> save() => _finishAndClose(WorkoutCompletionDestination.saved);
-
-  Future<void> _finishAndClose(WorkoutCompletionDestination destination) async {
-    if (!state.canSave || _finished != null) return;
+  bool _reviewOpen = false;
+  Future<void> review() async {
+    final workout = _current.params.workout;
+    if (_reviewOpen || workout == null || state.saving) return;
+    _reviewOpen = true;
     try {
-      await _save().observeStatusChanges((status) {
-        if (!isClosed) emit(_current.copyWith(saveStatus: status));
-      });
-      final workout = _finished;
-      if (workout != null && !isClosed) _navigator.close((destination: destination, workout: workout));
-    } catch (_) {
-      if (!isClosed) _navigator.showError(const DisplayableError(message: 'Не удалось сохранить тренировку.'));
+      await _navigator.review(workout);
+      if (isClosed) return;
+      final result = await _getWorkoutUseCase.execute(workout.id);
+      if (isClosed) return;
+      result.doOn(
+        success: (updated) => emit(
+          _current.copyWith(
+            params: WorkoutCompletionInitialParams(workout: updated, endedAt: _current.end),
+          ),
+        ),
+        fail: (failure) => _navigator.showError(failure.displayableError()),
+      );
+      if (result.isRight()) await _loadHighlights();
+    } finally {
+      _reviewOpen = false;
     }
-  }
-
-  Future<void> _save() async {
-    // Reconcile a retry if the server committed the previous finish before the response was lost.
-    final result = await _getWorkoutUseCase
-        .execute(_current.params.workout!.id)
-        .doOn(
-          fail: (f) {
-            if (!isClosed) _navigator.showError(f.displayableError());
-          },
-        );
-    final fresh = result.getSuccess();
-    if (fresh == null || isClosed) return;
-    await _finishUseCase
-        .execute(workout: fresh)
-        .doOn(
-          success: (workout) => _finished = workout,
-          fail: (f) {
-            if (!isClosed) _navigator.showError(f.displayableError());
-          },
-        );
   }
 }

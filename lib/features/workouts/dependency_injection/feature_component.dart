@@ -234,13 +234,13 @@ void configureDependencies({
     ),
   );
   getIt.registerFactoryParam<WorkoutCompletionViewModel, WorkoutCompletionInitialParams, dynamic>(
-    (params, _) =>
-        WorkoutCompletionViewModel(getIt(param1: params), getIt(), getIt(), getIt(), getIt(), getIt(), getIt()),
+    (params, _) => WorkoutCompletionViewModel(getIt(param1: params), getIt(), getIt(), getIt(), getIt(), getIt()),
   );
   getIt.registerFactory<JournalExerciseHistory>(() => JournalExerciseHistory(getIt(), getIt()));
   getIt.registerFactoryParam<WorkoutViewModel, WorkoutInitialParams, dynamic>(
     (params, _) => WorkoutViewModel(
       getIt(param1: params),
+      getIt(),
       getIt(),
       getIt(),
       getIt(),

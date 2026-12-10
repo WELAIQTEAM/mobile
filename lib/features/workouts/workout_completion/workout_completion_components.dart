@@ -38,8 +38,24 @@ class CompletionRing extends StatelessWidget {
             child: Center(
               child: SizedBox.square(
                 dimension: 220,
-                child: CustomPaint(
-                  painter: _RingPainter(done, total, WorkoutColors.accent, WorkoutColors.white.withValues(alpha: .12)),
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(
+                    begin: showLabel && !MediaQuery.disableAnimationsOf(context) ? 0.0 : done.toDouble(),
+                    end: done.toDouble(),
+                  ),
+                  duration: showLabel && !MediaQuery.disableAnimationsOf(context)
+                      ? const Duration(milliseconds: 750)
+                      : Duration.zero,
+                  curve: Curves.easeOutCubic,
+                  builder: (_, progress, label) => CustomPaint(
+                    painter: _RingPainter(
+                      progress,
+                      total,
+                      WorkoutColors.accent,
+                      WorkoutColors.white.withValues(alpha: .12),
+                    ),
+                    child: label,
+                  ),
                   child: showLabel
                       ? Center(
                           child: FittedBox(
@@ -76,7 +92,8 @@ class CompletionRing extends StatelessWidget {
 
 class _RingPainter extends CustomPainter {
   const _RingPainter(this.done, this.total, this.gold, this.track);
-  final int done, total;
+  final double done;
+  final int total;
   final Color gold, track;
   @override
   void paint(Canvas canvas, Size size) {
@@ -93,8 +110,8 @@ class _RingPainter extends CustomPainter {
     if (done > 0 && done <= total) {
       canvas.drawArc(
         rect,
-        -math.pi / 2 + (done - 1) * step + gap / 2,
-        step - gap,
+        -math.pi / 2 + (done.ceil() - 1) * step + gap / 2,
+        (step - gap) * (done - done.ceil() + 1),
         false,
         Paint()
           ..style = PaintingStyle.stroke
@@ -109,8 +126,11 @@ class _RingPainter extends CustomPainter {
         -math.pi / 2 + i * step + gap / 2,
         step - gap,
         false,
-        paint..color = i < done ? gold : track,
+        paint..color = i + 1 <= done ? gold : track,
       );
+      if (i < done && done < i + 1) {
+        canvas.drawArc(rect, -math.pi / 2 + i * step + gap / 2, (step - gap) * (done - i), false, paint..color = gold);
+      }
     }
   }
 

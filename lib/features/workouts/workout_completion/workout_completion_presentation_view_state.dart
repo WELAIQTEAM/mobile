@@ -1,4 +1,5 @@
 import 'package:fitai/core/utils/future_result.dart';
+import 'package:fitai/features/journal/details/journal_summary_format.dart';
 import 'package:fitai/features/journal/list/workout_journal_format.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
 import 'package:fitai/features/workouts/workout_completion/workout_completion_initial_params.dart';
@@ -7,6 +8,7 @@ typedef CompletionMuscle = ({int id, String name, double fraction});
 typedef CompletionBest = ({String title, String detail});
 
 abstract interface class WorkoutCompletionViewState {
+  List<({String title, String detail})> get logRows;
   int get done;
   int get total;
   int get reps;
@@ -22,7 +24,7 @@ abstract interface class WorkoutCompletionViewState {
 }
 
 class WorkoutCompletionPresentationViewState implements WorkoutCompletionViewState {
-  const WorkoutCompletionPresentationViewState._(
+  WorkoutCompletionPresentationViewState._(
     this.params,
     this.end,
     this.muscles,
@@ -33,7 +35,7 @@ class WorkoutCompletionPresentationViewState implements WorkoutCompletionViewSta
   factory WorkoutCompletionPresentationViewState.initial(WorkoutCompletionInitialParams params) =>
       WorkoutCompletionPresentationViewState._(
         params,
-        params.endedAt ?? DateTime.now(),
+        params.workout?.finishedAt ?? params.endedAt ?? DateTime.now(),
         const [],
         const [],
         const FutureResult.empty(),
@@ -52,6 +54,34 @@ class WorkoutCompletionPresentationViewState implements WorkoutCompletionViewSta
   bool get saving => saveStatus.isPending;
   @override
   bool get canSave => params.workout != null && !saving;
+  @override
+  late final List<({String title, String detail})> logRows = _logRows();
+
+  List<({String title, String detail})> _logRows() {
+    final workout = params.workout;
+    if (workout == null) return [];
+    final names = {for (final e in workout.exercises) e.id: e.name};
+    return workout.plan
+        .map((plan) {
+          final executions = workout.executions.where((e) => e.plannedExerciseId == plan.id);
+          final sets = executions.expand((e) => e.sets).where((s) => s.outcome == WorkoutSetOutcome.performed).toList();
+          final first = sets.firstOrNull;
+          final count = plan.sessionSets.length;
+          var detail = '${sets.length} of $count sets';
+          if (first != null && sets.length >= count) {
+            final same = sets.every((s) => s.weightKg == first.weightKg && s.repetitions == first.repetitions);
+            detail = same && first.repetitions != null
+                ? '${sets.length} × ${first.repetitions}${first.weightKg == null ? '' : ' · ${journalMetricNumber(first.weightKg!)} kg'}'
+                : '${sets.length} sets';
+          }
+          return (
+            title: names[executions.lastOrNull?.actualExerciseId] ?? names[plan.exerciseId] ?? 'Exercise',
+            detail: detail,
+          );
+        })
+        .toList(growable: false);
+  }
+
   @override
   int get done => params.workout == null ? 0 : journalSetCount(params.workout!);
   @override
@@ -101,12 +131,13 @@ class WorkoutCompletionPresentationViewState implements WorkoutCompletionViewSta
   }
 
   WorkoutCompletionPresentationViewState copyWith({
+    WorkoutCompletionInitialParams? params,
     List<CompletionMuscle>? muscles,
     List<CompletionBest>? bests,
     FutureResult<void>? saveStatus,
     bool? countInStats,
   }) => WorkoutCompletionPresentationViewState._(
-    params,
+    params ?? this.params,
     end,
     muscles ?? this.muscles,
     bests ?? this.bests,

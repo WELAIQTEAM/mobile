@@ -107,8 +107,10 @@ class WorkoutNavigator {
   Future<WorkoutPromptChoice?> confirmFinish(int unloggedSets) =>
       _navigator.showSheet((context) => showWorkoutFinishSheet(context, unloggedSets));
 
-  Future<WorkoutCompletionResult?> openCompletion(WorkoutCompletionInitialParams params) =>
-      _navigator.push<WorkoutCompletionResult>(WorkoutCompletionRoute.path, extra: params);
+  void openCompletion(WorkoutCompletionInitialParams params) {
+    _navigator.go(HomeRoute.path, extra: const HomeInitialParams());
+    _navigator.push<void>(WorkoutCompletionRoute.path, extra: params);
+  }
 
   void openCompletedWorkout(Workout workout, {JournalDetailsMode mode = JournalDetailsMode.history}) {
     _navigator.go(HomeRoute.path, extra: const HomeInitialParams());

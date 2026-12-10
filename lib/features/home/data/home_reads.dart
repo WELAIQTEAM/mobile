@@ -232,12 +232,25 @@ class HomeReads {
 
   void discarded(String id) {
     if (closed) return;
-    final programId = liveWorkout?.workout.programId ?? _awaitingHistory[id]?.programId;
+    final active = liveWorkout?.workout;
+    final previous = history?.data;
+    final programId =
+        _awaitingHistory[id]?.programId ??
+        previous?.where((row) => row.id == id).firstOrNull?.programId ??
+        (active?.id == id ? active?.programId : null);
     if (programId != null) invalidateTemplates(programId);
     _finishedIds.add(id);
     _awaitingHistory = Map.unmodifiable(Map.of(_awaitingHistory)..remove(id));
-    _live.close();
-    _live = _liveRead();
+    final day = _day;
+    final monday = _monday;
+    if (day != null && monday != null) {
+      history?.close();
+      history = _historyRead(monday, day, previous?.where((row) => row.id != id).toList());
+    }
+    if (active == null || active.id == id) {
+      _live.close();
+      _live = _liveRead();
+    }
     _notify();
     unawaited(load(DateTime.now(), force: true));
   }

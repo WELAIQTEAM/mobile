@@ -7,7 +7,3 @@ class WorkoutCompletionInitialParams {
   static WorkoutCompletionInitialParams fromRouteExtra(Object? extra) =>
       extra is WorkoutCompletionInitialParams ? extra : const WorkoutCompletionInitialParams();
 }
-
-enum WorkoutCompletionDestination { review, saved }
-
-typedef WorkoutCompletionResult = ({WorkoutCompletionDestination destination, Workout workout});

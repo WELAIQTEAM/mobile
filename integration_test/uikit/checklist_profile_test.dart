@@ -39,7 +39,7 @@ void main() {
   final only = const String.fromEnvironment('profileOnly').split(',');
   final photos = deviceOverviewPhotos();
   final portrait = MemoryImage(base64Decode(const String.fromEnvironment('portrait')));
-  void scenario(String name, FutureOr<Widget> Function() build, {_Prepare? prepare}) {
+  void scenario(String name, FutureOr<Widget> Function() build, {_Prepare? prepare, _Prepare? interaction}) {
     if (only.first.isNotEmpty && !only.contains(name)) return;
     testWidgets('Profile $name', (tester) async {
       final previous = binding.framePolicy;
@@ -79,6 +79,7 @@ void main() {
       ];
       final position = positions.where((p) => p.axis == Axis.vertical).firstOrNull ?? positions.lastOrNull;
       Future<void> interact() async {
+        if (interaction != null) return interaction(tester);
         if (position == null) return open();
         final start = position.pixels;
         final end = start - position.minScrollExtent > position.maxScrollExtent - start
@@ -101,7 +102,11 @@ void main() {
       expect(warm, isNotEmpty);
       final result = {
         'openUs': watch.elapsedMicroseconds,
-        'action': position == null ? 'reopen' : 'scroll-${position.axis.name}',
+        'action': interaction != null
+            ? 'dismiss-open'
+            : position == null
+            ? 'reopen'
+            : 'scroll-${position.axis.name}',
         'refreshHz': tester.view.display.refreshRate,
         'first': first,
         'warm': warm,
@@ -183,6 +188,13 @@ void main() {
       name,
       () => completionScene(const String.fromEnvironment('back'), const String.fromEnvironment('front'), name),
       prepare: name == 'leave' ? openCompletionLeave : null,
+      interaction: name == 'leave'
+          ? (tester) async {
+              await tester.tap(find.text('KEEP WORKOUT'));
+              await tester.pumpAndSettle();
+              await openCompletionLeave(tester);
+            }
+          : null,
     );
   }
   scenario('share', savedWorkoutScene);

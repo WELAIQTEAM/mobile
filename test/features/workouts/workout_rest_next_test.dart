@@ -1,3 +1,4 @@
+import 'package:fitai/features/workouts/domain/use_cases/finish_workout_use_case.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_input_target.dart';
 import 'package:fitai/features/workouts/domain/use_cases/delete_workout_use_case.dart';
 import 'package:fitai/features/workouts/presentation/workout_prompt_choice.dart';
@@ -57,8 +58,10 @@ class _Add extends Fake implements AddPlannedExerciseUseCase {}
 
 class _Navigator extends Fake implements WorkoutNavigator {
   final opened = Completer<WorkoutCompletionInitialParams>();
-  final result = Completer<WorkoutCompletionResult?>();
   String? historical;
+  final errors = <DisplayableError>[];
+  @override
+  void showError(DisplayableError error) => errors.add(error);
   bool confirm = true;
   int? unloggedSets;
   @override
@@ -68,9 +71,8 @@ class _Navigator extends Fake implements WorkoutNavigator {
   }
 
   @override
-  Future<WorkoutCompletionResult?> openCompletion(WorkoutCompletionInitialParams params) {
+  void openCompletion(WorkoutCompletionInitialParams params) {
     opened.complete(params);
-    return result.future;
   }
 
   @override
@@ -139,8 +141,12 @@ class _Get extends Fake implements GetWorkoutByIdUseCase {
   final _SetRepository? sets;
   final Workout workout;
   @override
-  Future<Either<GetWorkoutByIdFailure, Workout>> execute(String id) async =>
-      right((sets?.deleted ?? const <String>[]).fold<Workout>(workout, (state, id) => state.withoutSetExecution(id)));
+  Future<Either<GetWorkoutByIdFailure, Workout>> execute(String id) async => right(
+    (sets?.deleted ?? const <String>[]).fold<Workout>(
+      sets?.committed ?? workout,
+      (state, id) => state.withoutSetExecution(id),
+    ),
+  );
 }
 
 class _Overview extends Fake implements LoadWorkoutOverviewUseCase {
@@ -239,6 +245,7 @@ void main() {
       _FakeUpdateWorkoutExecutionNotesUseCase(),
       DeleteWorkoutSetUseCase(setRepository ?? _SetRepository()),
       DeleteWorkoutUseCase(setRepository ?? _SetRepository()),
+      FinishWorkoutUseCase(setRepository ?? _SetRepository()),
     );
     addTearDown(vm.close);
     return vm;
@@ -490,7 +497,7 @@ void main() {
     expect(vm.state.setNumber, 2);
   });
   test(
-    'Manual Finish waits for pending writes, previews the session and opens the persisted log for editing',
+    'Manual Finish waits for pending writes, finishes the session before opening results',
     () async {
       final nav = _Navigator();
       final vm = resting(0, 0, navigator: nav);
@@ -501,17 +508,24 @@ void main() {
       expect(nav.opened.isCompleted, isFalse);
       write.complete();
       await tracked;
-      expect((await nav.opened.future).workout?.status, 'in_progress');
-      expect(nav.historical, isNull);
-      nav.result.complete((
-        workout: (await nav.opened.future).workout!,
-        destination: WorkoutCompletionDestination.review,
-      ));
+      expect((await nav.opened.future).workout?.status, 'finished');
       await end;
       expect(vm.state.isBusy, isFalse);
-      expect(nav.historical, 'test');
+      expect(nav.historical, isNull);
     },
   );
+  test('After a lost Finish response a retry opens the committed result without another POST', () async {
+    final nav = _Navigator();
+    final repository = _SetRepository()..loseFinishResponse = true;
+    final vm = resting(0, 0, navigator: nav, setRepository: repository);
+    await vm.finishFromMenu();
+    expect(nav.opened.isCompleted, isFalse);
+    expect(vm.state.canRetryFinish, isTrue);
+    expect(nav.errors, hasLength(1));
+    await vm.retryFinish();
+    expect((await nav.opened.future).workout, same(repository.committed));
+    expect(repository.finishRequests, 1);
+  });
   test('Keep training keeps the session open with its unlogged sets', () async {
     final nav = _Navigator()..confirm = false;
     final vm = resting(0, 1, navigator: nav);
@@ -522,15 +536,6 @@ void main() {
     expect(vm.state.canRetryFinish, isFalse);
   });
 
-  test('Saved completion opens the persisted journal entry', () async {
-    final nav = _Navigator();
-    final vm = resting(0, 0, navigator: nav);
-    final end = vm.finishFromMenu();
-    await nav.opened.future;
-    nav.result.complete((workout: (await nav.opened.future).workout!, destination: WorkoutCompletionDestination.saved));
-    await end;
-    expect(nav.historical, 'test');
-  });
   test('Fully logged list waits for the Finish button even when reopened', () async {
     final nav = _Navigator();
     final vm = resting(3, 1, recordedCounts: [2, 2, 2, 2], navigator: nav, resumeFromHome: true);
@@ -541,7 +546,6 @@ void main() {
     final finish = vm.finishLoggedWorkout();
     await nav.opened.future;
     expect(nav.unloggedSets, isNull);
-    nav.result.complete(null);
     await finish;
   });
 
@@ -553,6 +557,19 @@ void main() {
 class _SetRepository extends Fake implements WorkoutRepository {
   final deleted = <String>[];
   final recorded = <String?>[];
+  bool loseFinishResponse = false;
+  int finishRequests = 0;
+  Workout? committed;
+  @override
+  Future<Either<ApiError, Workout>> finish({
+    required String workoutId,
+    required List<String> skippedPlannedExerciseIds,
+    required List<String> skippedPlannedSetIds,
+  }) async {
+    finishRequests++;
+    committed = Workout(id: workoutId, title: 'Saved', status: 'finished', plan: const []);
+    return loseFinishResponse ? left(const ApiError(type: ApiErrorType.timeout)) : right(committed!);
+  }
 
   @override
   Future<Either<DeleteWorkoutSetFailure, Unit>> deleteSet({required String workoutId, required String setId}) async {

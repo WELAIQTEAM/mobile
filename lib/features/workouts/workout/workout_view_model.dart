@@ -27,7 +27,8 @@ import 'package:fitai/features/workouts/domain/use_cases/load_workout_overview_u
 import 'package:fitai/features/workouts/workout/workout_initial_params.dart';
 import 'package:fitai/features/workouts/workout_replace_exercise/workout_replace_exercise_initial_params.dart';
 import 'dart:async';
-import 'package:fitai/features/journal/details/workout_journal_details_initial_params.dart';
+import 'package:fitai/features/workouts/domain/use_cases/finish_workout_use_case.dart';
+import 'package:fitai/features/workouts/presentation/finish_workout_failure_displayable_error.dart';
 
 import 'package:fitai/core/presentation/app_cubit.dart';
 import 'package:fitai/core/presentation/displayable_error.dart';
@@ -66,6 +67,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     this._updateNotesUseCase,
     this._deleteSetUseCase,
     this._deleteWorkoutUseCase,
+    this._finishWorkoutUseCase,
   );
 
   final _historyRequests = <String, Future<JournalHistory>>{};
@@ -98,6 +100,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     }
   }
 
+  final FinishWorkoutUseCase _finishWorkoutUseCase;
   final DeleteWorkoutUseCase _deleteWorkoutUseCase;
   final DeleteWorkoutSetUseCase _deleteSetUseCase;
   final JournalExerciseHistory _journalHistory;
@@ -1025,18 +1028,13 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
           );
       final workout = workoutResult.getSuccess();
       if (isClosed || workout == null) return;
-      if (workout.status == 'finished') {
-        completed = true;
-        _navigator.openCompletedWorkout(workout);
-        return;
-      }
       final resume = _progress.resume;
-      if (resume != null && !allowIncomplete) {
+      if (workout.status != 'finished' && resume != null && !allowIncomplete) {
         completed = true;
         _openExercise(resume.exerciseIndex, resume);
         return;
       }
-      if (allowIncomplete) {
+      if (workout.status != 'finished' && allowIncomplete) {
         final skippedExercises = {
           for (final exercise in workout.executions)
             if (exercise.outcome == 'skipped') exercise.plannedExerciseId,
@@ -1061,27 +1059,19 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
         }
         if (isClosed) return;
       }
-      final result = await _navigator.openCompletion(
-        WorkoutCompletionInitialParams(workout: workout, endedAt: endedAt),
-      );
-      if (isClosed) return;
+      final result = await _finishWorkoutUseCase
+          .execute(workout: workout)
+          .doOn(
+            fail: (failure) {
+              if (!isClosed) _navigator.showError(failure.displayableError());
+            },
+          );
+      final finished = result.getSuccess();
+      if (isClosed || finished == null) return;
       completed = true;
-      if (result != null) {
-        _navigator.openCompletedWorkout(
-          result.workout,
-          mode: result.destination == WorkoutCompletionDestination.review
-              ? JournalDetailsMode.review
-              : JournalDetailsMode.share,
-        );
-      } else {
-        emit(
-          _current.copyWith(
-            phase: resume == null ? WorkoutPhase.set : _current.phase,
-            seconds: resume == null ? 0 : _current.seconds,
-            canRetryFinish: false,
-          ),
-        );
-      }
+      _navigator.openCompletion(
+        WorkoutCompletionInitialParams(workout: finished, endedAt: finished.finishedAt ?? endedAt),
+      );
     } catch (_) {
       if (!isClosed) _navigator.showError(const DisplayableError(message: 'Не удалось завершить тренировку.'));
     } finally {
