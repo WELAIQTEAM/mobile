@@ -52,7 +52,7 @@ class WorkoutJournalViewModel extends AppCubit<WorkoutJournalViewState> {
         ),
       );
     }
-    bool current() => !isClosed && !_home.closed && version == _version;
+    bool current() => safeCall(_version) == version && !_home.closed;
     Future<void> fetch() async {
       await read.read(force: force);
       if (!current()) return;
@@ -80,18 +80,20 @@ class WorkoutJournalViewModel extends AppCubit<WorkoutJournalViewState> {
   void changeMonth(int offset) => selectDate(DateTime(state.selectedDate.year, state.selectedDate.month + offset));
   Future<void> pickDate() async {
     final date = await _navigator.chooseDate(state.selectedDate);
-    if (!isClosed && date != null) selectDate(date);
+    if (date != null) safeCall(this)?.selectDate(date);
   }
 
   Future<void> openWorkout(CalendarWorkout workout) async {
-    if (_openingWorkout != null || isClosed || _home.closed) return;
+    if (_openingWorkout != null || safeCall(_home)?.closed != false) return;
     final request = Object();
     _openingWorkout = request;
     final date = state.selectedDate;
-    bool current() => identical(_openingWorkout, request) && !isClosed && !_home.closed;
+    bool current() => identical(_openingWorkout, request) && safeCall(_home)?.closed == false;
     try {
       if (workout.done) {
         await _navigator.openDetails(workout.id);
+      } else if (_home.liveWorkout case final session? when session.matches(workout.id)) {
+        await _navigator.resumeWorkout(session.workout);
       } else {
         final plan = workout.plan;
         if (plan == null || plan.programId == null) return;

@@ -37,7 +37,7 @@ class AllExercisesViewModel extends AppCubit<AllExercisesViewState> with Subscri
     if (_busy || _reads.closed) return;
     _busy = true;
     final generation = _generation;
-    bool valid() => generation == _generation && !isClosed && !_reads.closed;
+    bool valid() => safeCall(_generation) == generation && !_reads.closed;
     void fail(ApiError error) {
       if (!valid()) return;
       emit(_current.copyWith(failed: error.type != ApiErrorType.cancelled));

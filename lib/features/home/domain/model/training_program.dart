@@ -21,15 +21,25 @@ class TrainingProgram {
   });
 
   final String id, title, status;
-  final DateTime startDate;
+  final DateTime? startDate;
   final int durationWeeks;
   final List<ProgramPhase> phases;
   final WorkoutCounts counts;
   final List<int> weekdays;
   final List<String> templateIds;
 
+  final int? currentWeek, currentPhase;
+  final DateTime? closedAt;
+  final String? closureReason, replacedByProgramId;
+
+  bool get isOpen => status == 'active' || status == 'scheduled';
+  int? get displayWeek => currentWeek ?? (startDate == null || status == 'scheduled' ? 1 : null);
+  int? get displayPhase => currentPhase ?? (displayWeek == 1 && phases.isNotEmpty ? 1 : null);
+
   String? templateOn(DateTime date) {
-    final first = DateTime.utc(startDate.year, startDate.month, startDate.day);
+    final start = startDate;
+    if (start == null) return null;
+    final first = DateTime.utc(start.year, start.month, start.day);
     final day = DateTime.utc(date.year, date.month, date.day);
     final elapsed = day.difference(first).inDays;
     if (elapsed < 0 || elapsed >= durationWeeks * 7 || templateIds.isEmpty || !weekdays.contains(day.weekday)) {
@@ -41,13 +51,11 @@ class TrainingProgram {
     }
     return templateIds[index % templateIds.length];
   }
-
-  final int? currentWeek, currentPhase;
-  final DateTime? closedAt;
-  final String? closureReason, replacedByProgramId;
 }
 
 extension CurrentTrainingProgram on Iterable<TrainingProgram> {
+  TrainingProgram? selectedOrCurrent(String? id) => where((program) => program.id == id).firstOrNull ?? currentProgram;
+
   TrainingProgram? get currentProgram =>
       where((program) => program.status == 'active').firstOrNull ??
       where((program) => program.status == 'scheduled').firstOrNull;

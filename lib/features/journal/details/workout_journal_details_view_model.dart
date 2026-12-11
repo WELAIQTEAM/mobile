@@ -1,27 +1,28 @@
 import 'dart:async';
-import 'package:fitai/features/progress/domain/use_cases/load_exercise_progress_use_case.dart';
-import 'package:fitai/features/progress/domain/model/progress_period.dart';
+
 import 'package:fitai/core/presentation/app_cubit.dart';
 import 'package:fitai/core/presentation/displayable_error.dart';
-import 'package:fitai/core/utils/either_extensions.dart';
 import 'package:fitai/core/utils/bloc_extensions.dart';
-import 'package:fitai/features/workouts/domain/model/workout.dart';
-import 'package:fitai/features/workouts/domain/model/workout_inputs.dart';
-import 'package:fitai/features/workouts/domain/model/workout_overview_content.dart';
-import 'package:fitai/features/workouts/domain/model/workout_exercise_execution.dart';
-import 'package:fitai/features/workouts/domain/model/workout_set_execution.dart';
-import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
-import 'package:fitai/features/workouts/domain/use_cases/get_workout_by_id_use_case.dart';
-import 'package:fitai/features/workouts/domain/use_cases/correct_skipped_workout_exercise_use_case.dart';
-import 'package:fitai/features/workouts/domain/use_cases/update_workout_execution_notes_use_case.dart';
-import 'package:fitai/features/workouts/domain/use_cases/update_workout_set_use_case.dart';
-import 'package:fitai/features/workouts/presentation/update_workout_set_failure_displayable_error.dart';
-import 'package:fitai/features/workouts/presentation/correct_skipped_workout_exercise_failure_displayable_error.dart';
-import 'package:fitai/features/workouts/presentation/update_workout_execution_notes_failure_displayable_error.dart';
-import 'package:fitai/features/workouts/presentation/get_workout_by_id_failure_displayable_error.dart';
+import 'package:fitai/core/utils/either_extensions.dart';
 import 'package:fitai/features/journal/details/workout_journal_details_initial_params.dart';
 import 'package:fitai/features/journal/details/workout_journal_details_navigator.dart';
 import 'package:fitai/features/journal/details/workout_journal_details_presentation_view_state.dart';
+import 'package:fitai/features/progress/domain/model/progress_period.dart';
+import 'package:fitai/features/progress/domain/use_cases/load_exercise_progress_use_case.dart';
+import 'package:fitai/features/workouts/domain/model/workout.dart';
+import 'package:fitai/features/workouts/domain/model/workout_exercise_execution.dart';
+import 'package:fitai/features/workouts/domain/model/workout_inputs.dart';
+import 'package:fitai/features/workouts/domain/model/workout_overview_content.dart';
+import 'package:fitai/features/workouts/domain/model/workout_set_execution.dart';
+import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
+import 'package:fitai/features/workouts/domain/use_cases/correct_skipped_workout_exercise_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/get_workout_by_id_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/update_workout_execution_notes_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/update_workout_set_use_case.dart';
+import 'package:fitai/features/workouts/presentation/correct_skipped_workout_exercise_failure_displayable_error.dart';
+import 'package:fitai/features/workouts/presentation/get_workout_by_id_failure_displayable_error.dart';
+import 'package:fitai/features/workouts/presentation/update_workout_execution_notes_failure_displayable_error.dart';
+import 'package:fitai/features/workouts/presentation/update_workout_set_failure_displayable_error.dart';
 
 class WorkoutJournalDetailsViewModel extends AppCubit<WorkoutJournalDetailsViewState> {
   WorkoutJournalDetailsViewModel(
@@ -75,7 +76,7 @@ class WorkoutJournalDetailsViewModel extends AppCubit<WorkoutJournalDetailsViewS
   }
 
   void showError(DisplayableError error) {
-    if (!isClosed) _navigator.showError(error);
+    safeCall(_navigator)?.showError(error);
   }
 
   void changeNote(WorkoutExerciseExecution e, String value) {
@@ -88,7 +89,7 @@ class WorkoutJournalDetailsViewModel extends AppCubit<WorkoutJournalDetailsViewS
   void changeSet(WorkoutSetExecution s, JournalValues v) {
     if (state.saving) return;
     final edits = {..._current.edits, s.id: v};
-    if (v == valuesOf(s) || v.outcome == WorkoutSetOutcome.skipped && s.outcome == v.outcome) edits.remove(s.id);
+    if (!v.changes(s)) edits.remove(s.id);
     emit(_current.copyWith(edits: Map.unmodifiable(edits)));
   }
 
@@ -102,112 +103,99 @@ class WorkoutJournalDetailsViewModel extends AppCubit<WorkoutJournalDetailsViewS
   }
 
   Future<void> _persist() async {
-    final snapshot = _current;
-    final id = snapshot.workout!.id;
-    if (snapshot.edits.isNotEmpty || snapshot.notes.isNotEmpty) {
-      // Read before each attempt so a lost response or a partially saved batch can be retried.
-      final result = await _getWorkoutUseCase.execute(id).doOn(fail: (f) => showError(f.displayableError()));
-      final w = result.getSuccess();
-      if (w == null || isClosed) return;
-      final server = snapshot.copyWith(workout: w, edits: {}, notes: {});
-      for (final group in server.groups) {
-        for (final item in group.exercises) {
-          if (isClosed) return;
-          final e = server.executionFor(item);
-          final sets = server.setsFor(item);
-          final dirty = [
-            for (final s in sets)
-              if (snapshot.edits.containsKey(s.id) || snapshot.edits.containsKey(s.plannedSetId)) s,
-          ];
-          JournalValues desired(WorkoutSetExecution s) =>
-              snapshot.edits[s.id] ?? snapshot.edits[s.plannedSetId] ?? valuesOf(s);
-          if (dirty.isNotEmpty && e.outcome == 'skipped' && e.sets.isEmpty) {
-            final r = await _correctSkippedUseCase
-                .execute(
-                  workoutId: id,
-                  executionId: e.id,
-                  actualExerciseId: item.exercise.id,
-                  notes: snapshot.notes[e.id] ?? e.notes,
-                  sets: [for (final s in sets) _input(item, s, desired(s))],
-                )
-                .doOn(fail: (f) => showError(f.displayableError()));
-            if (r.isFailure || isClosed) {
-              await _refreshDraft();
-              return;
-            }
-          } else {
-            // Promote performed sets before skipping others so an exercise always retains its last performed set.
-            dirty.sort((a, b) => desired(a).outcome.index.compareTo(desired(b).outcome.index));
-            for (final s in dirty) {
-              final v = desired(s);
-              if (v == valuesOf(s)) continue;
-              final i = _input(item, s, v);
-              final r = await _updateSetUseCase
-                  .execute(
-                    workoutId: id,
-                    setId: s.id,
-                    outcome: v.outcome,
-                    kind: i.setKind!,
-                    plannedSetId: s.plannedSetId,
-                    repetitions: i.reps,
-                    weightKg: i.weightKg,
-                    durationSec: i.durationSec,
-                    distanceM: i.distanceM,
-                    startedAtMs: s.startedAtMs,
-                    finishedAtMs: s.finishedAtMs,
-                  )
-                  .doOn(fail: (f) => showError(f.displayableError()));
-              if (r.isFailure || isClosed) {
-                await _refreshDraft();
-                return;
-              }
-            }
-            final note = snapshot.notes[e.id];
-            if (note != null && note != (e.notes ?? '')) {
-              final r = await _updateNotesUseCase
-                  .execute(workoutId: id, executionId: e.id, notes: note)
-                  .doOn(fail: (f) => showError(f.displayableError()));
-              if (r.isFailure || isClosed) {
-                await _refreshDraft();
-                return;
-              }
-            }
-          }
-        }
-      }
-      _historyChanged?.call();
-      final refreshed = await _getWorkoutUseCase.execute(id).doOn(fail: (f) => showError(f.displayableError()));
-      if (isClosed || refreshed.isFailure) return;
-      _saved(refreshed.getSuccess()!);
-    } else {
-      _saved(snapshot.workout!);
+    final draft = _current;
+    final workout = draft.workout!;
+    if (draft.edits.isEmpty && draft.notes.isEmpty) {
+      _saved(workout);
+      return;
     }
+
+    // Read before each attempt so retrying a partially saved draft uses current set IDs.
+    final fresh = await _readForSave(workout.id);
+    if (fresh == null) return;
+    final server = draft.copyWith(workout: fresh, edits: const {}, notes: const {});
+    for (final item in server.groups.expand((group) => group.exercises)) {
+      if (!await _saveExercise(draft, server, item)) {
+        await _refreshDraft();
+        return;
+      }
+    }
+    _historyChanged?.call();
+    final saved = await _readForSave(workout.id);
+    if (saved != null) safeCall(this)?._saved(saved);
   }
 
-  // A batch uses separate API operations. Rebase remaining edits on the server after a partial save.
+  Future<Workout?> _readForSave(String id) async {
+    final result = await safeCall(
+      _getWorkoutUseCase,
+    )?.execute(id).doOn(fail: (failure) => showError(failure.displayableError()));
+    return safeCall(result)?.getSuccess();
+  }
+
+  Future<bool> _saveExercise(
+    WorkoutJournalDetailsPresentationViewState draft,
+    WorkoutJournalDetailsPresentationViewState server,
+    WorkoutExercise item,
+  ) async {
+    final workoutId = server.workout!.id;
+    final execution = server.executionFor(item);
+    final sets = server.setsFor(item);
+    final edited = sets.where((set) => draft.editFor(set) != null).toList();
+    final note = draft.notes[execution.id];
+
+    if (edited.isNotEmpty && execution.outcome == 'skipped' && execution.sets.isEmpty) {
+      final result = await safeCall(_correctSkippedUseCase)
+          ?.execute(
+            workoutId: workoutId,
+            executionId: execution.id,
+            actualExerciseId: item.exercise.id,
+            notes: note ?? execution.notes,
+            sets: [for (final set in sets) _input(item, set, draft.values(set))],
+          )
+          .doOn(fail: (failure) => showError(failure.displayableError()));
+      return safeCall(result)?.isSuccess == true;
+    }
+
+    // Save performed sets first so an exercise retains its last performed set during editing.
+    edited.sort((a, b) => draft.values(a).outcome.index.compareTo(draft.values(b).outcome.index));
+    for (final set in edited) {
+      final values = draft.values(set);
+      if (!values.changes(set)) continue;
+      final input = _input(item, set, values);
+      final result = await safeCall(_updateSetUseCase)
+          ?.execute(
+            workoutId: workoutId,
+            setId: set.id,
+            outcome: values.outcome,
+            kind: input.setKind!,
+            plannedSetId: set.plannedSetId,
+            repetitions: input.reps,
+            weightKg: input.weightKg,
+            durationSec: input.durationSec,
+            distanceM: input.distanceM,
+            startedAtMs: set.startedAtMs,
+            finishedAtMs: set.finishedAtMs,
+          )
+          .doOn(fail: (failure) => showError(failure.displayableError()));
+      if (safeCall(result)?.isSuccess != true) return false;
+    }
+
+    if (note == null || note == (execution.notes ?? '')) return true;
+    final result = await safeCall(_updateNotesUseCase)
+        ?.execute(
+          workoutId: workoutId,
+          executionId: execution.id,
+          notes: note,
+        )
+        .doOn(fail: (failure) => showError(failure.displayableError()));
+    return safeCall(result)?.isSuccess == true;
+  }
+
   Future<void> _refreshDraft() async {
     _historyChanged?.call();
-    if (isClosed) return;
-    final fresh = (await _getWorkoutUseCase.execute(_params.workoutId)).getSuccess();
-    if (isClosed || fresh == null) return;
-    final server = _current.copyWith(workout: fresh, notes: {}, edits: {});
-    final edits = <String, JournalValues>{}, notes = <String, String>{};
-    for (final group in server.groups) {
-      for (final item in group.exercises) {
-        final e = server.executionFor(item);
-        final note = _current.notes[e.id];
-        if (note != null && note != (e.notes ?? '')) notes[e.id] = note;
-        for (final set in server.setsFor(item)) {
-          final v = _current.edits[set.id] ?? _current.edits[set.plannedSetId];
-          if (v != null &&
-              v != valuesOf(set) &&
-              !(v.outcome == WorkoutSetOutcome.skipped && set.outcome == v.outcome)) {
-            edits[set.id] = v;
-          }
-        }
-      }
-    }
-    emit(_current.copyWith(workout: fresh, edits: edits, notes: notes));
+    final result = await safeCall(_getWorkoutUseCase)?.execute(_params.workoutId);
+    final fresh = safeCall(result)?.getSuccess();
+    if (fresh != null) safeEmit(_current.rebaseEditsOn(fresh));
   }
 
   SetExecutionInput _input(WorkoutExercise item, WorkoutSetExecution set, JournalValues v) {
@@ -239,8 +227,8 @@ class WorkoutJournalDetailsViewModel extends AppCubit<WorkoutJournalDetailsViewS
   }
 
   Future<void> _loadPersonalBests() async {
-    final w = state.workout;
-    if (w == null || isClosed) return;
+    final w = safeCall(state)?.workout;
+    if (w == null) return;
     final performed = {
       for (final group in state.groups)
         for (final item in group.exercises)
@@ -248,11 +236,11 @@ class WorkoutJournalDetailsViewModel extends AppCubit<WorkoutJournalDetailsViewS
     };
     var count = 0;
     for (final id in performed) {
-      if (isClosed) return;
-      final result = await _progressUseCase.execute(id, ProgressPeriod.allTime);
+      final result = await safeCall(_progressUseCase)?.execute(id, ProgressPeriod.allTime);
+      if (result == null) return;
       if (result.getSuccess()?.personalBest?.workoutId == w.id) count++;
     }
-    if (!isClosed) emit(_current.copyWith(personalBests: count));
+    safeEmit(_current.copyWith(personalBests: count));
   }
 
   void openShare() {

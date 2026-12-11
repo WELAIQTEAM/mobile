@@ -1,63 +1,65 @@
-import 'package:fitai/features/workouts/presentation/delete_workout_failure_displayable_error.dart';
-import 'package:fitai/features/workouts/domain/use_cases/delete_workout_use_case.dart';
-import 'package:fitai/features/workouts/presentation/workout_prompt_choice.dart';
-import 'package:fitai/features/workouts/domain/model/failures/delete_workout_set_failure.dart';
-import 'package:fitai/features/workouts/domain/use_cases/delete_workout_set_use_case.dart';
-import 'package:fitai/features/workouts/presentation/delete_workout_set_failure_displayable_error.dart';
-import 'package:fitai/features/workouts/presentation/workout_exercise_group.dart';
-import 'package:fitai/features/journal/domain/model/workout_history_set.dart';
-import 'package:fitai/features/workouts/workout/video/journal_exercise_sheet.dart';
-import 'package:fitai/features/workouts/workout/video/journal_exercise_history.dart';
-import 'package:fitai/features/workouts/domain/use_cases/skip_workout_exercise_use_case.dart';
-import 'package:fitai/features/workouts/domain/use_cases/update_workout_execution_notes_use_case.dart';
-import 'package:fitai/features/workouts/presentation/skip_workout_exercise_failure_displayable_error.dart';
-import 'package:fitai/features/workouts/presentation/update_workout_execution_notes_failure_displayable_error.dart';
-import 'package:fitai/features/workouts/workout/video/workout_settings_sheet.dart';
-import 'package:fitai/features/catalog/domain/model/catalog.dart';
-import 'package:fitai/features/catalog/domain/use_cases/get_catalog_exercises_use_case.dart';
-import 'package:fitai/features/catalog/presentation/catalog_failure_displayable_error.dart';
-import 'package:fitai/features/workouts/domain/use_cases/add_planned_exercise_use_case.dart';
-import 'package:fitai/features/workouts/presentation/add_planned_exercise_failure_displayable_error.dart';
-import 'package:fitai/features/workouts/workout_completion/workout_completion_initial_params.dart';
-import 'package:fitai/features/workouts/workout/video/workout_rest_next.dart';
-import 'package:fitai/features/workouts/presentation/remove_planned_exercise_failure_displayable_error.dart';
-import 'package:fitai/features/workouts/presentation/update_rest_seconds_failure_displayable_error.dart';
-import 'package:fitai/features/workouts/domain/model/workout_set_input_target.dart';
-import 'package:fitai/features/workouts/domain/use_cases/load_workout_overview_use_case.dart';
-import 'package:fitai/features/workouts/workout/workout_initial_params.dart';
-import 'package:fitai/features/workouts/workout_replace_exercise/workout_replace_exercise_initial_params.dart';
 import 'dart:async';
-import 'package:fitai/features/workouts/domain/use_cases/finish_workout_use_case.dart';
-import 'package:fitai/features/workouts/presentation/finish_workout_failure_displayable_error.dart';
 
 import 'package:fitai/core/presentation/app_cubit.dart';
 import 'package:fitai/core/presentation/displayable_error.dart';
-import 'package:fitai/core/utils/either_extensions.dart';
 import 'package:fitai/core/utils/bloc_extensions.dart';
-import 'package:fitai/features/workouts/domain/use_cases/update_rest_seconds_use_case.dart';
+import 'package:fitai/core/utils/either_extensions.dart';
 import 'package:fitai/core/utils/future_result.dart';
+import 'package:fitai/features/catalog/domain/model/catalog.dart';
+import 'package:fitai/features/catalog/domain/use_cases/get_catalog_exercises_use_case.dart';
+import 'package:fitai/features/catalog/presentation/catalog_failure_displayable_error.dart';
+import 'package:fitai/features/journal/domain/model/workout_history_set.dart';
 import 'package:fitai/features/workouts/data/exercise_video_cache.dart';
+import 'package:fitai/features/workouts/domain/model/failures/delete_workout_set_failure.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
+import 'package:fitai/features/workouts/domain/model/workout_exercise_execution.dart';
+import 'package:fitai/features/workouts/domain/model/workout_overview_content.dart';
 import 'package:fitai/features/workouts/domain/model/workout_progress.dart';
-import 'package:fitai/features/workouts/domain/use_cases/remove_planned_exercise_use_case.dart';
+import 'package:fitai/features/workouts/domain/model/workout_set_input_target.dart';
+import 'package:fitai/features/workouts/domain/use_cases/add_planned_exercise_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/delete_workout_set_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/delete_workout_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/finish_workout_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/get_workout_by_id_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/load_workout_overview_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/remove_planned_exercise_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/resolve_next_workout_exercise_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/resolve_workout_progress_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/skip_workout_exercise_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/update_rest_seconds_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/update_workout_execution_notes_use_case.dart';
+import 'package:fitai/features/workouts/presentation/add_planned_exercise_failure_displayable_error.dart';
+import 'package:fitai/features/workouts/presentation/delete_workout_failure_displayable_error.dart';
+import 'package:fitai/features/workouts/presentation/delete_workout_set_failure_displayable_error.dart';
+import 'package:fitai/features/workouts/presentation/finish_workout_failure_displayable_error.dart';
 import 'package:fitai/features/workouts/presentation/get_workout_by_id_failure_displayable_error.dart';
 import 'package:fitai/features/workouts/presentation/load_workout_overview_failure_displayable_error.dart';
+import 'package:fitai/features/workouts/presentation/remove_planned_exercise_failure_displayable_error.dart';
+import 'package:fitai/features/workouts/presentation/skip_workout_exercise_failure_displayable_error.dart';
+import 'package:fitai/features/workouts/presentation/update_rest_seconds_failure_displayable_error.dart';
+import 'package:fitai/features/workouts/presentation/update_workout_execution_notes_failure_displayable_error.dart';
+import 'package:fitai/features/workouts/presentation/workout_exercise_group.dart';
+import 'package:fitai/features/workouts/presentation/workout_prompt_choice.dart';
+import 'package:fitai/features/workouts/rest_duration/rest_duration_initial_params.dart';
+import 'package:fitai/features/workouts/workout/video/journal_exercise_history.dart';
+import 'package:fitai/features/workouts/workout/video/journal_exercise_sheet.dart';
+import 'package:fitai/features/workouts/workout/video/workout_rest_next.dart';
+import 'package:fitai/features/workouts/workout/video/workout_settings_sheet.dart';
+import 'package:fitai/features/workouts/workout/workout_initial_params.dart';
 import 'package:fitai/features/workouts/workout/workout_navigator.dart';
 import 'package:fitai/features/workouts/workout/workout_presentation_view_state.dart';
-import 'package:fitai/features/workouts/rest_duration/rest_duration_initial_params.dart';
+import 'package:fitai/features/workouts/workout_completion/workout_completion_initial_params.dart';
+import 'package:fitai/features/workouts/workout_replace_exercise/workout_replace_exercise_initial_params.dart';
 
 class WorkoutViewModel extends AppCubit<WorkoutViewState> {
   WorkoutViewModel(
     super.initialState,
     this._navigator,
-    this._getWorkout,
-    this._resolveProgress,
-    this._resolveNextExercise,
+    this._getWorkoutUseCase,
+    this._resolveProgressUseCase,
+    this._resolveNextExerciseUseCase,
     this._videoCache,
-    this._loadOverview,
+    this._loadOverviewUseCase,
     this._removePlannedExerciseUseCase,
     this._updateRestSecondsUseCase,
     this._getCatalogExercisesUseCase,
@@ -67,12 +69,54 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     this._updateNotesUseCase,
     this._deleteSetUseCase,
     this._deleteWorkoutUseCase,
-    this._finishWorkoutUseCase,
-  );
+    this._finishWorkoutUseCase, [
+    this._onLeaveActiveWorkout,
+  ]);
+
+  final WorkoutNavigator _navigator;
+  final GetWorkoutByIdUseCase _getWorkoutUseCase;
+  final ResolveWorkoutProgressUseCase _resolveProgressUseCase;
+  final ResolveNextWorkoutExerciseUseCase _resolveNextExerciseUseCase;
+  final ExerciseVideoCache _videoCache;
+  final LoadWorkoutOverviewUseCase _loadOverviewUseCase;
+  final RemovePlannedExerciseUseCase _removePlannedExerciseUseCase;
+  final UpdateRestSecondsUseCase _updateRestSecondsUseCase;
+  final GetCatalogExercisesUseCase _getCatalogExercisesUseCase;
+  final AddPlannedExerciseUseCase _addPlannedExerciseUseCase;
+  final JournalExerciseHistory _journalHistory;
+  final SkipWorkoutExerciseUseCase _skipExerciseUseCase;
+  final UpdateWorkoutExecutionNotesUseCase _updateNotesUseCase;
+  final DeleteWorkoutSetUseCase _deleteSetUseCase;
+  final DeleteWorkoutUseCase _deleteWorkoutUseCase;
+  final FinishWorkoutUseCase _finishWorkoutUseCase;
+  final void Function(Workout)? _onLeaveActiveWorkout;
 
   final _historyRequests = <String, Future<JournalHistory>>{};
   final _prefetched = <String>{};
+  final _pendingSetWrites = <Future<void>>{};
   DateTime? _historyBefore;
+  bool _leavePromptOpen = false;
+  bool _waitingForZeroRestRefresh = false;
+  Timer? _ticker;
+  bool _finishWithSkipped = false;
+  bool _isExerciseActionsOpen = false;
+  int _workoutLoadVersion = 0;
+
+  WorkoutPresentationViewState get _current => state as WorkoutPresentationViewState;
+
+  // Exercise set models read and update the shared session state.
+  WorkoutPresentationViewState get sessionState => _current;
+
+  bool get _canInteract => safeCall(state)?.isBusy == false;
+
+  Future<void> trackSetWrite(Future<void> write) async {
+    _pendingSetWrites.add(write);
+    try {
+      await write;
+    } finally {
+      _pendingSetWrites.remove(write);
+    }
+  }
 
   Future<JournalHistory> _loadHistory(String id) => _historyRequests.putIfAbsent(id, () async {
     try {
@@ -81,9 +125,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
         _current.params.workoutId,
         _historyBefore ??= _current.workout?.startedAt ?? DateTime.now(),
       );
-      if (!isClosed) {
-        emit(_current.copyWith(exerciseHistory: Map.unmodifiable({..._current.exerciseHistory, id: history})));
-      }
+      safeEmit(_current.copyWith(exerciseHistory: Map.unmodifiable({..._current.exerciseHistory, id: history})));
       return history;
     } catch (_) {
       _historyRequests.remove(id);
@@ -100,43 +142,6 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     }
   }
 
-  final FinishWorkoutUseCase _finishWorkoutUseCase;
-  final DeleteWorkoutUseCase _deleteWorkoutUseCase;
-  final DeleteWorkoutSetUseCase _deleteSetUseCase;
-  final JournalExerciseHistory _journalHistory;
-  final SkipWorkoutExerciseUseCase _skipExerciseUseCase;
-  final UpdateWorkoutExecutionNotesUseCase _updateNotesUseCase;
-  final GetCatalogExercisesUseCase _getCatalogExercisesUseCase;
-  final AddPlannedExerciseUseCase _addPlannedExerciseUseCase;
-  final WorkoutNavigator _navigator;
-  final GetWorkoutByIdUseCase _getWorkout;
-  final ResolveWorkoutProgressUseCase _resolveProgress;
-  final ResolveNextWorkoutExerciseUseCase _resolveNextExercise;
-  final ExerciseVideoCache _videoCache;
-  final LoadWorkoutOverviewUseCase _loadOverview;
-  final RemovePlannedExerciseUseCase _removePlannedExerciseUseCase;
-  final UpdateRestSecondsUseCase _updateRestSecondsUseCase;
-  final _pendingSetWrites = <Future<void>>{};
-  Future<void> trackSetWrite(Future<void> write) async {
-    _pendingSetWrites.add(write);
-    try {
-      await write;
-    } finally {
-      _pendingSetWrites.remove(write);
-    }
-  }
-
-  bool _leavePromptOpen = false;
-  bool _waitingForZeroRestRefresh = false;
-  Timer? _ticker;
-  bool _finishWithSkipped = false;
-  bool _isExerciseActionsOpen = false;
-  int _workoutLoadVersion = 0;
-
-  WorkoutPresentationViewState get _current => state as WorkoutPresentationViewState;
-
-  // Exercise set models read and update the shared session state.
-  WorkoutPresentationViewState get sessionState => _current;
   Future<void> chooseRestDuration(int exerciseIndex) async {
     if (_current.isBusy || exerciseIndex < 0 || exerciseIndex >= _current.exercises.length) return;
     final exercise = _current.exercises[exerciseIndex];
@@ -147,7 +152,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
         initialDuration: Duration(seconds: exercise.planned.restSeconds),
       ),
     );
-    if (duration == null || isClosed || _current.isBusy || duration.inSeconds == exercise.planned.restSeconds) return;
+    if (duration == null || !_canInteract || duration.inSeconds == exercise.planned.restSeconds) return;
     try {
       await _updateRestSecondsUseCase
           .execute(
@@ -156,29 +161,18 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
             restSeconds: duration.inSeconds,
           )
           .doOn(
-            fail: (failure) {
-              if (!isClosed) _navigator.showError(failure.displayableError());
-            },
-            success: (workout) {
-              if (isClosed) return;
-              _workoutLoadVersion++;
-              _applyWorkout(workout);
-            },
+            fail: (failure) => safeCall(_navigator)?.showError(failure.displayableError()),
+            success: (workout) => safeCall(this)?._applyUpdatedWorkout(workout),
           )
-          .observeStatusChanges((result) {
-            if (!isClosed) {
-              emit(_current.copyWith(operationResult: result.mapResult<void>((_) {})));
-            }
-          });
+          .observeStatusChanges(_updateOperationStatus);
     } catch (_) {
-      if (!isClosed) _navigator.showError(const DisplayableError(message: 'Не удалось сохранить длительность отдыха.'));
+      safeCall(_navigator)?.showError(const DisplayableError(message: 'Не удалось сохранить длительность отдыха.'));
     }
   }
 
   void updateSetInputs(Map<String, ({int? weight, int? repetitions})> inputs, {String? editedWeightId}) {
-    if (isClosed) return;
     final old = _current.recalledMetrics[editedWeightId];
-    emit(
+    safeEmit(
       _current.copyWith(
         setInputs: Map.unmodifiable(inputs),
         recalledMetrics: old == null
@@ -197,8 +191,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
   }
 
   void applyHistorySet(String setId, WorkoutHistorySet value) {
-    if (isClosed) return;
-    emit(
+    safeEmit(
       _current.copyWith(
         setInputs: Map.unmodifiable({
           ..._current.setInputs,
@@ -238,7 +231,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
   }
 
   void updateExtraSetInputs(Map<String, List<({int id, int weight, int repetitions})>> inputs) {
-    if (!isClosed) emit(_current.copyWith(extraSetInputs: Map.unmodifiable(inputs)));
+    safeEmit(_current.copyWith(extraSetInputs: Map.unmodifiable(inputs)));
   }
 
   void onSetRecorded(
@@ -246,29 +239,24 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     required Map<String, ({int? weight, int? repetitions})> plannedInputs,
     required Map<String, List<({int id, int weight, int repetitions})>> extraInputs,
   }) {
-    if (isClosed) return;
-    switch (target) {
-      case PlannedWorkoutSetInputTarget():
+    switch (safeCall(target)) {
+      case null:
+        return;
+      case final PlannedWorkoutSetInputTarget target:
         if (_current.setInputs[target.setId] == plannedInputs[target.setId]) {
           final inputs = Map<String, ({int? weight, int? repetitions})>.of(_current.setInputs)..remove(target.setId);
           updateSetInputs(inputs);
         }
-        final index = _current.exerciseIndex;
-        if (index >= 0 && index < _current.exercises.length) {
-          final exercise = _current.exercises[index].planned;
-          final sets = exercise.sessionSets;
-          if (exercise.id == target.exerciseId &&
-              _current.setIndex >= 0 &&
-              _current.setIndex < sets.length &&
-              sets[_current.setIndex].id == target.setId &&
-              _current.phase == WorkoutPhase.set) {
-            _showRest();
-          }
+        final exercise = _current.exercises.elementAtOrNull(_current.exerciseIndex)?.planned;
+        if (_current.phase == WorkoutPhase.set &&
+            exercise?.id == target.exerciseId &&
+            exercise?.sessionSets.elementAtOrNull(_current.setIndex)?.id == target.setId) {
+          _showRest();
         }
-      case ExtraWorkoutSetInputTarget():
+      case final ExtraWorkoutSetInputTarget target:
         final original = extraInputs[target.exerciseId]?.where((set) => set.id == target.setId).firstOrNull;
         final current = _current.extraSetInputs[target.exerciseId];
-        if (original != null && current != null && current.any((set) => set == original)) {
+        if (original != null && current != null && current.contains(original)) {
           final inputs = Map<String, List<({int id, int weight, int repetitions})>>.of(_current.extraSetInputs);
           final remaining = current.where((set) => set.id != target.setId).toList(growable: false);
           if (remaining.isEmpty) {
@@ -282,12 +270,15 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     unawaited(_refreshAfterSet());
   }
 
+  bool get _recordedRestHasEnded =>
+      _current.phase == WorkoutPhase.rest && _current.showsRecordedSet && _current.seconds == 0;
+
   Future<void> _refreshAfterSet() async {
-    final skipRest = _current.phase == WorkoutPhase.rest && _current.showsRecordedSet && _current.seconds == 0;
+    final skipRest = _recordedRestHasEnded;
     var reachedCompletion = false;
     if (skipRest) _waitingForZeroRestRefresh = true;
     try {
-      if (await _loadWorkout() && !isClosed) {
+      if (safeCall(await _loadWorkout()) == true) {
         if ((_current.showsList || (_current.phase == WorkoutPhase.rest && _current.showsRecordedSet)) &&
             _current.exercises.isNotEmpty &&
             _progress.resume == null) {
@@ -298,55 +289,43 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
         }
       }
     } catch (_) {
-      if (!isClosed) {
-        _navigator.showError(const DisplayableError(message: 'Не удалось обновить тренировку.'));
-      }
+      safeCall(_navigator)?.showError(const DisplayableError(message: 'Не удалось обновить тренировку.'));
     } finally {
       if (skipRest) {
         _waitingForZeroRestRefresh = false;
-        if (!reachedCompletion &&
-            !isClosed &&
-            _current.phase == WorkoutPhase.rest &&
-            _current.showsRecordedSet &&
-            _current.seconds == 0) {
-          await startNextSet();
-        }
+        if (!reachedCompletion && _recordedRestHasEnded) await safeCall(this)?.startNextSet();
       }
     }
   }
 
   Future<bool> removeSetExecution(String setId, {String? plannedSetId}) async {
     final workout = _current.workout;
-    if (isClosed || _current.isBusy || workout == null || workout.status != 'in_progress') return false;
-    return _deleteSetUseCase
-        .execute(workoutId: workout.id, setId: setId)
+    if (!_canInteract || workout == null || workout.status != 'in_progress') return false;
+    return _deleteSet(workout.id, setId, plannedSetId).observeStatusChanges(_updateOperationStatus);
+  }
+
+  Future<bool> _deleteSet(String workoutId, String setId, String? plannedSetId) async {
+    final result = await _deleteSetUseCase
+        .execute(workoutId: workoutId, setId: setId)
         .doOn(
-          success: (_) {
-            if (!isClosed) _onSetRemoved(setId, plannedSetId);
-          },
+          success: (_) => safeCall(this)?._onSetRemoved(setId, plannedSetId),
           fail: (failure) {
             final error = failure.displayableError();
-            if (!isClosed && !error.cancelled) _navigator.showError(error);
+            if (!error.cancelled) safeCall(_navigator)?.showError(error);
           },
-        )
-        .then((result) async {
-          if (isClosed) return false;
-          final failure = result.getFailure();
-          if (failure == null) {
-            await _loadWorkout();
-            return true;
-          }
-          if (failure.type != DeleteWorkoutSetFailureType.unknown) {
-            final loaded = await _loadWorkout(showFailure: false);
-            if (!isClosed && (!loaded || _current.workout?.status != 'in_progress')) {
-              _navigator.closeWorkout();
-            }
-          }
-          return false;
-        })
-        .observeStatusChanges((result) {
-          if (!isClosed) emit(_current.copyWith(operationResult: result.mapResult<void>((_) {})));
-        });
+        );
+    final activeResult = safeCall(result);
+    if (activeResult == null) return false;
+    final failure = activeResult.getFailure();
+    if (failure == null) {
+      await _loadWorkout();
+      return true;
+    }
+    if (failure.type != DeleteWorkoutSetFailureType.unknown) {
+      final loaded = await _loadWorkout(showFailure: false);
+      if (!loaded || _current.workout?.status != 'in_progress') safeCall(_navigator)?.closeWorkout();
+    }
+    return false;
   }
 
   void _onSetRemoved(String executionId, String? plannedSetId) {
@@ -374,15 +353,18 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
   }
 
   void showSetFailure(DisplayableError error) {
-    if (!isClosed) _navigator.showError(error);
+    safeCall(_navigator)?.showError(error);
   }
 
+  void _updateOperationStatus<T>(FutureResult<T> status) =>
+      safeEmit(_current.copyWith(operationResult: status.statusOnly));
+
   void _setOperationPending() {
-    if (!isClosed) emit(_current.copyWith(operationResult: const FutureResult<void>.pending()));
+    safeEmit(_current.copyWith(operationResult: const FutureResult<void>.pending()));
   }
 
   void _finishOperation() {
-    if (!isClosed) emit(_current.copyWith(operationResult: const FutureResult<void>.success(null)));
+    safeEmit(_current.copyWith(operationResult: const FutureResult<void>.success(null)));
   }
 
   @override
@@ -404,7 +386,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
       if (prefetched != null) {
         _applyWorkout(prefetched);
       }
-      if ((prefetched != null || await _loadWorkout()) && !isClosed) {
+      if (safeCall(prefetched != null || await _loadWorkout()) == true) {
         _restoreProgress();
         if (_current.workout?.status == 'finished') {
           _navigator.openCompletedWorkout(_current.workout!);
@@ -417,34 +399,32 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
         }
       }
     } catch (_) {
-      if (!isClosed) {
-        _navigator.showError(const DisplayableError(message: 'Не удалось загрузить тренировку.'));
-      }
+      safeCall(_navigator)?.showError(const DisplayableError(message: 'Не удалось загрузить тренировку.'));
     } finally {
       _finishOperation();
     }
-    if (!isClosed) _prefetchNextVideo();
-    if (finishAfterLoad && !isClosed) await _onAllSetsLogged();
+    safeCall(this)?._prefetchNextVideo();
+    if (finishAfterLoad) await safeCall(this)?._onAllSetsLogged();
   }
 
   Future<bool> _loadWorkout({
     bool showFailure = true,
   }) async {
     final loadVersion = ++_workoutLoadVersion;
-    final result = await _getWorkout
+    bool current() => safeCall(_workoutLoadVersion) == loadVersion;
+    final result = await _getWorkoutUseCase
         .execute(_current.params.workoutId)
         .doOn(
           fail: (failure) {
-            if (!isClosed && loadVersion == _workoutLoadVersion && showFailure) {
+            if (showFailure && current()) {
               _navigator.showError(failure.displayableError());
             }
           },
           success: (workout) {
-            if (isClosed || loadVersion != _workoutLoadVersion) return;
-            _applyWorkout(workout);
+            if (current()) _applyWorkout(workout);
           },
         );
-    return result.isSuccess && loadVersion == _workoutLoadVersion && !isClosed;
+    return result.isSuccess && current();
   }
 
   void _restoreProgress() {
@@ -466,27 +446,26 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     );
   }
 
+  void _applyUpdatedWorkout(Workout workout) {
+    _workoutLoadVersion++;
+    _applyWorkout(workout);
+  }
+
   void _applyWorkout(Workout workout) {
-    _loadOverview
-        .contentFor(workout)
-        .fold(
-          (_) => emit(_current.copyWith(workout: workout)),
-          (content) => emit(
-            _current.copyWith(
-              workout: workout,
-              params: WorkoutInitialParams(
-                workoutId: workout.id,
-                workoutTitle: workout.title,
-                exercises: content.exercises,
-              ),
-            ),
-          ),
-        );
+    final content = _loadOverviewUseCase.contentFor(workout).getSuccess();
+    emit(
+      _current.copyWith(
+        workout: workout,
+        params: content == null
+            ? null
+            : WorkoutInitialParams(workoutId: workout.id, workoutTitle: workout.title, exercises: content.exercises),
+      ),
+    );
     _prefetchHistory();
   }
 
   void _tick() {
-    if (isClosed || _current.isBusy) return;
+    if (!_canInteract) return;
     if (_current.phase == WorkoutPhase.rest) {
       if (_current.canRetryFinish || _waitingForZeroRestRefresh) return;
       if (_current.seconds <= 1) {
@@ -512,7 +491,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
       return;
     }
     await selectExercise(index);
-    if (!isClosed) emit(_current.copyWith(showsList: false, isCollapsed: false));
+    safeEmit(_current.copyWith(showsList: false, isCollapsed: false));
   }
 
   void showWorkoutList() => emit(_current.copyWith(showsList: true));
@@ -527,9 +506,9 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     _isExerciseActionsOpen = true;
     try {
       final action = await _navigator.showSettings(item.planned.restSeconds, state.soundEnabled, (enabled) {
-        if (!isClosed) emit(_current.copyWith(soundEnabled: enabled));
+        safeEmit(_current.copyWith(soundEnabled: enabled));
       });
-      if (isClosed || state.isBusy) return;
+      if (!_canInteract) return;
       switch (action) {
         case WorkoutSettingsAction.rest:
           await chooseRestDuration(state.exercises.indexWhere((e) => e.planned.id == item.planned.id));
@@ -547,30 +526,24 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
   }
 
   Future<void> _addExercise() async {
-    final exerciseId = await _navigator.pickExercise(_catalogPage);
-    if (exerciseId == null || isClosed || state.isBusy) return;
+    final exerciseId = safeCall(await _navigator.pickExercise(_catalogPage));
+    if (exerciseId == null || state.isBusy) return;
     await _addPlannedExerciseUseCase
         .execute(workoutId: _current.params.workoutId, exerciseId: exerciseId)
         .doOn(
-          fail: (failure) {
-            if (!isClosed) _navigator.showError(failure.displayableError());
-          },
+          fail: (failure) => safeCall(_navigator)?.showError(failure.displayableError()),
         )
         .doOnSuccessWait((_) async {
-          if (!isClosed) await _loadWorkout();
+          await safeCall(this)?._loadWorkout();
         })
-        .observeStatusChanges((result) {
-          if (!isClosed) emit(_current.copyWith(operationResult: result.mapResult<void>((_) {})));
-        });
+        .observeStatusChanges(_updateOperationStatus);
   }
 
   Future<List<CatalogExerciseSummary>?> _catalogPage(String query, int offset, int limit) async {
     final result = await _getCatalogExercisesUseCase
         .execute(query: query.isEmpty ? null : query, offset: offset, limit: limit)
         .doOn(
-          fail: (failure) {
-            if (!isClosed) _navigator.showError(failure.displayableError());
-          },
+          fail: (failure) => safeCall(_navigator)?.showError(failure.displayableError()),
         );
     return result.getSuccess();
   }
@@ -598,86 +571,76 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
                   ? _loadHistory(item.exercise.id)
                   : null,
             );
-      if (isClosed || state.isBusy || action == null) return;
-      final currentIndex = state.exercises.indexWhere((e) => e.planned.id == item.planned.id);
-      if (currentIndex < 0) return;
+      if (!_canInteract || action == null) return;
+      if (!state.exercises.any((entry) => entry.planned.id == item.planned.id)) return;
       switch (action) {
         case JournalExerciseAction.progress:
           await _navigator.openExerciseProgress(item);
         case JournalExerciseAction.delete:
           await _removeExercise(item.planned.id);
         case JournalExerciseAction.skip:
-          await _skipExerciseUseCase
-              .execute(workoutId: workoutId, plannedExerciseId: item.planned.id)
-              .doOn(
-                fail: (e) {
-                  if (!isClosed) _navigator.showError(e.displayableError());
-                },
-              )
-              .doOnSuccessWait((_) async {
-                if (!isClosed) await _loadWorkout();
-              })
-              .observeStatusChanges((r) {
-                if (!isClosed) emit(_current.copyWith(operationResult: r.mapResult<void>((_) {})));
-              });
+          await _skipExercise(workoutId, item.planned.id);
         case JournalExerciseAction.note:
-          if (execution == null) {
-            _navigator.showError(const DisplayableError(message: 'Record a set before editing the exercise note.'));
-            return;
-          }
-          var initial = note;
-          ExerciseSession? previous;
-          if (execution.notes == null && initial.isEmpty) {
-            try {
-              final priorSessions = _loadHistory(item.exercise.id);
-              previous = (await priorSessions).sessions.firstOrNull;
-            } on DisplayableError {
-              // A previous note is optional when the history request fails.
-            }
-            if (isClosed) return;
-          }
-          if (execution.notes == null && initial.isEmpty && previous != null) {
-            final prior = await _getWorkout
-                .execute(previous.id)
-                .doOn(
-                  fail: (e) {
-                    if (!isClosed) _navigator.showError(e.displayableError());
-                  },
-                );
-            if (isClosed || !prior.isSuccess) return;
-            initial =
-                prior
-                    .getSuccess()
-                    ?.executions
-                    .where((e) => e.actualExerciseId == item.exercise.id)
-                    .firstOrNull
-                    ?.notes ??
-                '';
-          }
-          final text = await _navigator.editExerciseNote(initial, item, label);
-          if (isClosed || text == null || text == initial) return;
-          await _saveJournalNote(execution.id, text);
+          await _editExerciseNote(item, label, execution, note);
       }
     } finally {
       _isExerciseActionsOpen = false;
     }
   }
 
-  Future<void> _saveJournalNote(String executionId, String note) async {
-    final workoutId = _current.params.workoutId;
-    _setOperationPending();
-    try {
-      await _updateNotesUseCase
-          .execute(workoutId: workoutId, executionId: executionId, notes: note.trim())
-          .doOn(
-            fail: (e) {
-              if (!isClosed) _navigator.showError(e.displayableError());
-            },
-          );
-      if (!isClosed) await _loadWorkout();
-    } finally {
-      _finishOperation();
+  Future<void> _skipExercise(String workoutId, String plannedExerciseId) async {
+    await _skipExerciseUseCase
+        .execute(workoutId: workoutId, plannedExerciseId: plannedExerciseId)
+        .doOn(fail: (failure) => safeCall(_navigator)?.showError(failure.displayableError()))
+        .doOnSuccessWait((_) async {
+          await safeCall(this)?._loadWorkout();
+        })
+        .observeStatusChanges(_updateOperationStatus);
+  }
+
+  Future<void> _editExerciseNote(
+    WorkoutExercise item,
+    String? label,
+    WorkoutExerciseExecution? execution,
+    String note,
+  ) async {
+    if (execution == null) {
+      _navigator.showError(const DisplayableError(message: 'Record a set before editing the exercise note.'));
+      return;
     }
+    final initial = execution.notes == null && note.isEmpty ? await _previousNote(item.exercise.id) : note;
+    if (initial == null) return;
+    final text = await safeCall(_navigator)?.editExerciseNote(initial, item, label);
+    if (text != null && text != initial) await safeCall(this)?._saveJournalNote(execution.id, text);
+  }
+
+  Future<String?> _previousNote(String exerciseId) async {
+    ExerciseSession? previous;
+    try {
+      previous = (await _loadHistory(exerciseId)).sessions.firstOrNull;
+    } on DisplayableError {
+      // History is optional when composing a note.
+      return '';
+    }
+    if (previous == null) return '';
+    final result = await safeCall(_getWorkoutUseCase)
+        ?.execute(previous.id)
+        .doOn(
+          fail: (failure) => safeCall(_navigator)?.showError(failure.displayableError()),
+        );
+    final workout = result?.getSuccess();
+    if (workout == null) return null;
+    return workout.executions.where((row) => row.actualExerciseId == exerciseId).firstOrNull?.notes ?? '';
+  }
+
+  Future<void> _saveJournalNote(String executionId, String note) async {
+    await _updateNotesUseCase
+        .execute(workoutId: _current.params.workoutId, executionId: executionId, notes: note.trim())
+        .doOn(fail: (failure) => safeCall(_navigator)?.showError(failure.displayableError()))
+        .then((_) async {
+          await safeCall(this)?._loadWorkout();
+        })
+        .observeStatusChanges(_updateOperationStatus);
   }
 
   Future<void> showExerciseActions(int index, {String? label}) => _journalAction(index, label, includeHistory: true);
@@ -685,71 +648,68 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
   Future<void> replaceExercise(int index) async {
     if (_current.isBusy || _current.workout == null || index < 0 || index >= _current.exercises.length) return;
     final item = _current.exercises[index];
-    final updated = await _navigator.replaceExercise(
-      WorkoutReplaceExerciseInitialParams(
-        workoutId: _current.params.workoutId,
-        exercise: item,
+    final updated = safeCall(
+      await _navigator.replaceExercise(
+        WorkoutReplaceExerciseInitialParams(
+          workoutId: _current.params.workoutId,
+          exercise: item,
+        ),
       ),
     );
-    if (isClosed || updated == null) return;
-    _workoutLoadVersion++;
-    _applyWorkout(updated);
+    if (updated == null) return;
+    _applyUpdatedWorkout(updated);
     _prefetchNextVideo();
   }
 
   Future<void> _removeExercise(String plannedExerciseId) async {
     if (_current.isBusy || _current.params.workoutId.isEmpty) return;
-    _setOperationPending();
-    try {
-      final result = await _removePlannedExerciseUseCase
-          .execute(
-            workoutId: _current.params.workoutId,
-            plannedExerciseId: plannedExerciseId,
-          )
-          .doOn(
-            fail: (failure) {
-              if (!isClosed) _navigator.showError(failure.displayableError());
-            },
-          );
-      if (isClosed || !result.isSuccess) return;
-      final currentId = _current.exercises[_current.exerciseIndex].planned.id;
-      final exercises = _current.exercises.where((item) => item.planned.id != plannedExerciseId).toList();
-      if (exercises.isEmpty) {
-        _navigator.openWorkoutDetails(_current.params.workoutId);
-        return;
-      }
-      final index = exercises.indexWhere((item) => item.planned.id == currentId);
-      final nextIndex = index < 0 ? 0 : index;
-      emit(
-        _current.copyWith(
-          params: WorkoutInitialParams(
-            workoutId: _current.params.workoutId,
-            workoutTitle: _current.params.workoutTitle,
-            exercises: exercises,
-          ),
-          exerciseIndex: nextIndex,
-          setIndex: index < 0 ? 0 : _current.setIndex,
-          phase: index < 0 ? WorkoutPhase.set : _current.phase,
-          seconds: index < 0 ? 0 : _current.seconds,
-          showsRecordedSet: index < 0 ? false : _current.showsRecordedSet,
-        ),
-      );
-      await _loadWorkout();
-      if (!isClosed) _prefetchNextVideo();
-    } finally {
-      _finishOperation();
+    await _removePlannedExerciseUseCase
+        .execute(workoutId: _current.params.workoutId, plannedExerciseId: plannedExerciseId)
+        .doOn(fail: (failure) => safeCall(_navigator)?.showError(failure.displayableError()))
+        .doOnSuccessWait((_) async {
+          await safeCall(this)?._onExerciseRemoved(plannedExerciseId);
+        })
+        .observeStatusChanges(_updateOperationStatus);
+  }
+
+  Future<void> _onExerciseRemoved(String plannedExerciseId) async {
+    final exercises = _current.exercises.where((item) => item.planned.id != plannedExerciseId).toList();
+    if (exercises.isEmpty) {
+      _navigator.openWorkoutDetails(_current.params.workoutId);
+      return;
     }
+    final currentId = _current.exercises.elementAtOrNull(_current.exerciseIndex)?.planned.id;
+    final index = exercises.indexWhere((item) => item.planned.id == currentId);
+    final keepCurrent = index >= 0;
+    emit(
+      _current.copyWith(
+        params: WorkoutInitialParams(
+          workoutId: _current.params.workoutId,
+          workoutTitle: _current.params.workoutTitle,
+          exercises: exercises,
+        ),
+        exerciseIndex: keepCurrent ? index : 0,
+        setIndex: keepCurrent ? _current.setIndex : 0,
+        phase: keepCurrent ? _current.phase : WorkoutPhase.set,
+        seconds: keepCurrent ? _current.seconds : 0,
+        showsRecordedSet: keepCurrent && _current.showsRecordedSet,
+      ),
+    );
+    await _loadWorkout();
+    safeCall(this)?._prefetchNextVideo();
   }
 
   Future<void> reorderExercises() async {
     if (_current.isBusy || _current.params.workoutId.isEmpty) return;
-    final workout = await _navigator.reorderExercises(
-      _current.params.workoutId,
-      _current.exercises,
-      workoutTitle: _current.params.workoutTitle,
+    final workout = safeCall(
+      await _navigator.reorderExercises(
+        _current.params.workoutId,
+        _current.exercises,
+        workoutTitle: _current.params.workoutTitle,
+      ),
     );
-    if (isClosed || workout == null) return;
-    _loadOverview.contentFor(workout).fold(
+    if (workout == null) return;
+    _loadOverviewUseCase.contentFor(workout).fold(
       (failure) => _navigator.showError(failure.displayableError()),
       (content) {
         final currentId = _current.exercises.isEmpty ? null : _current.exercises[_current.exerciseIndex].planned.id;
@@ -797,7 +757,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     _openExercise(index, resume, preserveRest: resting);
   }
 
-  WorkoutResumeProgress? _resumeExercise(int index, {String? justRecordedSetId}) => _resolveProgress
+  WorkoutResumeProgress? _resumeExercise(int index, {String? justRecordedSetId}) => _resolveProgressUseCase
       .execute(
         exercises: [_current.params.exercises[index]],
         justRecordedSetId: justRecordedSetId,
@@ -837,7 +797,9 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
         }
       }
     } else {
-      nextIndex = _resolveNextExercise.execute(exercises: exercises, currentExerciseIndex: current)?.exerciseIndex;
+      nextIndex = _resolveNextExerciseUseCase
+          .execute(exercises: exercises, currentExerciseIndex: current)
+          ?.exerciseIndex;
     }
     final url = nextIndex == null ? null : exercises[nextIndex].exercise.videoUrl;
     final uri = Uri.tryParse(url ?? '');
@@ -920,7 +882,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     if (state.showsRecordedSet && state.workout != null) {
       next = _remainingSet();
     } else if (state.showsRecordedSet && state.isLastSet) {
-      next = _resolveNextExercise.execute(exercises: state.exercises, currentExerciseIndex: state.exerciseIndex);
+      next = _resolveNextExerciseUseCase.execute(exercises: state.exercises, currentExerciseIndex: state.exerciseIndex);
     } else {
       final setIndex = state.setIndex + (state.showsRecordedSet ? 1 : 0);
       final set = state.exercises.elementAtOrNull(state.exerciseIndex)?.planned.sessionSets.elementAtOrNull(setIndex);
@@ -972,7 +934,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
       );
       return;
     }
-    final next = _resolveNextExercise.execute(
+    final next = _resolveNextExerciseUseCase.execute(
       exercises: _current.params.exercises,
       currentExerciseIndex: _current.exerciseIndex,
     );
@@ -1015,19 +977,14 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     var completed = false;
     try {
       await Future.wait(_pendingSetWrites.toList());
-      if (isClosed) return;
-      final workoutResult = await _getWorkout
-          .execute(_current.params.workoutId)
+      final workoutResult = await safeCall(_getWorkoutUseCase)
+          ?.execute(_current.params.workoutId)
           .doOn(
-            fail: (failure) {
-              if (!isClosed) _navigator.showError(failure.displayableError());
-            },
-            success: (workout) {
-              if (!isClosed) emit(_current.copyWith(workout: workout));
-            },
+            fail: (failure) => safeCall(_navigator)?.showError(failure.displayableError()),
+            success: (workout) => safeEmit(_current.copyWith(workout: workout)),
           );
-      final workout = workoutResult.getSuccess();
-      if (isClosed || workout == null) return;
+      final workout = safeCall(workoutResult)?.getSuccess();
+      if (workout == null) return;
       final resume = _progress.resume;
       if (workout.status != 'finished' && resume != null && !allowIncomplete) {
         completed = true;
@@ -1035,61 +992,57 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
         return;
       }
       if (workout.status != 'finished' && allowIncomplete) {
-        final skippedExercises = {
-          for (final exercise in workout.executions)
-            if (exercise.outcome == 'skipped') exercise.plannedExerciseId,
-        };
-        final logged = {
-          for (final exercise in workout.executions)
-            for (final set in exercise.sets) set.plannedSetId,
-        };
-        final remaining = workout.plan
-            .where((exercise) => !skippedExercises.contains(exercise.id))
-            .expand((exercise) => exercise.sets)
-            .where((set) => !logged.contains(set.id))
-            .length;
+        final remaining = _unloggedSetCount(workout);
         if (remaining > 0) {
           final choice = await _navigator.confirmFinish(remaining);
-          if (isClosed) return;
           if (choice != WorkoutPromptChoice.confirm) {
             completed = true;
-            if (choice == WorkoutPromptChoice.discard) await _deleteWorkout();
+            if (choice == WorkoutPromptChoice.discard) await safeCall(this)?._deleteWorkout();
             return;
           }
         }
-        if (isClosed) return;
       }
-      final result = await _finishWorkoutUseCase
-          .execute(workout: workout)
+      final result = await safeCall(_finishWorkoutUseCase)
+          ?.execute(workout: workout)
           .doOn(
-            fail: (failure) {
-              if (!isClosed) _navigator.showError(failure.displayableError());
-            },
+            fail: (failure) => safeCall(_navigator)?.showError(failure.displayableError()),
           );
-      final finished = result.getSuccess();
-      if (isClosed || finished == null) return;
+      final finished = safeCall(result)?.getSuccess();
+      if (finished == null) return;
       completed = true;
       _navigator.openCompletion(
         WorkoutCompletionInitialParams(workout: finished, endedAt: finished.finishedAt ?? endedAt),
       );
     } catch (_) {
-      if (!isClosed) _navigator.showError(const DisplayableError(message: 'Не удалось завершить тренировку.'));
+      safeCall(_navigator)?.showError(const DisplayableError(message: 'Не удалось завершить тренировку.'));
     } finally {
-      if (!completed && !isClosed) emit(_current.copyWith(canRetryFinish: true));
+      if (!completed) safeEmit(_current.copyWith(canRetryFinish: true));
       _finishOperation();
     }
+  }
+
+  int _unloggedSetCount(Workout workout) {
+    final skippedExercises = {
+      for (final exercise in workout.executions)
+        if (exercise.outcome == 'skipped') exercise.plannedExerciseId,
+    };
+    final logged = {
+      for (final exercise in workout.executions)
+        for (final set in exercise.sets) set.plannedSetId,
+    };
+    return workout.plan
+        .where((exercise) => !skippedExercises.contains(exercise.id))
+        .expand((exercise) => exercise.sets)
+        .where((set) => !logged.contains(set.id))
+        .length;
   }
 
   Future<void> _deleteWorkout() async {
     await _deleteWorkoutUseCase
         .execute(workoutId: _current.params.workoutId)
         .doOn(
-          success: (_) {
-            if (!isClosed) _navigator.openHome();
-          },
-          fail: (failure) {
-            if (!isClosed) _navigator.showError(failure.displayableError());
-          },
+          success: (_) => safeCall(_navigator)?.openHome(),
+          fail: (failure) => safeCall(_navigator)?.showError(failure.displayableError()),
         );
   }
 
@@ -1104,7 +1057,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     ),
   );
 
-  WorkoutProgress get _progress => _resolveProgress.execute(
+  WorkoutProgress get _progress => _resolveProgressUseCase.execute(
     exercises: _current.params.exercises,
     workout: _current.workout,
     exerciseIndex: _current.exerciseIndex,
@@ -1125,13 +1078,18 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
         _current.elapsedLabel(),
         stream.map((state) => state.elapsedLabel()).distinct(),
       );
-      if (isClosed || _current.isBusy) return;
-      if (leave == WorkoutPromptChoice.confirm) _navigator.openWorkoutDetails(_current.params.workoutId);
+      if (!_canInteract) return;
+      if (leave == WorkoutPromptChoice.confirm) {
+        if (_current.workout case final workout? when workout.status == 'in_progress') {
+          _onLeaveActiveWorkout?.call(workout);
+        }
+        _navigator.openWorkoutDetails(_current.params.workoutId);
+      }
       if (leave == WorkoutPromptChoice.discard) {
         _setOperationPending();
         try {
           await Future.wait(_pendingSetWrites.toList());
-          if (!isClosed) await _deleteWorkout();
+          await safeCall(this)?._deleteWorkout();
         } finally {
           _finishOperation();
         }

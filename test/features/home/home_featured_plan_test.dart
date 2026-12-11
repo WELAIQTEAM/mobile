@@ -81,7 +81,16 @@ class _History extends Fake implements LoadWorkoutHistoryUseCase {
   }) => response.future;
 }
 
-class _Navigator extends Fake implements HomeNavigator {}
+class _Navigator extends Fake implements HomeNavigator {
+  final resumed = <String>[];
+  final previews = <String>[];
+
+  @override
+  void resumeWorkout(Workout workout) => resumed.add(workout.id);
+
+  @override
+  void openWorkout(Workout workout, {DateTime? date}) => previews.add(workout.id);
+}
 
 class _Progress extends Fake implements LoadExerciseProgressUseCase {}
 
@@ -132,6 +141,33 @@ void main() {
         expect(state.otherWorkouts, [legs, back]);
       }
     }
+  });
+
+  test('Returning home keeps Resume and opens the running instance from its template', () async {
+    final history = _History()..response.complete(right([]));
+    final reads = HomeReads(_Preview(_Workouts()), history);
+    final navigator = _Navigator();
+    final vm = HomeViewModel(
+      HomePresentationViewState.initial(const HomeInitialParams()),
+      navigator,
+      reads,
+      _Progress(),
+    );
+    addTearDown(reads.close);
+    addTearDown(vm.close);
+    await vm.load();
+    final template = vm.state.recommendedWorkouts.single as WorkoutTemplate;
+    final session = Workout(id: 'run', templateId: template.id, title: template.title, status: 'in_progress', plan: []);
+    vm.visible = false;
+    reads.started(session);
+    vm.visible = true;
+    await vm.resume();
+    expect(vm.state.liveWorkout?.workout.id, session.id);
+    vm.openWorkout(template);
+    vm.openWorkout(session);
+    vm.openWorkout(WorkoutTemplate(programId: 'p', templateId: 'other', title: template.title, plan: []));
+    expect(navigator.resumed, ['run', 'run']);
+    expect(navigator.previews, ['other']);
   });
 
   test('Featured targets come from the list while history is pending', () async {

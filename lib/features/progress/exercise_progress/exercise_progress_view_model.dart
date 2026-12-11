@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:fitai/core/domain/model/api_error.dart';
 import 'package:fitai/core/presentation/app_cubit.dart';
 import 'package:fitai/core/utils/bloc_extensions.dart';
@@ -35,6 +36,7 @@ class ExerciseProgressViewModel extends AppCubit<ExerciseProgressViewState> {
   int _generation = 0;
   int _detailsVersion = 0;
   String? _cursor;
+  bool _retryFirstPage = true;
   Future<Map<int, String>>? _muscleNames;
   ExerciseProgressPresentationViewState get _current => state as ExerciseProgressPresentationViewState;
 
@@ -53,7 +55,7 @@ class ExerciseProgressViewModel extends AppCubit<ExerciseProgressViewState> {
     }
     final generation = _generation;
     final version = ++_detailsVersion;
-    bool valid() => !isClosed && generation == _generation && version == _detailsVersion;
+    bool valid() => safeCall(_generation) == generation && version == _detailsVersion;
     emit(_current.copyWith(detailsError: false));
     try {
       await _loadExerciseProgressUseCase
@@ -67,7 +69,7 @@ class ExerciseProgressViewModel extends AppCubit<ExerciseProgressViewState> {
             },
           )
           .observeStatusChanges((status) {
-            if (valid()) emit(_current.copyWith(detailsStatus: status.mapResult<void>((_) {})));
+            if (valid()) emit(_current.copyWith(detailsStatus: status.statusOnly));
           });
     } catch (_) {
       if (valid()) emit(_current.copyWith(detailsError: true));
@@ -90,7 +92,7 @@ class ExerciseProgressViewModel extends AppCubit<ExerciseProgressViewState> {
         ),
         _muscleNames ??= _names(),
       ).wait;
-      if (isClosed || generation != _generation) return;
+      if (safeCall(_generation) != generation) return;
       final ids = page.map((s) => s.workoutId).toSet();
       final skipped = {...state.skippedByWorkout};
       final muscleIds = <int>{};
@@ -119,8 +121,6 @@ class ExerciseProgressViewModel extends AppCubit<ExerciseProgressViewState> {
     if (!state.setsStatus.isPending) await _loadSets(replace: _retryFirstPage);
   }
 
-  bool _retryFirstPage = true;
-
   Future<void> _loadSets({required bool replace}) async {
     if (_exerciseId.isEmpty) {
       emit(_current.copyWith(setsError: true, setsStatus: const FutureResult.success(null)));
@@ -129,7 +129,7 @@ class ExerciseProgressViewModel extends AppCubit<ExerciseProgressViewState> {
     final generation = _generation;
     final cursor = replace ? null : _cursor;
     if (!replace && cursor == null) return;
-    bool valid() => !isClosed && generation == _generation;
+    bool valid() => safeCall(_generation) == generation;
     _retryFirstPage = replace;
     emit(_current.copyWith(setsError: false));
     try {
@@ -137,31 +137,36 @@ class ExerciseProgressViewModel extends AppCubit<ExerciseProgressViewState> {
           .execute(_exerciseId, ProgressPeriod.allTime, cursor: cursor)
           .doOn(
             success: (page) {
-              if (!valid()) return;
-              final previous = replace ? const <ProgressSet>[] : state.sets;
-              final ids = previous.map((s) => s.id).toSet();
-              final items = [...previous, ...page.items.where((s) => ids.add(s.id))];
-              _cursor = page.nextCursor == cursor ? null : page.nextCursor;
-              _retryFirstPage = false;
-              emit(
-                _current.copyWith(
-                  sets: List.unmodifiable(items),
-                  hasMore: _cursor != null,
-                  skippedByWorkout: replace ? const {} : state.skippedByWorkout,
-                ),
-              );
-              unawaited(_loadHistoryContext(page.items, generation));
+              if (valid()) _applySetPage(page, cursor);
             },
             fail: (failure) {
               if (valid() && failure.error.type != ApiErrorType.cancelled) emit(_current.copyWith(setsError: true));
             },
           )
           .observeStatusChanges((status) {
-            if (valid()) emit(_current.copyWith(setsStatus: status.mapResult<void>((_) {})));
+            if (valid()) emit(_current.copyWith(setsStatus: status.statusOnly));
           });
     } catch (_) {
       if (valid()) emit(_current.copyWith(setsError: true));
     }
+  }
+
+  void _applySetPage(ProgressPageData<ProgressSet> page, String? requestedCursor) {
+    final generation = _generation;
+    final firstPage = requestedCursor == null;
+    final previous = firstPage ? const <ProgressSet>[] : state.sets;
+    final ids = previous.map((s) => s.id).toSet();
+    final items = [...previous, ...page.items.where((s) => ids.add(s.id))];
+    _cursor = page.nextCursor == requestedCursor ? null : page.nextCursor;
+    _retryFirstPage = false;
+    emit(
+      _current.copyWith(
+        sets: List.unmodifiable(items),
+        hasMore: _cursor != null,
+        skippedByWorkout: firstPage ? const {} : state.skippedByWorkout,
+      ),
+    );
+    unawaited(_loadHistoryContext(page.items, generation));
   }
 
   Future<void> loadMore() async {

@@ -2,20 +2,18 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart' show DateUtils;
 
 import 'package:fitai/core/utils/either_extensions.dart';
-import 'package:fitai/features/journal/domain/model/workout_history.dart';
-import 'package:fitai/features/journal/domain/model/failures/load_workout_history_failure.dart';
 import 'package:fitai/core/utils/future_result.dart';
-import 'package:fitai/features/home/domain/model/home_content.dart';
 import 'package:fitai/features/home/domain/model/failures/load_home_failure.dart';
+import 'package:fitai/features/home/domain/model/home_content.dart';
+import 'package:fitai/features/home/domain/model/home_live_workout.dart';
+import 'package:fitai/features/home/domain/model/training_program.dart';
 import 'package:fitai/features/home/home/home_initial_params.dart';
+import 'package:fitai/features/journal/domain/model/failures/load_workout_history_failure.dart';
+import 'package:fitai/features/journal/domain/model/workout_history.dart';
+import 'package:fitai/features/workouts/domain/model/planned_exercise.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:fitai/features/workouts/domain/model/workout_summary.dart';
-import 'package:fitai/features/workouts/domain/model/planned_exercise.dart';
 import 'package:fitai/features/workouts/presentation/planned_set_format.dart';
-
-import 'package:fitai/features/home/domain/model/home_live_workout.dart';
-
-import 'package:fitai/features/home/domain/model/training_program.dart';
 
 typedef HomeFeaturedExercise = ({String name, String? detail});
 
@@ -78,6 +76,13 @@ abstract class HomeViewState {
   bool get canRetryLoad;
 }
 
+extension HomeWorkoutSelection on HomeViewState {
+  HomeLiveWorkout? liveWorkoutFor(String id) {
+    final session = liveWorkout;
+    return session != null && session.matches(id) ? session : null;
+  }
+}
+
 class HomePresentationViewState implements HomeViewState {
   HomePresentationViewState({
     this.selectedProgramId,
@@ -114,15 +119,11 @@ class HomePresentationViewState implements HomeViewState {
   bool get programsLoaded => programs.isSome();
   final String? selectedProgramId;
   @override
-  late final List<TrainingProgram> openPrograms = [
-    for (final p in programs.toNullable() ?? const <TrainingProgram>[])
-      if (p.status == 'active' || p.status == 'scheduled') p,
-  ];
+  late final List<TrainingProgram> openPrograms = (programs.toNullable() ?? const <TrainingProgram>[])
+      .where((program) => program.isOpen)
+      .toList(growable: false);
   @override
-  late final TrainingProgram? program =
-      openPrograms.where((p) => p.id == selectedProgramId).firstOrNull ??
-      openPrograms.where((p) => p.status == 'active').firstOrNull ??
-      openPrograms.firstOrNull;
+  late final TrainingProgram? program = openPrograms.selectedOrCurrent(selectedProgramId);
 
   bool _matchesProgram(String? id) => id == null || !programsLoaded || id == program?.id;
   final Option<HomeLiveWorkout> live;
@@ -197,7 +198,7 @@ class HomePresentationViewState implements HomeViewState {
   @override
   late final Map<String, List<HomeFeaturedExercise>> featuredExercises = {
     for (final w in recommendedWorkouts.whereType<Workout>())
-      if (w.status != 'finished') w.id: homeFeaturedExercises(w),
+      if (w.status != 'finished') w.id: homeFeaturedExercises(liveWorkoutFor(w.id)?.workout ?? w),
   };
   @override
   ({bool planned, bool done}) markersForDay(DateTime date) {

@@ -11,7 +11,7 @@ abstract class CoachConnectionViewModel<S> extends AppCubit<S> {
   final int _account;
   bool _visible = false, _finished = false;
   int visibilityGeneration = 0;
-  bool get active => _visible && !_finished && !isClosed && session.subject != null && session.generation == _account;
+  bool get active => _visible && !_finished && safeCall(session)?.subject != null && session.generation == _account;
 
   void _accountChanged() => setVisible(false);
   void setVisible(bool visible) {

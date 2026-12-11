@@ -24,6 +24,8 @@ class FutureResult<T> extends Equatable {
 
   FutureResult<R> mapResult<R>(R? Function(T?) mapper) => FutureResult<R>(mapper(result), status, error);
 
+  FutureResult<void> get statusOnly => FutureResult<void>(null, status, error);
+
   FutureResult<T> copyWith({
     T? result,
     FutureStatus? status,

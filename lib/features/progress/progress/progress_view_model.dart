@@ -1,24 +1,24 @@
-import 'package:fitai/features/home/domain/model/training_program.dart';
-import 'package:fitai/features/home/data/home_reads.dart';
-import 'package:fitai/features/progress/all_exercises/all_exercises_initial_params.dart';
-import 'package:fitai/features/progress/progress/progress_week.dart';
-import 'package:fitai/core/presentation/displayable_error.dart';
-import 'package:fitai/features/progress/metric_detail/metric_detail_initial_params.dart';
-import 'package:fitai/features/progress/progress/progress_week_selection.dart';
 import 'dart:async';
-import 'package:fitai/core/utils/mvp_extensions.dart';
 
 import 'package:fitai/core/data/cached_read.dart';
 import 'package:fitai/core/domain/model/api_error.dart';
 import 'package:fitai/core/presentation/app_cubit.dart';
+import 'package:fitai/core/presentation/displayable_error.dart';
 import 'package:fitai/core/utils/future_result.dart';
+import 'package:fitai/core/utils/mvp_extensions.dart';
+import 'package:fitai/features/home/data/home_reads.dart';
+import 'package:fitai/features/home/domain/model/training_program.dart';
+import 'package:fitai/features/progress/all_exercises/all_exercises_initial_params.dart';
 import 'package:fitai/features/progress/data/progress_reads.dart';
 import 'package:fitai/features/progress/domain/model/progress_data.dart';
 import 'package:fitai/features/progress/domain/model/progress_period.dart';
 import 'package:fitai/features/progress/exercise_progress/exercise_progress_initial_params.dart';
+import 'package:fitai/features/progress/metric_detail/metric_detail_initial_params.dart';
 import 'package:fitai/features/progress/progress/progress_navigator.dart';
 import 'package:fitai/features/progress/progress/progress_presentation_view_state.dart';
 import 'package:fitai/features/progress/progress/progress_statistics.dart';
+import 'package:fitai/features/progress/progress/progress_week.dart';
+import 'package:fitai/features/progress/progress/progress_week_selection.dart';
 
 class ProgressViewModel extends AppCubit<ProgressViewState>
     with SubscriptionsMixin<ProgressViewState>, ProgressWeekSelection<ProgressViewState> {
@@ -40,7 +40,7 @@ class ProgressViewModel extends AppCubit<ProgressViewState>
   final ProgressReads _reads;
   int _generation = 0;
   ProgressPresentationViewState get _current => state as ProgressPresentationViewState;
-  bool _valid(int generation) => !isClosed && !_reads.closed && generation == _generation;
+  bool _valid(int generation) => safeCall(_generation) == generation && !_reads.closed;
 
   @override
   void onInit() {
@@ -55,9 +55,9 @@ class ProgressViewModel extends AppCubit<ProgressViewState>
     final home = this.home;
     if (home != null) {
       void syncProgram() {
-        final items = home.programs?.data;
-        if (isClosed || items == null) return;
-        final program = items.where((p) => p.id == home.selectedProgramId).firstOrNull ?? items.currentProgram;
+        final items = safeCall(home)?.programs?.data;
+        if (items == null) return;
+        final program = items.selectedOrCurrent(home.selectedProgramId);
         if (!identical(program, state.program)) emit(_current.copyWith(program: () => program));
       }
 

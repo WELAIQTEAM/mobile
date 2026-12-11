@@ -1,12 +1,13 @@
 import 'dart:math' as math;
 
+import 'package:flutter/material.dart';
+import 'package:flutter/widget_previews.dart';
+
 import 'package:fitai/features/home/domain/model/training_program.dart';
 import 'package:fitai/features/home/home/home_program_phases.dart';
 import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/widget_previews.dart';
 
 class HomeProgramHeader extends StatelessWidget {
   const HomeProgramHeader({
@@ -201,12 +202,20 @@ class HomeProgramProgress extends StatelessWidget {
   final bool showHeading;
   static const _inset = 17.0;
   final TrainingProgram program;
+  String _progressLabel(int? week, int? phase) {
+    if (week == null) return '${program.counts.finished} workouts finished';
+    if (finishedThisWeek > 0 && program.weekdays.isNotEmpty) {
+      return 'Week $week · $finishedThisWeek of ${program.weekdays.length} workouts';
+    }
+    return phase == null ? 'Week $week' : 'Week $week · Phase $phase of ${program.phases.length}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
     final p = program;
-    final phase = p.currentPhase;
-    final week = p.currentWeek;
+    final phase = p.displayPhase;
+    final week = p.displayWeek;
     final current = phase == null || phase < 1 ? null : p.phases.elementAtOrNull(phase - 1);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -250,13 +259,7 @@ class HomeProgramProgress extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.only(bottom: 3),
                         child: Text(
-                          week == null
-                              ? (p.status == 'scheduled'
-                                    ? 'Starts ${p.startDate.toIso8601String().split("T").first}'
-                                    : '${p.counts.finished} workouts finished')
-                              : finishedThisWeek > 0 && p.weekdays.isNotEmpty
-                              ? 'Week $week · $finishedThisWeek of ${p.weekdays.length} workouts'
-                              : 'Week $week${phase == null ? "" : " · Phase $phase of ${p.phases.length}"}',
+                          _progressLabel(week, phase),
                           style: theme.type.caption.main,
                         ),
                       ),

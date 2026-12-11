@@ -1,13 +1,14 @@
-import 'package:fitai/features/journal/domain/model/workout_history_set.dart';
-import 'package:fitai/features/workouts/workout/list/workout_list_progress.dart';
-import 'package:fitai/features/workouts/presentation/log_workout_set_failure_displayable_error.dart';
 import 'package:fitai/core/core.dart';
+import 'package:fitai/features/journal/domain/model/workout_history_set.dart';
 import 'package:fitai/features/workouts/domain/model/change_workout_set_input_result.dart';
+import 'package:fitai/features/workouts/domain/model/workout_exercise_execution.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_input_target.dart';
 import 'package:fitai/features/workouts/domain/use_cases/add_extra_workout_set_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/change_workout_set_input_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/log_workout_set_use_case.dart';
+import 'package:fitai/features/workouts/presentation/log_workout_set_failure_displayable_error.dart';
 import 'package:fitai/features/workouts/workout/exercise_sets/exercise_sets_presentation_view_state.dart';
+import 'package:fitai/features/workouts/workout/list/workout_list_progress.dart';
 import 'package:fitai/features/workouts/workout/workout_presentation_view_state.dart';
 import 'package:fitai/features/workouts/workout/workout_view_model.dart';
 
@@ -52,25 +53,24 @@ class ExerciseSetsViewModel extends AppCubit<ExerciseSetsViewState> with Subscri
         previous.isBusy == next.isBusy) {
       return;
     }
-    if (isClosed) return;
     if (!identical(previous.workout, next.workout)) {
-      final recorded = [
-        for (final execution in next.workout?.executions ?? [])
-          if (execution.plannedExerciseId == exerciseId) ...execution.sets,
-      ];
-      final ids = {for (final set in recorded) set.id};
+      final ids = {
+        for (final execution in next.workout?.executions ?? const <WorkoutExerciseExecution>[])
+          if (execution.plannedExerciseId == exerciseId)
+            for (final set in execution.sets) set.id,
+      };
       final results = {..._presentation.logResults}
         ..removeWhere(
           (_, status) => ids.contains(status.result?.getSuccess()?.id),
         );
-      emit(
+      safeEmit(
         _presentation.copyWith(
           workout: next,
           logResults: Map.unmodifiable(results),
         ),
       );
     } else {
-      emit(_presentation.copyWith(workout: next));
+      safeEmit(_presentation.copyWith(workout: next));
     }
   }
 
@@ -89,10 +89,10 @@ class ExerciseSetsViewModel extends AppCubit<ExerciseSetsViewState> with Subscri
 
   Future<void> removeSet(String executionId, {String? plannedSetId}) async {
     final removed = await _workout.removeSetExecution(executionId, plannedSetId: plannedSetId);
-    if (!removed || isClosed) return;
+    if (!removed) return;
     final results = {..._presentation.logResults}
       ..removeWhere((_, status) => status.result?.getSuccess()?.id == executionId);
-    emit(_presentation.copyWith(logResults: Map.unmodifiable(results)));
+    safeEmit(_presentation.copyWith(logResults: Map.unmodifiable(results)));
   }
 
   void addSet() {
@@ -172,23 +172,18 @@ class ExerciseSetsViewModel extends AppCubit<ExerciseSetsViewState> with Subscri
           elapsedSeconds: workout.seconds,
           isCurrentSetRunning: workout.phase == WorkoutPhase.set,
         )
+        .doOn(
+          success: (_) =>
+              safeCall(_workout)?.onSetRecorded(target, plannedInputs: plannedInputs, extraInputs: extraInputs),
+          fail: (failure) => safeCall(_workout)?.showSetFailure(failure.displayableError()),
+        )
         .observeStatusChanges((status) {
-          if (isClosed) return;
-          emit(
+          safeEmit(
             _presentation.copyWith(
               logResults: Map.unmodifiable({..._presentation.logResults, target.statusKey: status}),
             ),
           );
-        })
-        .doOn(
-          success: (_) {
-            if (isClosed) return;
-            _workout.onSetRecorded(target, plannedInputs: plannedInputs, extraInputs: extraInputs);
-          },
-          fail: (failure) {
-            if (!isClosed) _workout.showSetFailure(failure.displayableError());
-          },
-        );
-    await _workout.trackSetWrite(write.then<void>((_) {}));
+        });
+    await _workout.trackSetWrite(write);
   }
 }

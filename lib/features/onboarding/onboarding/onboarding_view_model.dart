@@ -1,11 +1,11 @@
 import 'package:fitai/core/presentation/app_cubit.dart';
 import 'package:fitai/core/utils/bloc_extensions.dart';
 import 'package:fitai/core/utils/either_extensions.dart';
-import 'package:fitai/features/onboarding/domain/use_cases/load_onboarding_answers_use_case.dart';
 import 'package:fitai/features/onboarding/domain/use_cases/finish_onboarding_use_case.dart';
+import 'package:fitai/features/onboarding/domain/use_cases/load_onboarding_answers_use_case.dart';
 import 'package:fitai/features/onboarding/domain/use_cases/select_onboarding_gender_use_case.dart';
-import 'package:fitai/features/onboarding/domain/use_cases/update_onboarding_weight_use_case.dart';
 import 'package:fitai/features/onboarding/domain/use_cases/update_onboarding_strength_use_case.dart';
+import 'package:fitai/features/onboarding/domain/use_cases/update_onboarding_weight_use_case.dart';
 import 'package:fitai/features/onboarding/onboarding/onboarding_initial_params.dart';
 import 'package:fitai/features/onboarding/onboarding/onboarding_navigator.dart';
 import 'package:fitai/features/onboarding/onboarding/onboarding_presentation_view_state.dart';
@@ -15,33 +15,33 @@ class OnboardingViewModel extends AppCubit<OnboardingViewState> {
   OnboardingViewModel(
     super.initialState,
     this._navigator,
-    this._loadAnswers,
-    this._selectGender,
-    this._updateWeight,
-    this._updateStrength,
-    this._finish,
+    this._loadAnswersUseCase,
+    this._selectGenderUseCase,
+    this._updateWeightUseCase,
+    this._updateStrengthUseCase,
+    this._finishUseCase,
     this._params,
   );
 
   final OnboardingNavigator _navigator;
-  final LoadOnboardingAnswersUseCase _loadAnswers;
-  final SelectOnboardingGenderUseCase _selectGender;
-  final UpdateOnboardingWeightUseCase _updateWeight;
-  final UpdateOnboardingStrengthUseCase _updateStrength;
-  final FinishOnboardingUseCase _finish;
+  final LoadOnboardingAnswersUseCase _loadAnswersUseCase;
+  final SelectOnboardingGenderUseCase _selectGenderUseCase;
+  final UpdateOnboardingWeightUseCase _updateWeightUseCase;
+  final UpdateOnboardingStrengthUseCase _updateStrengthUseCase;
+  final FinishOnboardingUseCase _finishUseCase;
   final OnboardingInitialParams _params;
 
   OnboardingPresentationViewState get _current => state as OnboardingPresentationViewState;
 
   @override
   void onInit() {
-    _loadAnswers
+    _loadAnswersUseCase
         .execute(subject: _params.subject)
         .doOn(
           success: (answers) => emit(_current.copyWith(answers: answers)),
           fail: (failure) {
             Future<void>.microtask(() {
-              if (!isClosed) _navigator.showError(failure.displayableError());
+              safeCall(_navigator)?.showError(failure.displayableError());
             });
           },
         );
@@ -49,25 +49,25 @@ class OnboardingViewModel extends AppCubit<OnboardingViewState> {
 
   void selectGender(String gender) => emit(
     _current.copyWith(
-      answers: _selectGender.execute(_current.answers, gender),
+      answers: _selectGenderUseCase.execute(_current.answers, gender),
     ),
   );
 
   void setWeight(String value) => emit(
     _current.copyWith(
-      answers: _updateWeight.execute(_current.answers, value),
+      answers: _updateWeightUseCase.execute(_current.answers, value),
     ),
   );
 
   void setStrength(String field, String value) => emit(
     _current.copyWith(
-      answers: _updateStrength.execute(_current.answers, field, value),
+      answers: _updateStrengthUseCase.execute(_current.answers, field, value),
     ),
   );
 
   void setUnknown(String field) => emit(
     _current.copyWith(
-      answers: _updateStrength.execute(_current.answers, field, null),
+      answers: _updateStrengthUseCase.execute(_current.answers, field, null),
     ),
   );
 
@@ -81,18 +81,12 @@ class OnboardingViewModel extends AppCubit<OnboardingViewState> {
 
   Future<void> onFinish() async {
     if (_current.isSaving) return;
-    await _finish
+    await _finishUseCase
         .execute(_current.answers, subject: _params.subject)
         .doOn(
-          success: (_) {
-            if (!isClosed) _navigator.openHome();
-          },
-          fail: (failure) {
-            if (!isClosed) _navigator.showError(failure.displayableError());
-          },
+          success: (_) => safeCall(_navigator)?.openHome(),
+          fail: (failure) => safeCall(_navigator)?.showError(failure.displayableError()),
         )
-        .observeStatusChanges((result) {
-          if (!isClosed) emit(_current.copyWith(saveResult: result));
-        });
+        .observeStatusChanges((result) => safeEmit(_current.copyWith(saveResult: result)));
   }
 }

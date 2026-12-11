@@ -1,19 +1,20 @@
-import 'package:fitai/features/home/domain/model/failures/load_home_failure.dart';
-import 'package:fitai/features/home/domain/model/failures/set_program_schedule_failure.dart';
-import 'package:fitai/features/workouts/domain/model/failures/save_workout_template_failure.dart';
-import 'package:fitai/features/workouts/domain/model/failures/load_workout_template_failure.dart';
-import 'package:fitai/features/workouts/data/mappers/workout_template_mapper.dart';
-import 'package:fitai/features/workouts/domain/model/planned_exercise.dart';
-import 'package:fitai/features/workouts/domain/model/workout_template.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+
 import 'package:fitai/core/data/api_error_mapper.dart';
 import 'package:fitai/core/data/api_services.dart';
 import 'package:fitai/core/data/dio_service.dart';
 import 'package:fitai/core/data/json_values.dart';
 import 'package:fitai/core/data/jsonable.dart';
 import 'package:fitai/core/domain/model/api_error.dart';
+import 'package:fitai/features/home/domain/model/failures/load_home_failure.dart';
+import 'package:fitai/features/home/domain/model/failures/set_program_schedule_failure.dart';
 import 'package:fitai/features/home/domain/model/training_program.dart';
+import 'package:fitai/features/workouts/data/mappers/workout_template_mapper.dart';
+import 'package:fitai/features/workouts/domain/model/failures/load_workout_template_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/save_workout_template_failure.dart';
+import 'package:fitai/features/workouts/domain/model/planned_exercise.dart';
+import 'package:fitai/features/workouts/domain/model/workout_template.dart';
 
 class ProgramsApi {
   const ProgramsApi(this._api);
@@ -182,11 +183,12 @@ class ProgramsApi {
     final counts = jsonObject(json['counts']);
     final schedule = _schedule(json['schedule']);
     final closed = json['closed_at_ms'] as int?;
+    final start = json['start_date'] as String?;
     return TrainingProgram(
       id: requiredString(json, 'id'),
       title: requiredString(json, 'title'),
       status: requiredString(json, 'status'),
-      startDate: DateTime.parse(requiredString(json, 'start_date')),
+      startDate: start == null ? null : DateTime.parse(start),
       durationWeeks: requiredInt(json, 'duration_weeks'),
       phases: List.unmodifiable(
         jsonArray(json['phases']).map((value) {

@@ -13,6 +13,9 @@ abstract class AppCubit<S> extends Cubit<S> {
     if (!isClosed) emit(next);
   }
 
+  /// Guards the receiver of a call, e.g. `safeCall(navigator)?.close()`.
+  T? safeCall<T>(T receiver) => isClosed ? null : receiver;
+
   void onInit() {}
 
   FutureOr<void> onClose() {}

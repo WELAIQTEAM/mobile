@@ -5,6 +5,7 @@ class HomeLiveWorkout {
   HomeLiveWorkout(this.workout, {this.muscles = const []});
 
   final Workout workout;
+  bool matches(String id) => workout.id == id || workout.templateId == id;
   final List<String> muscles;
   late final plan = [...workout.plan]..sort((a, b) => a.position.compareTo(b.position));
   late final _outcomes = {

@@ -256,6 +256,7 @@ void configureDependencies({
       getIt(),
       getIt(),
       getIt(),
+      getIt<HomeReadSession>().reads.recordActiveWorkout,
     ),
   );
   getIt.registerFactoryParam<RestDurationViewModel, RestDurationInitialParams, dynamic>(

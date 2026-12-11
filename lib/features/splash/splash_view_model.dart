@@ -5,9 +5,9 @@ import 'package:fitai/core/utils/bloc_extensions.dart';
 import 'package:fitai/core/utils/either_extensions.dart';
 import 'package:fitai/features/splash/domain/model/launch_destination.dart';
 import 'package:fitai/features/splash/domain/use_cases/resolve_launch_destination_use_case.dart';
+import 'package:fitai/features/splash/presentation/resolve_launch_failure_displayable_error.dart';
 import 'package:fitai/features/splash/splash_navigator.dart';
 import 'package:fitai/features/splash/splash_presentation_view_state.dart';
-import 'package:fitai/features/splash/presentation/resolve_launch_failure_displayable_error.dart';
 
 class SplashViewModel extends AppCubit<SplashViewState> {
   SplashViewModel(super.initialState, this._navigator, this._resolveLaunchUseCase);
@@ -38,16 +38,10 @@ class SplashViewModel extends AppCubit<SplashViewState> {
           return result;
         })
         .doOn(
-          success: (destination) {
-            if (!isClosed) _openDestination(destination);
-          },
-          fail: (failure) {
-            if (!isClosed) _navigator.showError(failure.displayableError());
-          },
+          success: (destination) => safeCall(this)?._openDestination(destination),
+          fail: (failure) => safeCall(_navigator)?.showError(failure.displayableError()),
         )
-        .observeStatusChanges((result) {
-          if (!isClosed) emit(_current.copyWith(resolveResult: result));
-        });
+        .observeStatusChanges((result) => safeEmit(_current.copyWith(resolveResult: result)));
   }
 
   void _openDestination(LaunchDestination destination) {

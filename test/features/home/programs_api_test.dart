@@ -11,7 +11,7 @@ void main() {
       'id': 'p',
       'title': 'Strength',
       'status': 'draft',
-      'start_date': '2026-12-07',
+      'start_date': null,
       'duration_weeks': 4,
       'phases': [
         {'title': 'Build', 'duration_weeks': 4},
@@ -43,6 +43,8 @@ void main() {
       ),
     );
     final list = (await api.list(status: 'draft')).getSuccess()!;
+    expect(list.single.startDate, isNull);
+    expect(list.single.templateOn(DateTime(2026, 12, 7)), isNull);
     expect(list.single.currentPhase, isNull);
     expect(list.single.phases.single, (title: 'Build', durationWeeks: 4));
     expect(requests.last.queryParameters, {'status': 'draft'});

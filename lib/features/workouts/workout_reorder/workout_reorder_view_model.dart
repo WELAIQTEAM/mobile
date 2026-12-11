@@ -1,18 +1,19 @@
-import 'package:fitai/core/presentation/displayable_error.dart';
-import 'package:fitai/features/workouts/presentation/reorder_workout_exercises_failure_displayable_error.dart';
 import 'package:fitai/core/presentation/app_cubit.dart';
+import 'package:fitai/core/presentation/displayable_error.dart';
 import 'package:fitai/core/utils/bloc_extensions.dart';
+import 'package:fitai/core/utils/either_extensions.dart';
 import 'package:fitai/features/workouts/domain/use_cases/reorder_workout_exercises_use_case.dart';
+import 'package:fitai/features/workouts/presentation/reorder_workout_exercises_failure_displayable_error.dart';
 import 'package:fitai/features/workouts/workout_reorder/workout_reorder_initial_params.dart';
 import 'package:fitai/features/workouts/workout_reorder/workout_reorder_navigator.dart';
 import 'package:fitai/features/workouts/workout_reorder/workout_reorder_presentation_view_state.dart';
 
 class WorkoutReorderViewModel extends AppCubit<WorkoutReorderViewState> {
-  WorkoutReorderViewModel(super.initialState, this._params, this._navigator, this._reorder);
+  WorkoutReorderViewModel(super.initialState, this._params, this._navigator, this._reorderUseCase);
 
   final WorkoutReorderInitialParams _params;
   final WorkoutReorderNavigator _navigator;
-  final ReorderWorkoutExercisesUseCase _reorder;
+  final ReorderWorkoutExercisesUseCase _reorderUseCase;
   WorkoutReorderPresentationViewState get _current => state as WorkoutReorderPresentationViewState;
 
   void reorder(int oldIndex, int newIndex) {
@@ -92,16 +93,13 @@ class WorkoutReorderViewModel extends AppCubit<WorkoutReorderViewState> {
       );
       return;
     }
-    final result = await _reorder
+    await _reorderUseCase
         .execute(workoutId: _params.workoutId, plannedExerciseIds: _current.orderedIds)
-        .observeStatusChanges((result) {
-          if (!isClosed) emit(_current.copyWith(saveResult: result));
-        });
-    if (isClosed) return;
-    result.fold(
-      (failure) => _navigator.showError(failure.displayableError()),
-      (workout) => _navigator.close(workout),
-    );
+        .doOn(
+          success: (workout) => safeCall(_navigator)?.close(workout),
+          fail: (failure) => safeCall(_navigator)?.showError(failure.displayableError()),
+        )
+        .observeStatusChanges((status) => safeEmit(_current.copyWith(saveResult: status)));
   }
 
   void onTapClose() {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:fitai/features/workouts/workout/workout_initial_params.dart';
 import 'package:fitai/core/navigation/app_navigator.dart';
 import 'package:fitai/core/navigation/app_routes.dart';
 import 'package:fitai/core/presentation/displayable_error.dart';
@@ -33,6 +34,11 @@ class WorkoutJournalNavigator {
   Future<void> openDetails(String id) => _navigator.push<void>(
     WorkoutJournalDetailsRoute.path,
     extra: WorkoutJournalDetailsInitialParams(workoutId: id),
+  );
+
+  Future<void> resumeWorkout(Workout workout) => _navigator.push<void>(
+    WorkoutRoute.path,
+    extra: WorkoutInitialParams(workoutId: workout.id, workoutTitle: workout.title),
   );
 
   Future<void> openPlan(String id, Workout? workout) => _navigator.push<void>(

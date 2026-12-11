@@ -19,7 +19,7 @@ mixin ProgressWeekSelection<S> on AppCubit<S> {
     final previous = selectedWeek;
     selectedWeek = start;
     final request = ++_weekRequest;
-    bool current() => !isClosed && !reads.closed && request == _weekRequest;
+    bool current() => safeCall(_weekRequest) == request && !reads.closed;
     void fail(Object error) {
       if (!current()) return;
       selectedWeek = visibleWeek?.start ?? previous;

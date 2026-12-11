@@ -13,9 +13,9 @@ class NewProgramViewModel extends AppCubit<NewProgramViewState> {
     final selected = state;
     try {
       await Clipboard.setData(ClipboardData(text: selected.prompt));
-      if (!isClosed && identical(state, selected)) emit(_current.copyWith(copied: true));
+      if (identical(state, selected)) safeEmit(_current.copyWith(copied: true));
     } on PlatformException {
-      if (!isClosed) _navigator.showError('Could not copy the prompt.');
+      safeCall(_navigator)?.showError('Could not copy the prompt.');
     }
   }
 
@@ -25,6 +25,6 @@ class NewProgramViewModel extends AppCubit<NewProgramViewState> {
     } on PlatformException {
       /* Report through the shared presenter. */
     }
-    if (!isClosed) _navigator.showError('Could not open ChatGPT.');
+    safeCall(_navigator)?.showError('Could not open ChatGPT.');
   }
 }

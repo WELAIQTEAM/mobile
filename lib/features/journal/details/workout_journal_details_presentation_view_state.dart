@@ -1,5 +1,6 @@
-import 'package:fitai/features/journal/domain/model/workout_history.dart';
 import 'package:fitai/features/home/domain/model/training_program.dart';
+import 'package:fitai/features/journal/details/workout_journal_details_initial_params.dart';
+import 'package:fitai/features/journal/domain/model/workout_history.dart';
 import 'package:fitai/features/workouts/domain/model/exercise.dart';
 import 'package:fitai/features/workouts/domain/model/planned_exercise.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
@@ -8,7 +9,6 @@ import 'package:fitai/features/workouts/domain/model/workout_overview_content.da
 import 'package:fitai/features/workouts/domain/model/workout_set_execution.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
 import 'package:fitai/features/workouts/presentation/workout_exercise_group.dart';
-import 'package:fitai/features/journal/details/workout_journal_details_initial_params.dart';
 
 typedef JournalValues = ({WorkoutSetOutcome outcome, num? weight, int? reps, int? seconds, num? distance});
 
@@ -19,6 +19,13 @@ JournalValues valuesOf(WorkoutSetExecution set) => (
   seconds: set.durationSec,
   distance: set.distanceM,
 );
+
+extension JournalSetEdit on JournalValues {
+  bool changes(WorkoutSetExecution set) {
+    if (outcome == WorkoutSetOutcome.skipped && set.outcome == outcome) return false;
+    return this != valuesOf(set);
+  }
+}
 
 abstract class WorkoutJournalDetailsViewState {
   Workout? get workout;
@@ -73,7 +80,8 @@ class WorkoutJournalDetailsPresentationViewState implements WorkoutJournalDetail
     final p = _program;
     final date = (workout?.scheduledDate ?? workout?.startedAt ?? history?.startedAt)?.toLocal();
     if (p == null || date == null) return null;
-    final start = p.startDate.toLocal();
+    final start = p.startDate?.toLocal();
+    if (start == null) return null;
     final days = DateTime.utc(
       date.year,
       date.month,
@@ -107,8 +115,9 @@ class WorkoutJournalDetailsPresentationViewState implements WorkoutJournalDetail
   final Map<String, String> notes;
   @override
   bool get showSave => mode == JournalDetailsMode.review || edits.isNotEmpty || notes.isNotEmpty;
+  JournalValues? editFor(WorkoutSetExecution set) => edits[set.id] ?? edits[set.plannedSetId];
   @override
-  JournalValues values(WorkoutSetExecution set) => edits[set.id] ?? valuesOf(set);
+  JournalValues values(WorkoutSetExecution set) => editFor(set) ?? valuesOf(set);
   @override
   String note(WorkoutExerciseExecution execution) => notes[execution.id] ?? execution.notes ?? '';
   late final Map<String, WorkoutExerciseExecution> _executions = {
@@ -195,6 +204,23 @@ class WorkoutJournalDetailsPresentationViewState implements WorkoutJournalDetail
       }
     }
     return (done: done, total: total, reps: reps, volume: volume);
+  }
+
+  // After a partial save the server may have assigned execution IDs to previously skipped sets.
+  WorkoutJournalDetailsPresentationViewState rebaseEditsOn(Workout fresh) {
+    final server = copyWith(workout: fresh, edits: const {}, notes: const {});
+    final remainingNotes = <String, String>{};
+    final remainingEdits = <String, JournalValues>{};
+    for (final item in server.groups.expand((group) => group.exercises)) {
+      final execution = server.executionFor(item);
+      final note = notes[execution.id];
+      if (note != null && note != (execution.notes ?? '')) remainingNotes[execution.id] = note;
+      for (final set in server.setsFor(item)) {
+        final edit = editFor(set);
+        if (edit != null && edit.changes(set)) remainingEdits[set.id] = edit;
+      }
+    }
+    return server.copyWith(edits: Map.unmodifiable(remainingEdits), notes: Map.unmodifiable(remainingNotes));
   }
 
   WorkoutJournalDetailsPresentationViewState copyWith({

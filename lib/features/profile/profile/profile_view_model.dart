@@ -1,23 +1,23 @@
-import 'package:fitai/core/utils/mvp_extensions.dart';
-import 'package:fitai/features/profile/data/profile_units_store.dart';
-import 'package:fitai/features/home/domain/model/training_program.dart';
-import 'package:fitai/features/home/data/programs_api.dart';
-import 'package:fitai/core/utils/future_result.dart';
-import 'package:fitai/features/profile/settings/profile_settings_initial_params.dart';
-import 'package:fitai/features/auth/domain/repositories/auth_repository.dart';
-import 'package:fitai/features/journal/domain/use_cases/load_workout_history_use_case.dart';
-import 'package:fitai/features/progress/progress/progress_statistics.dart';
 import 'package:fitai/core/domain/model/api_error.dart';
-import 'package:fitai/features/profile/presentation/profile_failure_displayable_error.dart';
 import 'package:fitai/core/presentation/app_cubit.dart';
 import 'package:fitai/core/presentation/displayable_error.dart';
 import 'package:fitai/core/utils/bloc_extensions.dart';
 import 'package:fitai/core/utils/either_extensions.dart';
+import 'package:fitai/core/utils/future_result.dart';
+import 'package:fitai/core/utils/mvp_extensions.dart';
+import 'package:fitai/features/auth/domain/repositories/auth_repository.dart';
 import 'package:fitai/features/auth/domain/use_cases/sign_out_use_case.dart';
 import 'package:fitai/features/auth/presentation/sign_out_failure_displayable_error.dart';
+import 'package:fitai/features/home/data/programs_api.dart';
+import 'package:fitai/features/home/domain/model/training_program.dart';
+import 'package:fitai/features/journal/domain/use_cases/load_workout_history_use_case.dart';
+import 'package:fitai/features/profile/data/profile_units_store.dart';
 import 'package:fitai/features/profile/domain/use_cases/get_profile_use_case.dart';
+import 'package:fitai/features/profile/presentation/profile_failure_displayable_error.dart';
 import 'package:fitai/features/profile/profile/profile_navigator.dart';
 import 'package:fitai/features/profile/profile/profile_presentation_view_state.dart';
+import 'package:fitai/features/profile/settings/profile_settings_initial_params.dart';
+import 'package:fitai/features/progress/progress/progress_statistics.dart';
 
 class ProfileViewModel extends AppCubit<ProfileViewState> with SubscriptionsMixin<ProfileViewState> {
   ProfileViewModel(
@@ -30,15 +30,15 @@ class ProfileViewModel extends AppCubit<ProfileViewState> with SubscriptionsMixi
     this._programsApi, [
     this._unitsStore,
   ]);
-  final ProfileUnitsStore? _unitsStore;
-
-  final ProgramsApi _programsApi;
-  final AuthRepository _authRepository;
-  final LoadWorkoutHistoryUseCase _loadWorkoutHistoryUseCase;
-  int _generation = 0;
   final ProfileNavigator _navigator;
   final GetProfileUseCase _getProfileUseCase;
   final SignOutUseCase _signOutUseCase;
+  final AuthRepository _authRepository;
+  final LoadWorkoutHistoryUseCase _loadWorkoutHistoryUseCase;
+  final ProgramsApi _programsApi;
+  final ProfileUnitsStore? _unitsStore;
+  int _generation = 0;
+
   ProfilePresentationViewState get _current => state as ProfilePresentationViewState;
 
   @override
@@ -60,7 +60,7 @@ class ProfileViewModel extends AppCubit<ProfileViewState> with SubscriptionsMixi
     ),
   );
   Future<void> requestSignOut() async {
-    if (await _navigator.confirmSignOut() == true && !isClosed) await signOut();
+    if (await _navigator.confirmSignOut() == true) await safeCall(this)?.signOut();
   }
 
   Future<void> signOut() async {
@@ -69,94 +69,99 @@ class ProfileViewModel extends AppCubit<ProfileViewState> with SubscriptionsMixi
       await _signOutUseCase
           .execute()
           .doOn(
-            success: (_) {
-              if (!isClosed) _navigator.openWelcome();
-            },
+            success: (_) => safeCall(_navigator)?.openWelcome(),
             fail: (failure) {
-              if (isClosed) return;
               if (failure.localSessionEnded) {
-                _navigator.openWelcome(afterSignOutError: failure.displayableError());
+                safeCall(_navigator)?.openWelcome(afterSignOutError: failure.displayableError());
               } else {
-                _navigator.showError(failure.displayableError());
+                safeCall(_navigator)?.showError(failure.displayableError());
               }
             },
           )
-          .observeStatusChanges((result) {
-            if (!isClosed) emit(_current.copyWith(signOutResult: result));
-          });
+          .observeStatusChanges((result) => safeEmit(_current.copyWith(signOutResult: result)));
     } catch (_) {
-      if (!isClosed) _navigator.showError(const DisplayableError(message: 'Не удалось выйти. Попробуйте ещё раз.'));
+      safeCall(_navigator)?.showError(const DisplayableError(message: 'Не удалось выйти. Попробуйте ещё раз.'));
     }
   }
 
+  bool _isCurrent(int generation) => safeCall(_generation) == generation;
+
   Future<void> load() async {
     final generation = ++_generation;
-    final end = DateTime.now();
-    bool active() => !isClosed && generation == _generation;
     emit(_current.copyWith(isLoading: true, hasError: false, units: _unitsStore?.read()));
-    await Future.wait([
-      _programsApi.list().doOn(
-        success: (programs) {
-          if (!active()) return;
-          emit(
-            _current.copyWith(
-              programs: FutureResult.success(
-                List.unmodifiable([
-                  ...programs.where((p) => p.status == 'active'),
-                  ...programs.where((p) => p.status == 'scheduled'),
-                ]),
-              ),
-            ),
-          );
-        },
-        fail: (failure) {
-          if (!active() || failure.type == ApiErrorType.cancelled) return;
-          emit(
-            _current.copyWith(
-              hasError: true,
-              programs: state.programs.result == null ? const FutureResult.rejected(null) : state.programs,
-            ),
-          );
-        },
-      ),
-      _getProfileUseCase.execute().doOn(
-        success: (profile) {
-          if (active()) emit(_current.copyWith(profile: profile));
-        },
-        fail: (failure) {
-          if (active() && failure.error.type != ApiErrorType.cancelled) {
-            emit(_current.copyWith(hasError: true));
-            _navigator.showError(failure.displayableError());
-          }
-        },
-      ),
-      _authRepository.profileIdentity().then((result) {
-        if (active()) emit(_current.copyWith(identity: result.getSuccess()));
-      }),
-      _loadWorkoutHistoryUseCase
-          .loadRange(0, end.millisecondsSinceEpoch)
-          .doOn(
-            success: (history) {
-              if (!active()) return;
-              final stats = ProgressStatistics.allTime(history, end);
-              final duration = history.fold(Duration.zero, (sum, w) => sum + w.duration);
-              emit(
-                _current.copyWith(
-                  stats: (
-                    workouts: stats.workouts,
-                    streak: stats.streak,
-                    records: stats.records,
-                    hours: duration.inHours,
-                  ),
+    try {
+      await Future.wait([
+        _loadPrograms(generation),
+        _loadProfile(generation),
+        _loadIdentity(generation),
+        _loadStatistics(generation, DateTime.now()),
+      ]);
+    } finally {
+      if (_isCurrent(generation)) emit(_current.copyWith(isLoading: false));
+    }
+  }
+
+  Future<void> _loadPrograms(int generation) async {
+    await _programsApi.list().doOn(
+      success: (programs) {
+        if (!_isCurrent(generation)) return;
+        final visible = [
+          ...programs.where((program) => program.status == 'active'),
+          ...programs.where((program) => program.status == 'scheduled'),
+        ];
+        emit(_current.copyWith(programs: FutureResult.success(List.unmodifiable(visible))));
+      },
+      fail: (failure) {
+        if (!_isCurrent(generation) || failure.type == ApiErrorType.cancelled) return;
+        final programs = state.programs.result == null
+            ? const FutureResult<List<TrainingProgram>>.rejected(null)
+            : state.programs;
+        emit(_current.copyWith(hasError: true, programs: programs));
+      },
+    );
+  }
+
+  Future<void> _loadProfile(int generation) async {
+    await _getProfileUseCase.execute().doOn(
+      success: (profile) {
+        if (_isCurrent(generation)) emit(_current.copyWith(profile: profile));
+      },
+      fail: (failure) {
+        if (!_isCurrent(generation) || failure.error.type == ApiErrorType.cancelled) return;
+        emit(_current.copyWith(hasError: true));
+        _navigator.showError(failure.displayableError());
+      },
+    );
+  }
+
+  Future<void> _loadIdentity(int generation) async {
+    final identity = await _authRepository.profileIdentity();
+    if (_isCurrent(generation)) emit(_current.copyWith(identity: identity.getSuccess()));
+  }
+
+  Future<void> _loadStatistics(int generation, DateTime end) async {
+    await _loadWorkoutHistoryUseCase
+        .loadRange(0, end.millisecondsSinceEpoch)
+        .doOn(
+          success: (history) {
+            if (!_isCurrent(generation)) return;
+            final stats = ProgressStatistics.allTime(history, end);
+            final duration = history.fold(Duration.zero, (sum, workout) => sum + workout.duration);
+            emit(
+              _current.copyWith(
+                stats: (
+                  workouts: stats.workouts,
+                  streak: stats.streak,
+                  records: stats.records,
+                  hours: duration.inHours,
                 ),
-              );
-            },
-            fail: (failure) {
-              if (active() && failure.error.type != ApiErrorType.cancelled) emit(_current.copyWith(hasError: true));
-            },
-          ),
-    ]).whenComplete(() {
-      if (active()) emit(_current.copyWith(isLoading: false));
-    });
+              ),
+            );
+          },
+          fail: (failure) {
+            if (_isCurrent(generation) && failure.error.type != ApiErrorType.cancelled)
+              emit(_current.copyWith(hasError: true));
+          },
+        );
   }
 }

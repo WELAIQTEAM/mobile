@@ -60,7 +60,8 @@ DI-компонент принадлежит верхнеуровневой фи
 
 - Называй внедрённые use case с суффиксом `UseCase`, например `_logSetUseCase` для `LogWorkoutSetUseCase`.
 - Для асинхронного use case, возвращающего `Either<Failure, Result>`, обрабатывай успех и ошибку через `doOn(success: ..., fail: ...)` из `lib/core/utils/either_extensions.dart`.
-- Если UI отображает статус асинхронной операции, после `doOn` используй `observeStatusChanges` из `lib/core/utils/bloc_extensions.dart` и обновляй соответствующий `FutureResult` в состоянии через `copyWith`.
+- **`observeStatusChanges` всегда идёт последним вызовом в цепочке `Future`.** Если UI отображает статус, обработай результат через `doOn`, дождись действий, входящих в операцию, и затем обновляй соответствующий `FutureResult` через `observeStatusChanges` и `copyWith`.
+- Для проверки жизненного цикла ViewModel используй `safeEmit` при изменении состояния или `safeCall` для вызова метода, например `safeCall(_navigator)?.close()`. Передавай в `safeCall` получателя вызова. Проверку актуальности запроса или выбранной даты сохраняй отдельно.
 - `observeStatusChanges` отслеживает завершение `Future`: `Either` с `Failure` тоже завершает его успешно, поэтому бизнес-ошибку обрабатывай в `doOn(fail: ...)`. Исключения и жизненный цикл ViewModel обрабатывай согласно контексту операции.
 
 ## GetIt

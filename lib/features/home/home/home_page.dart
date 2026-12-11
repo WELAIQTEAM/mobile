@@ -1,24 +1,23 @@
 import 'dart:async';
-import 'package:fitai/features/home/domain/model/home_live_workout.dart';
-import 'package:fitai/features/home/home/home_live_workout_banner.dart';
-import 'package:go_router/go_router.dart';
-import 'package:fitai/core/navigation/app_routes.dart';
-import 'package:fitai/features/journal/details/journal_summary_format.dart';
 
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:fitai/core/navigation/app_routes.dart';
 import 'package:fitai/core/utils/mvp_extensions.dart';
-import 'package:fitai/features/home/home/home_screen_layout.dart';
-import 'package:fitai/features/home/home/home_week_calendar.dart';
-import 'package:fitai/features/home/home/home_workout_section.dart';
 import 'package:fitai/features/home/home/home_featured_workout_card.dart';
 import 'package:fitai/features/home/home/home_initial_params.dart';
+import 'package:fitai/features/home/home/home_live_workout_banner.dart';
 import 'package:fitai/features/home/home/home_presentation_view_state.dart';
+import 'package:fitai/features/home/home/home_screen_layout.dart';
 import 'package:fitai/features/home/home/home_view_model.dart';
+import 'package:fitai/features/home/home/home_week_calendar.dart';
+import 'package:fitai/features/home/home/home_workout_section.dart';
+import 'package:fitai/features/journal/details/journal_summary_format.dart';
 import 'package:fitai/features/workouts/domain/model/workout_summary.dart';
-import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:fitai/uikit/components/scaffold/ui_kit_scaffold.dart';
 import 'package:fitai/uikit/components/workout/ui_kit_workout_card.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
-import 'package:flutter/material.dart';
 
 class HomePage extends StatefulWidget with HasInitialParams {
   const HomePage({super.key, required this.initialParams});
@@ -162,13 +161,11 @@ class _HomePageState extends State<HomePage>
                         ? viewModel.seeMonth
                         : null,
                     featuredBuilder: (_, index) => _featuredWorkoutCard(
+                      state,
                       state.recommendedWorkouts[index],
-                      state.liveWorkout,
                       isToday ? 'Done today' : 'Done · $dateLabel',
-                      state.completedStats[state.recommendedWorkouts[index].id],
-                      state.featuredExercises[state.recommendedWorkouts[index].id],
                     ),
-                    availableBuilder: (_, index) => _workoutCard(state.otherWorkouts[index]),
+                    availableBuilder: (_, index) => _workoutCard(state, state.otherWorkouts[index]),
                   ),
               ],
             );
@@ -178,29 +175,24 @@ class _HomePageState extends State<HomePage>
     );
   }
 
-  Widget _workoutCard(WorkoutSummary workout) {
+  Widget _workoutCard(HomeViewState state, WorkoutSummary workout) {
     final date = workout.scheduledDate;
     final duration = workout.duration;
     return UiKitWorkoutCard(
       day: date == null ? 'Available' : _scheduledDay(date),
-      muscles: viewModel.state.workoutMuscles[workout.id] ?? const [],
+      muscles: state.workoutMuscles[workout.id] ?? const [],
       title: workout.title,
       summary: [
         if (duration != null && duration.inMinutes > 0) '${duration.inMinutes} min',
         '${workout.exercises.length} ${_exerciseLabel(workout.exercises.length)}',
       ].join(' · '),
-      onTap: () => _openWorkout(workout),
+      onTap: () => viewModel.openWorkout(workout),
     );
   }
 
-  Widget _featuredWorkoutCard(
-    WorkoutSummary workout,
-    HomeLiveWorkout? session,
-    String completedLabel,
-    HomeCompletedStats? stats,
-    List<HomeFeaturedExercise>? loadedExercises,
-  ) {
+  Widget _featuredWorkoutCard(HomeViewState state, WorkoutSummary workout, String completedLabel) {
     if (workout.status == 'finished') {
+      final stats = state.completedStats[workout.id];
       final bests = stats?.personalBests ?? 0;
       return UiKitWorkoutCard.completed(
         day: completedLabel,
@@ -210,15 +202,15 @@ class _HomePageState extends State<HomePage>
           if (stats != null && stats.volume > 0) '${journalMetricNumber(stats.volume)} kg',
           if (bests > 0) '$bests personal best${bests == 1 ? '' : 's'}',
         ].join(' · '),
-        onTap: () => viewModel.openCompletedWorkout(workout.id),
+        onTap: () => viewModel.openWorkout(workout),
       );
     }
     final weekday = workout.scheduledDate == null ? 'UNSCHEDULED' : _weekday(workout.scheduledDate!).toUpperCase();
-    final live = session?.workout.id == workout.id ? session : null;
-    final exercises = loadedExercises ?? const <HomeFeaturedExercise>[];
+    final live = state.liveWorkoutFor(workout.id);
+    final exercises = state.featuredExercises[workout.id] ?? const <HomeFeaturedExercise>[];
     return HomeFeaturedWorkoutCard(
       live: live,
-      muscles: viewModel.state.workoutMuscles[workout.id] ?? const [],
+      muscles: state.workoutMuscles[workout.id] ?? const [],
       tag: '$weekday · RECOMMENDED',
       title: workout.title.toUpperCase(),
       summary: [
@@ -227,16 +219,8 @@ class _HomePageState extends State<HomePage>
       ].join(' · '),
       exercises: exercises,
       actionLabel: live == null ? 'REVIEW WORKOUT' : 'RESUME WORKOUT',
-      onPressed: live == null ? () => _openWorkout(workout) : () => viewModel.resumeWorkout(live.workout),
+      onPressed: () => viewModel.openWorkout(workout),
     );
-  }
-
-  void _openWorkout(WorkoutSummary workout) {
-    if (workout.status == 'finished') {
-      viewModel.openCompletedWorkout(workout.id);
-    } else if (workout is Workout) {
-      viewModel.openWorkout(workout);
-    }
   }
 
   String _exerciseLabel(int count) => count == 1 ? 'exercise' : 'exercises';

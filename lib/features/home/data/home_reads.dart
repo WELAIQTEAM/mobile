@@ -1,19 +1,20 @@
-import 'package:fitai/features/workouts/domain/model/workout_template.dart';
-import 'package:fitai/features/home/data/programs_api.dart';
-import 'package:fitai/features/home/domain/model/training_program.dart';
 import 'dart:async';
+
 import 'package:dartz/dartz.dart';
-import 'package:fitai/features/home/domain/model/home_live_workout.dart';
 
 import 'package:fitai/core/data/cached_read.dart';
 import 'package:fitai/core/domain/model/api_error.dart';
-import 'package:fitai/features/home/domain/model/home_content.dart';
+import 'package:fitai/features/home/data/programs_api.dart';
 import 'package:fitai/features/home/domain/model/failures/load_home_failure.dart';
+import 'package:fitai/features/home/domain/model/home_content.dart';
+import 'package:fitai/features/home/domain/model/home_live_workout.dart';
+import 'package:fitai/features/home/domain/model/training_program.dart';
 import 'package:fitai/features/home/domain/use_cases/load_home_use_case.dart';
 import 'package:fitai/features/journal/domain/model/failures/load_workout_history_failure.dart';
 import 'package:fitai/features/journal/domain/model/workout_history.dart';
 import 'package:fitai/features/journal/domain/use_cases/load_workout_history_use_case.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
+import 'package:fitai/features/workouts/domain/model/workout_template.dart';
 
 /// The app graph (including its API endpoint) owns one scope. A new login
 /// gets new read handles even when the same person signs in again.
@@ -33,16 +34,18 @@ class HomeReadSession {
 }
 
 class HomeReads {
-  HomeReads(this._loadHome, this._loadHistory, [ProgramsApi? programsApi]) {
-    if (programsApi != null) {
-      programs = CachedRead(
-        key: 'home-programs',
-        load: () => programsApi.list(),
-        changed: _notify,
-        unknown: (_) => const ApiError(type: ApiErrorType.unknown),
-      );
-    }
+  HomeReads(this._loadHome, this._loadHistory, [this._programsApi]) {
+    if (_programsApi != null) programs = _programRead();
   }
+
+  final ProgramsApi? _programsApi;
+  CachedRead<ApiError, List<TrainingProgram>> _programRead([List<TrainingProgram>? saved]) => CachedRead(
+    key: 'home-programs',
+    initialData: saved,
+    load: () => _programsApi!.list(),
+    changed: _notify,
+    unknown: (_) => const ApiError(type: ApiErrorType.unknown),
+  );
   CachedRead<ApiError, List<TrainingProgram>>? programs;
   final LoadHomeUseCase _loadHome;
   final LoadWorkoutHistoryUseCase _loadHistory;
@@ -95,10 +98,7 @@ class HomeReads {
   }
 
   TrainingProgram? get program =>
-      programs?.data
-          ?.where((p) => p.id == _selectedProgramId && (p.status == 'active' || p.status == 'scheduled'))
-          .firstOrNull ??
-      programs?.data?.currentProgram;
+      programs?.data?.where((program) => program.isOpen).selectedOrCurrent(_selectedProgramId);
 
   CachedRead<LoadHomeFailure, HomeContent> _preview(String? programId, DateTime day) => _previews.putIfAbsent(
     (programId, day),
@@ -185,7 +185,7 @@ class HomeReads {
     unknown: (_) => const LoadWorkoutHistoryFailure.unknown(ApiError(type: ApiErrorType.unknown)),
   );
 
-  Future<void> load(DateTime now, {bool force = false}) async {
+  Future<void> load(DateTime now, {bool force = false, bool refreshLive = false}) async {
     if (closed) return;
     final utc = now.toUtc();
     final day = DateTime(utc.year, utc.month, utc.day);
@@ -212,13 +212,13 @@ class HomeReads {
         programList.read(force: refreshActive).then((_) => _loadProgramWorkouts(force: refreshActive))
       else
         _loadProgramWorkouts(force: refreshActive),
-      live.read(force: refreshActive),
+      live.read(force: refreshLive || refreshActive),
       history!.read(force: refreshHistory),
     ]);
   }
 
-  void started(Workout workout) {
-    if (closed) return;
+  void recordActiveWorkout(Workout workout) {
+    if (closed || _finishedIds.contains(workout.id)) return;
     _live.close();
     final names = active?.data?.muscleNames ?? const <int, String>{};
     _live = _liveRead(
@@ -228,6 +228,27 @@ class HomeReads {
       ),
     );
     _notify();
+  }
+
+  void started(Workout workout) {
+    if (closed) return;
+    recordActiveWorkout(workout);
+    final programId = workout.programId;
+    if (programId != null) unawaited(_refreshProgramStart(programId));
+  }
+
+  Future<void> _refreshProgramStart(String programId) async {
+    final previous = programs;
+    if (previous == null) return;
+    final program = previous.data?.where((p) => p.id == programId).firstOrNull;
+    if (program?.startDate != null) return;
+
+    final updated = _programRead(previous.data);
+    previous.close();
+    programs = updated;
+    invalidateTemplates(programId);
+    await updated.read(force: true);
+    if (identical(programs, updated)) await _loadProgramWorkouts();
   }
 
   void discarded(String id) {

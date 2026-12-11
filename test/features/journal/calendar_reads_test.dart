@@ -4,6 +4,7 @@ import 'package:fitai/features/journal/list/workout_journal_presentation_view_st
 import 'package:fitai/features/workouts/domain/model/workout_template.dart';
 import 'package:fitai/features/home/domain/model/training_program.dart';
 import 'dart:async';
+import 'package:fitai/features/home/domain/model/home_live_workout.dart';
 
 import 'package:dartz/dartz.dart';
 import 'package:fitai/features/catalog/domain/model/catalog.dart';
@@ -36,6 +37,8 @@ class _History extends Fake implements LoadWorkoutHistoryUseCase {}
 class _Muscles extends Fake implements GetCatalogMusclesUseCase {}
 
 class _PreviewHome extends Fake implements HomeReads {
+  @override
+  HomeLiveWorkout? get liveWorkout => null;
   @override
   bool get closed => false;
   final requests = <DateTime, Completer<Either<LoadHomeFailure, WorkoutTemplate>>>{};

@@ -65,7 +65,7 @@ class HomeProgramPhases extends StatelessWidget {
         var initialOffset = 0.0;
         final blocks = <Widget>[];
         for (final (i, phase) in phases.indexed) {
-          final active = i + 1 == program.currentPhase;
+          final active = i + 1 == program.displayPhase;
           if (active) initialOffset = math.max(0, left + fitted[i] - viewport);
           final block = SizedBox(
             width: fitted[i],
@@ -74,7 +74,7 @@ class HomeProgramPhases extends StatelessWidget {
               number: i + 1,
               active: active,
               firstWeek: firstWeek,
-              currentWeek: program.currentWeek,
+              currentWeek: program.displayWeek,
             ),
           );
           blocks.add(
@@ -104,7 +104,7 @@ class HomeProgramPhases extends StatelessWidget {
         if (!overflow) return paddedRow;
         final extent = total - available;
         return _ScrollablePhases(
-          key: ValueKey((program.id, program.currentPhase, viewport, extent, initialOffset)),
+          key: ValueKey((program.id, program.displayPhase, viewport, extent, initialOffset)),
           initialOffset: initialOffset.clamp(0.0, extent).toDouble(),
           extent: extent,
           pages: (1 + extent / viewport).ceil(),
