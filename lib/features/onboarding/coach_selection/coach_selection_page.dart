@@ -27,10 +27,7 @@ class _CoachSelectionPageState extends State<CoachSelectionPage>
   @override
   Widget build(BuildContext context) => stateObserver(
     builder: (_, state) => CoachSelectionLayout(
-      assistant: state.assistant,
-      onSelect: viewModel.select,
       onConnect: viewModel.connect,
-      onSkip: viewModel.continueOnboarding,
       onBack: viewModel.back,
     ),
   );

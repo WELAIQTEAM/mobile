@@ -1,4 +1,5 @@
-import 'package:fitai/features/onboarding/coach_selection/coach_selection_initial_params.dart';
+import 'package:fitai/features/onboarding/agent_setup/agent_setup_presentation_view_state.dart';
+import 'package:fitai/features/onboarding/agents/coach_assistant.dart';
 import 'package:fitai/gen/assets.gen.dart';
 import 'package:fitai/features/onboarding/widgets/coach_step_layout.dart';
 import 'package:fitai/uikit/components/button/ui_kit_button.dart';
@@ -6,22 +7,28 @@ import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
-class ChatGptSetupLayout extends StatelessWidget {
-  const ChatGptSetupLayout({
+class AgentSetupLayout extends StatelessWidget {
+  const AgentSetupLayout({
     super.key,
     required this.connectionLink,
     required this.onCopy,
     required this.onOpen,
     required this.onBack,
-    this.assistant = CoachAssistant.chatGpt,
+    required this.assistant,
+    required this.status,
   });
   final String? connectionLink;
   final VoidCallback onCopy, onBack, onOpen;
   final CoachAssistant assistant;
+  final AgentSetupStatus status;
   @override
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
     final label = assistant == CoachAssistant.other ? 'your AI agent' : assistant.label;
+    final statusLabel = switch (status) {
+      AgentSetupStatus.waitingForAgent => 'Waiting for $label to connect…',
+      AgentSetupStatus.waitingForProgram => 'Waiting for your training program…',
+    };
     final firstInstruction = switch (assistant) {
       CoachAssistant.chatGpt => 'Settings → Connectors → Add',
       CoachAssistant.claude => 'Add a custom connector in your settings',
@@ -102,7 +109,7 @@ class ChatGptSetupLayout extends StatelessWidget {
                   excludeFromSemantics: true,
                   colorFilter: ColorFilter.mode(theme.colors.textSecondary, BlendMode.srcIn),
                 ),
-                Flexible(child: Text('Waiting for $label to connect…'.toUpperCase(), style: theme.type.overline.main)),
+                Flexible(child: Text(statusLabel.toUpperCase(), style: theme.type.overline.main)),
               ],
             ),
           ),
@@ -113,6 +120,18 @@ class ChatGptSetupLayout extends StatelessWidget {
 }
 
 @Preview(name: 'Connect ChatGPT', size: Size(393, 852))
-Widget chatGptSetupPreview() => MaterialApp(
-  home: ChatGptSetupLayout(connectionLink: 'mcp.welaiq.app/u/mk-7f3a9c', onCopy: () {}, onOpen: () {}, onBack: () {}),
+Widget agentSetupPreview() => _preview(AgentSetupStatus.waitingForAgent);
+
+@Preview(name: 'Waiting for training program', size: Size(393, 852))
+Widget agentSetupWaitingForProgramPreview() => _preview(AgentSetupStatus.waitingForProgram);
+
+Widget _preview(AgentSetupStatus status) => MaterialApp(
+  home: AgentSetupLayout(
+    assistant: CoachAssistant.chatGpt,
+    status: status,
+    connectionLink: 'mcp.welaiq.app/u/mk-7f3a9c',
+    onCopy: () {},
+    onOpen: () {},
+    onBack: () {},
+  ),
 );

@@ -1,17 +1,9 @@
 import 'package:fitai/features/onboarding/coach_selection/coach_selection_initial_params.dart';
 
-abstract interface class CoachSelectionViewState {
-  CoachAssistant get assistant;
-}
+abstract interface class CoachSelectionViewState {}
 
 class CoachSelectionPresentationViewState implements CoachSelectionViewState {
-  const CoachSelectionPresentationViewState(this.assistant);
+  const CoachSelectionPresentationViewState();
   factory CoachSelectionPresentationViewState.initial(CoachSelectionInitialParams params) =>
-      CoachSelectionPresentationViewState(params.assistant);
-
-  @override
-  final CoachAssistant assistant;
-
-  CoachSelectionPresentationViewState copyWith({required CoachAssistant assistant}) =>
-      CoachSelectionPresentationViewState(assistant);
+      const CoachSelectionPresentationViewState();
 }

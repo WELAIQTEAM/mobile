@@ -43,11 +43,6 @@ abstract final class ExerciseProgressRoute {
   static const name = 'exercise-progress';
 }
 
-abstract final class OnboardingRoute {
-  static const path = '/onboarding';
-  static const name = 'onboarding';
-}
-
 abstract final class FirstOpenRoute {
   static const path = '/first-open';
   static const name = 'first-open';
@@ -108,7 +103,7 @@ abstract final class CoachSelectionRoute {
   static const name = 'coach_selection';
 }
 
-abstract final class ChatGptSetupRoute {
-  static const path = '/onboarding/chatgpt';
-  static const name = 'chat_gpt_setup';
+abstract final class AgentSetupRoute {
+  static const path = '/onboarding/agent-setup';
+  static const name = 'agent_setup';
 }

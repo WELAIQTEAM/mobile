@@ -136,14 +136,13 @@ void main() {
 
   scenario('splash', () => const SplashLayout());
   scenario('welcome', welcomeScene);
-  scenario('onboarding', onboardingProfileScene);
   scenario('coach_selection', () {
     configureCoachScene();
     return coachSelectionScene();
   });
-  scenario('chat_gpt_setup', () {
+  scenario('agent_setup', () {
     configureCoachScene();
-    return chatGptSetupScene();
+    return agentSetupScene();
   });
   scenario('new_program', () => const NewProgramScene());
   scenario('home', () => const HomeDesignScene());

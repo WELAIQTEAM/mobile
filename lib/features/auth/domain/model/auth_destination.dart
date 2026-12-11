@@ -1,6 +1,6 @@
 class AuthDestination {
-  const AuthDestination({required this.subject, required this.hasProfile});
+  const AuthDestination({required this.subject, required this.hasActiveProgramWithWorkouts});
 
   final String subject;
-  final bool hasProfile;
+  final bool hasActiveProgramWithWorkouts;
 }

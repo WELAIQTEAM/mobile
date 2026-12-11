@@ -1,3 +1,5 @@
+import 'dart:io' show HttpDate, HttpException;
+
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 
@@ -17,6 +19,25 @@ class DioService {
   }
 
   final Dio _dio;
+  DateTime? _serverTime;
+  final _sinceServerTime = Stopwatch();
+
+  DateTime serverNow() => _serverTime?.add(_sinceServerTime.elapsed) ?? DateTime.now();
+
+  void _observeServerTime(Headers headers) {
+    final date = headers['date']?.firstOrNull;
+    if (date == null) return;
+    try {
+      final time = HttpDate.parse(date);
+      if (_serverTime != null && !time.isAfter(serverNow())) return;
+      _serverTime = time;
+      _sinceServerTime
+        ..reset()
+        ..start();
+    } on HttpException {
+      // A malformed optional Date header must not affect the API result.
+    }
+  }
 
   Future<Either<E, R>> get<E, R>({
     required ApiServices services,
@@ -161,6 +182,7 @@ class DioService {
         options: options,
         cancelToken: cancelToken,
       );
+      _observeServerTime(response.headers);
       if (_isSuccess(response.statusCode)) {
         try {
           return success(mappingFunc(response.data));

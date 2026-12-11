@@ -32,12 +32,12 @@ class TrainingProgram {
   final DateTime? closedAt;
   final String? closureReason, replacedByProgramId;
 
-  bool get isOpen => status == 'active' || status == 'scheduled';
+  bool get isOpen => status == 'active' || status == 'scheduled' || status == 'draft';
   int? get displayWeek => currentWeek ?? (startDate == null || status == 'scheduled' ? 1 : null);
   int? get displayPhase => currentPhase ?? (displayWeek == 1 && phases.isNotEmpty ? 1 : null);
 
-  String? templateOn(DateTime date) {
-    final start = startDate;
+  String? templateOn(DateTime date, {DateTime? previewWeekStart}) {
+    final start = startDate ?? previewWeekStart;
     if (start == null) return null;
     final first = DateTime.utc(start.year, start.month, start.day);
     final day = DateTime.utc(date.year, date.month, date.day);
@@ -54,7 +54,10 @@ class TrainingProgram {
 }
 
 extension CurrentTrainingProgram on Iterable<TrainingProgram> {
-  TrainingProgram? selectedOrCurrent(String? id) => where((program) => program.id == id).firstOrNull ?? currentProgram;
+  TrainingProgram? selectedOrCurrent(String? id) =>
+      where((program) => program.id == id).firstOrNull ??
+      currentProgram ??
+      where((program) => program.status == 'draft').firstOrNull;
 
   TrainingProgram? get currentProgram =>
       where((program) => program.status == 'active').firstOrNull ??

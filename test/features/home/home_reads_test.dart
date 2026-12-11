@@ -78,6 +78,12 @@ class _WeeklyWorkouts extends Fake implements WorkoutRepository {
 
 class _Programs extends Fake implements ProgramsApi {
   final response = Completer<Either<ApiError, List<TrainingProgram>>>();
+  final templates = <String, List<WorkoutTemplate>>{};
+
+  @override
+  Future<Either<LoadHomeFailure, TemplatePreview>> preview(String programId, DateTime date) async =>
+      right((date: date, recommendedId: null, templates: templates[programId] ?? const <WorkoutTemplate>[]));
+
   int requests = 0;
   @override
   Future<Either<ApiError, List<TrainingProgram>>> list({String? status}) {
@@ -111,6 +117,116 @@ void main() {
     );
     expect(state.otherWorkouts, [a]);
     expect(state.recommendedWorkouts, isEmpty);
+  });
+
+  test('Onboarding requires an active program with workouts and propagates list failures', () async {
+    TrainingProgram populated(String status) => TrainingProgram(
+      id: 'old',
+      title: 'Completed plan',
+      status: status,
+      startDate: null,
+      durationWeeks: 4,
+      phases: [],
+      counts: (total: 1, finished: 1, skipped: 0),
+    );
+    const error = ApiError(type: ApiErrorType.network);
+    for (final (response, expected) in <(Either<ApiError, List<TrainingProgram>>, Either<ApiError, bool>)>[
+      (right([]), right(false)),
+      for (final status in ['closed', 'draft', 'scheduled']) (right([populated(status)]), right(false)),
+      (right([populated('active')]), right(true)),
+      (left(error), left(error)),
+    ]) {
+      final api = _Programs();
+      final reads = HomeReads(_Active(), _History(), api);
+      addTearDown(reads.close);
+      final loading = reads.programs!.read();
+      final decision = reads.hasActiveProgramWithWorkouts();
+      api.response.complete(response);
+      expect(await decision, expected);
+      await loading;
+      expect(api.requests, 1);
+    }
+  });
+
+  test('Onboarding waits for the first workout template in an active program', () async {
+    const active = TrainingProgram(
+      id: 'p',
+      title: 'Plan',
+      status: 'active',
+      startDate: null,
+      durationWeeks: 4,
+      phases: [],
+      counts: (total: 0, finished: 0, skipped: 0),
+    );
+    final api = _Programs()..response.complete(right([active]));
+    final reads = HomeReads(_Active(), _History(), api);
+    addTearDown(reads.close);
+    expect(await reads.hasActiveProgramWithWorkouts(), right<ApiError, bool>(false));
+    api.templates['p'] = [WorkoutTemplate(programId: 'p', templateId: 'a', title: 'Workout', plan: [])];
+    expect(await reads.hasActiveProgramWithWorkouts(), right<ApiError, bool>(true));
+  });
+
+  test('An undated program shows its Friday workout and keeps Thursday free', () {
+    final monday = DateTime(2026, 12, 7);
+    final friday = DateTime(2026, 12, 11);
+    const program = TrainingProgram(
+      id: 'p',
+      title: 'Plan',
+      status: 'draft',
+      startDate: null,
+      durationWeeks: 4,
+      phases: [],
+      counts: (total: 0, finished: 0, skipped: 0),
+      weekdays: [1, 3, 5],
+      templateIds: ['a', 'b', 'c', 'd'],
+    );
+    final templates = [
+      for (final id in program.templateIds) WorkoutTemplate(programId: program.id, templateId: id, title: id, plan: []),
+    ];
+    final state = HomePresentationViewState(
+      selectedDate: friday,
+      calendarStart: monday,
+      programs: some([program]),
+      loadResult: FutureResult.success(right(HomeContent(workouts: [], templates: templates))),
+      historyResult: FutureResult.success(right([])),
+    );
+    expect(state.markersForDay(friday).planned, isTrue);
+    expect(state.recommendedWorkouts.single.id, 'c');
+    expect(state.recommendedWorkouts.single.scheduledDate, friday);
+    expect(state.otherWorkouts.map((t) => t.id), ['a', 'b', 'd']);
+    expect(state.showEmptyDay, isFalse);
+    final thursday = state.copyWith(selectedDate: DateTime(2026, 12, 10));
+    expect(thursday.markersForDay(thursday.selectedDate).planned, isFalse);
+    expect(thursday.showEmptyDay, isTrue);
+    expect(program.templateOn(DateTime(2026, 12, 14), previewWeekStart: monday), 'd');
+  });
+
+  test('Home opens the template of a draft without a start date', () async {
+    const draft = TrainingProgram(
+      id: 'draft',
+      title: 'New plan',
+      status: 'draft',
+      startDate: null,
+      durationWeeks: 4,
+      phases: [],
+      counts: (total: 0, finished: 0, skipped: 0),
+    );
+    final template = WorkoutTemplate(programId: draft.id, templateId: 'first', title: 'First workout', plan: []);
+    final programs = _Programs()..response.complete(right([draft]));
+    final plans = _Active();
+    final reads = HomeReads(plans, _History(), programs);
+    addTearDown(reads.close);
+    final loading = reads.load(today);
+    await Future<void>.delayed(Duration.zero);
+    expect(plans.programIds, [draft.id]);
+    plans.requests.single.complete(right(HomeContent(workouts: [], templates: [template])));
+    await loading;
+    final state = HomePresentationViewState.initial(const HomeInitialParams()).copyWith(
+      programs: some([draft]),
+      loadResult: FutureResult.success(right(reads.active!.data!)),
+    );
+    expect(state.program, draft);
+    expect(state.otherWorkouts, [template]);
   });
 
   test('The prefetched program and phases are available while weekly workouts are still loading', () async {

@@ -4,8 +4,9 @@ import 'package:fitai/features/onboarding/agents/agent_session.dart';
 import 'package:fitai/features/onboarding/domain/use_cases/load_connected_agents_use_case.dart';
 import 'package:fitai/core/dependency_injection/get_it.dart';
 import 'package:fitai/core/navigation/app_navigator.dart';
-import 'package:fitai/features/onboarding/chat_gpt_setup/chat_gpt_setup_initial_params.dart';
-import 'package:fitai/features/onboarding/chat_gpt_setup/chat_gpt_setup_page.dart';
+import 'package:fitai/features/onboarding/agent_setup/agent_setup_initial_params.dart';
+import 'package:fitai/features/onboarding/agent_setup/agent_setup_page.dart';
+import 'package:fitai/features/onboarding/agents/coach_assistant.dart';
 import 'package:fitai/features/onboarding/coach_selection/coach_selection_initial_params.dart';
 import 'package:fitai/features/onboarding/coach_selection/coach_selection_page.dart';
 import 'package:fitai/features/onboarding/dependency_injection/feature_component.dart' as onboarding;
@@ -42,4 +43,5 @@ Widget coachScene(Widget page) => Builder(
   ),
 );
 Widget coachSelectionScene() => coachScene(const CoachSelectionPage(initialParams: CoachSelectionInitialParams()));
-Widget chatGptSetupScene() => coachScene(const ChatGptSetupPage(initialParams: ChatGptSetupInitialParams()));
+Widget agentSetupScene() =>
+    coachScene(const AgentSetupPage(initialParams: AgentSetupInitialParams(assistant: CoachAssistant.chatGpt)));

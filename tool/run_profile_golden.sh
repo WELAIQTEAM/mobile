@@ -17,7 +17,7 @@ case "$scenario" in
   account_deletion|profile_settings) owner=ProfileSettingsPage; defines=(--dart-define-from-file=test/uikit/scenes/profile_photo.json) ;;
   splash) owner=SplashPage; defines=() ;;
   coach_selection) owner=CoachSelectionPage; defines=() ;;
-  chat_gpt_setup) owner=ChatGptSetupPage; defines=() ;;
+  agent_setup) owner=AgentSetupPage; defines=() ;;
   welcome) owner=FirstOpenPage; defines=() ;;
   profile_multiple) owner=ProfilePage; defines=(--dart-define=multiplePrograms=true --dart-define-from-file=test/uikit/scenes/profile_photo.json) ;;
   profile) owner=ProfilePage; defines=(--dart-define-from-file=test/uikit/scenes/profile_photo.json) ;;

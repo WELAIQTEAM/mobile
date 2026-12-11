@@ -1,3 +1,4 @@
+import 'package:fitai/features/home/data/home_reads.dart';
 import 'package:fitai/features/auth/domain/use_cases/get_current_subject_use_case.dart';
 import 'package:fitai/features/auth/domain/use_cases/authenticate_use_case.dart';
 import 'package:fitai/features/auth/domain/use_cases/get_access_token_use_case.dart';
@@ -34,7 +35,11 @@ void configureDependencies({void Function(String?)? selectSession}) {
       () => AuthInterceptor(authRepository: getIt()),
     )
     ..registerFactory<ResolveAuthDestinationUseCase>(
-      () => ResolveAuthDestinationUseCase(getIt(), getIt(), selectSession),
+      () => ResolveAuthDestinationUseCase(
+        getIt(),
+        () => getIt<HomeReadSession>().reads.hasActiveProgramWithWorkouts(),
+        selectSession,
+      ),
     )
     ..registerFactory<SignInUseCase>(() => SignInUseCase(getIt(), getIt()));
 }

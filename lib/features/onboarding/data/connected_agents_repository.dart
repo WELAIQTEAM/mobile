@@ -23,13 +23,13 @@ class ConnectedAgentsRepository {
         mappingFunc: (json) {
           final agents = <String, ConnectedAgent>{};
           for (final row in json['agents'] as List) {
-            final id = row['client_id'] as String;
+            final id = (row['clientId'] ?? row['client_id']) as String;
             final provider = row['provider'] as String;
             if (id.isEmpty || provider.isEmpty) throw const FormatException('Invalid agent');
             agents[id] = ConnectedAgent(
               clientId: id,
               provider: provider,
-              lastSeenAt: DateTime.parse(row['last_seen_at'] as String).toUtc(),
+              lastSeenAt: DateTime.parse((row['lastSeenAt'] ?? row['last_seen_at']) as String).toUtc(),
             );
           }
           return Map.unmodifiable(agents);

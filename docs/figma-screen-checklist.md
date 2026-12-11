@@ -24,7 +24,7 @@
 
 ### Подключение ассистента
 
-- [ ] [chat_gpt_setup](../test/uikit/figma/pages/ChatGptSetupPage/chat_gpt_setup.json)
+- [ ] [agent_setup](../test/uikit/figma/pages/AgentSetupPage/agent_setup.json)
 
 ### Новая программа
 

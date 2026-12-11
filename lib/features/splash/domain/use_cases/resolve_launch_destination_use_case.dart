@@ -25,7 +25,7 @@ class ResolveLaunchDestinationUseCase {
         }
         return success<ResolveLaunchFailure, LaunchDestination>(
           LaunchDestination(
-            destination.hasProfile ? LaunchDestinationType.home : LaunchDestinationType.onboarding,
+            destination.hasActiveProgramWithWorkouts ? LaunchDestinationType.home : LaunchDestinationType.onboarding,
             subject: destination.subject,
           ),
         );

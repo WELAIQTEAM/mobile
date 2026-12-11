@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart' show DateUtils;
 
@@ -13,6 +15,7 @@ import 'package:fitai/features/journal/domain/model/workout_history.dart';
 import 'package:fitai/features/workouts/domain/model/planned_exercise.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:fitai/features/workouts/domain/model/workout_summary.dart';
+import 'package:fitai/features/workouts/domain/model/workout_template.dart';
 import 'package:fitai/features/workouts/presentation/planned_set_format.dart';
 
 typedef HomeFeaturedExercise = ({String name, String? detail});
@@ -33,22 +36,11 @@ String? _planTarget(PlannedExercise exercise) {
   if (all.every((s) => s.kind == 'cooldown')) return 'Cool-down';
   final working = exercise.workingSets;
   if (working.isEmpty) return plannedExerciseSummary(exercise);
-  final first = working.first;
-  if (first.minReps != null &&
-      working.every(
-        (s) =>
-            s.minReps == first.minReps &&
-            s.maxReps == first.maxReps &&
-            s.targetWeightKg == null &&
-            s.targetDistanceM == null &&
-            s.targetDurationSec == null,
-      )) {
-    final range = first.maxReps == null || first.maxReps == first.minReps
-        ? '${first.minReps}'
-        : '${first.minReps}–${first.maxReps}';
-    return '${working.length} × $range';
-  }
-  return plannedExerciseSummary(exercise);
+  if (working.any((set) => set.minReps == null)) return plannedExerciseSummary(exercise);
+  final minimum = working.map((set) => set.minReps!).reduce(math.min);
+  final maximum = working.map((set) => set.maxReps ?? set.minReps!).reduce(math.max);
+  final reps = minimum == maximum ? '$minimum' : '$minimum–$maximum';
+  return '${working.length} × $reps';
 }
 
 typedef HomeCompletedStats = ({num volume, int? personalBests});
@@ -168,12 +160,18 @@ class HomePresentationViewState implements HomeViewState {
   late final _completedOnSelectedDay = workouts
       .where((w) => w.status == 'finished' && DateUtils.isSameDay(homeWorkoutDate(w), selectedDate))
       .toList();
-  String? get _featuredTemplateId => _completedOnSelectedDay.isEmpty ? _content?.recommendedId : null;
+  late final String? _featuredTemplateId = _completedOnSelectedDay.isEmpty
+      ? _content?.recommendedId ?? program?.templateOn(selectedDate, previewWeekStart: calendarStart)
+      : null;
 
   @override
   late final recommendedWorkouts = <WorkoutSummary>[
     ..._completedOnSelectedDay,
-    ...?_content?.templates.where((t) => t.id == _featuredTemplateId),
+    for (final template in _content?.templates ?? const <WorkoutTemplate>[])
+      if (template.id == _featuredTemplateId)
+        template.scheduledDate == null && _content?.recommendedId == null
+            ? template.forDisplay(day: selectedDate)
+            : template,
   ];
   HomeContent? get _content => loadResult.result?.getSuccess();
   @override
@@ -202,7 +200,7 @@ class HomePresentationViewState implements HomeViewState {
   };
   @override
   ({bool planned, bool done}) markersForDay(DateTime date) {
-    var planned = program?.templateOn(date) != null;
+    var planned = program?.templateOn(date, previewWeekStart: calendarStart) != null;
     var done = false;
     for (final workout in workouts) {
       if (!DateUtils.isSameDay(homeWorkoutDate(workout), date)) continue;

@@ -1,8 +1,8 @@
 import 'package:fitai/features/journal/all_workouts/all_workouts_initial_params.dart';
 import 'package:fitai/features/journal/all_workouts/all_workouts_page.dart';
 import 'package:fitai/features/onboarding/agents/coach_visibility.dart';
-import 'package:fitai/features/onboarding/chat_gpt_setup/chat_gpt_setup_page.dart';
-import 'package:fitai/features/onboarding/chat_gpt_setup/chat_gpt_setup_initial_params.dart';
+import 'package:fitai/features/onboarding/agent_setup/agent_setup_page.dart';
+import 'package:fitai/features/onboarding/agent_setup/agent_setup_initial_params.dart';
 import 'package:fitai/features/onboarding/coach_selection/coach_selection_page.dart';
 import 'package:fitai/features/onboarding/coach_selection/coach_selection_initial_params.dart';
 import 'package:fitai/features/home/new_program/new_program_initial_params.dart';
@@ -42,8 +42,6 @@ import 'package:fitai/core/navigation/app_routes.dart';
 import 'package:fitai/core/navigation/app_navigator.dart';
 import 'package:fitai/features/splash/splash_initial_params.dart';
 import 'package:fitai/features/splash/splash_page.dart';
-import 'package:fitai/features/onboarding/onboarding/onboarding_initial_params.dart';
-import 'package:fitai/features/onboarding/onboarding/onboarding_page.dart';
 import 'package:fitai/features/home/home/home_initial_params.dart';
 import 'package:fitai/features/home/home/home_page.dart';
 import 'package:fitai/features/workouts/workout_overview/workout_overview_initial_params.dart';
@@ -78,23 +76,16 @@ GoRouter createAppRouter() => GoRouter(
       redirect: (_, _) => FirstOpenRoute.path,
     ),
     GoRoute(
-      path: OnboardingRoute.path,
-      name: OnboardingRoute.name,
-      builder: (context, state) => OnboardingPage(
-        initialParams: OnboardingInitialParams.fromRouteExtra(state.extra),
-      ),
-    ),
-    GoRoute(
       path: CoachSelectionRoute.path,
       name: CoachSelectionRoute.name,
       builder: (_, state) => CoachSelectionPage(initialParams: CoachSelectionInitialParams.fromRouteExtra(state.extra)),
     ),
     GoRoute(
-      path: ChatGptSetupRoute.path,
-      name: ChatGptSetupRoute.name,
+      path: AgentSetupRoute.path,
+      name: AgentSetupRoute.name,
       builder: (_, state) {
-        final params = ChatGptSetupInitialParams.fromRouteExtra(state.extra);
-        return ChatGptSetupPage(key: ValueKey(params.assistant), initialParams: params);
+        final params = AgentSetupInitialParams.fromRouteExtra(state.extra);
+        return AgentSetupPage(key: ValueKey(params.assistant), initialParams: params);
       },
     ),
     StatefulShellRoute.indexedStack(

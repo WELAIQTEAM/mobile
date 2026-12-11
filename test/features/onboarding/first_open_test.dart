@@ -28,7 +28,7 @@ class _Navigator extends Fake implements FirstOpenNavigator {
   @override
   void openHome() => destination = HomeRoute.path;
   @override
-  void openOnboarding({String? subject}) => destination = '${OnboardingRoute.path}/$subject';
+  void openOnboarding({String? subject}) => destination = CoachSelectionRoute.path;
 }
 
 void main() {
@@ -58,10 +58,10 @@ void main() {
       await tester.pump();
       expect(router.routeInformationProvider.value.uri.path, FirstOpenRoute.path);
       expect(signIn.calls, [register]);
-      // Either entry action can authenticate an account with an existing profile.
-      signIn.result.complete(right(AuthDestination(subject: 'user-1', hasProfile: register)));
+      // Either entry action can authenticate an account with existing programs.
+      signIn.result.complete(right(AuthDestination(subject: 'user-1', hasActiveProgramWithWorkouts: register)));
       await tester.pumpAndSettle();
-      expect(navigator.destination, register ? HomeRoute.path : '${OnboardingRoute.path}/user-1');
+      expect(navigator.destination, register ? HomeRoute.path : CoachSelectionRoute.path);
     });
   }
 }

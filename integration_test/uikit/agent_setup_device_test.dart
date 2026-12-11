@@ -14,17 +14,17 @@ void main() {
       binding,
       Align(
         alignment: Alignment.topCenter,
-        child: SizedBox(height: 600, child: chatGptSetupScene()),
+        child: SizedBox(height: 600, child: agentSetupScene()),
       ),
     );
   });
-  testWidgets('Capture ChatGptSetup on Android', (tester) async {
+  testWidgets('Capture AgentSetup on Android', (tester) async {
     await captureDesign(
       tester,
       binding,
-      scene: chatGptSetupScene(),
+      scene: agentSetupScene(),
       size: coachSize,
-      scenario: 'chat_gpt_setup',
+      scenario: 'agent_setup',
       images: const [],
     );
   });

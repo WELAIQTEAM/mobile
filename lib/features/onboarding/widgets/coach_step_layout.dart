@@ -17,14 +17,14 @@ class CoachStepLayout extends StatelessWidget {
     required this.content,
     required this.action,
     required this.onAction,
-    this.onSecondaryAction,
-    this.secondaryAction,
+    this.actionVariant = UiKitButtonVariant.primary,
   });
 
-  final VoidCallback onBack, onAction;
-  final VoidCallback? onSecondaryAction;
+  final VoidCallback onBack;
+  final VoidCallback? onAction;
+  final UiKitButtonVariant actionVariant;
   final String step, title, action;
-  final String? description, secondaryAction;
+  final String? description;
   final List<Widget> content;
 
   @override
@@ -44,21 +44,8 @@ class CoachStepLayout extends StatelessWidget {
         ),
       ),
       bottomActions: UiKitBottomActions(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            UiKitButton(label: action, onPressed: onAction),
-            if (secondaryAction != null) ...[
-              const SizedBox(height: 8),
-              UiKitButton(
-                label: secondaryAction!,
-                variant: UiKitButtonVariant.text,
-                onPressed: onSecondaryAction,
-              ),
-            ],
-            if (secondaryAction == null) const SizedBox(height: 60),
-          ],
-        ),
+        padding: const EdgeInsets.only(left: 16, right: 16, top: 8, bottom: 16),
+        child: UiKitButton(label: action, onPressed: onAction, variant: actionVariant),
       ),
       bodyBuilder: (context, insets) => ListView(
         padding: EdgeInsets.only(

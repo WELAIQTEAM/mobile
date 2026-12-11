@@ -1,10 +1,6 @@
 import 'package:fitai/core/dependency_injection/get_it.dart';
 import 'package:fitai/core/presentation/app_cubit.dart';
 import 'package:fitai/features/catalog/domain/model/catalog.dart';
-import 'package:fitai/features/onboarding/onboarding/onboarding_initial_params.dart';
-import 'package:fitai/features/onboarding/onboarding/onboarding_page.dart';
-import 'package:fitai/features/onboarding/onboarding/onboarding_presentation_view_state.dart';
-import 'package:fitai/features/onboarding/onboarding/onboarding_view_model.dart';
 import 'package:fitai/features/workouts/rest_duration/rest_duration_initial_params.dart';
 import 'package:fitai/features/workouts/rest_duration/rest_duration_navigator.dart';
 import 'package:fitai/features/workouts/rest_duration/rest_duration_page.dart';
@@ -18,16 +14,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../../test/uikit/scenes/active_workout_scene.dart';
 
-class _Onboarding extends AppCubit<OnboardingViewState> implements OnboardingViewModel {
-  _Onboarding() : super(OnboardingPresentationViewState.initial(const OnboardingInitialParams()));
-  @override
-  void onNext() => emit((state as OnboardingPresentationViewState).copyWith(step: 1));
-  @override
-  void onBack() => emit((state as OnboardingPresentationViewState).copyWith(step: 0));
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
 class _Replacement extends AppCubit<WorkoutReplaceExerciseViewState> implements WorkoutReplaceExerciseViewModel {
   _Replacement(super.initialState);
   @override
@@ -35,13 +21,6 @@ class _Replacement extends AppCubit<WorkoutReplaceExerciseViewState> implements 
 }
 
 class _RestNavigator extends Fake implements RestDurationNavigator {}
-
-Widget onboardingProfileScene() {
-  getIt.pushNewScope();
-  addTearDown(getIt.popScope);
-  getIt.registerFactoryParam<OnboardingViewModel, OnboardingInitialParams, dynamic>((_, _) => _Onboarding());
-  return const OnboardingPage(initialParams: OnboardingInitialParams());
-}
 
 Widget restProfileScene() {
   getIt.pushNewScope();

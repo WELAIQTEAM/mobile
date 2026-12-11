@@ -9,10 +9,10 @@ import 'package:fitai/features/auth/data/auth_interceptor.dart';
 import 'package:fitai/features/auth/domain/model/auth_failure.dart';
 import 'package:fitai/features/auth/domain/repositories/auth_repository.dart';
 import 'package:fitai/features/onboarding/agents/agent_session.dart';
-import 'package:fitai/features/onboarding/chat_gpt_setup/chat_gpt_setup_navigator.dart';
-import 'package:fitai/features/onboarding/chat_gpt_setup/chat_gpt_setup_presentation_view_state.dart';
-import 'package:fitai/features/onboarding/chat_gpt_setup/chat_gpt_setup_view_model.dart';
-import 'package:fitai/features/onboarding/coach_selection/coach_selection_initial_params.dart';
+import 'package:fitai/features/onboarding/agent_setup/agent_setup_navigator.dart';
+import 'package:fitai/features/onboarding/agent_setup/agent_setup_presentation_view_state.dart';
+import 'package:fitai/features/onboarding/agent_setup/agent_setup_view_model.dart';
+import 'package:fitai/features/onboarding/agents/coach_assistant.dart';
 import 'package:fitai/features/onboarding/coach_selection/coach_selection_navigator.dart';
 import 'package:fitai/features/onboarding/coach_selection/coach_selection_presentation_view_state.dart';
 import 'package:fitai/features/onboarding/coach_selection/coach_selection_view_model.dart';
@@ -36,12 +36,12 @@ class _Auth extends Fake implements AuthRepository {
   Future<Either<AuthFailure, String?>> getAccessToken() async => right('test-token');
 }
 
-class _Navigator extends Fake implements CoachSelectionNavigator, ChatGptSetupNavigator {
+class _Navigator extends Fake implements CoachSelectionNavigator, AgentSetupNavigator {
   final actions = <String>[];
   @override
-  void continueOnboarding(String subject) => actions.add('continue:$subject');
-  @override
   void instructions(CoachAssistant assistant) => actions.add('setup:${assistant.provider}');
+  @override
+  void openHome() => actions.add('home');
   @override
   void signIn() => actions.add('signIn');
   @override
@@ -58,10 +58,12 @@ final timeout = Left<LoadConnectedAgentsFailure, Map<String, ConnectedAgent>>(
 
 void main() {
   late List<Completer<ConnectedAgentsResult>> requests;
+  late List<Completer<Either<ApiError, bool>>> programRequests;
   late AgentSession session;
   late _Navigator navigator;
   setUp(() {
     requests = [];
+    programRequests = [];
     session = AgentSession(
       LoadConnectedAgentsUseCase(() {
         final request = Completer<ConnectedAgentsResult>();
@@ -72,14 +74,19 @@ void main() {
     navigator = _Navigator();
   });
 
-  ChatGptSetupViewModel setup(CoachAssistant assistant) => ChatGptSetupViewModel(
-    ChatGptSetupPresentationViewState(assistant, 'https://example.test/mcp'),
+  AgentSetupViewModel setup(CoachAssistant assistant) => AgentSetupViewModel(
+    AgentSetupPresentationViewState(assistant, 'https://example.test/mcp'),
     navigator,
     session,
+    () {
+      final request = Completer<Either<ApiError, bool>>();
+      programRequests.add(request);
+      return request.future;
+    },
   )..setVisible(true);
 
   CoachSelectionViewModel selection() => CoachSelectionViewModel(
-    const CoachSelectionPresentationViewState(CoachAssistant.chatGpt),
+    const CoachSelectionPresentationViewState(),
     navigator,
     session,
   )..setVisible(true);
@@ -87,7 +94,7 @@ void main() {
   test('API uses mobile bearer auth and indexes records by OAuth client ID', () async {
     final body = <String, dynamic>{
       'agents': [
-        {'client_id': 'oauth-metadata', 'provider': 'chatgpt', 'last_seen_at': '2020-03-01T00:00:00Z'},
+        {'clientId': 'oauth-metadata', 'provider': 'chatgpt', 'lastSeenAt': '2020-03-01T00:00:00Z'},
       ],
     };
     int status = 200;
@@ -110,6 +117,12 @@ void main() {
     final records = (await repo.load()).getSuccess()!;
     expect(records.keys, ['oauth-metadata']);
     expect(records.values.single.lastSeenAt, DateTime.utc(2020, 3));
+    body['agents'] = [
+      {'client_id': 'production-client', 'provider': 'chatgpt', 'last_seen_at': '2020-03-01T00:00:00Z'},
+    ];
+    final production = (await repo.load()).getSuccess()!;
+    expect(production['production-client']!.provider, 'chatgpt');
+    expect(production['production-client']!.lastSeenAt, DateTime.utc(2020, 3));
     body['agents'] = [];
     expect((await repo.load()).getSuccess(), isEmpty);
     body['agents'] = [
@@ -140,8 +153,6 @@ void main() {
     await tester.pumpAndSettle();
     requests.single.complete(agents('chatgpt'));
     await tester.tap(find.text('Claude'));
-    await tester.pump();
-    await tester.tap(find.text('CONNECT CLAUDE'));
     await tester.pumpAndSettle();
     expect(find.text('ADD WELAIQ TO CLAUDE'), findsOneWidget);
     expect(requests, hasLength(2));
@@ -169,7 +180,7 @@ void main() {
     await tester.pumpAndSettle();
     requests.last.complete(agents('claude'));
     await tester.pump(const Duration(seconds: 10));
-    expect(find.text('CONNECT CLAUDE'), findsOneWidget);
+    expect(find.text('Claude'), findsOneWidget);
     expect(requests, hasLength(4));
     await tester.pumpWidget(const SizedBox());
   });
@@ -180,11 +191,11 @@ void main() {
     ) async {
       final vm = selection();
       await tester.pump();
-      vm.connect();
-      vm.connect();
+      vm.connect(CoachAssistant.chatGpt);
+      vm.connect(CoachAssistant.chatGpt);
       requests.single.complete(agents(match ? 'chatgpt' : 'claude'));
       await tester.pump();
-      expect(navigator.actions, [match ? 'continue:alice' : 'setup:chatgpt']);
+      expect(navigator.actions, ['setup:chatgpt']);
       await vm.close();
     });
   }
@@ -213,19 +224,46 @@ void main() {
       final count = requests.length;
       requests.last.complete(result);
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 3999));
+      await tester.pump(const Duration(milliseconds: 6999));
       expect(requests, hasLength(count));
-      await tester.pump(const Duration(milliseconds: 2001));
+      await tester.pump(const Duration(milliseconds: 6001));
       expect(requests, hasLength(count + 1));
       expect(navigator.actions, isEmpty);
     }
     requests.last.complete(agents('other'));
     await tester.pump();
-    vm.setVisible(false);
-    vm.setVisible(true);
+    expect(vm.state.status, AgentSetupStatus.waitingForProgram);
+    expect(programRequests, hasLength(1));
+    for (final response in <Either<ApiError, bool>>[left(const ApiError(type: ApiErrorType.network)), right(false)]) {
+      final count = programRequests.length;
+      programRequests.last.complete(response);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 6999));
+      expect(programRequests, hasLength(count));
+      await tester.pump(const Duration(milliseconds: 6001));
+      expect(programRequests, hasLength(count + 1));
+      expect(navigator.actions, isEmpty);
+    }
+    programRequests.last.complete(right(true));
+    await tester.pump();
     await tester.pump(const Duration(minutes: 1));
-    expect(navigator.actions, ['continue:alice']);
+    expect(navigator.actions, ['home']);
     expect(requests, hasLength(4));
+    await vm.close();
+  });
+
+  testWidgets('An already connected provider starts at programs and ignores a response after leaving', (tester) async {
+    final initial = session.refresh(() => true);
+    await tester.pump();
+    requests.single.complete(agents('claude'));
+    await initial;
+    final vm = setup(CoachAssistant.claude);
+    expect(vm.state.status, AgentSetupStatus.waitingForProgram);
+    vm.back();
+    programRequests.single.complete(right(true));
+    await tester.pump(const Duration(seconds: 15));
+    expect(requests, hasLength(1));
+    expect(navigator.actions, ['back']);
     await vm.close();
   });
 
@@ -243,28 +281,29 @@ void main() {
     expect(navigator.actions, isEmpty);
     requests.last.complete(agents('chatgpt'));
     await tester.pump();
-    expect(navigator.actions, ['continue:alice']);
+    expect(vm.state.status, AgentSetupStatus.waitingForProgram);
+    programRequests.single.complete(right(true));
+    await tester.pump();
+    expect(navigator.actions, ['home']);
     await vm.close();
   });
 
-  for (final event in ['back', 'skip', 'account', 'close', 'provider', '401']) {
+  for (final event in ['back', 'account', 'close', 'provider', '401']) {
     testWidgets('Pending response after $event', (tester) async {
-      final first = event == 'skip' || event == 'provider' ? selection() : null;
+      final first = event == 'provider' ? selection() : null;
       final second = first == null ? setup(CoachAssistant.chatGpt) : null;
       await tester.pump();
-      first?.connect();
+      first?.connect(CoachAssistant.chatGpt);
       switch (event) {
         case 'back':
           second!.back();
-        case 'skip':
-          first!.continueOnboarding();
         case 'account':
           session.select('bob');
           session.select('alice');
         case 'close':
           await second!.close();
         case 'provider':
-          first!.select(CoachAssistant.claude);
+          first!.connect(CoachAssistant.claude);
       }
       requests.single.complete(
         event == '401'
@@ -280,8 +319,8 @@ void main() {
       expect(requests, hasLength(1));
       expect(navigator.actions, switch (event) {
         'back' => ['back'],
-        'skip' => ['continue:alice'],
         '401' => ['signIn'],
+        'provider' => ['setup:claude'],
         _ => <String>[],
       });
       await first?.close();

@@ -1,3 +1,4 @@
+import 'package:fitai/core/data/dio_service.dart';
 import 'package:fitai/core/data/api_endpoints.dart';
 import 'package:fitai/features/workouts/data/pending_workout_starts.dart';
 import 'package:fitai/features/home/data/home_reads.dart';
@@ -194,7 +195,7 @@ void configureDependencies({
     (params, _) => WorkoutCompletionPresentationViewState.initial(params),
   );
   getIt.registerFactoryParam<WorkoutViewState, WorkoutInitialParams, dynamic>(
-    (params, _) => WorkoutPresentationViewState.initial(params),
+    (params, _) => WorkoutPresentationViewState.initial(params, now: getIt<DioService>().serverNow),
   );
   getIt.registerFactoryParam<RestDurationViewState, RestDurationInitialParams, dynamic>(
     (params, _) => RestDurationPresentationViewState.initial(params),

@@ -30,7 +30,6 @@ abstract class CoachConnectionViewModel<S> extends AppCubit<S> {
     navigate();
   }
 
-  void continueOnboarding() => finish(() => navigator.continueOnboarding(session.subject!));
   void recoverSession() => finish(() {
     session.select(null);
     navigator.signIn();

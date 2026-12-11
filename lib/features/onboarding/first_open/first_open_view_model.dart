@@ -24,7 +24,7 @@ class FirstOpenViewModel extends AppCubit<FirstOpenViewState> {
         .execute(register: register)
         .doOn(
           success: (destination) {
-            if (destination.hasProfile) {
+            if (destination.hasActiveProgramWithWorkouts) {
               safeCall(_navigator)?.openHome();
             } else {
               safeCall(_navigator)?.openOnboarding(subject: destination.subject);

@@ -167,6 +167,19 @@ class _Cache extends Fake implements ExerciseVideoCache {
 }
 
 void main() {
+  test('The active timer advances from the server start even when device time is behind', () {
+    final start = DateTime.utc(2040);
+    var now = start;
+    final state = WorkoutPresentationViewState.initial(WorkoutInitialParams(), now: () => now).copyWith(
+      workout: Workout(id: 'w', title: 'Workout', status: 'in_progress', plan: const [], startedAt: start),
+    );
+    expect(state.elapsedLabel(), '0:00');
+    now = start.add(const Duration(seconds: 1));
+    expect(state.copyWith(seconds: 1).elapsedLabel(), '0:01');
+    now = start.add(const Duration(minutes: 2, seconds: 5));
+    expect(state.elapsedLabel(), '2:05');
+  });
+
   final exercises = [
     for (final (i, name) in ['Squat', 'Press', 'Cable kickback', 'Abductor'].indexed)
       WorkoutExercise(

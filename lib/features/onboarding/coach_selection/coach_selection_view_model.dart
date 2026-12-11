@@ -1,7 +1,7 @@
 import 'package:fitai/core/utils/either_extensions.dart';
 import 'package:fitai/features/onboarding/agents/agent_session.dart';
 import 'package:fitai/features/onboarding/agents/coach_connection_view_model.dart';
-import 'package:fitai/features/onboarding/coach_selection/coach_selection_initial_params.dart';
+import 'package:fitai/features/onboarding/agents/coach_assistant.dart';
 import 'package:fitai/features/onboarding/coach_selection/coach_selection_navigator.dart';
 import 'package:fitai/features/onboarding/coach_selection/coach_selection_presentation_view_state.dart';
 import 'package:fitai/features/onboarding/domain/model/failures/load_connected_agents_failure.dart';
@@ -26,27 +26,12 @@ class CoachSelectionViewModel extends CoachConnectionViewModel<CoachSelectionVie
     });
   }
 
-  void select(CoachAssistant assistant) {
-    if (!active || assistant == state.assistant) return;
-    _action++;
-    emit((state as CoachSelectionPresentationViewState).copyWith(assistant: assistant));
-  }
-
-  Future<void> connect() async {
+  Future<void> connect(CoachAssistant assistant) async {
     if (!active) return;
     final action = ++_action;
-    final assistant = state.assistant;
-    if (session.hasProvider(assistant.provider)) {
-      continueOnboarding();
-      return;
-    }
-    await _initialLoad;
-    if (!active || action != _action || assistant != state.assistant) return;
-    if (session.hasProvider(assistant.provider)) {
-      continueOnboarding();
-    } else {
-      setVisible(false);
-      _navigator.instructions(assistant);
-    }
+    if (!session.hasProvider(assistant.provider)) await _initialLoad;
+    if (!active || action != _action) return;
+    setVisible(false);
+    _navigator.instructions(assistant);
   }
 }

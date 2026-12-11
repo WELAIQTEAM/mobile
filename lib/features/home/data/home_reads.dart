@@ -4,6 +4,7 @@ import 'package:dartz/dartz.dart';
 
 import 'package:fitai/core/data/cached_read.dart';
 import 'package:fitai/core/domain/model/api_error.dart';
+import 'package:fitai/core/utils/either_extensions.dart';
 import 'package:fitai/features/home/data/programs_api.dart';
 import 'package:fitai/features/home/domain/model/failures/load_home_failure.dart';
 import 'package:fitai/features/home/domain/model/home_content.dart';
@@ -47,6 +48,29 @@ class HomeReads {
     unknown: (_) => const ApiError(type: ApiErrorType.unknown),
   );
   CachedRead<ApiError, List<TrainingProgram>>? programs;
+  Future<Either<ApiError, bool>> hasActiveProgramWithWorkouts() async {
+    final list = programs;
+    if (list == null) return left(const ApiError(type: ApiErrorType.unknown));
+    await list.read(force: true);
+    if (closed) return left(const ApiError(type: ApiErrorType.cancelled));
+    if (list.failure case final error?) return left(error);
+    final data = list.data;
+    if (data == null) return left(const ApiError(type: ApiErrorType.invalidResponse));
+    final activePrograms = data.where((program) => program.status == 'active');
+    if (activePrograms.any((program) => program.counts.total > 0 || program.templateIds.isNotEmpty)) return right(true);
+
+    // A program can already have workout templates before its schedule is set.
+    ApiError? previewError;
+    final date = DateTime.now().toUtc();
+    for (final program in activePrograms) {
+      final result = await _programsApi!.preview(program.id, date);
+      if (closed) return left(const ApiError(type: ApiErrorType.cancelled));
+      if (result.getSuccess()?.templates.isNotEmpty == true) return right(true);
+      previewError ??= result.getFailure()?.error;
+    }
+    return previewError == null ? right(false) : left(previewError);
+  }
+
   final LoadHomeUseCase _loadHome;
   final LoadWorkoutHistoryUseCase _loadHistory;
   final _changes = StreamController<void>.broadcast(sync: true);
@@ -158,7 +182,7 @@ class HomeReads {
     final plans = <Workout>[];
     for (var i = 1; i <= DateTime(month.year, month.month + 1, 0).day; i++) {
       final date = DateTime(month.year, month.month, i);
-      final t = templates[selected.templateOn(date)];
+      final t = templates[selected.templateOn(date, previewWeekStart: _monday)];
       if (t != null) plans.add(t.forDisplay(day: date));
     }
     return right(HomeContent(workouts: plans, muscleNames: content.muscleNames));

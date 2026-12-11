@@ -1,4 +1,4 @@
-enum AuthFailureType { configuration, signIn, session, profile, accessToken }
+enum AuthFailureType { configuration, signIn, session, programs, accessToken }
 
 class AuthFailure {
   const AuthFailure(this.type, [this.cause]);

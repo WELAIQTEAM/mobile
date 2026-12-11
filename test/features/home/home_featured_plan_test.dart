@@ -95,6 +95,27 @@ class _Navigator extends Fake implements HomeNavigator {
 class _Progress extends Fake implements LoadExerciseProgressUseCase {}
 
 void main() {
+  test('Today card shows working sets and reps for weighted exercises', () {
+    final workout = Workout(
+      id: 'w',
+      title: 'Legs',
+      status: 'scheduled',
+      plan: [
+        PlannedExercise(
+          id: 'p',
+          exerciseId: 'squat',
+          position: 0,
+          sets: [
+            const PlannedSet(id: 'warmup', position: 0, kind: 'warmup', minReps: 5),
+            for (var i = 1; i <= 3; i++)
+              PlannedSet(id: 's$i', position: i, kind: 'working', minReps: 15, targetWeightKg: i * 10),
+          ],
+        ),
+      ],
+    );
+    expect(homeFeaturedExercises(workout).single.detail, '3 × 15');
+  });
+
   test('Completion takes the day card and leaves every template available for another start', () {
     final day = DateTime(2026, 12, 9);
     final legs = WorkoutTemplate(programId: 'p', templateId: 'legs', title: 'Legs', plan: []);

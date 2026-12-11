@@ -17,6 +17,7 @@ abstract class WorkoutViewState {
   int get setNumber;
   int get totalSets;
   int get seconds;
+  String elapsedLabel({bool padMinutes = false});
   int get restDuration;
   int get weightKg;
   int get repetitions;
@@ -34,16 +35,6 @@ abstract class WorkoutViewState {
   bool get soundEnabled;
   Map<String, ({int? weight, int? repetitions})> get setInputs;
   Map<String, List<({int id, int weight, int repetitions})>> get extraSetInputs;
-}
-
-extension WorkoutElapsedLabel on WorkoutViewState {
-  String elapsedLabel({bool padMinutes = false}) {
-    final start = workout?.startedAt;
-    final duration = start == null ? Duration.zero : (workout?.finishedAt ?? DateTime.now()).difference(start);
-    final seconds = duration.isNegative ? 0 : duration.inSeconds;
-    final minutes = (seconds ~/ 60).toString().padLeft(padMinutes ? 2 : 1, '0');
-    return '$minutes:${(seconds % 60).toString().padLeft(2, '0')}';
-  }
 }
 
 // Clock values are observed at the timer widgets. Collections are replaced on edit.
@@ -68,6 +59,7 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     required this.exerciseIndex,
     required this.setIndex,
     required this.seconds,
+    this.now = DateTime.now,
     this.restDuration = 72,
     required this.phase,
     required this.isCollapsed,
@@ -84,10 +76,11 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     this.extraSetInputs = const {},
   });
 
-  factory WorkoutPresentationViewState.initial(WorkoutInitialParams params) {
+  factory WorkoutPresentationViewState.initial(WorkoutInitialParams params, {DateTime Function() now = DateTime.now}) {
     final setIndex = params.exercises.isEmpty ? 1 : 0;
     return WorkoutPresentationViewState(
       params: params,
+      now: now,
       exerciseIndex: 0,
       setIndex: setIndex,
       seconds: params.exercises.isEmpty ? 23 : 0,
@@ -109,6 +102,17 @@ class WorkoutPresentationViewState implements WorkoutViewState {
   bool get isBusy => operationResult.isPending;
 
   final WorkoutInitialParams params;
+  final DateTime Function() now;
+
+  @override
+  String elapsedLabel({bool padMinutes = false}) {
+    final start = workout?.startedAt;
+    final duration = start == null ? Duration.zero : (workout?.finishedAt ?? now()).difference(start);
+    final seconds = duration.isNegative ? 0 : duration.inSeconds;
+    final minutes = (seconds ~/ 60).toString().padLeft(padMinutes ? 2 : 1, '0');
+    return '$minutes:${(seconds % 60).toString().padLeft(2, '0')}';
+  }
+
   @override
   final Workout? workout;
   @override
@@ -184,6 +188,7 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     Map<String, List<({int id, int weight, int repetitions})>>? extraSetInputs,
   }) => WorkoutPresentationViewState(
     params: params ?? this.params,
+    now: now,
     exerciseIndex: exerciseIndex ?? this.exerciseIndex,
     setIndex: setIndex ?? this.setIndex,
     seconds: seconds ?? this.seconds,

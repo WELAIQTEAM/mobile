@@ -4,9 +4,7 @@ import 'package:dartz/dartz.dart';
 import 'package:fitai/features/auth/domain/model/auth_failure.dart';
 import 'package:fitai/features/auth/domain/repositories/auth_repository.dart';
 import 'package:fitai/features/auth/domain/use_cases/resolve_auth_destination_use_case.dart';
-import 'package:fitai/features/profile/domain/model/profile_failure.dart';
-import 'package:fitai/features/profile/domain/model/user_profile.dart';
-import 'package:fitai/features/profile/domain/repositories/profile_repository.dart';
+import 'package:fitai/core/domain/model/api_error.dart';
 import 'package:fitai/features/splash/domain/model/launch_destination.dart';
 import 'package:fitai/features/splash/domain/model/resolve_launch_failure.dart';
 import 'package:fitai/features/splash/domain/use_cases/resolve_launch_destination_use_case.dart';
@@ -37,18 +35,12 @@ class _SignedIn extends Fake implements AuthRepository {
   Future<Either<AuthFailure, String?>> currentSubject() async => right('me');
 }
 
-class _Profiles extends Fake implements ProfileRepository {
-  final response = Completer<Either<ProfileFailure, UserProfile>>();
-  @override
-  Future<Either<ProfileFailure, UserProfile>> getProfile() => response.future;
-}
-
 void main() {
-  test('Signed-in Home prefetch can start before the profile returns and does not delay navigation', () async {
-    final profiles = _Profiles();
+  test('Signed-in Home prefetch can start before the program list returns and does not delay navigation', () async {
+    final programs = Completer<Either<ApiError, bool>>();
     final pending = Completer<void>();
     final subjects = <String?>[];
-    final auth = ResolveAuthDestinationUseCase(_SignedIn(), profiles, (subject) {
+    final auth = ResolveAuthDestinationUseCase(_SignedIn(), () => programs.future, (subject) {
       subjects.add(subject);
       unawaited(pending.future);
     });
@@ -63,11 +55,7 @@ void main() {
     expect(subjects, ['me']);
     vm.onAnimationFinished();
     expect(navigator.opened, 0);
-    profiles.response.complete(
-      right(
-        const UserProfile(id: 'me', gender: 'male', weightKg: 80, maxPushUps: null, benchPressKg: null, squatKg: null),
-      ),
-    );
+    programs.complete(right(true));
     await Future<void>.delayed(Duration.zero);
     expect(navigator.opened, 1);
     pending.complete();

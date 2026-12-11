@@ -1,3 +1,4 @@
+import 'dart:io' show HttpDate;
 import 'package:dio/dio.dart';
 import 'package:fitai/core/data/api_services.dart';
 import 'package:fitai/core/data/dio_service.dart';
@@ -18,6 +19,39 @@ void main() {
     );
     return result.fold((error) => error, (value) => value);
   }
+
+  test('API clock uses the server Date and ignores a stale response', () async {
+    final start = DateTime.utc(2040, 1, 1);
+    var responseTime = start;
+    final service = DioService(
+      client: Dio(),
+      interceptors: [
+        InterceptorsWrapper(
+          onRequest: (options, handler) => handler.resolve(
+            Response<String>(
+              requestOptions: options,
+              statusCode: 200,
+              data: 'ok',
+              headers: Headers.fromMap({
+                'date': [HttpDate.format(responseTime)],
+              }),
+            ),
+          ),
+        ),
+      ],
+    );
+    for (final age in [0, 45]) {
+      responseTime = start.subtract(Duration(seconds: age));
+      await service.get<Object, String>(
+        services: ApiServices.workouts,
+        method: '',
+        mappingFunc: (data) => data as String,
+        errorMappingFunc: (error) => error,
+        httpErrorMappingFunc: (error) => error,
+      );
+      expect(service.serverNow().difference(start).inSeconds, inInclusiveRange(0, 2));
+    }
+  });
 
   test('parses errors returned and rejected by Dio', () async {
     for (final rejected in [false, true]) {
