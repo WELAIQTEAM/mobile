@@ -28,7 +28,7 @@ void main() {
                 durationWeeks: weeks.fold(0, (a, b) => a + b),
                 currentPhase: current,
                 phases: [for (final (i, count) in weeks.indexed) (title: i == 0 ? title : 'B$i', durationWeeks: count)],
-                counts: (total: 0, finished: 0, skipped: 0),
+                counts: (total: 0, finished: 0),
               ),
             ),
           ),

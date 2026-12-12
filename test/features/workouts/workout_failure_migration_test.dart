@@ -89,7 +89,7 @@ void main() {
     expect(repo.calls, 0);
   });
   test('already started remains distinct and network cancellation stays silent', () async {
-    const workout = Workout(id: 'id', title: 'Workout', status: 'in_progress', plan: []);
+    const workout = Workout(templateId: 't', id: 'id', title: 'Workout', status: 'in_progress', plan: []);
     final scheduled = WorkoutTemplate(programId: 'p', templateId: 'id', title: 'Workout', plan: []);
     final dir = await Directory.systemTemp.createTemp();
     addTearDown(() => dir.delete(recursive: true));

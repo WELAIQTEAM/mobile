@@ -66,8 +66,6 @@ class _Workouts extends Fake implements WorkoutRepository {
   Future<Either<ListWorkoutsFailure, List<Workout>>> list({
     String? programId,
     List<String>? status,
-    DateTime? scheduledFrom,
-    DateTime? scheduledTo,
     WorkoutListSort? sort,
     int limit = 50,
     int offset = 0,

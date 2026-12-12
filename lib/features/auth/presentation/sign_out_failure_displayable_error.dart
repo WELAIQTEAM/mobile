@@ -6,7 +6,7 @@ extension SignOutFailureDisplayableError on SignOutFailure {
     SignOutFailureType.unknown => const DisplayableError(message: 'Не удалось выйти. Попробуйте ещё раз.'),
     SignOutFailureType.browserCancelled => const DisplayableError(message: '', cancelled: true),
     SignOutFailureType.browserFailed => const DisplayableError(
-      message: 'Вы вышли из FitAI. Не удалось подтвердить завершение сеанса в браузере.',
+      message: 'Вы вышли из WELAIQ. Не удалось подтвердить завершение сеанса в браузере.',
     ),
   };
 }

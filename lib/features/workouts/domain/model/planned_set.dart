@@ -3,8 +3,7 @@ class PlannedSet {
     required this.id,
     required this.position,
     required this.kind,
-    this.minReps,
-    this.maxReps,
+    this.reps,
     this.targetWeightKg,
     this.targetDurationSec,
     this.targetDistanceM,
@@ -13,8 +12,7 @@ class PlannedSet {
   final String id;
   final int position;
   final String kind;
-  final int? minReps;
-  final int? maxReps;
+  final int? reps;
   final num? targetWeightKg;
   final int? targetDurationSec;
   final num? targetDistanceM;

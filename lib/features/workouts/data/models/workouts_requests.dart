@@ -1,18 +1,13 @@
 import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:fitai/core/data/jsonable.dart';
 
-class UpdateWorkoutRequest implements Jsonable {
-  const UpdateWorkoutRequest({required this.title, required this.scheduledDate, this.notes});
-  final String title;
-  final String scheduledDate;
+class PlannedExerciseRequest implements Jsonable {
+  const PlannedExerciseRequest({required this.exerciseId, this.notes});
+  final String exerciseId;
   final String? notes;
 
   @override
-  Map<String, dynamic> toJson() => {
-    'title': title,
-    'scheduled_date': scheduledDate,
-    if (notes != null) 'notes': notes,
-  };
+  Map<String, dynamic> toJson() => {'exercise_id': exerciseId, if (notes != null) 'notes': notes};
 }
 
 class SetExecutionRequest implements Jsonable {
@@ -48,59 +43,6 @@ class SetExecutionRequest implements Jsonable {
     if (distanceM != null) 'distance_m': distanceM,
     if (startedAtMs != null) 'started_at_ms': startedAtMs,
     if (finishedAtMs != null) 'finished_at_ms': finishedAtMs,
-  };
-}
-
-class PlannedExerciseRequest implements Jsonable {
-  const PlannedExerciseRequest({required this.exerciseId, this.notes, this.sets, this.restSeconds});
-  final String exerciseId;
-  final int? restSeconds;
-  final String? notes;
-  final List<PlannedSetRequest>? sets;
-
-  @override
-  Map<String, dynamic> toJson() => {
-    'exercise_id': exerciseId,
-    if (restSeconds != null) 'rest_seconds': restSeconds,
-    if (notes != null) 'notes': notes,
-    if (sets != null) 'sets': sets?.map((item) => item.toJson()).toList(growable: false),
-  };
-}
-
-class PlannedSetRequest implements Jsonable {
-  const PlannedSetRequest({
-    this.setKind,
-    this.minReps,
-    this.maxReps,
-    this.targetWeightKg,
-    this.targetDurationSec,
-    this.targetDistanceM,
-  });
-  final String? setKind;
-  final int? minReps;
-  final int? maxReps;
-  final num? targetWeightKg;
-  final int? targetDurationSec;
-  final num? targetDistanceM;
-
-  @override
-  Map<String, dynamic> toJson() => {
-    if (setKind != null) 'set_kind': setKind,
-    if (minReps != null) 'min_reps': minReps,
-    if (maxReps != null) 'max_reps': maxReps,
-    if (targetWeightKg != null) 'target_weight_kg': targetWeightKg,
-    if (targetDurationSec != null) 'target_duration_sec': targetDurationSec,
-    if (targetDistanceM != null) 'target_distance_m': targetDistanceM,
-  };
-}
-
-class ReplaceWorkoutPlanRequest implements Jsonable {
-  const ReplaceWorkoutPlanRequest({required this.exercises});
-  final List<PlannedExerciseRequest> exercises;
-
-  @override
-  Map<String, dynamic> toJson() => {
-    'exercises': exercises.map((item) => item.toJson()).toList(growable: false),
   };
 }
 
@@ -168,8 +110,6 @@ class ListWorkoutsQuery implements Jsonable {
   const ListWorkoutsQuery({
     this.programId,
     this.status,
-    this.scheduledFrom,
-    this.scheduledTo,
     this.sort,
     this.limit = 50,
     this.offset = 0,
@@ -177,7 +117,6 @@ class ListWorkoutsQuery implements Jsonable {
        assert(offset >= 0);
   final String? programId;
   final List<String>? status;
-  final DateTime? scheduledFrom, scheduledTo;
   final WorkoutListSort? sort;
   final int limit;
   final int offset;
@@ -185,8 +124,6 @@ class ListWorkoutsQuery implements Jsonable {
   Map<String, dynamic> toJson() => {
     'program_id': ?programId,
     'status': ?status,
-    if (scheduledFrom case final from?) 'scheduled_from': from.toIso8601String().split('T').first,
-    if (scheduledTo case final to?) 'scheduled_to': to.toIso8601String().split('T').first,
     'sort': ?sort?.value,
     'limit': limit,
     'offset': offset,
@@ -202,13 +139,6 @@ class RecordPlannedSetRequest implements Jsonable {
     'set': set.toJson(),
     if (actualExerciseId != null) 'actual_exercise_id': actualExerciseId,
   };
-}
-
-class SupersetRequest implements Jsonable {
-  const SupersetRequest(this.plannedExerciseIds);
-  final List<String> plannedExerciseIds;
-  @override
-  Map<String, dynamic> toJson() => {'planned_exercise_ids': plannedExerciseIds};
 }
 
 class ReorderWorkoutExercisesRequest implements Jsonable {

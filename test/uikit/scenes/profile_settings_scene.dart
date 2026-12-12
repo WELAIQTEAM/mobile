@@ -54,7 +54,7 @@ Widget profileSettingsScene(String scene, ImageProvider photo) => Builder(
                   (title: 'Peak', durationWeeks: 4),
                 ],
                 weekdays: const [1, 3, 5],
-                counts: (total: 36, finished: 0, skipped: 0),
+                counts: (total: 36, finished: 0),
               ),
             ),
             subscription: 'Yearly · £59.99 · renews 12 Oct 2027',

@@ -53,7 +53,7 @@ class _FitAiAppState extends State<FitAiApp> {
   Widget build(BuildContext context) => MaterialApp.router(
     showPerformanceOverlay:
         (kProfileMode || kDebugMode) && const bool.fromEnvironment('SHOW_PERFORMANCE_OVERLAY', defaultValue: true),
-    title: 'FitAI',
+    title: 'WELAIQ',
     theme: fitTheme(),
     routerConfig: getIt<GoRouter>(),
     builder: (context, child) {

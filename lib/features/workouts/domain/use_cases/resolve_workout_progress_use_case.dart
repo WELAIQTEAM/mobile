@@ -54,7 +54,7 @@ class ResolveWorkoutProgressUseCase {
           exerciseIndex: i,
           setIndex: j,
           weightKg: previous?.weightKg?.round() ?? set.targetWeightKg?.round() ?? 0,
-          repetitions: previous?.repetitions ?? set.minReps ?? set.maxReps ?? 0,
+          repetitions: previous?.repetitions ?? set.reps ?? 0,
         );
         break;
       }

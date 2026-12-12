@@ -34,6 +34,7 @@ class _Repository extends Fake implements WorkoutRepository {
     final day = DateTime.now().toUtc();
     final now = DateTime(day.year, day.month, day.day, 12);
     return Workout(
+      templateId: 't',
       id: 'one',
       title: 'Legs',
       plan: const [],
@@ -48,8 +49,6 @@ class _Repository extends Fake implements WorkoutRepository {
   Future<Either<ListWorkoutsFailure, List<Workout>>> list({
     String? programId,
     List<String>? status,
-    DateTime? scheduledFrom,
-    DateTime? scheduledTo,
     WorkoutListSort? sort,
     int limit = 50,
     int offset = 0,
@@ -76,6 +75,7 @@ class _History extends Fake implements LoadWorkoutHistoryUseCase {
     return right([
       if (repo.finished)
         WorkoutHistory(
+          templateId: 't',
           id: w.id,
           title: w.title,
           startedAt: w.startedAt!,

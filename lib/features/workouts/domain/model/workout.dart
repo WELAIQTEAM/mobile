@@ -4,8 +4,8 @@ import 'package:fitai/features/workouts/domain/model/workout_exercise_execution.
 import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
 
 enum WorkoutListSort {
-  scheduledAscending('scheduledAt:asc'),
-  scheduledDescending('scheduledAt:desc');
+  startedAscending('startedAt:asc'),
+  startedDescending('startedAt:desc');
 
   const WorkoutListSort(this.value);
   final String value;
@@ -14,7 +14,7 @@ enum WorkoutListSort {
 class Workout extends WorkoutSummary {
   const Workout({
     super.programId,
-    this.templateId,
+    required this.templateId,
     required super.id,
     required super.title,
     required super.status,
@@ -27,7 +27,7 @@ class Workout extends WorkoutSummary {
     super.exercises,
   });
 
-  final String? templateId;
+  final String templateId;
   final List<PlannedExercise> plan;
   final List<WorkoutExerciseExecution> executions;
 

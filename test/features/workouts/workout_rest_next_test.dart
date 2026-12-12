@@ -171,7 +171,14 @@ void main() {
     final start = DateTime.utc(2040);
     var now = start;
     final state = WorkoutPresentationViewState.initial(WorkoutInitialParams(), now: () => now).copyWith(
-      workout: Workout(id: 'w', title: 'Workout', status: 'in_progress', plan: const [], startedAt: start),
+      workout: Workout(
+        templateId: 't',
+        id: 'w',
+        title: 'Workout',
+        status: 'in_progress',
+        plan: const [],
+        startedAt: start,
+      ),
     );
     expect(state.elapsedLabel(), '0:00');
     now = start.add(const Duration(seconds: 1));
@@ -190,7 +197,7 @@ void main() {
           supersetId: i >= 2 ? 'pair' : null,
           sets: [
             for (var j = 0; j < 2; j++)
-              PlannedSet(id: '$i-$j', position: j, kind: 'working', minReps: 15, targetWeightKg: 60),
+              PlannedSet(id: '$i-$j', position: j, kind: 'working', reps: 15, targetWeightKg: 60),
           ],
         ),
         Exercise(id: name, name: name, measurementType: 'reps', categoryId: 0, muscles: []),
@@ -206,6 +213,7 @@ void main() {
     _SetRepository? setRepository,
   }) {
     final workout = Workout(
+      templateId: 't',
       id: 'test',
       title: 'Test',
       status: 'in_progress',
@@ -391,6 +399,7 @@ void main() {
 
   test('Skipping an exercise marks each unlogged set as skipped', () {
     final workout = Workout(
+      templateId: 't',
       id: 'test',
       title: 'Test',
       status: 'in_progress',
@@ -580,7 +589,7 @@ class _SetRepository extends Fake implements WorkoutRepository {
     required List<String> skippedPlannedSetIds,
   }) async {
     finishRequests++;
-    committed = Workout(id: workoutId, title: 'Saved', status: 'finished', plan: const []);
+    committed = Workout(templateId: 't', id: workoutId, title: 'Saved', status: 'finished', plan: const []);
     return loseFinishResponse ? left(const ApiError(type: ApiErrorType.timeout)) : right(committed!);
   }
 

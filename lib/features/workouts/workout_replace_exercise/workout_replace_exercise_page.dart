@@ -195,12 +195,11 @@ String _setsDescription(WorkoutExercise exercise) {
       : 'подходов';
   final sameDuration =
       first.targetDurationSec != null && sets.every((set) => set.targetDurationSec == first.targetDurationSec);
-  final sameReps =
-      first.minReps != null && sets.every((set) => set.minReps == first.minReps && set.maxReps == first.maxReps);
+  final sameReps = first.reps != null && sets.every((set) => set.reps == first.reps);
   final target = sameDuration
       ? '${first.targetDurationSec} с'
       : sameReps
-      ? '${first.minReps} повт.'
+      ? '${first.reps} повт.'
       : null;
   return target == null ? '$count $suffix' : '$target × $count $suffix';
 }

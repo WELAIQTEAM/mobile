@@ -13,7 +13,6 @@ class WatchWorkout {
     required this.id,
     required this.title,
     required this.status,
-    required this.scheduledDate,
     required this.startedAt,
     required this.finishedAt,
     required this.notes,
@@ -23,7 +22,6 @@ class WatchWorkout {
   String id;
   String title;
   String status;
-  String? scheduledDate;
   String? startedAt;
   String? finishedAt;
   String? notes;
@@ -51,8 +49,7 @@ class WatchPlannedSet {
     required this.id,
     required this.position,
     required this.kind,
-    required this.minReps,
-    required this.maxReps,
+    required this.reps,
     required this.targetWeightKg,
     required this.targetDurationSec,
     required this.targetDistanceM,
@@ -60,8 +57,7 @@ class WatchPlannedSet {
   String id;
   int position;
   String kind;
-  int? minReps;
-  int? maxReps;
+  int? reps;
   double? targetWeightKg;
   int? targetDurationSec;
   double? targetDistanceM;

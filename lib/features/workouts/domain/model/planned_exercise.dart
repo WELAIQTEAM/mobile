@@ -30,7 +30,7 @@ class PlannedExercise {
   );
 
   bool supportsTargets(String measurementType) => sets.every((set) {
-    final reps = set.minReps != null && set.maxReps != null;
+    final reps = set.reps != null;
     final timed = set.targetDurationSec != null;
     final distance = set.targetDistanceM != null;
     final weight = set.targetWeightKg != null;

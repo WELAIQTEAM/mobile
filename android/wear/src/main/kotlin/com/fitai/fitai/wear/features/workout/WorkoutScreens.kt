@@ -27,9 +27,7 @@ fun WorkoutScreen(
         Spacer(Modifier.height(4.dp))
         Label("Подход ${current.number} из ${current.total}", 12, Muted)
         val set = current.set
-        if (set.minReps != null && set.maxReps != null && set.minReps != set.maxReps) {
-            Label("План: ${set.minReps}–${set.maxReps} повт.", 12, Muted)
-        }
+        set.reps?.let { Label("План: $it повт.", 12, Muted) }
         Spacer(Modifier.height(10.dp))
         state.weight?.let { Counter("Вес, кг", formatNumber(it), onWeight) }
         state.repetitions?.let { Counter("Повторы", it.toString(), onRepetitions) }

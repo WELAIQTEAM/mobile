@@ -18,7 +18,7 @@ void main() {
       exerciseId: 'exercise',
       position: 1,
       supersetId: 'group',
-      sets: [PlannedSet(id: 'set', position: 1, kind: 'working', minReps: 12)],
+      sets: [PlannedSet(id: 'set', position: 1, kind: 'working', reps: 12)],
     ),
     Exercise(id: 'exercise', name: 'Cable kickback', categoryId: 1, muscles: [], measurementType: 'reps'),
   );

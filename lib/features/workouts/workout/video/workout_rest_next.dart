@@ -24,7 +24,7 @@ class WorkoutRestNext {
       if (set == null) return '';
       final input = state.setInputs[set.id];
       final weight = input?.weight ?? (i == index ? next.weightKg : set.targetWeightKg);
-      final reps = input?.repetitions ?? (i == index ? next.repetitions : set.minReps ?? set.maxReps);
+      final reps = input?.repetitions ?? (i == index ? next.repetitions : set.reps);
       if (set.targetDurationSec case final sec?) return '$sec s';
       if (set.targetDistanceM case final metres?) return '$metres m';
       if (reps == null || reps == 0) return '';

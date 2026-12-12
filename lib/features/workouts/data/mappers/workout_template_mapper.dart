@@ -27,8 +27,7 @@ WorkoutTemplate workoutTemplateFromJson(Object? data) {
                 id: '',
                 position: item.$1,
                 kind: requiredString(set, 'set_kind'),
-                minReps: reps,
-                maxReps: reps,
+                reps: reps,
                 targetWeightKg: optionalNumber(set, 'weight_kg'),
                 targetDurationSec: set['duration_sec'] as int?,
                 targetDistanceM: optionalNumber(set, 'distance_m'),
@@ -51,7 +50,7 @@ Map<String, dynamic> templateExerciseToJson(PlannedExercise row) => {
     for (final set in row.sets)
       {
         'set_kind': set.kind,
-        if (set.minReps != null) 'reps': set.minReps,
+        if (set.reps != null) 'reps': set.reps,
         if (set.targetWeightKg != null) 'weight_kg': set.targetWeightKg,
         if (set.targetDurationSec != null) 'duration_sec': set.targetDurationSec,
         if (set.targetDistanceM != null) 'distance_m': set.targetDistanceM,

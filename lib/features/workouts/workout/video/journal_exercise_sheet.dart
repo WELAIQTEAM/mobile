@@ -78,7 +78,7 @@ class _JournalExerciseSheetState extends State<JournalExerciseSheet> {
     final target = sets.firstOrNull;
     final result = exerciseResult(
       target?.targetWeightKg,
-      target?.minReps ?? target?.maxReps,
+      target?.reps,
       target?.targetDurationSec,
       target?.targetDistanceM,
     );

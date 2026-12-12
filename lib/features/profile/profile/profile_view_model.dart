@@ -107,7 +107,6 @@ class ProfileViewModel extends AppCubit<ProfileViewState> with SubscriptionsMixi
         if (!_isCurrent(generation)) return;
         final visible = [
           ...programs.where((program) => program.status == 'active'),
-          ...programs.where((program) => program.status == 'scheduled'),
         ];
         emit(_current.copyWith(programs: FutureResult.success(List.unmodifiable(visible))));
       },

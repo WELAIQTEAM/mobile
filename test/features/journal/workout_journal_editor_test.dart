@@ -30,6 +30,7 @@ class _Repo extends Fake implements WorkoutRepository {
   String? note;
   int reps = 10;
   Workout get workout => Workout(
+    templateId: 't',
     id: 'w',
     title: 'Test',
     status: 'finished',
@@ -110,7 +111,9 @@ void main() {
   });
   WorkoutJournalDetailsViewModel editor(JournalDetailsMode mode, {bool empty = false}) {
     final p = WorkoutJournalDetailsInitialParams(workoutId: 'w', mode: mode);
-    final w = empty ? const Workout(id: 'w', title: 'Test', status: 'finished', plan: []) : repo.workout;
+    final w = empty
+        ? const Workout(templateId: 't', id: 'w', title: 'Test', status: 'finished', plan: [])
+        : repo.workout;
     final vm = WorkoutJournalDetailsViewModel(
       WorkoutJournalDetailsPresentationViewState(workout: w, isLoading: false, mode: mode),
       p,
@@ -127,7 +130,14 @@ void main() {
 
   test('Completed rows reuse full details and keep history when the schedule date is outside the month', () async {
     final day = DateTime(2024, 12, 10);
-    final history = WorkoutHistory(id: 'w', title: 'Test', startedAt: day, finishedAt: day, exercises: const []);
+    final history = WorkoutHistory(
+      templateId: 't',
+      id: 'w',
+      title: 'Test',
+      startedAt: day,
+      finishedAt: day,
+      exercises: const [],
+    );
     final row = HistoryMonth.fromWorkouts(day, [history], [repo.workout]).completed.single;
     final params = WorkoutJournalDetailsInitialParams.fromWorkout(row.workout.plan!);
     final vm = WorkoutJournalDetailsViewModel(

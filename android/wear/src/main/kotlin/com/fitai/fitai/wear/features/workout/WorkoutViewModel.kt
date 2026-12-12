@@ -59,7 +59,7 @@ class WorkoutViewModel : ViewModel() {
         mutableState.update { it.copy(
             current = current,
             weight = set?.targetWeightKg,
-            repetitions = set?.minReps ?: set?.maxReps,
+            repetitions = set?.reps,
             duration = set?.targetDurationSec,
             distance = set?.targetDistanceM,
         ) }

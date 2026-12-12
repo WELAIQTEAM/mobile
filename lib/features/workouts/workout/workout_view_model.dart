@@ -751,7 +751,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
           exerciseIndex: index,
           setIndex: 0,
           weightKg: _current.params.exercises[index].planned.sessionSets.firstOrNull?.targetWeightKg?.round() ?? 0,
-          repetitions: _current.params.exercises[index].planned.sessionSets.firstOrNull?.minReps ?? 0,
+          repetitions: _current.params.exercises[index].planned.sessionSets.firstOrNull?.reps ?? 0,
         );
     final resting = _current.phase == WorkoutPhase.rest;
     _openExercise(index, resume, preserveRest: resting);
@@ -891,7 +891,7 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
           exerciseIndex: state.exerciseIndex,
           setIndex: setIndex,
           weightKg: set.targetWeightKg?.round() ?? 0,
-          repetitions: set.minReps ?? set.maxReps ?? 0,
+          repetitions: set.reps ?? 0,
         );
       }
     }

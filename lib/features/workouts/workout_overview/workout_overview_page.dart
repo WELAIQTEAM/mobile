@@ -183,9 +183,7 @@ UiKitOverviewExerciseRow _exerciseRow(
   required bool actionsEnabled,
 }) => UiKitOverviewExerciseRow(
   title: exercise.exercise.name,
-  subtitle: exercise.planned.sets.isNotEmpty && exercise.planned.sets.every((s) => s.id.isEmpty)
-      ? exercise.planned.sets.map(plannedSetTarget).join(' · ')
-      : plannedExerciseSummary(exercise.planned, roundsShown: roundsShown),
+  subtitle: overviewSetSummary(exercise.planned, roundsShown: roundsShown),
   image: _exerciseImage(exercise),
   badge: badge,
   actionsEnabled: actionsEnabled,

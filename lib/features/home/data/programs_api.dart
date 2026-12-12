@@ -39,14 +39,12 @@ class ProgramsApi {
 
   Future<Either<ApiError, TrainingProgram>> create({
     required String title,
-    required DateTime startDate,
     required int durationWeeks,
     List<ProgramPhase>? phases,
   }) => _command(
     '',
     data: _Fields({
       'title': title,
-      'start_date': startDate.toIso8601String().split('T').first,
       'duration_weeks': durationWeeks,
       if (phases != null)
         'phases': [
@@ -56,7 +54,6 @@ class ProgramsApi {
   );
 
   Future<Either<ApiError, TrainingProgram>> activate(String id) => _command('/${Uri.encodeComponent(id)}/activate');
-  Future<Either<ApiError, TrainingProgram>> endEarly(String id) => _command('/${Uri.encodeComponent(id)}/end-early');
   Future<Either<ApiError, TrainingProgram>> _command(String path, {Jsonable? data}) => _api.post(
     services: ApiServices.programs,
     method: path,
@@ -182,7 +179,6 @@ class ProgramsApi {
     final json = jsonObject(value);
     final counts = jsonObject(json['counts']);
     final schedule = _schedule(json['schedule']);
-    final closed = json['closed_at_ms'] as int?;
     final start = json['start_date'] as String?;
     return TrainingProgram(
       id: requiredString(json, 'id'),
@@ -199,15 +195,11 @@ class ProgramsApi {
       counts: (
         total: requiredInt(counts, 'total'),
         finished: requiredInt(counts, 'finished'),
-        skipped: requiredInt(counts, 'skipped'),
       ),
       weekdays: schedule.weekdays,
       templateIds: schedule.templateIds,
       currentWeek: json['current_week'] as int?,
       currentPhase: json['current_phase'] as int?,
-      closureReason: json['closure_reason'] as String?,
-      replacedByProgramId: json['replaced_by_program_id'] as String?,
-      closedAt: closed == null ? null : DateTime.fromMillisecondsSinceEpoch(closed, isUtc: true),
     );
   }
 }

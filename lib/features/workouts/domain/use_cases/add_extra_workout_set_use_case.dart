@@ -40,8 +40,7 @@ class AddExtraWorkoutSetUseCase {
             existing.lastOrNull?.weight ??
             (index == currentExerciseIndex ? currentWeightKg : last?.targetWeightKg?.round() ?? 0),
         repetitions:
-            existing.lastOrNull?.repetitions ??
-            (index == currentExerciseIndex ? currentRepetitions : last?.minReps ?? 0),
+            existing.lastOrNull?.repetitions ?? (index == currentExerciseIndex ? currentRepetitions : last?.reps ?? 0),
       );
       inputs[exercise.id] = List.unmodifiable([...existing, input]);
     }

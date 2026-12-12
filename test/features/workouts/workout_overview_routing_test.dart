@@ -26,12 +26,13 @@ import 'package:flutter_test/flutter_test.dart';
 
 class _Workouts extends Fake implements WorkoutRepository {
   int reads = 0;
-  String status = 'scheduled';
+  String status = 'in_progress';
   @override
   Future<Either<ApiError, Workout>> getById(String id) async {
     reads++;
     return right(
       Workout(
+        templateId: 't',
         id: id,
         title: 'Legs',
         status: status,
@@ -66,8 +67,10 @@ void main() {
     final listed = WorkoutJsonMapper.mapList([
       {
         'id': 'legs',
+        'template_id': 't',
         'title': 'Legs',
         'status': 'in_progress',
+        'started_at_ms': 1000,
         'plan': [
           {
             'id': 'p',
@@ -113,12 +116,9 @@ void main() {
     expect(model.state.exercises.single.exercise.name, 'Squat');
     expect(listed.executions.single.sets.single.repetitions, 8);
     expect(repository.reads, 0);
-    for (final status in ['scheduled', 'in_progress']) {
-      repository.status = status;
-      await model.load();
-      expect(model.state.workout?.status, status);
-      expect(navigation.completedIds, isEmpty);
-    }
+    await model.load();
+    expect(model.state.workout?.status, 'in_progress');
+    expect(navigation.completedIds, isEmpty);
     repository.status = 'finished';
     await Future.wait([model.load(), model.load()]);
     expect(navigation.completedIds, ['legs']);

@@ -36,9 +36,9 @@ String? _planTarget(PlannedExercise exercise) {
   if (all.every((s) => s.kind == 'cooldown')) return 'Cool-down';
   final working = exercise.workingSets;
   if (working.isEmpty) return plannedExerciseSummary(exercise);
-  if (working.any((set) => set.minReps == null)) return plannedExerciseSummary(exercise);
-  final minimum = working.map((set) => set.minReps!).reduce(math.min);
-  final maximum = working.map((set) => set.maxReps ?? set.minReps!).reduce(math.max);
+  if (working.any((set) => set.reps == null)) return plannedExerciseSummary(exercise);
+  final minimum = working.map((set) => set.reps!).reduce(math.min);
+  final maximum = working.map((set) => set.reps!).reduce(math.max);
   final reps = minimum == maximum ? '$minimum' : '$minimum–$maximum';
   return '${working.length} × $reps';
 }

@@ -5,7 +5,6 @@ enum StartWorkoutFailureType {
   inProgress,
   missingTemplate,
   programState,
-  programDate,
   invalidEdits,
   keyConflict,
   unknown,
@@ -28,10 +27,6 @@ class StartWorkoutFailure {
   const StartWorkoutFailure.programState(this.error)
     : keepPending = false,
       type = StartWorkoutFailureType.programState,
-      workoutId = null;
-  const StartWorkoutFailure.programDate(this.error)
-    : keepPending = false,
-      type = StartWorkoutFailureType.programDate,
       workoutId = null;
   final String? workoutId;
   const StartWorkoutFailure.invalidEdits(this.error)

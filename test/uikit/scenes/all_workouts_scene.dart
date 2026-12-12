@@ -17,6 +17,7 @@ Widget allWorkoutsScene({ValueChanged<String>? open}) {
       (
         date: DateTime(2024, 12, day),
         history: WorkoutHistory(
+          templateId: 't',
           id: 'w$day',
           title: name,
           startedAt: DateTime(2024, 12, day),

@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   WorkoutHistory workout(DateTime date, int weight) => WorkoutHistory(
+    templateId: 't',
     id: date.toString(),
     title: 'Legs',
     startedAt: date,
@@ -49,14 +50,27 @@ void main() {
   test('Monthly history counts distinct workouts and compares records to earlier months', () {
     final first = workout(start, 50), last = workout(end, 80);
     Workout plan(String id) =>
-        Workout(id: id, title: 'Planned', status: 'scheduled', scheduledDate: middle, plan: const []);
+        Workout(templateId: 't', id: id, title: 'Planned', status: 'template', scheduledDate: middle, plan: const []);
     final month = HistoryMonth.fromWorkouts(
       start,
       [last, workout(DateTime(2026, 10), 70), first],
-      [plan('next'), plan('next'), plan(last.id)],
+      [
+        plan('next'),
+        plan('next'),
+        Workout(
+          templateId: last.templateId,
+          id: last.id,
+          title: last.title,
+          status: 'finished',
+          startedAt: last.startedAt,
+          finishedAt: last.finishedAt,
+          plan: const [],
+        ),
+      ],
     );
     expect(month.completed.map((r) => r.workout.id), [last.id, first.id]);
     expect(month.total, 3);
+    expect(month.completed.first.workout.plan?.id, last.id);
     expect(month.days[middle.day]!.single.done, isFalse);
     expect(month.completed.first.workout.summary, contains('1 personal best'));
     expect(month.completed.last.workout.summary, isNot(contains('personal best')));
@@ -100,9 +114,10 @@ void main() {
   });
   test('Weekly volume targets use planned sets and split the load across muscles', () {
     final plan = Workout(
+      templateId: 't',
       id: 'plan',
       title: 'Legs',
-      status: 'scheduled',
+      status: 'template',
       scheduledDate: start,
       exercises: const [
         Exercise(
@@ -122,8 +137,8 @@ void main() {
           exerciseId: 'squat',
           position: 0,
           sets: [
-            PlannedSet(id: 'warm', position: 0, kind: 'warmup', targetWeightKg: 10, maxReps: 8),
-            PlannedSet(id: 'work', position: 1, kind: 'working', targetWeightKg: 30, minReps: 8, maxReps: 12),
+            PlannedSet(id: 'warm', position: 0, kind: 'warmup', targetWeightKg: 10, reps: 8),
+            PlannedSet(id: 'work', position: 1, kind: 'working', targetWeightKg: 30, reps: 8),
             PlannedSet(id: 'timed', position: 2, kind: 'working', targetDurationSec: 20),
           ],
         ),

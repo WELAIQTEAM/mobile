@@ -85,7 +85,7 @@ void main() {
     }
   });
 
-  test('Schedule continues across weeks and stops at the exclusive UTC end date', () {
+  test('Active schedule continues beyond the final planned week', () {
     final program = TrainingProgram(
       id: 'p',
       title: 'Strength',
@@ -95,11 +95,11 @@ void main() {
       weekdays: [1, 3, 5],
       templateIds: ['A', 'B', 'C', 'D', 'E'],
       phases: [],
-      counts: (total: 0, finished: 0, skipped: 0),
+      counts: (total: 0, finished: 0),
     );
     expect(
       [for (var day = 7; day <= 21; day++) program.templateOn(DateTime.utc(2026, 12, day))],
-      ['A', null, 'B', null, 'C', null, null, 'D', null, 'E', null, 'A', null, null, null],
+      ['A', null, 'B', null, 'C', null, null, 'D', null, 'E', null, 'A', null, null, 'B'],
     );
   });
 
@@ -145,10 +145,10 @@ void main() {
     for (var i = 0; i < 2; i++) {
       final view = (await programs.preview('p', DateTime(2026, 12, 9))).getSuccess()!;
       expect(view.recommendedId, isNull);
-      expect(view.templates.single.plan.single.sets.map((s) => (s.minReps, s.targetWeightKg)), [(10, 45), (8, 40)]);
+      expect(view.templates.single.plan.single.sets.map((s) => (s.reps, s.targetWeightKg)), [(10, 45), (8, 40)]);
     }
     final source = (await programs.template('p', 't')).getSuccess()!;
-    expect(source.plan.single.sets.map((s) => s.minReps), [8, 8]);
+    expect(source.plan.single.sets.map((s) => s.reps), [8, 8]);
     expect(
       (await programs.saveTemplate('p', templateId: 't', title: source.title, exercises: source.plan)).isRight(),
       isTrue,
@@ -173,6 +173,7 @@ void main() {
             'program_id': 'p',
             'title': 'Legs',
             'status': 'in_progress',
+            'started_at_ms': 1000,
             'executions': [],
             'plan': [
               {
@@ -192,20 +193,17 @@ void main() {
       final workout = (await repo.start(WorkoutStartRequest('key', {'template_id': 't'}))).getSuccess()!;
       expect((workout.id, workout.templateId, workout.plan.single.id), ('w$i', 't', 'p$i'));
       final set = workout.plan.single.sets.single;
-      expect((set.id, set.minReps, set.maxReps, set.targetWeightKg), ('s$i', 10, 10, 45));
+      expect((set.id, set.reps, set.targetWeightKg), ('s$i', 10, 45));
     }
   });
 
-  test('An in-progress session from the last UTC day can resume and finish after the start deadline', () async {
+  test('A workout can resume and finish after midnight UTC', () async {
     final start = DateTime.utc(2026, 12, 13, 23, 59, 59);
     final end = DateTime.utc(2026, 12, 14);
     final calls = <String>[];
     final repository = DioWorkoutRepository(
       api((request) {
         calls.add('${request.method} ${request.path}');
-        if (request.path == '/api/v1/workouts') {
-          return Response(requestOptions: request, statusCode: 422, data: {'code': 'program.date.invalid'});
-        }
         final finishing = request.path.endsWith('/finish');
         return Response(
           requestOptions: request,
@@ -233,11 +231,7 @@ void main() {
       )).getSuccess()?.finishedAt?.toUtc(),
       end,
     );
-    expect(
-      (await repository.start(WorkoutStartRequest('key', {'template_id': 't'}))).getFailure()?.type,
-      StartWorkoutFailureType.programDate,
-    );
-    expect(calls, ['GET /api/v1/workouts/session', 'POST /api/v1/workouts/session/finish', 'POST /api/v1/workouts']);
+    expect(calls, ['GET /api/v1/workouts/session', 'POST /api/v1/workouts/session/finish']);
   });
 
   test('A new template supplies its ID to the ordered program schedule', () async {
@@ -275,8 +269,7 @@ void main() {
       (409, 'workout.already_in_progress', {'workoutId': 42}, StartWorkoutFailureType.unknown),
       (404, 'template.not_found', {}, StartWorkoutFailureType.missingTemplate),
       (409, 'program.state.conflict', {}, StartWorkoutFailureType.programState),
-      (422, 'program.date.invalid', {}, StartWorkoutFailureType.programDate),
-      (409, 'program.date.invalid', {}, StartWorkoutFailureType.unknown),
+      (409, 'unknown.error', {}, StartWorkoutFailureType.unknown),
       (409, 'workout.start.key.conflict', {}, StartWorkoutFailureType.keyConflict),
       (422, 'workout.start.replacements.invalid', {}, StartWorkoutFailureType.invalidEdits),
       (422, 'workout.start.supersets.invalid', {}, StartWorkoutFailureType.invalidEdits),

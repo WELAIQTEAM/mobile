@@ -163,7 +163,7 @@ class WorkoutJournalDetailsPresentationViewState implements WorkoutJournalDetail
             plannedSetId: s.id,
             outcome: WorkoutSetOutcome.skipped,
             kind: s.kind,
-            repetitions: s.minReps ?? s.maxReps,
+            repetitions: s.reps,
             weightKg: s.targetWeightKg,
             durationSec: s.targetDurationSec,
             distanceM: s.targetDistanceM,

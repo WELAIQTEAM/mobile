@@ -29,7 +29,7 @@ class JournalExerciseLog extends StatelessWidget {
       final v = state.values(set);
       final skipped = v.outcome == WorkoutSetOutcome.skipped;
       final first = timed ? v.seconds ?? target?.targetDurationSec : v.weight ?? target?.targetWeightKg;
-      final second = distance ? v.distance ?? target?.targetDistanceM : v.reps ?? target?.minReps ?? target?.maxReps;
+      final second = distance ? v.distance ?? target?.targetDistanceM : v.reps ?? target?.reps;
       final secondEnabled = !timed || distance || v.reps != null;
       JournalValues edited({num? a, num? b, required WorkoutSetOutcome outcome}) => (
         outcome: outcome,
@@ -164,9 +164,6 @@ String _target(PlannedSet? p) {
           ? '${p.targetDurationSec! ~/ 60} min'
           : '${p.targetDurationSec} sec',
     if (p.targetDistanceM != null) '${journalNumber(p.targetDistanceM!)} m',
-    if (p.minReps != null || p.maxReps != null)
-      p.maxReps != null && p.minReps != null && p.minReps != p.maxReps
-          ? '${p.minReps}–${p.maxReps}'
-          : '${p.minReps ?? p.maxReps}${p.targetWeightKg == null && p.targetDurationSec == null ? ' reps' : ''}',
+    if (p.reps != null) '${p.reps}${p.targetWeightKg == null && p.targetDurationSec == null ? ' reps' : ''}',
   ].join(' × ');
 }

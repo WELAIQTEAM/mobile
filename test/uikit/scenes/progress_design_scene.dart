@@ -55,7 +55,7 @@ Widget progressDesignScene(Map<String, ImageProvider> photos) {
       currentPhase: 1,
       startDate: DateTime(2024, 11, 25),
       phases: const [(title: 'Adaptation', durationWeeks: 4)],
-      counts: (total: 36, finished: 8, skipped: 0),
+      counts: (total: 36, finished: 8),
     ),
     exercises: exercises,
     summaryStatus: const FutureResult.success(null),

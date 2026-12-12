@@ -96,7 +96,7 @@ class LogWorkoutSetUseCase {
           exerciseId: target.exerciseId,
           plannedSetId: set.id,
           kind: set.kind,
-          repetitions: input?.repetitions ?? (current ? currentRepetitions : set.minReps ?? 0),
+          repetitions: input?.repetitions ?? (current ? currentRepetitions : set.reps ?? 0),
           durationSec: recalledDuration,
           distanceM: recalledDistance,
           weightKg: recalledWeight ?? input?.weight ?? (current ? currentWeightKg : set.targetWeightKg?.round() ?? 0),

@@ -16,7 +16,7 @@ Future<WorkoutExerciseAction?> showWorkoutExerciseActions({
   final imageUrl = exercise.exercise.imageUrl;
   final planned = exercise.planned;
   final sets = planned.workingSets;
-  final reps = sets.isEmpty ? null : sets.first.minReps;
+  final reps = sets.isEmpty ? null : sets.first.reps;
   final inSuperset = planned.supersetId?.isNotEmpty == true;
   return showUiKitActionSheet<WorkoutExerciseAction>(
     context: context,

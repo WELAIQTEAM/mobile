@@ -129,7 +129,7 @@ void main() {
                       'template_ids': ['t'],
                     },
                     'phases': [],
-                    'counts': {'total': finished, 'finished': finished, 'skipped': 0},
+                    'counts': {'total': finished, 'finished': finished},
                   },
                 ];
               case ('GET', '/programs/p/workout-templates'):
@@ -238,7 +238,7 @@ void main() {
     home.finished(done);
     await home.load(DateTime.now());
     final next = home.active!.data!.templates.single;
-    expect(next.plan.first.sets.map((s) => (s.minReps, s.targetWeightKg)), [(10, 45), (8, 40)]);
+    expect(next.plan.first.sets.map((s) => (s.reps, s.targetWeightKg)), [(10, 45), (8, 40)]);
     router.pop();
     await tester.pumpAndSettle();
     for (var frame = 0; frame < 50 && button.evaluate().isEmpty; frame++) {
@@ -246,7 +246,7 @@ void main() {
     }
     expect(sourceReads, 0);
     final source = (await getIt<ProgramsApi>().template('p', 't')).getSuccess()!;
-    expect(source.plan.first.sets.map((s) => (s.minReps, s.targetWeightKg)), [(8, 40), (8, 40)]);
+    expect(source.plan.first.sets.map((s) => (s.reps, s.targetWeightKg)), [(8, 40), (8, 40)]);
     Future<void> action(String rowId, String label) async {
       tester.widget<UiKitExerciseCard>(find.byKey(ValueKey(rowId))).row.onActions!();
       await tester.pumpAndSettle();
@@ -282,7 +282,7 @@ void main() {
     expect((homeSession.reads.active!.data!.templates.single.plan).map((row) => row.exerciseId), ['squat', 'squat']);
     final resumed = (await repo.getById(live.id)).getSuccess()!;
     expect(resumed.plan.first.sets.first.id, 'set2-0');
-    expect(resumed.plan.first.sets.first.minReps, 10);
+    expect(resumed.plan.first.sets.first.reps, 10);
     await tester.pumpWidget(const SizedBox());
     homeSession.select(null);
   });

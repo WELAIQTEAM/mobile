@@ -105,11 +105,8 @@ class ExerciseSetsView extends StatelessWidget {
                         i == workout.setNumber - 1);
                 final current = selected && i == workout.setNumber - 1 && workout.phase == WorkoutPhase.set;
                 final input = workout.setInputs[planned.id];
-                final minReps = planned.minReps;
-                final maxReps = planned.maxReps;
-                final targetReps = minReps != null && maxReps != null && minReps != maxReps
-                    ? '$minReps–$maxReps'
-                    : '${minReps ?? maxReps ?? ''}';
+                final reps = planned.reps;
+                final targetReps = '${reps ?? ''}';
                 final showDuration = planned.targetDurationSec != null && planned.targetWeightKg == null;
                 final targetLoad = showDuration
                     ? (planned.targetDurationSec! >= 60 && planned.targetDurationSec! % 60 == 0
@@ -151,7 +148,7 @@ class ExerciseSetsView extends StatelessWidget {
                     firstValue: showDuration
                         ? (seconds ?? planned.targetDurationSec)?.toString()
                         : (recorded?.weightKg ?? planned.targetWeightKg)?.round().toString(),
-                    secondValue: (recorded?.repetitions ?? minReps)?.toString(),
+                    secondValue: (recorded?.repetitions ?? reps)?.toString(),
                   );
                 }
                 final recalled = workout.recalledMetrics[planned.id];
@@ -178,7 +175,7 @@ class ExerciseSetsView extends StatelessWidget {
                   firstValue: firstValue,
                   number: i + 1,
                   repetitions:
-                      input?.repetitions ?? (current ? workout.repetitions : recorded?.repetitions ?? minReps ?? 0),
+                      input?.repetitions ?? (current ? workout.repetitions : recorded?.repetitions ?? reps ?? 0),
                   weight:
                       input?.weight ??
                       (current

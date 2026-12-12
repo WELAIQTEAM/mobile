@@ -11,6 +11,7 @@ void main() {
       WorkoutSetExecution(id: 'log-$id', plannedSetId: id, outcome: outcome, kind: null);
 
   Workout workout(String status) => Workout(
+    templateId: 't',
     id: 'test',
     title: 'Workout',
     status: status,
@@ -58,6 +59,6 @@ void main() {
     });
   }
   test('exercise completion is empty before starting', () {
-    expect(workout('scheduled').exerciseCompletion, isEmpty);
+    expect(workout('template').exerciseCompletion, isEmpty);
   });
 }

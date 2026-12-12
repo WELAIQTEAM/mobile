@@ -159,17 +159,11 @@ class ProfileProgramCard extends StatelessWidget {
   Widget _row(BuildContext context, TrainingProgram? program) {
     final t = UiKitTheme.of(context);
     final active = program?.status == 'active';
-    final scheduled = program?.status == 'scheduled';
-    final multiple = programs.length > 1;
     final week = program?.currentWeek;
     final detail = program == null
         ? null
-        : scheduled && multiple
-        ? '${program.durationWeeks} ${program.durationWeeks == 1 ? 'week' : 'weeks'}'
         : week != null
         ? 'Week $week of ${program.durationWeeks}'
-        : scheduled
-        ? 'Scheduled'
         : null;
     return InkWell(
       onTap: program == null
@@ -198,15 +192,15 @@ class ProfileProgramCard extends StatelessWidget {
                 spacing: 2,
                 children: [
                   Text(program?.title ?? emptyTitle, style: t.type.body.main),
-                  if (detail != null) Text(detail!, style: t.type.bodySmall.secondary),
+                  if (detail != null) Text(detail, style: t.type.bodySmall.secondary),
                 ],
               ),
             ),
-            if (active || scheduled && multiple)
+            if (active)
               DecoratedBox(
                 decoration: BoxDecoration(
-                  color: active ? t.colors.bgAccentSubtle : t.colors.bgControl,
-                  border: Border.all(color: active ? t.colors.borderAccent : t.colors.borderMain),
+                  color: t.colors.bgAccentSubtle,
+                  border: Border.all(color: t.colors.borderAccent),
                   borderRadius: BorderRadius.circular(100),
                 ),
                 child: Padding(
@@ -218,13 +212,13 @@ class ProfileProgramCard extends StatelessWidget {
                       DecoratedBox(
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: active ? t.colors.bgAccent : t.colors.textSecondary,
+                          color: t.colors.bgAccent,
                         ),
                         child: const SizedBox.square(dimension: 8),
                       ),
                       Text(
-                        active ? 'ACTIVE' : 'NOT STARTED',
-                        style: active ? t.type.overline.accent : t.type.overline.main,
+                        'ACTIVE',
+                        style: t.type.overline.accent,
                       ),
                     ],
                   ),
@@ -318,7 +312,7 @@ Widget profileProgramPreview() => ProfileProgramCard(
       durationWeeks: 12,
       currentWeek: 3,
       phases: const [],
-      counts: (total: 36, finished: 6, skipped: 0),
+      counts: (total: 36, finished: 6),
     ),
   ],
 );

@@ -21,6 +21,7 @@ class _History extends Fake implements WorkoutHistoryRepository {
       List.generate(limit, (i) {
         final n = offset + i;
         return WorkoutHistory(
+          templateId: 't',
           id: '$n',
           title: 'Session $n',
           startedAt: DateTime(2026, 11, 28 - n),

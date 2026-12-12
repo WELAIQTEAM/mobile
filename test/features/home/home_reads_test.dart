@@ -43,7 +43,7 @@ class _WeeklyWorkouts extends Fake implements WorkoutRepository {
   Future<Either<ApiError, Workout>> getById(String id) async {
     expect(id, 'unscheduled');
     liveDetails++;
-    return right(const Workout(id: 'unscheduled', title: 'Live', status: 'in_progress', plan: []));
+    return right(const Workout(templateId: 't', id: 'unscheduled', title: 'Live', status: 'in_progress', plan: []));
   }
 
   final requests = <(String?, int, int)>[];
@@ -52,27 +52,14 @@ class _WeeklyWorkouts extends Fake implements WorkoutRepository {
   Future<Either<ListWorkoutsFailure, List<Workout>>> list({
     String? programId,
     List<String>? status,
-    DateTime? scheduledFrom,
-    DateTime? scheduledTo,
     WorkoutListSort? sort,
     int limit = 50,
     int offset = 0,
   }) async {
-    if (status?.length == 1) {
-      expect(status, ['in_progress']);
-      expect(limit, 1);
-      liveLists++;
-      return right([const Workout(plan: [], id: 'unscheduled', title: 'Live', status: 'in_progress')]);
-    }
-    expect(status, ['scheduled', 'in_progress']);
-    expect(scheduledFrom, DateTime(2026, 12, 28));
-    expect(scheduledTo, DateTime(2027, 1, 3));
-    requests.add((programId, limit, offset));
-    return right([
-      if (offset == 50) const Workout(plan: [], id: 'last', title: 'Last', status: 'scheduled'),
-      if (offset == 0)
-        for (var i = 0; i < 50; i++) Workout(plan: const [], id: '$i', title: 'Workout $i', status: 'scheduled'),
-    ]);
+    expect(status, ['in_progress']);
+    expect(limit, 1);
+    liveLists++;
+    return right([const Workout(templateId: 't', plan: [], id: 'unscheduled', title: 'Live', status: 'in_progress')]);
   }
 }
 
@@ -106,8 +93,22 @@ class _History extends Fake implements LoadWorkoutHistoryUseCase {
 
 void main() {
   final today = DateTime(2026, 11, 29, 12);
-  final activeWorkout = Workout(id: 'a', title: 'Legs', status: 'in_progress', startedAt: today, plan: const []);
-  final completed = Workout(id: 'a', title: 'Legs', status: 'finished', startedAt: today, plan: const []);
+  final activeWorkout = Workout(
+    templateId: 't',
+    id: 'a',
+    title: 'Legs',
+    status: 'in_progress',
+    startedAt: today,
+    plan: const [],
+  );
+  final completed = Workout(
+    templateId: 't',
+    id: 'a',
+    title: 'Legs',
+    status: 'finished',
+    startedAt: today,
+    plan: const [],
+  );
   final content = HomeContent(workouts: [activeWorkout]);
 
   test('A rest day shows every template without a recommendation', () {
@@ -127,12 +128,12 @@ void main() {
       startDate: null,
       durationWeeks: 4,
       phases: [],
-      counts: (total: 1, finished: 1, skipped: 0),
+      counts: (total: 1, finished: 1),
     );
     const error = ApiError(type: ApiErrorType.network);
     for (final (response, expected) in <(Either<ApiError, List<TrainingProgram>>, Either<ApiError, bool>)>[
       (right([]), right(false)),
-      for (final status in ['closed', 'draft', 'scheduled']) (right([populated(status)]), right(false)),
+      for (final status in ['draft']) (right([populated(status)]), right(false)),
       (right([populated('active')]), right(true)),
       (left(error), left(error)),
     ]) {
@@ -156,7 +157,7 @@ void main() {
       startDate: null,
       durationWeeks: 4,
       phases: [],
-      counts: (total: 0, finished: 0, skipped: 0),
+      counts: (total: 0, finished: 0),
     );
     final api = _Programs()..response.complete(right([active]));
     final reads = HomeReads(_Active(), _History(), api);
@@ -176,7 +177,7 @@ void main() {
       startDate: null,
       durationWeeks: 4,
       phases: [],
-      counts: (total: 0, finished: 0, skipped: 0),
+      counts: (total: 0, finished: 0),
       weekdays: [1, 3, 5],
       templateIds: ['a', 'b', 'c', 'd'],
     );
@@ -198,6 +199,7 @@ void main() {
     final thursday = state.copyWith(selectedDate: DateTime(2026, 12, 10));
     expect(thursday.markersForDay(thursday.selectedDate).planned, isFalse);
     expect(thursday.showEmptyDay, isTrue);
+    expect(program.templateOn(DateTime(2027, 1, 4), previewWeekStart: monday), 'a');
     expect(program.templateOn(DateTime(2026, 12, 14), previewWeekStart: monday), 'd');
   });
 
@@ -209,7 +211,7 @@ void main() {
       startDate: null,
       durationWeeks: 4,
       phases: [],
-      counts: (total: 0, finished: 0, skipped: 0),
+      counts: (total: 0, finished: 0),
     );
     final template = WorkoutTemplate(programId: draft.id, templateId: 'first', title: 'First workout', plan: []);
     final programs = _Programs()..response.complete(right([draft]));
@@ -243,7 +245,7 @@ void main() {
       startDate: today,
       durationWeeks: 4,
       phases: const [(title: 'Build', durationWeeks: 4)],
-      counts: (total: 3, finished: 0, skipped: 0),
+      counts: (total: 3, finished: 0),
     );
     programs.response.complete(right([program]));
     await reads.programs!.available();
@@ -269,9 +271,9 @@ void main() {
       startDate: today,
       durationWeeks: 1,
       phases: const [],
-      counts: (total: 0, finished: 0, skipped: 0),
+      counts: (total: 0, finished: 0),
     );
-    programs.response.complete(right([plan('a', 'active'), plan('b', 'scheduled')]));
+    programs.response.complete(right([plan('a', 'active'), plan('b', 'active')]));
     await programs.response.future;
     await Future<void>.delayed(Duration.zero);
     final switching = reads.selectProgram('b');

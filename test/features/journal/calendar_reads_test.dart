@@ -74,13 +74,21 @@ void main() {
   final today = DateTime(2026, 12, 2);
   final november = DateTime(2026, 11, 30);
   final previous = WorkoutHistory(
+    templateId: 't',
     id: 'monday',
     title: 'Monday',
     startedAt: november,
     finishedAt: november,
     exercises: const [],
   );
-  final plan = Workout(id: 'today', title: 'Today', scheduledDate: today, status: 'scheduled', plan: const []);
+  final plan = Workout(
+    templateId: 't',
+    id: 'today',
+    title: 'Today',
+    scheduledDate: today,
+    status: 'template',
+    plan: const [],
+  );
 
   test('Changing the selected day invalidates a pending opening and repeated taps open once', () async {
     final home = _PreviewHome();

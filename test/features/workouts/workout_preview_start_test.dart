@@ -156,6 +156,7 @@ void main() {
                       'template_id': 't',
                       'title': 'Legs',
                       'status': 'in_progress',
+                      'started_at_ms': 1000,
                       'executions': [],
                       'plan': [
                         for (final (i, row) in ids.indexed)

@@ -29,25 +29,24 @@ class _Workouts extends Fake implements WorkoutRepository {
   Future<Either<ListWorkoutsFailure, List<Workout>>> list({
     String? programId,
     List<String>? status,
-    DateTime? scheduledFrom,
-    DateTime? scheduledTo,
     WorkoutListSort? sort,
     int limit = 50,
     int offset = 0,
   }) async => right([if (status?.length != 1) detail(8)]);
   Workout detail(int reps) => Workout(
+    templateId: 't',
     scheduledDate: today,
     exercises: const [Exercise(id: 'squat', name: 'Squat', measurementType: 'reps', categoryId: 1, muscles: [])],
     id: 'legs',
     title: 'Legs',
-    status: 'scheduled',
+    status: 'template',
     plan: [
       PlannedExercise(
         id: 'p',
         exerciseId: 'squat',
         position: 0,
         sets: [
-          PlannedSet(id: 's', position: 0, kind: 'working', minReps: reps),
+          PlannedSet(id: 's', position: 0, kind: 'working', reps: reps),
         ],
       ),
     ],
@@ -97,18 +96,19 @@ class _Progress extends Fake implements LoadExerciseProgressUseCase {}
 void main() {
   test('Today card shows working sets and reps for weighted exercises', () {
     final workout = Workout(
+      templateId: 't',
       id: 'w',
       title: 'Legs',
-      status: 'scheduled',
+      status: 'template',
       plan: [
         PlannedExercise(
           id: 'p',
           exerciseId: 'squat',
           position: 0,
           sets: [
-            const PlannedSet(id: 'warmup', position: 0, kind: 'warmup', minReps: 5),
+            const PlannedSet(id: 'warmup', position: 0, kind: 'warmup', reps: 5),
             for (var i = 1; i <= 3; i++)
-              PlannedSet(id: 's$i', position: i, kind: 'working', minReps: 15, targetWeightKg: i * 10),
+              PlannedSet(id: 's$i', position: i, kind: 'working', reps: 15, targetWeightKg: i * 10),
           ],
         ),
       ],

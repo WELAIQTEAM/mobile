@@ -25,7 +25,7 @@ Future<Widget> journalDetailsScene(Map<String, ImageProvider> photos, String sce
           startDate: DateTime(2024, 11, 26),
           durationWeeks: 12,
           phases: const [],
-          counts: const (total: 1, finished: 1, skipped: 0),
+          counts: const (total: 1, finished: 1),
         ),
     ],
     isLoading: false,

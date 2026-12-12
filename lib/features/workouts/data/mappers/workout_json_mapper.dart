@@ -14,11 +14,10 @@ class WorkoutJsonMapper {
     final base = WorkoutSummaryJsonMapper.map(json);
     return Workout(
       id: base.id,
-      templateId: json['template_id'] as String?,
+      templateId: requiredString(json, 'template_id'),
       programId: base.programId,
       title: base.title,
       status: base.status,
-      scheduledDate: base.scheduledDate,
       startedAt: base.startedAt,
       finishedAt: base.finishedAt,
       notes: base.notes,

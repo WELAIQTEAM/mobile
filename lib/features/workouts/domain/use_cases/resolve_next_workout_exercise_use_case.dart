@@ -16,7 +16,7 @@ class ResolveNextWorkoutExerciseUseCase {
       exerciseIndex: nextIndex,
       setIndex: 0,
       weightKg: set?.targetWeightKg?.round() ?? 0,
-      repetitions: set?.minReps ?? set?.maxReps ?? 0,
+      repetitions: set?.reps ?? 0,
     );
   }
 }

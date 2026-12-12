@@ -1,28 +1,3 @@
-class PlannedExerciseInput {
-  const PlannedExerciseInput({required this.exerciseId, this.notes, this.sets, this.restSeconds});
-  final String exerciseId;
-  final int? restSeconds;
-  final String? notes;
-  final List<PlannedSetInput>? sets;
-}
-
-class PlannedSetInput {
-  const PlannedSetInput({
-    this.setKind,
-    this.minReps,
-    this.maxReps,
-    this.targetWeightKg,
-    this.targetDurationSec,
-    this.targetDistanceM,
-  });
-  final String? setKind;
-  final int? minReps;
-  final int? maxReps;
-  final num? targetWeightKg;
-  final int? targetDurationSec;
-  final num? targetDistanceM;
-}
-
 class SetExecutionInput {
   const SetExecutionInput({
     required this.outcome,

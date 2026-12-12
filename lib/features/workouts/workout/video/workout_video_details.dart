@@ -16,7 +16,7 @@ extension WorkoutVideoDetails on WorkoutViewState {
       if ((recalled?.durationSec ?? set.targetDurationSec) case final seconds?) return '$seconds s';
       if ((recalled?.distanceM ?? set.targetDistanceM) case final meters?) return '$meters m';
       final weight = recalled?.weightKg ?? input?.weight ?? set.targetWeightKg?.round();
-      final reps = input?.repetitions ?? set.minReps ?? set.maxReps;
+      final reps = input?.repetitions ?? set.reps;
       final kg = weight == null || weight == 0 ? '' : '$weight kg';
       if (reps == null) return kg;
       return kg.isEmpty ? '$reps reps' : '$kg × $reps';

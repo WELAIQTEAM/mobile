@@ -32,7 +32,7 @@ WorkoutReorderPresentationViewState reorderDesignState({bool previouslyEdited = 
           id: '$id-$i',
           position: i,
           kind: kind,
-          minReps: reps,
+          reps: reps,
           targetDurationSec: seconds,
           targetWeightKg: kg,
         ),

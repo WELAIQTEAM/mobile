@@ -306,7 +306,7 @@ Future<(Workout, List<WorkoutExercise>)> buildWorkoutSceneData(
             kind: kind,
             targetDurationSec: seconds,
             targetWeightKg: kg,
-            minReps: reps,
+            reps: reps,
           ),
       ],
     );
@@ -372,6 +372,7 @@ Future<(Workout, List<WorkoutExercise>)> buildWorkoutSceneData(
     );
   }
   final workout = Workout(
+    templateId: 't',
     programId: programId,
     id: 'test',
     title: 'Legs & glutes',

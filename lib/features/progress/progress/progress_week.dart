@@ -143,7 +143,7 @@ class ProgressWeek {
     for (final w in plans) {
       final date = w.scheduledDate;
       if (date == null || date.isBefore(start) || !date.isBefore(end)) continue;
-      if (!doneIds.contains(w.id) && (w.status == 'template' || w.status == 'scheduled' || w.status == 'in_progress')) {
+      if (!doneIds.contains(w.id) && (w.status == 'template' || w.status == 'in_progress')) {
         scheduled.add(progressDay(date, 0));
         if (!date.isBefore(today) && (upcoming == null || date.isBefore(upcoming.scheduledDate!))) upcoming = w;
       }
@@ -154,7 +154,7 @@ class ProgressWeek {
         final totalShare = shares.fold<num>(0, (sum, m) => sum + (m.displayPercentage > 0 ? m.displayPercentage : 0));
         final kg = p.sets.fold<double>(
           0,
-          (sum, set) => sum + (set.targetWeightKg ?? 0) * (set.minReps ?? set.maxReps ?? 0),
+          (sum, set) => sum + (set.targetWeightKg ?? 0) * (set.reps ?? 0),
         );
         if (totalShare > 0 && kg > 0) {
           for (final m in shares.where((m) => m.displayPercentage > 0)) {

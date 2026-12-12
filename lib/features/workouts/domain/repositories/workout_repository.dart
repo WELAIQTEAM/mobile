@@ -9,13 +9,11 @@ import 'package:fitai/features/workouts/domain/model/failures/correct_skipped_wo
 import 'package:fitai/features/workouts/domain/model/failures/skip_workout_exercise_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/update_workout_execution_notes_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/correct_workout_finish_time_failure.dart';
-import 'package:fitai/features/workouts/domain/model/failures/replace_workout_plan_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/reorder_workout_exercises_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/replace_planned_exercise_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/update_rest_seconds_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/delete_workout_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/remove_planned_exercise_failure.dart';
-import 'package:fitai/features/workouts/domain/model/failures/update_workout_metadata_failure.dart';
 import 'package:fitai/features/workouts/domain/model/workout_inputs.dart';
 import 'package:dartz/dartz.dart';
 
@@ -28,8 +26,6 @@ abstract class WorkoutRepository {
   Future<Either<ListWorkoutsFailure, List<Workout>>> list({
     String? programId,
     List<String>? status,
-    DateTime? scheduledFrom,
-    DateTime? scheduledTo,
     WorkoutListSort? sort,
     int limit = 50,
     int offset = 0,
@@ -77,17 +73,6 @@ abstract class WorkoutRepository {
     required String workoutId,
     required List<String> plannedExerciseIds,
   });
-  Future<Either<ApiError, Workout>> createSuperset({
-    required String workoutId,
-    required List<String> plannedExerciseIds,
-  });
-  Future<Either<ApiError, Workout>> updateSuperset({
-    required String workoutId,
-    required String supersetId,
-    required List<String> plannedExerciseIds,
-  });
-  Future<Either<ApiError, Workout>> deleteSuperset({required String workoutId, required String supersetId});
-
   Future<Either<ApiError, String>> updateSet({
     required String workoutId,
     required String setId,
@@ -112,18 +97,8 @@ abstract class WorkoutRepository {
     required List<String> skippedPlannedExerciseIds,
     required List<String> skippedPlannedSetIds,
   });
-  Future<Either<UpdateWorkoutMetadataFailure, Workout>> updateMetadata({
-    required String workoutId,
-    required String title,
-    required DateTime scheduledDate,
-    String? notes,
-  });
   Future<Either<DeleteWorkoutFailure, Unit>> delete({
     required String workoutId,
-  });
-  Future<Either<ReplaceWorkoutPlanFailure, Workout>> replacePlan({
-    required String workoutId,
-    required List<PlannedExerciseInput> exercises,
   });
   Future<Either<CorrectWorkoutFinishTimeFailure, Workout>> correctFinishTime({
     required String workoutId,
@@ -164,8 +139,6 @@ extension WorkoutListPages on WorkoutRepository {
   Future<Either<ListWorkoutsFailure, List<Workout>>> listPages({
     String? programId,
     List<String>? status,
-    DateTime? scheduledFrom,
-    DateTime? scheduledTo,
   }) async {
     const pageSize = 50;
     final items = <Workout>[];
@@ -173,8 +146,6 @@ extension WorkoutListPages on WorkoutRepository {
       final result = await list(
         programId: programId,
         status: status,
-        scheduledFrom: scheduledFrom,
-        scheduledTo: scheduledTo,
         limit: pageSize,
         offset: offset,
       );

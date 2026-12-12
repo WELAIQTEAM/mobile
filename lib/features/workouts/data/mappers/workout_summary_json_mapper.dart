@@ -8,14 +8,12 @@ class WorkoutSummaryJsonMapper {
 
   static WorkoutSummary map(Object? data) {
     final json = jsonObject(data);
-    final date = json['scheduled_date'] as String?;
     return WorkoutSummary(
       programId: json['program_id'] as String?,
       id: requiredString(json, 'id'),
       title: requiredString(json, 'title'),
       status: requiredString(json, 'status'),
-      scheduledDate: date == null ? null : DateTime.parse(date),
-      startedAt: dateTimeFromMilliseconds(json['started_at_ms'] as int?),
+      startedAt: dateTimeFromMilliseconds(requiredInt(json, 'started_at_ms')),
       finishedAt: dateTimeFromMilliseconds(json['finished_at_ms'] as int?),
       notes: json['notes'] as String?,
       exercises: json['exercises'] == null ? const [] : ExerciseJsonMapper.mapList(json['exercises']),

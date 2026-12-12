@@ -20,19 +20,15 @@ void main() {
         ],
       ),
     );
-    await repo.list(programId: 'p', status: ['scheduled', 'in_progress']);
-    await repo.list(sort: WorkoutListSort.scheduledDescending, offset: 50);
-    await repo.list(scheduledFrom: DateTime(2026, 12, 1));
-    await repo.list(scheduledTo: DateTime(2026, 12, 31));
-    expect(requests[2].queryParameters, {'scheduled_from': '2026-12-01', 'limit': '50', 'offset': '0'});
-    expect(requests[3].queryParameters, {'scheduled_to': '2026-12-31', 'limit': '50', 'offset': '0'});
+    await repo.list(programId: 'p', status: ['finished', 'in_progress']);
+    await repo.list(sort: WorkoutListSort.startedDescending, offset: 50);
     expect(requests.first.path, '/api/v1/workouts');
     expect(requests.first.queryParametersAll, {
       'program_id': ['p'],
-      'status': ['scheduled', 'in_progress'],
+      'status': ['finished', 'in_progress'],
       'limit': ['50'],
       'offset': ['0'],
     });
-    expect(requests[1].queryParameters, {'sort': 'scheduledAt:desc', 'limit': '50', 'offset': '50'});
+    expect(requests[1].queryParameters, {'sort': 'startedAt:desc', 'limit': '50', 'offset': '50'});
   });
 }

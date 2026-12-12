@@ -10,7 +10,6 @@ extension StartWorkoutFailureDisplay on StartWorkoutFailure {
     StartWorkoutFailureType.programState => const DisplayableError(
       message: 'Начать тренировку можно в активной программе.',
     ),
-    StartWorkoutFailureType.programDate => const DisplayableError(message: 'Сегодняшняя дата вне срока программы.'),
     StartWorkoutFailureType.invalidEdits => const DisplayableError(
       message: 'Проверьте замены, порядок упражнений и состав суперсетов в обновлённом плане.',
     ),

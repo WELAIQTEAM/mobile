@@ -5,14 +5,14 @@ import com.fitai.fitai.workoutsync.*
 object WorkoutTransferMapper {
     fun map(workout: WatchWorkout) = WorkoutTransfer(
         id = workout.id, title = workout.title, status = workout.status,
-        scheduledDate = workout.scheduledDate, startedAt = workout.startedAt,
+        startedAt = workout.startedAt,
         finishedAt = workout.finishedAt, notes = workout.notes,
         plan = workout.plan.map { exercise ->
             PlannedExerciseTransfer(
                 id = exercise.id, exerciseId = exercise.exerciseId, position = exercise.position, notes = exercise.notes,
                 sets = exercise.sets.map { set ->
                     PlannedSetTransfer(
-                        id = set.id, position = set.position, kind = set.kind, minReps = set.minReps, maxReps = set.maxReps,
+                        id = set.id, position = set.position, kind = set.kind, reps = set.reps,
                         targetWeightKg = set.targetWeightKg, targetDurationSec = set.targetDurationSec, targetDistanceM = set.targetDistanceM,
                     )
                 },

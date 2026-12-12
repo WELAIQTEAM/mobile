@@ -36,10 +36,8 @@ import 'package:fitai/features/workouts/domain/use_cases/get_workout_by_id_use_c
 import 'package:fitai/features/workouts/domain/use_cases/update_workout_set_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/delete_workout_set_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/finish_workout_use_case.dart';
-import 'package:fitai/features/workouts/domain/use_cases/update_workout_metadata_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/delete_workout_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/remove_planned_exercise_use_case.dart';
-import 'package:fitai/features/workouts/domain/use_cases/replace_workout_plan_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/correct_workout_finish_time_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/update_workout_execution_notes_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/skip_workout_exercise_use_case.dart';
@@ -118,18 +116,12 @@ void configureDependencies({
   getIt.registerFactory<FinishWorkoutUseCase>(
     () => FinishWorkoutUseCase(getIt(), completionObserver?.call()),
   );
-  getIt.registerFactory<UpdateWorkoutMetadataUseCase>(
-    () => UpdateWorkoutMetadataUseCase(getIt()),
-  );
   getIt.registerFactory<DeleteWorkoutUseCase>(
     () => DeleteWorkoutUseCase(getIt(), discardObserver?.call()),
   );
   getIt.registerFactory<AddPlannedExerciseUseCase>(() => AddPlannedExerciseUseCase(getIt()));
   getIt.registerFactory<RemovePlannedExerciseUseCase>(
     () => RemovePlannedExerciseUseCase(getIt()),
-  );
-  getIt.registerFactory<ReplaceWorkoutPlanUseCase>(
-    () => ReplaceWorkoutPlanUseCase(getIt()),
   );
   getIt.registerFactory<CorrectWorkoutFinishTimeUseCase>(
     () => CorrectWorkoutFinishTimeUseCase(getIt()),

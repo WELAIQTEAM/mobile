@@ -55,6 +55,7 @@ class _History extends Fake implements LoadWorkoutHistoryUseCase {
     final finished = DateTime.fromMillisecondsSinceEpoch(end);
     return right([
       WorkoutHistory(
+        templateId: 't',
         id: 's',
         title: 'Workout',
         startedAt: finished.subtract(const Duration(hours: 2)),
@@ -75,7 +76,7 @@ class _Programs extends Fake implements ProgramsApi {
       durationWeeks: 8,
       currentWeek: 2,
       phases: [],
-      counts: (total: 0, finished: 0, skipped: 0),
+      counts: (total: 0, finished: 0),
     ),
   ];
 
@@ -123,9 +124,9 @@ void main() {
       startDate: DateTime(2027),
       durationWeeks: 4,
       phases: const [],
-      counts: (total: 12, finished: 0, skipped: 0),
+      counts: (total: 12, finished: 0),
     );
-    programs.items = [plan('next', 'scheduled'), ...programs.items, plan('older', 'closed'), plan('later', 'scheduled')];
+    programs.items = [...programs.items, plan('next', 'active'), plan('older', 'draft'), plan('later', 'active')];
     await vm.load();
     expect(vm.state.programs.result!.map((p) => p.id), ['plan', 'next', 'later']);
     programs.items = [];
@@ -184,11 +185,11 @@ void main() {
             TrainingProgram(
               id: 'run',
               title: 'Run',
-              status: 'scheduled',
+              status: 'active',
               startDate: DateTime(2027),
               durationWeeks: 4,
               phases: const [],
-              counts: (total: 12, finished: 0, skipped: 0),
+              counts: (total: 12, finished: 0),
             ),
           ),
       )
@@ -202,7 +203,7 @@ void main() {
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
     await tester.pumpAndSettle();
     expect(find.text('MY PROGRAMS · 2'), findsOneWidget);
-    expect(find.text('NOT STARTED'), findsOneWidget);
+    expect(find.text('ACTIVE'), findsNWidgets(2));
     await tester.tap(find.text('Run'));
     await tester.pumpAndSettle();
     expect(find.text('RUN'), findsOneWidget);

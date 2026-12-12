@@ -17,7 +17,7 @@ import 'package:fitai/features/workouts/workout_completion/workout_completion_pr
 import 'package:fitai/features/workouts/workout_completion/workout_completion_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const finished = Workout(id: 'one', title: 'Workout', status: 'finished', plan: []);
+const finished = Workout(templateId: 't', id: 'one', title: 'Workout', status: 'finished', plan: []);
 
 class _Read extends Fake implements GetWorkoutByIdUseCase {
   Workout workout = finished;

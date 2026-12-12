@@ -145,11 +145,7 @@ class WorkoutPresentationViewState implements WorkoutViewState {
   int get weightKg =>
       setInputs[_activeSet?.id]?.weight ?? _activeSet?.targetWeightKg?.round() ?? (exercises.isEmpty ? 80 : 0);
   @override
-  int get repetitions =>
-      setInputs[_activeSet?.id]?.repetitions ??
-      _activeSet?.minReps ??
-      _activeSet?.maxReps ??
-      (exercises.isEmpty ? 7 : 0);
+  int get repetitions => setInputs[_activeSet?.id]?.repetitions ?? _activeSet?.reps ?? (exercises.isEmpty ? 7 : 0);
   @override
   final WorkoutPhase phase;
   @override

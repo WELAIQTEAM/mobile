@@ -10,6 +10,7 @@
     "components/WorkoutOverviewLayout/hero",
     "components/WorkoutOverviewLayout/stages",
     "components/UiKitExerciseCard/single",
+    "pages/WorkoutOverviewPage/main_workout",
     "components/UiKitOverviewSuperset/first_superset",
     "components/UiKitOverviewExerciseRow/badged",
     "components/WorkoutActionButton/start",

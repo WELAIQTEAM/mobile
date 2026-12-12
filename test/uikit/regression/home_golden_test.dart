@@ -77,7 +77,7 @@ void main() {
               startDate: DateTime(2026),
               durationWeeks: 12,
               phases: const [],
-              counts: (total: 32, finished: 0, skipped: 0),
+              counts: (total: 32, finished: 0),
             ),
           ),
         ),

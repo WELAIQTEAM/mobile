@@ -8,13 +8,13 @@ import 'workout.dart';
 class WorkoutTemplate extends Workout {
   WorkoutTemplate({
     required String programId,
-    required String templateId,
+    required super.templateId,
     required super.title,
     required super.plan,
     super.exercises,
     super.scheduledDate,
     this._originalPlan,
-  }) : super(programId: programId, templateId: templateId, id: templateId, status: 'template');
+  }) : super(programId: programId, id: templateId, status: 'template');
 
   // Snapshot shared by successive edits in this preview only.
   List<PlannedExercise> get originalPlan => _originalPlan ?? plan;

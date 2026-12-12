@@ -10,15 +10,12 @@ import 'package:fitai/features/workouts/domain/model/failures/correct_skipped_wo
 import 'package:fitai/features/workouts/domain/model/failures/skip_workout_exercise_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/update_workout_execution_notes_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/correct_workout_finish_time_failure.dart';
-import 'package:fitai/features/workouts/domain/model/failures/replace_workout_plan_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/reorder_workout_exercises_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/replace_planned_exercise_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/update_rest_seconds_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/delete_workout_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/remove_planned_exercise_failure.dart';
-import 'package:fitai/features/workouts/domain/model/failures/update_workout_metadata_failure.dart';
 import 'package:fitai/features/workouts/domain/model/workout_inputs.dart';
-import 'package:fitai/features/workouts/data/mappers/planned_exercise_request_mapper.dart';
 import 'package:fitai/features/workouts/data/mappers/set_execution_request_mapper.dart';
 import 'package:fitai/features/workouts/data/models/workouts_requests.dart';
 import 'package:dartz/dartz.dart';
@@ -44,8 +41,6 @@ class DioWorkoutRepository implements WorkoutRepository {
   Future<Either<ListWorkoutsFailure, List<Workout>>> list({
     String? programId,
     List<String>? status,
-    DateTime? scheduledFrom,
-    DateTime? scheduledTo,
     WorkoutListSort? sort,
     int limit = 50,
     int offset = 0,
@@ -55,8 +50,6 @@ class DioWorkoutRepository implements WorkoutRepository {
     query: ListWorkoutsQuery(
       programId: programId,
       status: status,
-      scheduledFrom: scheduledFrom,
-      scheduledTo: scheduledTo,
       sort: sort,
       limit: limit,
       offset: offset,
@@ -111,7 +104,6 @@ class DioWorkoutRepository implements WorkoutRepository {
         ),
         (404, 'template.not_found') => StartWorkoutFailure.missingTemplate(error),
         (409, 'program.state.conflict') => StartWorkoutFailure.programState(error),
-        (422, 'program.date.invalid') => StartWorkoutFailure.programDate(error),
         (409, 'workout.start.key.conflict') => StartWorkoutFailure.keyConflict(error),
         (
           422,
@@ -232,43 +224,6 @@ class DioWorkoutRepository implements WorkoutRepository {
   );
 
   @override
-  Future<Either<ApiError, Workout>> createSuperset({
-    required String workoutId,
-    required List<String> plannedExerciseIds,
-  }) => _api.post(
-    services: ApiServices.workouts,
-    method: '/${Uri.encodeComponent(workoutId)}/supersets',
-    data: SupersetRequest(plannedExerciseIds),
-    mappingFunc: WorkoutJsonMapper.map,
-    errorMappingFunc: (error) => mapApiError(error),
-    httpErrorMappingFunc: (error) => mapApiError(error),
-  );
-
-  @override
-  Future<Either<ApiError, Workout>> updateSuperset({
-    required String workoutId,
-    required String supersetId,
-    required List<String> plannedExerciseIds,
-  }) => _api.put(
-    services: ApiServices.workouts,
-    method: '/${Uri.encodeComponent(workoutId)}/supersets/${Uri.encodeComponent(supersetId)}',
-    data: SupersetRequest(plannedExerciseIds),
-    mappingFunc: WorkoutJsonMapper.map,
-    errorMappingFunc: (error) => mapApiError(error),
-    httpErrorMappingFunc: (error) => mapApiError(error),
-  );
-
-  @override
-  Future<Either<ApiError, Workout>> deleteSuperset({required String workoutId, required String supersetId}) =>
-      _api.delete(
-        services: ApiServices.workouts,
-        method: '/${Uri.encodeComponent(workoutId)}/supersets/${Uri.encodeComponent(supersetId)}',
-        mappingFunc: WorkoutJsonMapper.map,
-        errorMappingFunc: (error) => mapApiError(error),
-        httpErrorMappingFunc: (error) => mapApiError(error),
-      );
-
-  @override
   Future<Either<ApiError, String>> updateSet({
     required String workoutId,
     required String setId,
@@ -342,25 +297,6 @@ class DioWorkoutRepository implements WorkoutRepository {
   );
 
   @override
-  Future<Either<UpdateWorkoutMetadataFailure, Workout>> updateMetadata({
-    required String workoutId,
-    required String title,
-    required DateTime scheduledDate,
-    String? notes,
-  }) => _api.put(
-    services: ApiServices.workouts,
-    method: '/${Uri.encodeComponent(workoutId)}',
-    data: UpdateWorkoutRequest(
-      title: title,
-      scheduledDate: WorkoutJsonMapper.dateToJson(scheduledDate),
-      notes: notes,
-    ),
-    mappingFunc: WorkoutJsonMapper.map,
-    errorMappingFunc: (error) => UpdateWorkoutMetadataFailure.unknown(mapApiError(error)),
-    httpErrorMappingFunc: (error) => UpdateWorkoutMetadataFailure.unknown(mapApiError(error)),
-  );
-
-  @override
   Future<Either<DeleteWorkoutFailure, Unit>> delete({
     required String workoutId,
   }) async {
@@ -378,21 +314,6 @@ class DioWorkoutRepository implements WorkoutRepository {
       right,
     );
   }
-
-  @override
-  Future<Either<ReplaceWorkoutPlanFailure, Workout>> replacePlan({
-    required String workoutId,
-    required List<PlannedExerciseInput> exercises,
-  }) => _api.put(
-    services: ApiServices.workouts,
-    method: '/${Uri.encodeComponent(workoutId)}/plan',
-    data: ReplaceWorkoutPlanRequest(
-      exercises: exercises.map(PlannedExerciseRequestMapper.map).toList(growable: false),
-    ),
-    mappingFunc: WorkoutJsonMapper.map,
-    errorMappingFunc: (error) => ReplaceWorkoutPlanFailure.unknown(mapApiError(error)),
-    httpErrorMappingFunc: (error) => ReplaceWorkoutPlanFailure.unknown(mapApiError(error)),
-  );
 
   @override
   Future<Either<CorrectWorkoutFinishTimeFailure, Workout>> correctFinishTime({

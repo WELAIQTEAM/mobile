@@ -94,7 +94,6 @@ data class WatchWorkout (
   val id: String,
   val title: String,
   val status: String,
-  val scheduledDate: String? = null,
   val startedAt: String? = null,
   val finishedAt: String? = null,
   val notes: String? = null,
@@ -107,13 +106,12 @@ data class WatchWorkout (
       val id = pigeonVar_list[0] as String
       val title = pigeonVar_list[1] as String
       val status = pigeonVar_list[2] as String
-      val scheduledDate = pigeonVar_list[3] as String?
-      val startedAt = pigeonVar_list[4] as String?
-      val finishedAt = pigeonVar_list[5] as String?
-      val notes = pigeonVar_list[6] as String?
-      val plan = pigeonVar_list[7] as List<WatchPlannedExercise>
-      val executions = pigeonVar_list[8] as List<WatchWorkoutExerciseExecution>
-      return WatchWorkout(id, title, status, scheduledDate, startedAt, finishedAt, notes, plan, executions)
+      val startedAt = pigeonVar_list[3] as String?
+      val finishedAt = pigeonVar_list[4] as String?
+      val notes = pigeonVar_list[5] as String?
+      val plan = pigeonVar_list[6] as List<WatchPlannedExercise>
+      val executions = pigeonVar_list[7] as List<WatchWorkoutExerciseExecution>
+      return WatchWorkout(id, title, status, startedAt, finishedAt, notes, plan, executions)
     }
   }
   fun toList(): List<Any?> {
@@ -121,7 +119,6 @@ data class WatchWorkout (
       id,
       title,
       status,
-      scheduledDate,
       startedAt,
       finishedAt,
       notes,
@@ -186,8 +183,7 @@ data class WatchPlannedSet (
   val id: String,
   val position: Long,
   val kind: String,
-  val minReps: Long? = null,
-  val maxReps: Long? = null,
+  val reps: Long? = null,
   val targetWeightKg: Double? = null,
   val targetDurationSec: Long? = null,
   val targetDistanceM: Double? = null
@@ -198,12 +194,11 @@ data class WatchPlannedSet (
       val id = pigeonVar_list[0] as String
       val position = pigeonVar_list[1] as Long
       val kind = pigeonVar_list[2] as String
-      val minReps = pigeonVar_list[3] as Long?
-      val maxReps = pigeonVar_list[4] as Long?
-      val targetWeightKg = pigeonVar_list[5] as Double?
-      val targetDurationSec = pigeonVar_list[6] as Long?
-      val targetDistanceM = pigeonVar_list[7] as Double?
-      return WatchPlannedSet(id, position, kind, minReps, maxReps, targetWeightKg, targetDurationSec, targetDistanceM)
+      val reps = pigeonVar_list[3] as Long?
+      val targetWeightKg = pigeonVar_list[4] as Double?
+      val targetDurationSec = pigeonVar_list[5] as Long?
+      val targetDistanceM = pigeonVar_list[6] as Double?
+      return WatchPlannedSet(id, position, kind, reps, targetWeightKg, targetDurationSec, targetDistanceM)
     }
   }
   fun toList(): List<Any?> {
@@ -211,8 +206,7 @@ data class WatchPlannedSet (
       id,
       position,
       kind,
-      minReps,
-      maxReps,
+      reps,
       targetWeightKg,
       targetDurationSec,
       targetDistanceM,

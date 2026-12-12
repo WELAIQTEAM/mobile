@@ -24,6 +24,7 @@ class HomeDesignScene extends StatelessWidget {
   final bool active, completed;
   static final session = HomeLiveWorkout(
     const Workout(
+      templateId: 't',
       id: 'live',
       title: 'Legs & glutes',
       status: 'in_progress',
@@ -69,7 +70,7 @@ class HomeDesignScene extends StatelessWidget {
               (title: 'Peak', durationWeeks: 4),
             ],
             weekdays: const [1, 3, 5],
-            counts: (total: 36, finished: 1, skipped: 0),
+            counts: (total: 36, finished: 1),
           ),
           insets: const EdgeInsets.only(top: 44, bottom: 87),
           liveBanner: active

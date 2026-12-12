@@ -374,7 +374,6 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
       StartWorkoutFailureType.invalidEdits,
       StartWorkoutFailureType.keyConflict,
       StartWorkoutFailureType.missingTemplate,
-      StartWorkoutFailureType.programDate,
       StartWorkoutFailureType.programState,
     };
     if (refresh.contains(failure.type)) {

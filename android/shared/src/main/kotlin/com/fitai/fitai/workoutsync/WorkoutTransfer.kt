@@ -6,7 +6,7 @@ const val WORKOUT_START_PATH = "/workout/start"
 
 data class WorkoutTransfer(
     val id: String, val title: String, val status: String,
-    val scheduledDate: String?, val startedAt: String?, val finishedAt: String?, val notes: String?,
+    val startedAt: String?, val finishedAt: String?, val notes: String?,
     val plan: List<PlannedExerciseTransfer>, val executions: List<ExerciseExecutionTransfer>,
 )
 
@@ -19,7 +19,7 @@ data class PlannedExerciseTransfer(
 )
 
 data class PlannedSetTransfer(
-    val id: String, val position: Long, val kind: String, val minReps: Long?, val maxReps: Long?,
+    val id: String, val position: Long, val kind: String, val reps: Long?,
     val targetWeightKg: Double?, val targetDurationSec: Long?, val targetDistanceM: Double?,
 )
 
@@ -54,7 +54,7 @@ object WorkoutTransferDataMap {
         putString("id", workout.id);
         putString("title", workout.title);
         putString("status", workout.status)
-        putNullableString("scheduledDate", workout.scheduledDate); putNullableString("startedAt", workout.startedAt)
+        putNullableString("startedAt", workout.startedAt)
         putNullableString("finishedAt", workout.finishedAt); putNullableString("notes", workout.notes)
         putDataMapArrayList("plan", ArrayList(workout.plan.map(::encodeExercise)))
         putDataMapArrayList("executions", ArrayList(workout.executions.map(::encodeExecution)))
@@ -66,7 +66,6 @@ object WorkoutTransferDataMap {
             map.requiredString("id"),
             map.requiredString("title"),
             map.requiredString("status"),
-            map.getString("scheduledDate"),
             map.getString("startedAt"),
             map.getString("finishedAt"),
             map.getString("notes"),
@@ -102,7 +101,7 @@ object WorkoutTransferDataMap {
         "kind",
         value.kind
     )
-        putNullableLong("minReps", value.minReps); putNullableLong("maxReps", value.maxReps)
+        putNullableLong("reps", value.reps)
         putNullableDouble(
             "targetWeightKg",
             value.targetWeightKg
@@ -114,8 +113,7 @@ object WorkoutTransferDataMap {
         map.requiredString("id"),
         map.requiredLong("position"),
         map.requiredString("kind"),
-        map.nullableLong("minReps"),
-        map.nullableLong("maxReps"),
+        map.nullableLong("reps"),
         map.nullableDouble("targetWeightKg"),
         map.nullableLong("targetDurationSec"),
         map.nullableDouble("targetDistanceM"),

@@ -16,7 +16,7 @@ void main() {
       'phases': [
         {'title': 'Build', 'duration_weeks': 4},
       ],
-      'counts': {'total': 3, 'finished': 0, 'skipped': 0},
+      'counts': {'total': 3, 'finished': 0},
     };
     final api = ProgramsApi(
       DioService(
@@ -49,10 +49,9 @@ void main() {
     expect(list.single.phases.single, (title: 'Build', durationWeeks: 4));
     expect(requests.last.queryParameters, {'status': 'draft'});
     await api.get('p');
-    await api.create(title: 'Strength', startDate: DateTime(2026, 12, 7), durationWeeks: 4);
-    expect(requests.last.data, {'title': 'Strength', 'start_date': '2026-12-07', 'duration_weeks': 4});
+    await api.create(title: 'Strength', durationWeeks: 4);
+    expect(requests.last.data, {'title': 'Strength', 'duration_weeks': 4});
     await api.activate('p');
-    await api.endEarly('p');
     final replacement = (await api.replace(
       'p',
       replacementProgramId: 'draft',
@@ -66,7 +65,6 @@ void main() {
       'GET /api/v1/programs/p',
       'POST /api/v1/programs',
       'POST /api/v1/programs/p/activate',
-      'POST /api/v1/programs/p/end-early',
       'POST /api/v1/programs/p/replace',
     ]);
   });

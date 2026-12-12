@@ -14,7 +14,7 @@ class WorkoutHistoryJsonMapper {
     final json = jsonObject(data);
     return WorkoutHistory(
       programId: json['program_id'] as String?,
-      templateId: json['template_id'] as String?,
+      templateId: requiredString(json, 'template_id'),
       id: requiredString(json, 'id'),
       title: requiredString(json, 'title'),
       startedAt: DateTime.fromMillisecondsSinceEpoch(requiredInt(json, 'started_at_ms')),

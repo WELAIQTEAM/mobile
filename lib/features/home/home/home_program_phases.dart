@@ -281,7 +281,7 @@ Widget programPhasesPreview() => Material(
         (title: 'Build', durationWeeks: 4),
         (title: 'Peak', durationWeeks: 4),
       ],
-      counts: (total: 0, finished: 0, skipped: 0),
+      counts: (total: 0, finished: 0),
     ),
   ),
 );

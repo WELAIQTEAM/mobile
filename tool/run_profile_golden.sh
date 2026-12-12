@@ -42,6 +42,9 @@ case "$scenario" in
   *) echo "Unknown scenario: $scenario" >&2; exit 2 ;;
 esac
 
+if [[ "$scenario" == overview && ${3:-} == --profile-scroll ]]; then
+  defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json)
+fi
 target="integration_test/uikit/${scenario}_device_test.dart"
 if [[ "$scenario" == progress_visual ]]; then scenario=progress; target=integration_test/uikit/progress_device_test.dart; defines+=(--dart-define=visualOnly=true); fi
 if [[ "$scenario" == profile_multiple ]]; then target=integration_test/uikit/profile_device_test.dart; fi
