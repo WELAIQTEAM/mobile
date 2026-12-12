@@ -1,9 +1,10 @@
-import 'package:fitai/features/workouts/domain/model/workout_set_execution.dart';
 import 'package:dartz/dartz.dart';
+
+import 'package:fitai/core/domain/model/api_error.dart';
 import 'package:fitai/features/workouts/domain/model/failures/log_workout_set_failure.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
-import 'package:fitai/core/domain/model/api_error.dart';
 import 'package:fitai/features/workouts/domain/model/workout_overview_content.dart';
+import 'package:fitai/features/workouts/domain/model/workout_set_execution.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_input_target.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
 import 'package:fitai/features/workouts/domain/repositories/workout_repository.dart';
@@ -56,22 +57,20 @@ class LogWorkoutSetUseCase {
         startedAtMs: startedAtMs,
         finishedAtMs: finishedAtMs,
       );
-      return result
-          .leftMap(LogWorkoutSetFailure.unknown)
-          .map(
-            (id) => WorkoutSetExecution(
-              id: id,
-              plannedSetId: plannedSetId,
-              outcome: WorkoutSetOutcome.performed,
-              kind: kind,
-              repetitions: repetitions,
-              weightKg: weightKg,
-              durationSec: durationSec,
-              distanceM: distanceM,
-              startedAtMs: startedAtMs,
-              finishedAtMs: finishedAtMs,
-            ),
-          );
+      return result.map(
+        (id) => WorkoutSetExecution(
+          id: id,
+          plannedSetId: plannedSetId,
+          outcome: WorkoutSetOutcome.performed,
+          kind: kind,
+          repetitions: repetitions,
+          weightKg: weightKg,
+          durationSec: durationSec,
+          distanceM: distanceM,
+          startedAtMs: startedAtMs,
+          finishedAtMs: finishedAtMs,
+        ),
+      );
     }
 
     switch (target) {

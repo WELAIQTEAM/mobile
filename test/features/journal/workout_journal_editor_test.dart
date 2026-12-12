@@ -1,3 +1,5 @@
+import 'package:fitai/features/workouts/domain/model/failures/update_workout_set_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/get_workout_by_id_failure.dart';
 import 'package:fitai/uikit/components/exercise/exercise_note_sheet.dart';
 import 'package:fitai/features/journal/domain/model/workout_history.dart';
 import 'package:fitai/features/journal/all_workouts/all_workouts_presentation_view_state.dart';
@@ -55,7 +57,7 @@ class _Repo extends Fake implements WorkoutRepository {
     ],
   );
   @override
-  Future<Either<ApiError, Workout>> getById(String id) async {
+  Future<Either<GetWorkoutByIdFailure, Workout>> getById(String id) async {
     reads++;
     return right(workout);
   }
@@ -73,7 +75,7 @@ class _Repo extends Fake implements WorkoutRepository {
   }
 
   @override
-  Future<Either<ApiError, String>> updateSet({
+  Future<Either<UpdateWorkoutSetFailure, String>> updateSet({
     required String workoutId,
     required String setId,
     required WorkoutSetOutcome outcome,

@@ -1,15 +1,17 @@
-import 'package:fitai/features/home/data/home_reads.dart';
 import 'package:dartz/dartz.dart';
 
 import 'package:fitai/core/utils/either_extensions.dart';
+import 'package:fitai/features/home/domain/model/failures/load_home_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/load_workout_overview_failure.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:fitai/features/workouts/domain/model/workout_overview_content.dart';
+import 'package:fitai/features/workouts/domain/model/workout_template.dart';
 import 'package:fitai/features/workouts/domain/repositories/workout_repository.dart';
 
 class LoadWorkoutOverviewUseCase {
-  const LoadWorkoutOverviewUseCase(this._workouts, [this._home]);
-  final HomeReads? _home;
+  const LoadWorkoutOverviewUseCase(this._workouts, [this._templateFor]);
+  final Future<Either<LoadHomeFailure, WorkoutTemplate>> Function(String, String, DateTime, {required bool force})?
+  _templateFor;
 
   final WorkoutRepository _workouts;
 
@@ -19,7 +21,7 @@ class LoadWorkoutOverviewUseCase {
     DateTime date, {
     bool force = false,
   }) async {
-    final result = await _home!.templateFor(programId, templateId, date, force: force);
+    final result = await _templateFor!(programId, templateId, date, force: force);
     return result.fold((failure) => left(LoadWorkoutOverviewFailure.unknown(failure.error)), contentFor);
   }
 
@@ -31,7 +33,7 @@ class LoadWorkoutOverviewUseCase {
     }
     final workoutResult = await _workouts.getById(workoutId);
     final workoutFailure = workoutResult.getFailure();
-    if (workoutFailure != null) return failure(LoadWorkoutOverviewFailure.unknown(workoutFailure));
+    if (workoutFailure != null) return failure(LoadWorkoutOverviewFailure.unknown(workoutFailure.error));
     final workout = workoutResult.getSuccess()!;
     if (workout.status == 'finished') {
       return success(WorkoutOverviewContent(workout: workout, exercises: const []));

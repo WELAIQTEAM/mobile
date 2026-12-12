@@ -1,17 +1,7 @@
-import 'package:fitai/core/presentation/displayable_error.dart';
-
-enum AuthenticateFailureType { unknown }
+enum AuthenticateFailureType { configuration, unknown }
 
 class AuthenticateFailure {
-  const AuthenticateFailure.unknown([this.cause]) : type = AuthenticateFailureType.unknown;
-
+  const AuthenticateFailure.configuration() : type = AuthenticateFailureType.configuration;
+  const AuthenticateFailure.unknown() : type = AuthenticateFailureType.unknown;
   final AuthenticateFailureType type;
-  final Object? cause;
-
-  DisplayableError displayableError() => const DisplayableError(
-    message: 'Не удалось выполнить операцию. Попробуйте ещё раз.',
-  );
-
-  @override
-  String toString() => 'AuthenticateFailure{type: $type, cause: $cause}';
 }

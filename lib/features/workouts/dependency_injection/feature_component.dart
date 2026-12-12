@@ -157,11 +157,11 @@ void configureDependencies({
     UrlLauncherExerciseVideoRepository.new,
   );
   getIt.registerFactory<LoadWorkoutOverviewUseCase>(
-    () => LoadWorkoutOverviewUseCase(getIt(), getIt<HomeReadSession>().reads),
+    () => LoadWorkoutOverviewUseCase(getIt(), getIt<HomeReadSession>().reads.templateFor),
   );
   getIt.registerLazySingleton<PendingWorkoutStarts>(() => PendingWorkoutStarts(getIt<ApiEndpoints>().endpoint));
   getIt.registerFactory<StartWorkoutUseCase>(
-    () => StartWorkoutUseCase(getIt(), getIt(), getIt()),
+    () => StartWorkoutUseCase(getIt(), getIt(), getIt<PendingWorkoutStarts>()),
   );
   getIt.registerFactory<OpenExerciseVideoUseCase>(
     () => OpenExerciseVideoUseCase(getIt()),

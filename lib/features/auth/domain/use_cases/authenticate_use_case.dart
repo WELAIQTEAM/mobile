@@ -1,5 +1,4 @@
 import 'package:dartz/dartz.dart';
-import 'package:fitai/core/utils/either_extensions.dart';
 
 import 'package:fitai/features/auth/domain/model/failures/authenticate_failure.dart';
 import 'package:fitai/features/auth/domain/repositories/auth_repository.dart';
@@ -9,6 +8,5 @@ class AuthenticateUseCase {
 
   final AuthRepository _repository;
 
-  Future<Either<AuthenticateFailure, Unit>> execute({required bool register}) =>
-      _repository.signIn(register: register).mapFailure(AuthenticateFailure.unknown);
+  Future<Either<AuthenticateFailure, Unit>> execute({required bool register}) => _repository.signIn(register: register);
 }

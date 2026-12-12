@@ -1,19 +1,18 @@
-import 'package:fitai/features/workouts/domain/model/exercise.dart';
-import 'package:fitai/features/catalog/domain/use_cases/get_catalog_exercise_use_case.dart';
-import 'package:fitai/features/home/data/programs_api.dart';
 import 'package:dartz/dartz.dart';
 
-import 'package:fitai/features/home/domain/model/home_content.dart';
-import 'package:fitai/features/home/domain/model/failures/load_home_failure.dart';
-import 'package:fitai/features/workouts/domain/repositories/workout_repository.dart';
-
 import 'package:fitai/core/utils/either_extensions.dart';
+import 'package:fitai/features/catalog/domain/use_cases/get_catalog_exercise_use_case.dart';
 import 'package:fitai/features/catalog/domain/use_cases/get_catalog_muscles_use_case.dart';
+import 'package:fitai/features/home/domain/model/failures/load_home_failure.dart';
+import 'package:fitai/features/home/domain/model/home_content.dart';
 import 'package:fitai/features/home/domain/model/home_live_workout.dart';
+import 'package:fitai/features/home/domain/repositories/program_repository.dart';
+import 'package:fitai/features/workouts/domain/model/exercise.dart';
+import 'package:fitai/features/workouts/domain/repositories/workout_repository.dart';
 
 class LoadHomeUseCase {
   LoadHomeUseCase(this._workouts, [this._musclesUseCase, this._programs, this._catalog]);
-  final ProgramsApi? _programs;
+  final ProgramRepository? _programs;
   final GetCatalogExerciseUseCase? _catalog;
   Future<Map<int, String>>? _muscleNames;
   Future<Map<int, String>> _names() => _muscleNames ??= () async {

@@ -1,3 +1,4 @@
+import 'package:fitai/features/progress/domain/model/failures/list_progress_exercises_failure.dart';
 import 'dart:async';
 
 import 'package:fitai/core/data/cached_read.dart';
@@ -128,7 +129,7 @@ class ProgressViewModel extends AppCubit<ProgressViewState>
     if (summary.failure != null || data == null) {
       emit(
         _current.copyWith(
-          summaryError: summary.failure?.type != ApiErrorType.cancelled,
+          summaryError: summary.failure?.error.type != ApiErrorType.cancelled,
           summaryStatus: const FutureResult.success(null),
         ),
       );
@@ -142,7 +143,12 @@ class ProgressViewModel extends AppCubit<ProgressViewState>
         if (_valid(generation) &&
             data != null &&
             (!identical(displayedSource, source.data) || source.failure != null)) {
-          emit(_current.copyWith(statistics: _statistics(data, source.data), statisticsError: _failed(source.failure)));
+          emit(
+            _current.copyWith(
+              statistics: _statistics(data, source.data),
+              statisticsError: _failed(source.failure?.error),
+            ),
+          );
         }
       }),
     ]);
@@ -152,13 +158,13 @@ class ProgressViewModel extends AppCubit<ProgressViewState>
   ProgressStatistics? _statistics(ProgressSummary summary, StatisticsSource? source) =>
       source == null ? null : ProgressStatistics.fromHistory(source.history, source.muscles, summary);
 
-  void _applyPage(CachedRead<ApiError, ProgressPageData<ExerciseProgress>> read) {
+  void _applyPage(CachedRead<ListProgressExercisesFailure, ProgressPageData<ExerciseProgress>> read) {
     final page = read.data;
     emit(
       _current.copyWith(
         exercises: page?.items,
         hasMore: page?.nextCursor != null,
-        listError: _failed(read.failure),
+        listError: _failed(read.failure?.error),
         listStatus: const FutureResult.success(null),
       ),
     );
@@ -172,7 +178,7 @@ class ProgressViewModel extends AppCubit<ProgressViewState>
     emit(
       _current.copyWith(
         statistics: _statistics(summary, _reads.source.data),
-        statisticsError: _failed(_reads.source.failure),
+        statisticsError: _failed(_reads.source.failure?.error),
       ),
     );
   }

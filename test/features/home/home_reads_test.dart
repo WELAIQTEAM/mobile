@@ -1,3 +1,6 @@
+import 'package:fitai/features/home/domain/model/failures/check_active_program_failure.dart';
+import 'package:fitai/features/home/domain/model/failures/list_programs_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/get_workout_by_id_failure.dart';
 import 'package:fitai/features/workouts/domain/model/workout_template.dart';
 import 'package:fitai/features/workouts/domain/model/failures/list_workouts_failure.dart';
 import 'dart:async';
@@ -9,7 +12,7 @@ import 'package:fitai/features/home/domain/model/home_live_workout.dart';
 import 'package:dartz/dartz.dart';
 import 'package:fitai/core/domain/model/api_error.dart';
 import 'package:fitai/features/home/data/home_reads.dart';
-import 'package:fitai/features/home/data/programs_api.dart';
+import 'package:fitai/features/home/domain/repositories/program_repository.dart';
 import 'package:fitai/features/home/domain/model/training_program.dart';
 import 'package:fitai/features/workouts/domain/repositories/workout_repository.dart';
 import 'package:fitai/features/home/domain/model/home_content.dart';
@@ -40,7 +43,7 @@ class _WeeklyWorkouts extends Fake implements WorkoutRepository {
   var liveLists = 0;
   var liveDetails = 0;
   @override
-  Future<Either<ApiError, Workout>> getById(String id) async {
+  Future<Either<GetWorkoutByIdFailure, Workout>> getById(String id) async {
     expect(id, 'unscheduled');
     liveDetails++;
     return right(const Workout(templateId: 't', id: 'unscheduled', title: 'Live', status: 'in_progress', plan: []));
@@ -63,8 +66,8 @@ class _WeeklyWorkouts extends Fake implements WorkoutRepository {
   }
 }
 
-class _Programs extends Fake implements ProgramsApi {
-  final response = Completer<Either<ApiError, List<TrainingProgram>>>();
+class _Programs extends Fake implements ProgramRepository {
+  final response = Completer<Either<ListProgramsFailure, List<TrainingProgram>>>();
   final templates = <String, List<WorkoutTemplate>>{};
 
   @override
@@ -73,7 +76,7 @@ class _Programs extends Fake implements ProgramsApi {
 
   int requests = 0;
   @override
-  Future<Either<ApiError, List<TrainingProgram>>> list({String? status}) {
+  Future<Either<ListProgramsFailure, List<TrainingProgram>>> list({String? status}) {
     requests++;
     return response.future;
   }
@@ -131,19 +134,20 @@ void main() {
       counts: (total: 1, finished: 1),
     );
     const error = ApiError(type: ApiErrorType.network);
-    for (final (response, expected) in <(Either<ApiError, List<TrainingProgram>>, Either<ApiError, bool>)>[
-      (right([]), right(false)),
-      for (final status in ['draft']) (right([populated(status)]), right(false)),
-      (right([populated('active')]), right(true)),
-      (left(error), left(error)),
-    ]) {
+    for (final (response, expected)
+        in <(Either<ListProgramsFailure, List<TrainingProgram>>, Either<CheckActiveProgramFailure, bool>)>[
+          (right([]), right(false)),
+          for (final status in ['draft']) (right([populated(status)]), right(false)),
+          (right([populated('active')]), right(true)),
+          (left(const ListProgramsFailure.unknown(error)), left(const CheckActiveProgramFailure.unknown(error))),
+        ]) {
       final api = _Programs();
       final reads = HomeReads(_Active(), _History(), api);
       addTearDown(reads.close);
       final loading = reads.programs!.read();
       final decision = reads.hasActiveProgramWithWorkouts();
       api.response.complete(response);
-      expect(await decision, expected);
+      expect((await decision).leftMap((f) => f.error), expected.leftMap((f) => f.error));
       await loading;
       expect(api.requests, 1);
     }
@@ -162,9 +166,9 @@ void main() {
     final api = _Programs()..response.complete(right([active]));
     final reads = HomeReads(_Active(), _History(), api);
     addTearDown(reads.close);
-    expect(await reads.hasActiveProgramWithWorkouts(), right<ApiError, bool>(false));
+    expect(await reads.hasActiveProgramWithWorkouts(), right<CheckActiveProgramFailure, bool>(false));
     api.templates['p'] = [WorkoutTemplate(programId: 'p', templateId: 'a', title: 'Workout', plan: [])];
-    expect(await reads.hasActiveProgramWithWorkouts(), right<ApiError, bool>(true));
+    expect(await reads.hasActiveProgramWithWorkouts(), right<CheckActiveProgramFailure, bool>(true));
   });
 
   test('An undated program shows its Friday workout and keeps Thursday free', () {

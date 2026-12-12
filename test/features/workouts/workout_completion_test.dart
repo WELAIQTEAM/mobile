@@ -1,3 +1,4 @@
+import 'package:fitai/features/workouts/domain/model/failures/finish_workout_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/delete_workout_failure.dart';
 import 'package:fitai/features/workouts/domain/use_cases/delete_workout_use_case.dart';
 import 'package:fitai/features/workouts/presentation/workout_prompt_choice.dart';
@@ -37,7 +38,7 @@ class _Repo extends Fake implements WorkoutRepository {
 
   int calls = 0;
   @override
-  Future<Either<ApiError, Workout>> finish({
+  Future<Either<FinishWorkoutFailure, Workout>> finish({
     required String workoutId,
     required List<String> skippedPlannedExerciseIds,
     required List<String> skippedPlannedSetIds,

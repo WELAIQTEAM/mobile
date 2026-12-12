@@ -1,17 +1,7 @@
-import 'package:fitai/core/presentation/displayable_error.dart';
-
-enum GetAccessTokenFailureType { unknown }
+enum GetAccessTokenFailureType { session, unknown }
 
 class GetAccessTokenFailure {
-  const GetAccessTokenFailure.unknown([this.cause]) : type = GetAccessTokenFailureType.unknown;
-
+  const GetAccessTokenFailure.session() : type = GetAccessTokenFailureType.session;
+  const GetAccessTokenFailure.unknown() : type = GetAccessTokenFailureType.unknown;
   final GetAccessTokenFailureType type;
-  final Object? cause;
-
-  DisplayableError displayableError() => const DisplayableError(
-    message: 'Не удалось выполнить операцию. Попробуйте ещё раз.',
-  );
-
-  @override
-  String toString() => 'GetAccessTokenFailure{type: $type, cause: $cause}';
 }

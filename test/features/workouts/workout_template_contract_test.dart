@@ -190,7 +190,7 @@ void main() {
       }),
     );
     for (var i = 1; i <= 2; i++) {
-      final workout = (await repo.start(WorkoutStartRequest('key', {'template_id': 't'}))).getSuccess()!;
+      final workout = (await repo.start(WorkoutStartRequest('key', templateId: 't'))).getSuccess()!;
       expect((workout.id, workout.templateId, workout.plan.single.id), ('w$i', 't', 'p$i'));
       final set = workout.plan.single.sets.single;
       expect((set.id, set.reps, set.targetWeightKg), ('s$i', 10, 45));
@@ -282,7 +282,7 @@ void main() {
       final repo = DioWorkoutRepository(
         api((request) => Response(requestOptions: request, statusCode: status, data: {'code': code, 'meta': meta})),
       );
-      final failure = (await repo.start(WorkoutStartRequest('key', {'template_id': 't'}))).getFailure()!;
+      final failure = (await repo.start(WorkoutStartRequest('key', templateId: 't'))).getFailure()!;
       expect(failure.type, type);
       expect(failure.workoutId, type == StartWorkoutFailureType.inProgress ? id : null);
     }

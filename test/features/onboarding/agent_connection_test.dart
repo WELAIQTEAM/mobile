@@ -1,3 +1,5 @@
+import 'package:fitai/features/home/domain/model/failures/check_active_program_failure.dart';
+import 'package:fitai/features/auth/domain/model/failures/get_access_token_failure.dart';
 import 'dart:async';
 
 import 'package:dartz/dartz.dart';
@@ -6,7 +8,6 @@ import 'package:fitai/core/data/dio_service.dart';
 import 'package:fitai/core/domain/model/api_error.dart';
 import 'package:fitai/core/utils/either_extensions.dart';
 import 'package:fitai/features/auth/data/auth_interceptor.dart';
-import 'package:fitai/features/auth/domain/model/auth_failure.dart';
 import 'package:fitai/features/auth/domain/repositories/auth_repository.dart';
 import 'package:fitai/features/onboarding/agents/agent_session.dart';
 import 'package:fitai/features/onboarding/agent_setup/agent_setup_navigator.dart';
@@ -33,7 +34,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 class _Auth extends Fake implements AuthRepository {
   @override
-  Future<Either<AuthFailure, String?>> getAccessToken() async => right('test-token');
+  Future<Either<GetAccessTokenFailure, String?>> getAccessToken() async => right('test-token');
 }
 
 class _Navigator extends Fake implements CoachSelectionNavigator, AgentSetupNavigator {
@@ -58,7 +59,7 @@ final timeout = Left<LoadConnectedAgentsFailure, Map<String, ConnectedAgent>>(
 
 void main() {
   late List<Completer<ConnectedAgentsResult>> requests;
-  late List<Completer<Either<ApiError, bool>>> programRequests;
+  late List<Completer<Either<CheckActiveProgramFailure, bool>>> programRequests;
   late AgentSession session;
   late _Navigator navigator;
   setUp(() {
@@ -79,7 +80,7 @@ void main() {
     navigator,
     session,
     () {
-      final request = Completer<Either<ApiError, bool>>();
+      final request = Completer<Either<CheckActiveProgramFailure, bool>>();
       programRequests.add(request);
       return request.future;
     },
@@ -234,7 +235,10 @@ void main() {
     await tester.pump();
     expect(vm.state.status, AgentSetupStatus.waitingForProgram);
     expect(programRequests, hasLength(1));
-    for (final response in <Either<ApiError, bool>>[left(const ApiError(type: ApiErrorType.network)), right(false)]) {
+    for (final response in <Either<CheckActiveProgramFailure, bool>>[
+      left(const CheckActiveProgramFailure.unknown(ApiError(type: ApiErrorType.network))),
+      right(false),
+    ]) {
       final count = programRequests.length;
       programRequests.last.complete(response);
       await tester.pump();

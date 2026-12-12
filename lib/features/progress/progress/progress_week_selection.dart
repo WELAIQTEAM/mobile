@@ -29,8 +29,8 @@ mixin ProgressWeekSelection<S> on AppCubit<S> {
     final source = reads.source;
     if (force || source.data == null || source.failure != null) await source.read(force: force);
     if (!current()) return;
-    if (source.failure case final error?) {
-      fail(error);
+    if (source.failure case final failure?) {
+      fail(failure.error);
       return;
     }
     final data = source.data;

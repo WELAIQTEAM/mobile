@@ -1,3 +1,4 @@
+import 'package:fitai/features/workouts/data/models/workout_start_body.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -91,13 +92,13 @@ void main() {
     final partial = navigator.returned!;
     expect(partial.hasLocalEdits, isTrue);
     expect(partial.plan.map((row) => row.supersetId), ['A', 'A', null, 'B', 'B']);
-    expect(WorkoutStartRequest.fromTemplate(partial).toJson(), {
+    expect(WorkoutStartBody(WorkoutStartRequest.fromTemplate(partial)).toJson(), {
       'template_id': 't',
       'detach_template_exercise_ids': ['row-2'],
     });
     final second = open(partial.forDisplay())..splitSuperset(2, 1);
     await second.save();
-    expect(WorkoutStartRequest.fromTemplate(navigator.returned!).toJson(), {
+    expect(WorkoutStartBody(WorkoutStartRequest.fromTemplate(navigator.returned!)).toJson(), {
       'template_id': 't',
       'detach_template_exercise_ids': ['row-2'],
       'dissolve_superset_ids': ['B'],
@@ -107,11 +108,11 @@ void main() {
     expect(third.state.canSave, isFalse);
     third.splitSuperset(0, 1);
     await third.save();
-    expect(WorkoutStartRequest.fromTemplate(navigator.returned!).toJson(), {
+    expect(WorkoutStartBody(WorkoutStartRequest.fromTemplate(navigator.returned!)).toJson(), {
       'template_id': 't',
       'dissolve_superset_ids': ['A', 'B'],
     });
-    expect(WorkoutStartRequest.fromTemplate(source).toJson(), {'template_id': 't'});
+    expect(WorkoutStartBody(WorkoutStartRequest.fromTemplate(source)).toJson(), {'template_id': 't'});
   });
 
   for (final mode in ['normal', 'restart', 'timeout']) {

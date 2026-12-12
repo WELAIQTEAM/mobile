@@ -1,9 +1,10 @@
+import 'package:fitai/features/home/domain/model/failures/list_programs_failure.dart';
+import 'package:fitai/features/auth/domain/model/failures/get_profile_identity_failure.dart';
 import 'package:fitai/features/profile/data/profile_units_store.dart';
 import 'package:fitai/features/profile/domain/model/profile_units.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:fitai/features/home/data/programs_api.dart';
+import 'package:fitai/features/home/domain/repositories/program_repository.dart';
 import 'package:fitai/features/home/domain/model/training_program.dart';
-import 'package:fitai/core/domain/model/api_error.dart';
 import 'package:fitai/features/profile/profile/profile_page.dart';
 import 'package:fitai/core/navigation/app_navigator.dart';
 import 'package:fitai/core/presentation/displayable_error.dart';
@@ -15,7 +16,6 @@ import 'package:fitai/router.dart';
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:dartz/dartz.dart';
-import 'package:fitai/features/auth/domain/model/auth_failure.dart';
 import 'package:fitai/features/auth/domain/model/failures/sign_out_failure.dart';
 import 'package:fitai/features/auth/domain/repositories/auth_repository.dart';
 import 'package:fitai/features/auth/domain/use_cases/sign_out_use_case.dart';
@@ -41,7 +41,8 @@ class _Auth extends Fake implements AuthRepository {
   final signOutResult = Completer<Either<SignOutFailure, Unit>>();
   int calls = 0;
   @override
-  Future<Either<AuthFailure, ProfileIdentity?>> profileIdentity() async => right((name: 'Sam', photo: null));
+  Future<Either<GetProfileIdentityFailure, ProfileIdentity?>> profileIdentity() async =>
+      right((name: 'Sam', photo: null));
   @override
   Future<Either<SignOutFailure, Unit>> signOut() {
     calls++;
@@ -66,7 +67,7 @@ class _History extends Fake implements LoadWorkoutHistoryUseCase {
   }
 }
 
-class _Programs extends Fake implements ProgramsApi {
+class _Programs extends Fake implements ProgramRepository {
   List<TrainingProgram> items = [
     TrainingProgram(
       id: 'plan',
@@ -81,7 +82,7 @@ class _Programs extends Fake implements ProgramsApi {
   ];
 
   @override
-  Future<Either<ApiError, List<TrainingProgram>>> list({String? status}) async => right(items);
+  Future<Either<ListProgramsFailure, List<TrainingProgram>>> list({String? status}) async => right(items);
 }
 
 class _Navigator extends Fake implements ProfileNavigator {
@@ -142,8 +143,8 @@ void main() {
   });
   for (final failure in [
     const SignOutFailure(),
-    const SignOutFailure.browserCancelled(null),
-    const SignOutFailure.browserFailed(null),
+    const SignOutFailure.browserCancelled(),
+    const SignOutFailure.browserFailed(),
   ]) {
     test('Sign out handles ${failure.type.name}', () async {
       final auth = _Auth(), navigator = _Navigator();
@@ -179,7 +180,7 @@ void main() {
     final preferences = await SharedPreferences.getInstance();
     getIt
       ..registerSingleton<SharedPreferences>(preferences)
-      ..registerSingleton<ProgramsApi>(
+      ..registerSingleton<ProgramRepository>(
         _Programs()
           ..items.add(
             TrainingProgram(

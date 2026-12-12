@@ -1,6 +1,6 @@
+import 'package:fitai/features/workouts/domain/model/failures/get_workout_by_id_failure.dart';
 import 'package:fitai/features/workouts/data/pending_workout_starts.dart';
 import 'package:dartz/dartz.dart';
-import 'package:fitai/core/domain/model/api_error.dart';
 import 'package:fitai/core/navigation/app_navigator.dart';
 import 'package:fitai/core/navigation/app_routes.dart';
 import 'package:fitai/core/watch_sync/watch_sync.dart';
@@ -28,7 +28,7 @@ class _Workouts extends Fake implements WorkoutRepository {
   int reads = 0;
   String status = 'in_progress';
   @override
-  Future<Either<ApiError, Workout>> getById(String id) async {
+  Future<Either<GetWorkoutByIdFailure, Workout>> getById(String id) async {
     reads++;
     return right(
       Workout(

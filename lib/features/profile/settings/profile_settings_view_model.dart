@@ -3,7 +3,7 @@ import 'package:fitai/core/presentation/app_cubit.dart';
 import 'package:fitai/core/presentation/displayable_error.dart';
 import 'package:fitai/core/utils/either_extensions.dart';
 import 'package:fitai/core/utils/future_result.dart';
-import 'package:fitai/features/home/data/programs_api.dart';
+import 'package:fitai/features/home/domain/repositories/program_repository.dart';
 import 'package:fitai/features/home/domain/model/training_program.dart';
 import 'package:fitai/features/profile/data/profile_units_store.dart';
 import 'package:fitai/features/profile/domain/model/profile_units.dart';
@@ -12,9 +12,9 @@ import 'package:fitai/features/profile/settings/profile_settings_navigator.dart'
 import 'package:fitai/features/profile/settings/profile_settings_presentation_view_state.dart';
 
 class ProfileSettingsViewModel extends AppCubit<ProfileSettingsViewState> {
-  ProfileSettingsViewModel(super.initialState, this._navigator, this._programsApi, this._unitsStore);
+  ProfileSettingsViewModel(super.initialState, this._navigator, this._programRepository, this._unitsStore);
   final ProfileUnitsStore _unitsStore;
-  final ProgramsApi _programsApi;
+  final ProgramRepository _programRepository;
 
   @override
   void onInit() {
@@ -24,14 +24,16 @@ class ProfileSettingsViewModel extends AppCubit<ProfileSettingsViewState> {
   Future<void> loadProgram() async {
     final params = state.params;
     emit(ProfileSettingsPresentationViewState(params, const FutureResult.pending()));
-    await _programsApi.list().doOn(
+    await _programRepository.list().doOn(
       success: (items) =>
           safeEmit(ProfileSettingsPresentationViewState(params, FutureResult.success(items.currentProgram))),
       fail: (failure) {
         safeEmit(
           ProfileSettingsPresentationViewState(
             params,
-            failure.type == ApiErrorType.cancelled ? const FutureResult.empty() : const FutureResult.rejected(null),
+            failure.error.type == ApiErrorType.cancelled
+                ? const FutureResult.empty()
+                : const FutureResult.rejected(null),
           ),
         );
       },

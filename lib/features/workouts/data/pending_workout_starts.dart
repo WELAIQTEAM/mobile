@@ -2,16 +2,16 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:dartz/dartz.dart';
-import 'package:fitai/core/domain/model/api_error.dart';
-import 'package:fitai/features/workouts/domain/model/failures/start_workout_failure.dart';
-import 'package:fitai/features/workouts/domain/model/workout.dart';
-import 'package:fitai/features/workouts/domain/model/workout_start_request.dart';
 import 'package:path_provider/path_provider.dart';
 
-typedef StartResult = Either<StartWorkoutFailure, Workout>;
+import 'package:fitai/core/domain/model/api_error.dart';
+import 'package:fitai/features/workouts/data/models/workout_start_body.dart';
+import 'package:fitai/features/workouts/domain/model/failures/start_workout_failure.dart';
+import 'package:fitai/features/workouts/domain/model/workout_start_request.dart';
+import 'package:fitai/features/workouts/domain/repositories/workout_start_queue.dart';
 
 /// At most one unresolved start per signed-in account and API endpoint.
-class PendingWorkoutStarts {
+class PendingWorkoutStarts implements WorkoutStartQueue {
   PendingWorkoutStarts(this.endpoint, {this.directory = getApplicationSupportDirectory});
   final String endpoint;
   final Future<Directory> Function() directory;
@@ -20,6 +20,7 @@ class PendingWorkoutStarts {
 
   void select(String? subject) => _subject = subject;
 
+  @override
   Future<StartResult?> deliver(
     WorkoutStartRequest? next,
     Future<StartResult> Function(WorkoutStartRequest) send,
@@ -54,12 +55,15 @@ class PendingWorkoutStarts {
       WorkoutStartRequest request;
       if (await file.exists()) {
         final saved = jsonDecode(await file.readAsString()) as Map<String, dynamic>;
-        request = WorkoutStartRequest(saved['key'] as String, saved['body'] as Map<String, dynamic>);
+        request = WorkoutStartBody.restore(saved['key'] as String, saved['body'] as Map<String, dynamic>);
       } else {
         if (next == null) return null;
         request = next;
         final temp = File('${file.path}.tmp');
-        await temp.writeAsString(jsonEncode({'key': request.key, 'body': request.toJson()}), flush: true);
+        await temp.writeAsString(
+          jsonEncode({'key': request.key, 'body': WorkoutStartBody(request).toJson()}),
+          flush: true,
+        );
         await temp.rename(file.path);
       }
       if (_subject != subject) return left(const StartWorkoutFailure.unknown(ApiError(type: ApiErrorType.cancelled)));

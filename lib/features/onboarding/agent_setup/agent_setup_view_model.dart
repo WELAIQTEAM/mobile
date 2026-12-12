@@ -1,6 +1,6 @@
+import 'package:fitai/features/home/domain/model/failures/check_active_program_failure.dart';
 import 'dart:async';
 import 'package:dartz/dartz.dart';
-import 'package:fitai/core/domain/model/api_error.dart';
 import 'package:fitai/core/utils/jitter.dart';
 import 'package:flutter/services.dart';
 import 'package:fitai/core/utils/either_extensions.dart';
@@ -18,7 +18,7 @@ class AgentSetupViewModel extends CoachConnectionViewModel<AgentSetupViewState> 
     this._hasActiveProgramWithWorkouts,
   ) : super(initialState, session, _navigator);
   final AgentSetupNavigator _navigator;
-  final Future<Either<ApiError, bool>> Function() _hasActiveProgramWithWorkouts;
+  final Future<Either<CheckActiveProgramFailure, bool>> Function() _hasActiveProgramWithWorkouts;
   Timer? _timer;
 
   @override

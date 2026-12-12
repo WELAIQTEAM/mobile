@@ -1,3 +1,4 @@
+import 'package:fitai/features/workouts/domain/model/failures/open_exercise_video_url_failure.dart';
 import 'dart:io';
 import 'package:fitai/features/workouts/data/pending_workout_starts.dart';
 import 'package:fitai/features/workouts/domain/model/workout_start_request.dart';
@@ -25,7 +26,7 @@ class FailingWorkouts implements WorkoutRepository {
   FailingWorkouts(this.error);
   final ApiError error;
   @override
-  Future<Either<ApiError, Workout>> getById(String id) async => left(error);
+  Future<Either<GetWorkoutByIdFailure, Workout>> getById(String id) async => left(GetWorkoutByIdFailure.unknown(error));
   @override
   Future<Either<StartWorkoutFailure, Workout>> start(WorkoutStartRequest request) async =>
       left(StartWorkoutFailure.unknown(error));
@@ -41,9 +42,9 @@ class FakeWatch implements WatchSync {
 class FailingVideos implements ExerciseVideoRepository {
   int calls = 0;
   @override
-  Future<Either<Object, Unit>> open(String url) async {
+  Future<Either<OpenExerciseVideoUrlFailure, Unit>> open(String url) async {
     calls++;
-    return left(StateError('private'));
+    return left(const OpenExerciseVideoUrlFailure.unknown());
   }
 }
 

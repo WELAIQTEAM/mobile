@@ -4,7 +4,7 @@ import 'package:fitai/features/profile/domain/model/failures/save_profile_failur
 
 extension GetProfileFailureDisplay on GetProfileFailure {
   DisplayableError displayableError() => switch (type) {
-    GetProfileFailureType.unknown => DisplayableError.fromCause(
+    GetProfileFailureType.notFound || GetProfileFailureType.unknown => DisplayableError.fromCause(
       cause: error,
       message: 'Не удалось выполнить операцию. Попробуйте ещё раз.',
     ),

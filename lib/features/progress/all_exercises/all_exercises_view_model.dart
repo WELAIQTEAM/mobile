@@ -50,7 +50,7 @@ class AllExercisesViewModel extends AppCubit<AllExercisesViewState> with Subscri
         if (read.data == null || read.failure != null) await read.read();
         if (!valid()) return;
         if (read.failure case final error?) {
-          fail(error);
+          fail(error.error);
           return;
         }
         final first = read.data;
@@ -64,7 +64,7 @@ class AllExercisesViewModel extends AppCubit<AllExercisesViewState> with Subscri
         final result = await _reads.loadPage(_params.period, cursor: cursor);
         if (!valid()) return;
         final page = result.fold<ProgressPageData<ExerciseProgress>?>((e) {
-          fail(e);
+          fail(e.error);
           return null;
         }, (v) => v);
         if (page == null) return;

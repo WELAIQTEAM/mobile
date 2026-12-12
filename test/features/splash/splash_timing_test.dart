@@ -1,10 +1,10 @@
+import 'package:fitai/features/home/domain/model/failures/check_active_program_failure.dart';
+import 'package:fitai/features/auth/domain/model/failures/get_current_subject_failure.dart';
 import 'dart:async';
 
 import 'package:dartz/dartz.dart';
-import 'package:fitai/features/auth/domain/model/auth_failure.dart';
 import 'package:fitai/features/auth/domain/repositories/auth_repository.dart';
 import 'package:fitai/features/auth/domain/use_cases/resolve_auth_destination_use_case.dart';
-import 'package:fitai/core/domain/model/api_error.dart';
 import 'package:fitai/features/splash/domain/model/launch_destination.dart';
 import 'package:fitai/features/splash/domain/model/resolve_launch_failure.dart';
 import 'package:fitai/features/splash/domain/use_cases/resolve_launch_destination_use_case.dart';
@@ -32,12 +32,12 @@ class _Navigator extends Fake implements SplashNavigator {
 
 class _SignedIn extends Fake implements AuthRepository {
   @override
-  Future<Either<AuthFailure, String?>> currentSubject() async => right('me');
+  Future<Either<GetCurrentSubjectFailure, String?>> currentSubject() async => right('me');
 }
 
 void main() {
   test('Signed-in Home prefetch can start before the program list returns and does not delay navigation', () async {
-    final programs = Completer<Either<ApiError, bool>>();
+    final programs = Completer<Either<CheckActiveProgramFailure, bool>>();
     final pending = Completer<void>();
     final subjects = <String?>[];
     final auth = ResolveAuthDestinationUseCase(_SignedIn(), () => programs.future, (subject) {

@@ -8,7 +8,7 @@ import 'package:fitai/core/utils/mvp_extensions.dart';
 import 'package:fitai/features/auth/domain/repositories/auth_repository.dart';
 import 'package:fitai/features/auth/domain/use_cases/sign_out_use_case.dart';
 import 'package:fitai/features/auth/presentation/sign_out_failure_displayable_error.dart';
-import 'package:fitai/features/home/data/programs_api.dart';
+import 'package:fitai/features/home/domain/repositories/program_repository.dart';
 import 'package:fitai/features/home/domain/model/training_program.dart';
 import 'package:fitai/features/journal/domain/use_cases/load_workout_history_use_case.dart';
 import 'package:fitai/features/profile/data/profile_units_store.dart';
@@ -27,7 +27,7 @@ class ProfileViewModel extends AppCubit<ProfileViewState> with SubscriptionsMixi
     this._signOutUseCase,
     this._authRepository,
     this._loadWorkoutHistoryUseCase,
-    this._programsApi, [
+    this._programRepository, [
     this._unitsStore,
   ]);
   final ProfileNavigator _navigator;
@@ -35,7 +35,7 @@ class ProfileViewModel extends AppCubit<ProfileViewState> with SubscriptionsMixi
   final SignOutUseCase _signOutUseCase;
   final AuthRepository _authRepository;
   final LoadWorkoutHistoryUseCase _loadWorkoutHistoryUseCase;
-  final ProgramsApi _programsApi;
+  final ProgramRepository _programRepository;
   final ProfileUnitsStore? _unitsStore;
   int _generation = 0;
 
@@ -102,7 +102,7 @@ class ProfileViewModel extends AppCubit<ProfileViewState> with SubscriptionsMixi
   }
 
   Future<void> _loadPrograms(int generation) async {
-    await _programsApi.list().doOn(
+    await _programRepository.list().doOn(
       success: (programs) {
         if (!_isCurrent(generation)) return;
         final visible = [
@@ -111,7 +111,7 @@ class ProfileViewModel extends AppCubit<ProfileViewState> with SubscriptionsMixi
         emit(_current.copyWith(programs: FutureResult.success(List.unmodifiable(visible))));
       },
       fail: (failure) {
-        if (!_isCurrent(generation) || failure.type == ApiErrorType.cancelled) return;
+        if (!_isCurrent(generation) || failure.error.type == ApiErrorType.cancelled) return;
         final programs = state.programs.result == null
             ? const FutureResult<List<TrainingProgram>>.rejected(null)
             : state.programs;

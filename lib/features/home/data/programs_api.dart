@@ -6,43 +6,52 @@ import 'package:fitai/core/data/api_services.dart';
 import 'package:fitai/core/data/dio_service.dart';
 import 'package:fitai/core/data/json_values.dart';
 import 'package:fitai/core/data/jsonable.dart';
-import 'package:fitai/core/domain/model/api_error.dart';
+import 'package:fitai/features/home/domain/model/failures/activate_program_failure.dart';
+import 'package:fitai/features/home/domain/model/failures/create_program_failure.dart';
+import 'package:fitai/features/home/domain/model/failures/get_program_failure.dart';
+import 'package:fitai/features/home/domain/model/failures/list_programs_failure.dart';
 import 'package:fitai/features/home/domain/model/failures/load_home_failure.dart';
+import 'package:fitai/features/home/domain/model/failures/replace_program_failure.dart';
 import 'package:fitai/features/home/domain/model/failures/set_program_schedule_failure.dart';
 import 'package:fitai/features/home/domain/model/training_program.dart';
+import 'package:fitai/features/home/domain/repositories/program_repository.dart';
 import 'package:fitai/features/workouts/data/mappers/workout_template_mapper.dart';
 import 'package:fitai/features/workouts/domain/model/failures/load_workout_template_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/save_workout_template_failure.dart';
 import 'package:fitai/features/workouts/domain/model/planned_exercise.dart';
 import 'package:fitai/features/workouts/domain/model/workout_template.dart';
 
-class ProgramsApi {
+class ProgramsApi implements ProgramRepository {
   const ProgramsApi(this._api);
   final DioService _api;
 
-  Future<Either<ApiError, List<TrainingProgram>>> list({String? status}) => _api.get(
+  @override
+  Future<Either<ListProgramsFailure, List<TrainingProgram>>> list({String? status}) => _api.get(
     services: ApiServices.programs,
     method: '',
     query: status == null ? null : _Fields({'status': status}),
     mappingFunc: (value) => List.unmodifiable(jsonArray(value).map(_program)),
-    errorMappingFunc: mapApiError,
-    httpErrorMappingFunc: mapApiError,
+    errorMappingFunc: (error) => ListProgramsFailure.unknown(mapApiError(error)),
+    httpErrorMappingFunc: (error) => ListProgramsFailure.unknown(mapApiError(error)),
   );
 
-  Future<Either<ApiError, TrainingProgram>> get(String id) => _api.get(
+  @override
+  Future<Either<GetProgramFailure, TrainingProgram>> get(String id) => _api.get(
     services: ApiServices.programs,
     method: '/${Uri.encodeComponent(id)}',
     mappingFunc: _program,
-    errorMappingFunc: mapApiError,
-    httpErrorMappingFunc: mapApiError,
+    errorMappingFunc: (error) => GetProgramFailure.unknown(mapApiError(error)),
+    httpErrorMappingFunc: (error) => GetProgramFailure.unknown(mapApiError(error)),
   );
 
-  Future<Either<ApiError, TrainingProgram>> create({
+  @override
+  Future<Either<CreateProgramFailure, TrainingProgram>> create({
     required String title,
     required int durationWeeks,
     List<ProgramPhase>? phases,
-  }) => _command(
-    '',
+  }) => _api.post(
+    services: ApiServices.programs,
+    method: '',
     data: _Fields({
       'title': title,
       'duration_weeks': durationWeeks,
@@ -51,19 +60,22 @@ class ProgramsApi {
           for (final phase in phases) {'title': phase.title, 'duration_weeks': phase.durationWeeks},
         ],
     }),
-  );
-
-  Future<Either<ApiError, TrainingProgram>> activate(String id) => _command('/${Uri.encodeComponent(id)}/activate');
-  Future<Either<ApiError, TrainingProgram>> _command(String path, {Jsonable? data}) => _api.post(
-    services: ApiServices.programs,
-    method: path,
-    data: data,
     mappingFunc: _program,
-    errorMappingFunc: mapApiError,
-    httpErrorMappingFunc: mapApiError,
+    errorMappingFunc: (error) => CreateProgramFailure.unknown(mapApiError(error)),
+    httpErrorMappingFunc: (error) => CreateProgramFailure.unknown(mapApiError(error)),
   );
 
-  Future<Either<ApiError, ({String oldProgramId, String newProgramId})>> replace(
+  @override
+  Future<Either<ActivateProgramFailure, TrainingProgram>> activate(String id) => _api.post(
+    services: ApiServices.programs,
+    method: '/${Uri.encodeComponent(id)}/activate',
+    mappingFunc: _program,
+    errorMappingFunc: (error) => ActivateProgramFailure.unknown(mapApiError(error)),
+    httpErrorMappingFunc: (error) => ActivateProgramFailure.unknown(mapApiError(error)),
+  );
+
+  @override
+  Future<Either<ReplaceProgramFailure, ({String oldProgramId, String newProgramId})>> replace(
     String id, {
     required String replacementProgramId,
     required String idempotencyKey,
@@ -79,12 +91,13 @@ class ProgramsApi {
         newProgramId: requiredString(json, 'new_program_id'),
       );
     },
-    errorMappingFunc: mapApiError,
-    httpErrorMappingFunc: mapApiError,
+    errorMappingFunc: (error) => ReplaceProgramFailure.unknown(mapApiError(error)),
+    httpErrorMappingFunc: (error) => ReplaceProgramFailure.unknown(mapApiError(error)),
   );
 
   String _templates(String programId) => '/${Uri.encodeComponent(programId)}/workout-templates';
 
+  @override
   Future<Either<LoadHomeFailure, TemplatePreview>> preview(String programId, DateTime date) => _api.get(
     services: ApiServices.programs,
     method: _templates(programId),
@@ -101,6 +114,7 @@ class ProgramsApi {
     httpErrorMappingFunc: _previewFailure,
   );
 
+  @override
   Future<Either<LoadWorkoutTemplateFailure, WorkoutTemplate>> template(String programId, String templateId) => _api.get(
     services: ApiServices.programs,
     method: '${_templates(programId)}/${Uri.encodeComponent(templateId)}',
@@ -109,6 +123,7 @@ class ProgramsApi {
     httpErrorMappingFunc: (cause) => LoadWorkoutTemplateFailure.unknown(mapApiError(cause)),
   );
 
+  @override
   Future<Either<SaveWorkoutTemplateFailure, WorkoutTemplate>> saveTemplate(
     String programId, {
     String? templateId,
@@ -136,6 +151,7 @@ class ProgramsApi {
     );
   }
 
+  @override
   Future<Either<SetProgramScheduleFailure, ProgramSchedule>> setSchedule(
     String programId,
     List<int> weekdays,

@@ -1,28 +1,37 @@
-import 'package:fitai/core/data/jsonable.dart';
-import 'package:fitai/features/workouts/domain/model/workout_template.dart';
 import 'package:uuid/uuid.dart';
 
-/// Body and key are frozen together before the first delivery.
-class WorkoutStartRequest implements Jsonable {
-  WorkoutStartRequest(this.key, this._body);
+import 'package:fitai/features/workouts/domain/model/workout_template.dart';
+
+/// Immutable snapshot shared by all attempts to start this workout.
+class WorkoutStartRequest {
+  WorkoutStartRequest(
+    this.key, {
+    required this.templateId,
+    Map<String, String> replacements = const {},
+    List<String>? exerciseOrder,
+    Iterable<String> dissolved = const [],
+    Iterable<String> detached = const [],
+  }) : replacements = Map.unmodifiable(replacements),
+       exerciseOrder = exerciseOrder == null ? null : List.unmodifiable(exerciseOrder),
+       dissolved = List.unmodifiable(dissolved),
+       detached = List.unmodifiable(detached);
 
   factory WorkoutStartRequest.fromTemplate(WorkoutTemplate template) {
-    final replacements = template.replacements;
     final groups = template.supersetEdits;
-    return WorkoutStartRequest(const Uuid().v4(), {
-      'template_id': template.id,
-      if (replacements.isNotEmpty)
-        'replacements': [
-          for (final row in replacements.entries) {'template_exercise_id': row.key, 'exercise_id': row.value},
-        ],
-      'exercise_order': ?template.exerciseOrder,
-      if (groups.dissolved.isNotEmpty) 'dissolve_superset_ids': groups.dissolved.toList(),
-      if (groups.detached.isNotEmpty) 'detach_template_exercise_ids': groups.detached,
-    });
+    return WorkoutStartRequest(
+      const Uuid().v4(),
+      templateId: template.id,
+      replacements: template.replacements,
+      exerciseOrder: template.exerciseOrder,
+      dissolved: groups.dissolved,
+      detached: groups.detached,
+    );
   }
 
   final String key;
-  final Map<String, dynamic> _body;
-  @override
-  Map<String, dynamic> toJson() => _body;
+  final String templateId;
+  final Map<String, String> replacements;
+  final List<String>? exerciseOrder;
+  final List<String> dissolved;
+  final List<String> detached;
 }

@@ -1,8 +1,9 @@
 import 'package:dartz/dartz.dart';
+
 import 'package:fitai/core/utils/either_extensions.dart';
+import 'package:fitai/features/workouts/domain/model/failures/finish_workout_failure.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
-import 'package:fitai/features/workouts/domain/model/failures/finish_workout_failure.dart';
 import 'package:fitai/features/workouts/domain/repositories/workout_repository.dart';
 
 class FinishWorkoutUseCase {
@@ -45,7 +46,6 @@ class FinishWorkoutUseCase {
           skippedPlannedExerciseIds: skippedPlannedExerciseIds,
           skippedPlannedSetIds: skippedPlannedSetIds,
         )
-        .mapFailure(FinishWorkoutFailure.unknown)
         .doOn(success: _onFinished);
   }
 }

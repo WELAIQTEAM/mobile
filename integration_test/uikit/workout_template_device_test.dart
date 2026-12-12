@@ -13,7 +13,7 @@ import 'package:fitai/core/utils/either_extensions.dart';
 import 'package:fitai/core/watch_sync/watch_sync.dart';
 import 'package:fitai/dependency_injection/app_component.dart';
 import 'package:fitai/features/home/data/home_reads.dart';
-import 'package:fitai/features/home/data/programs_api.dart';
+import 'package:fitai/features/home/domain/repositories/program_repository.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
 import 'package:fitai/features/workouts/domain/repositories/workout_repository.dart';
@@ -245,7 +245,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(sourceReads, 0);
-    final source = (await getIt<ProgramsApi>().template('p', 't')).getSuccess()!;
+    final source = (await getIt<ProgramRepository>().template('p', 't')).getSuccess()!;
     expect(source.plan.first.sets.map((s) => (s.reps, s.targetWeightKg)), [(8, 40), (8, 40)]);
     Future<void> action(String rowId, String label) async {
       tester.widget<UiKitExerciseCard>(find.byKey(ValueKey(rowId))).row.onActions!();

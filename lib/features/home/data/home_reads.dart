@@ -5,11 +5,13 @@ import 'package:dartz/dartz.dart';
 import 'package:fitai/core/data/cached_read.dart';
 import 'package:fitai/core/domain/model/api_error.dart';
 import 'package:fitai/core/utils/either_extensions.dart';
-import 'package:fitai/features/home/data/programs_api.dart';
+import 'package:fitai/features/home/domain/model/failures/check_active_program_failure.dart';
+import 'package:fitai/features/home/domain/model/failures/list_programs_failure.dart';
 import 'package:fitai/features/home/domain/model/failures/load_home_failure.dart';
 import 'package:fitai/features/home/domain/model/home_content.dart';
 import 'package:fitai/features/home/domain/model/home_live_workout.dart';
 import 'package:fitai/features/home/domain/model/training_program.dart';
+import 'package:fitai/features/home/domain/repositories/program_repository.dart';
 import 'package:fitai/features/home/domain/use_cases/load_home_use_case.dart';
 import 'package:fitai/features/journal/domain/model/failures/load_workout_history_failure.dart';
 import 'package:fitai/features/journal/domain/model/workout_history.dart';
@@ -35,27 +37,28 @@ class HomeReadSession {
 }
 
 class HomeReads {
-  HomeReads(this._loadHome, this._loadHistory, [this._programsApi]) {
-    if (_programsApi != null) programs = _programRead();
+  HomeReads(this._loadHome, this._loadHistory, [this._programRepository]) {
+    if (_programRepository != null) programs = _programRead();
   }
 
-  final ProgramsApi? _programsApi;
-  CachedRead<ApiError, List<TrainingProgram>> _programRead([List<TrainingProgram>? saved]) => CachedRead(
+  final ProgramRepository? _programRepository;
+  CachedRead<ListProgramsFailure, List<TrainingProgram>> _programRead([List<TrainingProgram>? saved]) => CachedRead(
     key: 'home-programs',
     initialData: saved,
-    load: () => _programsApi!.list(),
+    load: () => _programRepository!.list(),
     changed: _notify,
-    unknown: (_) => const ApiError(type: ApiErrorType.unknown),
+    unknown: (_) => const ListProgramsFailure.unknown(ApiError(type: ApiErrorType.unknown)),
   );
-  CachedRead<ApiError, List<TrainingProgram>>? programs;
-  Future<Either<ApiError, bool>> hasActiveProgramWithWorkouts() async {
+  CachedRead<ListProgramsFailure, List<TrainingProgram>>? programs;
+  Future<Either<CheckActiveProgramFailure, bool>> hasActiveProgramWithWorkouts() async {
     final list = programs;
-    if (list == null) return left(const ApiError(type: ApiErrorType.unknown));
+    if (list == null) return left(const CheckActiveProgramFailure.unknown(ApiError(type: ApiErrorType.unknown)));
     await list.read(force: true);
-    if (closed) return left(const ApiError(type: ApiErrorType.cancelled));
-    if (list.failure case final error?) return left(error);
+    if (closed) return left(const CheckActiveProgramFailure.unknown(ApiError(type: ApiErrorType.cancelled)));
+    if (list.failure case final error?) return left(CheckActiveProgramFailure.unknown(error.error));
     final data = list.data;
-    if (data == null) return left(const ApiError(type: ApiErrorType.invalidResponse));
+    if (data == null)
+      return left(const CheckActiveProgramFailure.unknown(ApiError(type: ApiErrorType.invalidResponse)));
     final activePrograms = data.where((program) => program.status == 'active');
     if (activePrograms.any((program) => program.counts.total > 0 || program.templateIds.isNotEmpty)) return right(true);
 
@@ -63,12 +66,12 @@ class HomeReads {
     ApiError? previewError;
     final date = DateTime.now().toUtc();
     for (final program in activePrograms) {
-      final result = await _programsApi!.preview(program.id, date);
-      if (closed) return left(const ApiError(type: ApiErrorType.cancelled));
+      final result = await _programRepository!.preview(program.id, date);
+      if (closed) return left(const CheckActiveProgramFailure.unknown(ApiError(type: ApiErrorType.cancelled)));
       if (result.getSuccess()?.templates.isNotEmpty == true) return right(true);
       previewError ??= result.getFailure()?.error;
     }
-    return previewError == null ? right(false) : left(previewError);
+    return previewError == null ? right(false) : left(CheckActiveProgramFailure.unknown(previewError));
   }
 
   final LoadHomeUseCase _loadHome;
@@ -168,7 +171,7 @@ class HomeReads {
   Future<Either<LoadHomeFailure, HomeContent>> loadMonth(DateTime month) async {
     if (programs == null || closed) return right(const HomeContent(workouts: []));
     if (programs!.data == null) await programs!.read();
-    if (programs!.failure case final error?) return left(LoadHomeFailure.workouts(error));
+    if (programs!.failure case final error?) return left(LoadHomeFailure.workouts(error.error));
     if (program == null) return right(const HomeContent(workouts: []));
     if (_day == null) await load(DateTime.now());
     if (_active == null || !identical(_active, _previews[(program?.id, _selectedDate)])) {

@@ -1,3 +1,5 @@
+import 'package:fitai/features/workouts/domain/model/failures/finish_workout_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/log_workout_set_failure.dart';
 import 'package:fitai/features/workouts/domain/use_cases/finish_workout_use_case.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_input_target.dart';
 import 'package:fitai/features/workouts/domain/use_cases/delete_workout_use_case.dart';
@@ -583,14 +585,16 @@ class _SetRepository extends Fake implements WorkoutRepository {
   int finishRequests = 0;
   Workout? committed;
   @override
-  Future<Either<ApiError, Workout>> finish({
+  Future<Either<FinishWorkoutFailure, Workout>> finish({
     required String workoutId,
     required List<String> skippedPlannedExerciseIds,
     required List<String> skippedPlannedSetIds,
   }) async {
     finishRequests++;
     committed = Workout(templateId: 't', id: workoutId, title: 'Saved', status: 'finished', plan: const []);
-    return loseFinishResponse ? left(const ApiError(type: ApiErrorType.timeout)) : right(committed!);
+    return loseFinishResponse
+        ? left(const FinishWorkoutFailure.unknown(ApiError(type: ApiErrorType.timeout)))
+        : right(committed!);
   }
 
   @override
@@ -601,7 +605,7 @@ class _SetRepository extends Fake implements WorkoutRepository {
   }
 
   @override
-  Future<Either<ApiError, String>> recordSet({
+  Future<Either<LogWorkoutSetFailure, String>> recordSet({
     required String workoutId,
     required String plannedExerciseId,
     String? actualExerciseId,

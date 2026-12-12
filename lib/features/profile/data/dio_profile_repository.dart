@@ -1,11 +1,13 @@
-import 'package:fitai/core/data/api_error_mapper.dart';
-import 'package:fitai/features/profile/data/models/profile_requests.dart';
-import 'package:fitai/features/profile/data/mappers/profile_json_mapper.dart';
-import 'package:fitai/features/profile/data/mappers/saved_profile_id_json_mapper.dart';
 import 'package:dartz/dartz.dart';
+
+import 'package:fitai/core/data/api_error_mapper.dart';
 import 'package:fitai/core/data/api_services.dart';
 import 'package:fitai/core/data/dio_service.dart';
-import 'package:fitai/features/profile/domain/model/profile_failure.dart';
+import 'package:fitai/features/profile/data/mappers/profile_json_mapper.dart';
+import 'package:fitai/features/profile/data/mappers/saved_profile_id_json_mapper.dart';
+import 'package:fitai/features/profile/data/models/profile_requests.dart';
+import 'package:fitai/features/profile/domain/model/failures/get_profile_failure.dart';
+import 'package:fitai/features/profile/domain/model/failures/save_profile_failure.dart';
 import 'package:fitai/features/profile/domain/model/user_profile.dart';
 import 'package:fitai/features/profile/domain/repositories/profile_repository.dart';
 
@@ -15,19 +17,18 @@ class DioProfileRepository implements ProfileRepository {
   final DioService _api;
 
   @override
-  Future<Either<ProfileFailure, UserProfile>> getProfile() => _api.get(
+  Future<Either<GetProfileFailure, UserProfile>> getProfile() => _api.get(
     services: ApiServices.profiles,
     method: '/me',
     mappingFunc: ProfileJsonMapper.profile,
-    errorMappingFunc: (error) => ProfileFailure(ProfileFailureType.load, mapApiError(error)),
-    httpErrorMappingFunc: (error) => ProfileFailure(
-      error.code == 'profile.not_found' ? ProfileFailureType.notFound : ProfileFailureType.load,
-      mapApiError(error),
-    ),
+    errorMappingFunc: (error) => GetProfileFailure.unknown(mapApiError(error)),
+    httpErrorMappingFunc: (error) => error.code == 'profile.not_found'
+        ? GetProfileFailure.notFound(mapApiError(error))
+        : GetProfileFailure.unknown(mapApiError(error)),
   );
 
   @override
-  Future<Either<ProfileFailure, String>> saveProfile({
+  Future<Either<SaveProfileFailure, String>> saveProfile({
     required String gender,
     required int weightKg,
     int? maxPushUps,
@@ -44,7 +45,7 @@ class DioProfileRepository implements ProfileRepository {
       squatKg: squatKg,
     ),
     mappingFunc: SavedProfileIdJsonMapper.map,
-    errorMappingFunc: (error) => ProfileFailure(ProfileFailureType.save, mapApiError(error)),
-    httpErrorMappingFunc: (error) => ProfileFailure(ProfileFailureType.save, mapApiError(error)),
+    errorMappingFunc: (error) => SaveProfileFailure.unknown(mapApiError(error)),
+    httpErrorMappingFunc: (error) => SaveProfileFailure.unknown(mapApiError(error)),
   );
 }

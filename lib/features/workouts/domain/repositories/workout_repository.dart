@@ -1,26 +1,30 @@
-import 'package:fitai/features/workouts/domain/model/workout_start_request.dart';
-import 'package:fitai/features/workouts/domain/model/failures/start_workout_failure.dart';
-import 'package:fitai/features/workouts/domain/model/failures/list_workouts_failure.dart';
-import 'package:fitai/features/workouts/domain/model/failures/delete_workout_set_failure.dart';
-import 'package:fitai/features/workouts/domain/model/failures/get_workout_completion_preview_failure.dart';
-import 'package:fitai/features/workouts/domain/model/failures/change_selected_workout_exercise_failure.dart';
-import 'package:fitai/features/workouts/domain/model/failures/cancel_workout_exercise_selection_failure.dart';
-import 'package:fitai/features/workouts/domain/model/failures/correct_skipped_workout_exercise_failure.dart';
-import 'package:fitai/features/workouts/domain/model/failures/skip_workout_exercise_failure.dart';
-import 'package:fitai/features/workouts/domain/model/failures/update_workout_execution_notes_failure.dart';
-import 'package:fitai/features/workouts/domain/model/failures/correct_workout_finish_time_failure.dart';
-import 'package:fitai/features/workouts/domain/model/failures/reorder_workout_exercises_failure.dart';
-import 'package:fitai/features/workouts/domain/model/failures/replace_planned_exercise_failure.dart';
-import 'package:fitai/features/workouts/domain/model/failures/update_rest_seconds_failure.dart';
-import 'package:fitai/features/workouts/domain/model/failures/delete_workout_failure.dart';
-import 'package:fitai/features/workouts/domain/model/failures/remove_planned_exercise_failure.dart';
-import 'package:fitai/features/workouts/domain/model/workout_inputs.dart';
 import 'package:dartz/dartz.dart';
 
-import 'package:fitai/features/workouts/domain/model/workout.dart';
-import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
 import 'package:fitai/features/workouts/domain/model/completion_preview.dart';
-import 'package:fitai/core/domain/model/api_error.dart';
+import 'package:fitai/features/workouts/domain/model/failures/add_planned_exercise_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/cancel_workout_exercise_selection_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/change_selected_workout_exercise_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/correct_skipped_workout_exercise_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/correct_workout_finish_time_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/delete_workout_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/delete_workout_set_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/finish_workout_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/get_workout_by_id_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/get_workout_completion_preview_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/list_workouts_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/log_workout_set_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/remove_planned_exercise_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/reorder_workout_exercises_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/replace_planned_exercise_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/skip_workout_exercise_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/start_workout_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/update_rest_seconds_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/update_workout_execution_notes_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/update_workout_set_failure.dart';
+import 'package:fitai/features/workouts/domain/model/workout.dart';
+import 'package:fitai/features/workouts/domain/model/workout_inputs.dart';
+import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
+import 'package:fitai/features/workouts/domain/model/workout_start_request.dart';
 
 abstract class WorkoutRepository {
   Future<Either<ListWorkoutsFailure, List<Workout>>> list({
@@ -31,7 +35,7 @@ abstract class WorkoutRepository {
     int offset = 0,
   });
 
-  Future<Either<ApiError, Workout>> getById(String id);
+  Future<Either<GetWorkoutByIdFailure, Workout>> getById(String id);
   Future<Either<StartWorkoutFailure, Workout>> start(WorkoutStartRequest request);
   Future<Either<UpdateRestSecondsFailure, Workout>> updateRestSeconds({
     required String workoutId,
@@ -39,7 +43,7 @@ abstract class WorkoutRepository {
     required int restSeconds,
   });
 
-  Future<Either<ApiError, String>> recordSet({
+  Future<Either<LogWorkoutSetFailure, String>> recordSet({
     required String workoutId,
     required String plannedExerciseId,
     String? actualExerciseId,
@@ -60,7 +64,7 @@ abstract class WorkoutRepository {
     required String exerciseId,
   });
 
-  Future<Either<ApiError, String>> addPlannedExercise({
+  Future<Either<AddPlannedExerciseFailure, String>> addPlannedExercise({
     required String workoutId,
     required String exerciseId,
     String? notes,
@@ -73,7 +77,7 @@ abstract class WorkoutRepository {
     required String workoutId,
     required List<String> plannedExerciseIds,
   });
-  Future<Either<ApiError, String>> updateSet({
+  Future<Either<UpdateWorkoutSetFailure, String>> updateSet({
     required String workoutId,
     required String setId,
     required WorkoutSetOutcome outcome,
@@ -92,7 +96,7 @@ abstract class WorkoutRepository {
     required String setId,
   });
 
-  Future<Either<ApiError, Workout>> finish({
+  Future<Either<FinishWorkoutFailure, Workout>> finish({
     required String workoutId,
     required List<String> skippedPlannedExerciseIds,
     required List<String> skippedPlannedSetIds,

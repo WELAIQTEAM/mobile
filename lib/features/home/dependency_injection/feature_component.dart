@@ -1,3 +1,4 @@
+import 'package:fitai/features/home/data/programs_api.dart';
 import 'package:fitai/core/dependency_injection/get_it.dart';
 import 'package:fitai/features/home/data/home_reads.dart';
 import 'package:fitai/features/home/domain/use_cases/load_home_use_case.dart';
@@ -10,7 +11,7 @@ import 'package:fitai/features/progress/data/progress_reads.dart';
 
 import 'package:fitai/features/journal/list/calendar_reads.dart';
 
-import 'package:fitai/features/home/data/programs_api.dart';
+import 'package:fitai/features/home/domain/repositories/program_repository.dart';
 
 import 'package:fitai/features/home/new_program/new_program_navigator.dart';
 import 'package:fitai/features/home/new_program/new_program_presentation_view_state.dart';
@@ -19,7 +20,7 @@ import 'package:fitai/features/home/new_program/new_program_view_model.dart';
 
 void configureDependencies() {
   getIt
-    ..registerLazySingleton<ProgramsApi>(() => ProgramsApi(getIt()))
+    ..registerLazySingleton<ProgramRepository>(() => ProgramsApi(getIt()))
     ..registerLazySingleton<HomeReadSession>(() => HomeReadSession(() => HomeReads(getIt(), getIt(), getIt())))
     ..registerFactory<LoadHomeUseCase>(
       () => LoadHomeUseCase(getIt(), getIt(), getIt(), getIt()),

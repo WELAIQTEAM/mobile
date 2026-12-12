@@ -11,10 +11,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 class _Repository extends Fake implements WorkoutRepository {
   _Repository(this.result);
-  final Either<ApiError, String> result;
+  final Either<AddPlannedExerciseFailure, String> result;
   (String, String)? added;
   @override
-  Future<Either<ApiError, String>> addPlannedExercise({
+  Future<Either<AddPlannedExerciseFailure, String>> addPlannedExercise({
     required String workoutId,
     required String exerciseId,
     String? notes,
@@ -37,7 +37,7 @@ void main() {
   ]) {
     test('Maps ${error.type.name} errors without displaying the server detail', () async {
       final result = await AddPlannedExerciseUseCase(
-        _Repository(left(error)),
+        _Repository(left(AddPlannedExerciseFailure.unknown(error))),
       ).execute(workoutId: 'workout', exerciseId: 'exercise');
       result.fold((failure) {
         expect(failure.type, AddPlannedExerciseFailureType.unknown);

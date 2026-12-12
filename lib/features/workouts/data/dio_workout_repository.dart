@@ -1,36 +1,42 @@
-import 'package:fitai/features/workouts/domain/model/workout_start_request.dart';
-import 'package:fitai/features/workouts/domain/model/failures/start_workout_failure.dart';
-import 'package:fitai/features/workouts/domain/model/failures/list_workouts_failure.dart';
-import 'package:fitai/features/workouts/domain/model/failures/delete_workout_set_failure.dart';
-import 'package:fitai/core/data/api_error_mapper.dart';
-import 'package:fitai/features/workouts/domain/model/failures/get_workout_completion_preview_failure.dart';
-import 'package:fitai/features/workouts/domain/model/failures/change_selected_workout_exercise_failure.dart';
-import 'package:fitai/features/workouts/domain/model/failures/cancel_workout_exercise_selection_failure.dart';
-import 'package:fitai/features/workouts/domain/model/failures/correct_skipped_workout_exercise_failure.dart';
-import 'package:fitai/features/workouts/domain/model/failures/skip_workout_exercise_failure.dart';
-import 'package:fitai/features/workouts/domain/model/failures/update_workout_execution_notes_failure.dart';
-import 'package:fitai/features/workouts/domain/model/failures/correct_workout_finish_time_failure.dart';
-import 'package:fitai/features/workouts/domain/model/failures/reorder_workout_exercises_failure.dart';
-import 'package:fitai/features/workouts/domain/model/failures/replace_planned_exercise_failure.dart';
-import 'package:fitai/features/workouts/domain/model/failures/update_rest_seconds_failure.dart';
-import 'package:fitai/features/workouts/domain/model/failures/delete_workout_failure.dart';
-import 'package:fitai/features/workouts/domain/model/failures/remove_planned_exercise_failure.dart';
-import 'package:fitai/features/workouts/domain/model/workout_inputs.dart';
-import 'package:fitai/features/workouts/data/mappers/set_execution_request_mapper.dart';
-import 'package:fitai/features/workouts/data/models/workouts_requests.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart' show Options;
 
+import 'package:fitai/core/data/api_error_mapper.dart';
 import 'package:fitai/core/data/api_services.dart';
 import 'package:fitai/core/data/dio_service.dart';
-import 'package:fitai/features/workouts/domain/model/workout.dart';
-import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
-import 'package:fitai/features/workouts/domain/model/completion_preview.dart';
 import 'package:fitai/core/domain/model/api_error.dart';
-import 'package:fitai/features/workouts/domain/repositories/workout_repository.dart';
 import 'package:fitai/features/workouts/data/mappers/completion_preview_json_mapper.dart';
+import 'package:fitai/features/workouts/data/mappers/set_execution_request_mapper.dart';
 import 'package:fitai/features/workouts/data/mappers/workout_id_json_mapper.dart';
 import 'package:fitai/features/workouts/data/mappers/workout_json_mapper.dart';
+import 'package:fitai/features/workouts/data/models/workout_start_body.dart';
+import 'package:fitai/features/workouts/data/models/workouts_requests.dart';
+import 'package:fitai/features/workouts/domain/model/completion_preview.dart';
+import 'package:fitai/features/workouts/domain/model/failures/add_planned_exercise_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/cancel_workout_exercise_selection_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/change_selected_workout_exercise_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/correct_skipped_workout_exercise_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/correct_workout_finish_time_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/delete_workout_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/delete_workout_set_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/finish_workout_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/get_workout_by_id_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/get_workout_completion_preview_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/list_workouts_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/log_workout_set_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/remove_planned_exercise_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/reorder_workout_exercises_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/replace_planned_exercise_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/skip_workout_exercise_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/start_workout_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/update_rest_seconds_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/update_workout_execution_notes_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/update_workout_set_failure.dart';
+import 'package:fitai/features/workouts/domain/model/workout.dart';
+import 'package:fitai/features/workouts/domain/model/workout_inputs.dart';
+import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
+import 'package:fitai/features/workouts/domain/model/workout_start_request.dart';
+import 'package:fitai/features/workouts/domain/repositories/workout_repository.dart';
 
 class DioWorkoutRepository implements WorkoutRepository {
   const DioWorkoutRepository(this._api);
@@ -62,14 +68,14 @@ class DioWorkoutRepository implements WorkoutRepository {
   );
 
   @override
-  Future<Either<ApiError, Workout>> getById(
+  Future<Either<GetWorkoutByIdFailure, Workout>> getById(
     String id,
   ) => _api.get(
     services: ApiServices.workouts,
     method: '/${Uri.encodeComponent(id)}',
     mappingFunc: WorkoutJsonMapper.map,
-    errorMappingFunc: (error) => mapApiError(error),
-    httpErrorMappingFunc: (error) => mapApiError(error),
+    errorMappingFunc: (error) => GetWorkoutByIdFailure.unknown(mapApiError(error)),
+    httpErrorMappingFunc: (error) => GetWorkoutByIdFailure.unknown(mapApiError(error)),
   );
 
   @override
@@ -90,7 +96,7 @@ class DioWorkoutRepository implements WorkoutRepository {
   Future<Either<StartWorkoutFailure, Workout>> start(WorkoutStartRequest request) => _api.post(
     services: ApiServices.workouts,
     method: '',
-    data: request,
+    data: WorkoutStartBody(request),
     options: Options(headers: {'Idempotency-Key': request.key}),
     mappingFunc: WorkoutJsonMapper.map,
     errorMappingFunc: (cause) => StartWorkoutFailure.unknown(mapApiError(cause)),
@@ -127,7 +133,7 @@ class DioWorkoutRepository implements WorkoutRepository {
   static final _uuid = RegExp(r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$');
 
   @override
-  Future<Either<ApiError, String>> recordSet({
+  Future<Either<LogWorkoutSetFailure, String>> recordSet({
     required String workoutId,
     required String plannedExerciseId,
     String? actualExerciseId,
@@ -158,8 +164,8 @@ class DioWorkoutRepository implements WorkoutRepository {
       ),
     ),
     mappingFunc: WorkoutIdJsonMapper.map,
-    errorMappingFunc: (error) => mapApiError(error),
-    httpErrorMappingFunc: (error) => mapApiError(error),
+    errorMappingFunc: (error) => LogWorkoutSetFailure.unknown(mapApiError(error)),
+    httpErrorMappingFunc: (error) => LogWorkoutSetFailure.unknown(mapApiError(error)),
   );
 
   @override
@@ -177,7 +183,7 @@ class DioWorkoutRepository implements WorkoutRepository {
   );
 
   @override
-  Future<Either<ApiError, String>> addPlannedExercise({
+  Future<Either<AddPlannedExerciseFailure, String>> addPlannedExercise({
     required String workoutId,
     required String exerciseId,
     String? notes,
@@ -186,8 +192,8 @@ class DioWorkoutRepository implements WorkoutRepository {
     method: '/${Uri.encodeComponent(workoutId)}/planned-exercises',
     data: PlannedExerciseRequest(exerciseId: exerciseId, notes: notes),
     mappingFunc: WorkoutIdJsonMapper.map,
-    errorMappingFunc: (error) => mapApiError(error),
-    httpErrorMappingFunc: (error) => mapApiError(error),
+    errorMappingFunc: (error) => AddPlannedExerciseFailure.unknown(mapApiError(error)),
+    httpErrorMappingFunc: (error) => AddPlannedExerciseFailure.unknown(mapApiError(error)),
   );
 
   @override
@@ -224,7 +230,7 @@ class DioWorkoutRepository implements WorkoutRepository {
   );
 
   @override
-  Future<Either<ApiError, String>> updateSet({
+  Future<Either<UpdateWorkoutSetFailure, String>> updateSet({
     required String workoutId,
     required String setId,
     required WorkoutSetOutcome outcome,
@@ -251,8 +257,8 @@ class DioWorkoutRepository implements WorkoutRepository {
       finishedAtMs: finishedAtMs,
     ),
     mappingFunc: WorkoutIdJsonMapper.map,
-    errorMappingFunc: (error) => mapApiError(error),
-    httpErrorMappingFunc: (error) => mapApiError(error),
+    errorMappingFunc: (error) => UpdateWorkoutSetFailure.unknown(mapApiError(error)),
+    httpErrorMappingFunc: (error) => UpdateWorkoutSetFailure.unknown(mapApiError(error)),
   );
 
   @override
@@ -279,7 +285,7 @@ class DioWorkoutRepository implements WorkoutRepository {
   }
 
   @override
-  Future<Either<ApiError, Workout>> finish({
+  Future<Either<FinishWorkoutFailure, Workout>> finish({
     required String workoutId,
     required List<String> skippedPlannedExerciseIds,
     required List<String> skippedPlannedSetIds,
@@ -292,8 +298,8 @@ class DioWorkoutRepository implements WorkoutRepository {
       skipPlannedSetIds: skippedPlannedSetIds,
     ),
     mappingFunc: WorkoutJsonMapper.map,
-    errorMappingFunc: (error) => mapApiError(error),
-    httpErrorMappingFunc: (error) => mapApiError(error),
+    errorMappingFunc: (error) => FinishWorkoutFailure.unknown(mapApiError(error)),
+    httpErrorMappingFunc: (error) => FinishWorkoutFailure.unknown(mapApiError(error)),
   );
 
   @override

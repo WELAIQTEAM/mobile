@@ -1,3 +1,4 @@
+import 'package:fitai/features/workouts/domain/model/failures/get_workout_by_id_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/list_workouts_failure.dart';
 import 'package:fitai/uikit/components/calendar/calendar_day_item.dart';
 import 'package:fitai/features/home/data/home_reads.dart';
@@ -10,7 +11,6 @@ import 'package:flutter/services.dart';
 import 'package:fitai/gen/fonts.gen.dart';
 import 'package:dartz/dartz.dart';
 import 'package:fitai/core/dependency_injection/get_it.dart';
-import 'package:fitai/core/domain/model/api_error.dart';
 import 'package:fitai/core/navigation/app_routes.dart';
 import 'package:fitai/core/presentation/fit_theme.dart';
 import 'package:fitai/features/home/domain/use_cases/load_home_use_case.dart';
@@ -59,7 +59,7 @@ class _Repository extends Fake implements WorkoutRepository {
   }
 
   @override
-  Future<Either<ApiError, Workout>> getById(String id) async => right(workout);
+  Future<Either<GetWorkoutByIdFailure, Workout>> getById(String id) async => right(workout);
 }
 
 class _History extends Fake implements LoadWorkoutHistoryUseCase {

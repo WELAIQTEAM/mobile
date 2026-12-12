@@ -133,7 +133,7 @@ class HomeViewModel extends AppCubit<HomeViewState> with SubscriptionsMixin<Home
     _historyFailure = historyFailure;
     final programFailure = _reads.programs?.failure;
     if (programFailure != null && !identical(programFailure, _programFailure)) {
-      _showError(DisplayableError.fromCause(cause: programFailure, message: 'Could not load programs.'));
+      _showError(DisplayableError.fromCause(cause: programFailure.error, message: 'Could not load programs.'));
     }
     _programFailure = programFailure;
   }
