@@ -27,8 +27,8 @@ class _AgentSetupPageState extends State<AgentSetupPage>
   @override
   Widget build(BuildContext context) => stateObserver(
     builder: (_, state) => AgentSetupLayout(
-      connectionLink: state.connectionLink,
-      onCopy: viewModel.copyLink,
+      prompt: state.prompt,
+      onCopy: viewModel.copyPrompt,
       assistant: state.assistant,
       status: state.status,
       onOpen: viewModel.openAssistant,

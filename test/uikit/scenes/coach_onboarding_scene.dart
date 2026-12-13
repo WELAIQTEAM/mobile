@@ -1,5 +1,4 @@
 import 'package:dartz/dartz.dart' show right;
-import 'package:fitai/core/data/api_endpoints.dart';
 import 'package:fitai/features/onboarding/agents/agent_session.dart';
 import 'package:fitai/features/onboarding/domain/use_cases/load_connected_agents_use_case.dart';
 import 'package:fitai/core/dependency_injection/get_it.dart';
@@ -14,14 +13,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const coachSize = Size(393, 852);
-const exampleLink = 'mcp.welaiq.app/u/mk-7f3a9c';
 
 class _SceneNavigator extends Fake implements AppNavigator {}
-
-class _SceneEndpoints extends Fake implements ApiEndpoints {
-  @override
-  String get mcpConnectionLink => exampleLink;
-}
 
 void configureCoachScene() {
   getIt.pushNewScope();
@@ -30,7 +23,6 @@ void configureCoachScene() {
   onboarding.configureDependencies();
   getIt.pushNewScope();
   addTearDown(getIt.popScope);
-  getIt.registerSingleton<ApiEndpoints>(_SceneEndpoints());
   getIt.registerSingleton<AgentSession>(
     AgentSession(LoadConnectedAgentsUseCase(() async => right({})))..select('fixture'),
   );

@@ -56,19 +56,19 @@ class AgentSetupViewModel extends CoachConnectionViewModel<AgentSetupViewState> 
     }
   }
 
-  Future<void> copyLink() async {
+  Future<void> copyPrompt() async {
     if (!active) return;
     try {
-      await Clipboard.setData(ClipboardData(text: state.connectionLink));
+      await Clipboard.setData(ClipboardData(text: state.prompt));
     } on PlatformException {
-      if (active) _navigator.showError('Could not copy the connection link.');
+      if (active) _navigator.showError('Could not copy the prompt.');
     }
   }
 
   Future<void> openAssistant() async {
     if (!active) return;
     try {
-      if (await _navigator.openAssistant(state.assistant, state.connectionLink)) return;
+      if (await _navigator.openAssistant(state.assistant, state.prompt)) return;
     } on PlatformException {
       // Use the same presentation for an unavailable OS handler.
     }

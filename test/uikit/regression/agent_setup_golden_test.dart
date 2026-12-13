@@ -40,8 +40,17 @@ void main() {
       return null;
     });
     addTearDown(() => messenger.setMockMethodCallHandler(SystemChannels.platform, null));
-    await tester.tap(find.text('COPY LINK'));
+    await tester.tap(find.text('COPY PROMPT'));
     await tester.pump();
-    expect(copied, exampleLink);
+    expect(copied, contains('https://mindoo.ru/agent-setup/prompt.md'));
+    expect(copied, contains('welaiq-mcp'));
+    expect(copied, contains('first training program with workouts'));
+    expect(find.text(copied!), findsOneWidget);
+
+    tester.view.physicalSize = const Size(320, 568);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('COPY PROMPT'));
+    await tester.pumpAndSettle();
+    expect(find.text('COPY PROMPT').hitTestable(), findsOneWidget);
   });
 }

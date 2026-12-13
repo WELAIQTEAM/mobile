@@ -2,7 +2,6 @@ import 'package:fitai/features/home/data/home_reads.dart';
 import 'package:fitai/features/onboarding/agents/agent_session.dart';
 import 'package:fitai/features/onboarding/data/connected_agents_repository.dart';
 import 'package:fitai/features/onboarding/domain/use_cases/load_connected_agents_use_case.dart';
-import 'package:fitai/core/data/api_endpoints.dart';
 import 'package:fitai/features/onboarding/agent_setup/agent_setup_initial_params.dart';
 import 'package:fitai/features/onboarding/agent_setup/agent_setup_navigator.dart';
 import 'package:fitai/features/onboarding/agent_setup/agent_setup_presentation_view_state.dart';
@@ -31,7 +30,7 @@ void configureDependencies() {
       (params, _) => CoachSelectionPresentationViewState.initial(params),
     )
     ..registerFactoryParam<AgentSetupViewState, AgentSetupInitialParams, dynamic>(
-      (params, _) => AgentSetupPresentationViewState.initial(params, getIt<ApiEndpoints>().mcpConnectionLink),
+      (params, _) => AgentSetupPresentationViewState.initial(params),
     )
     ..registerFactoryParam<FirstOpenViewState, FirstOpenInitialParams, dynamic>(
       (params, _) => FirstOpenPresentationViewState.initial(params),

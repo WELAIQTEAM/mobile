@@ -28,7 +28,7 @@ class ConnectedAgentsRepository {
             if (id.isEmpty || provider.isEmpty) throw const FormatException('Invalid agent');
             agents[id] = ConnectedAgent(
               clientId: id,
-              provider: provider,
+              provider: provider == 'cursor' ? 'grok' : provider,
               lastSeenAt: DateTime.parse((row['lastSeenAt'] ?? row['last_seen_at']) as String).toUtc(),
             );
           }

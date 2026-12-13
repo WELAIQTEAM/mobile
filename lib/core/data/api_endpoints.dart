@@ -55,12 +55,6 @@ class ApiEndpoints extends Equatable {
   final String logtoApiResource;
   final String logtoRedirectUri;
 
-  /// Public connector address configured by the MCP deployment.
-  String get mcpConnectionLink {
-    const configured = String.fromEnvironment('MCP_RESOURCE_URL');
-    return configured.isNotEmpty ? configured : Uri.parse(requireApiEndpoint()).resolve('/mcp').toString();
-  }
-
   bool get isConfigured => endpoint.isNotEmpty;
   bool get isLogtoConfigured =>
       logtoEndpoint.isNotEmpty && logtoAppId.isNotEmpty && logtoApiResource.isNotEmpty && logtoRedirectUri.isNotEmpty;

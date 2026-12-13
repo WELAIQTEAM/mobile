@@ -33,7 +33,7 @@ void main() {
     await tester.pumpAndSettle();
     final root = find.byKey(const ValueKey('coach_selection'));
     await expectLater(root, matchesGoldenFile('goldens/pages/CoachSelectionPage/coach_selection.png'));
-    for (final label in ['Claude', 'Gemini', 'Another AI agent', 'ChatGPT']) {
+    for (final label in ['Claude', 'Gemini', 'Grok', 'Another AI agent', 'ChatGPT']) {
       expect(find.text(label), findsOneWidget);
     }
   });

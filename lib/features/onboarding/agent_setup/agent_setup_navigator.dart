@@ -10,15 +10,16 @@ class AgentSetupNavigator extends CoachConnectionNavigator {
   const AgentSetupNavigator(super.app);
   void openHome() => app.go(HomeRoute.path, extra: const HomeInitialParams());
 
-  Future<bool> openAssistant(CoachAssistant assistant, String link) async {
+  Future<bool> openAssistant(CoachAssistant assistant, String prompt) async {
     final host = switch (assistant) {
       CoachAssistant.chatGpt => 'chatgpt.com',
       CoachAssistant.claude => 'claude.ai',
       CoachAssistant.gemini => 'gemini.google.com',
+      CoachAssistant.grok => 'grok.com',
       CoachAssistant.other => null,
     };
     if (host == null) {
-      final result = await SharePlus.instance.share(ShareParams(text: link));
+      final result = await SharePlus.instance.share(ShareParams(text: prompt));
       return result.status != ShareResultStatus.unavailable;
     }
     return launchUrl(Uri.https(host, '/'), mode: LaunchMode.externalApplication);

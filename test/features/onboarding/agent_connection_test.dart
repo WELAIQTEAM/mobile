@@ -21,7 +21,6 @@ import 'package:fitai/features/onboarding/data/connected_agents_repository.dart'
 import 'package:fitai/features/onboarding/domain/model/connected_agent.dart';
 import 'package:fitai/features/onboarding/domain/model/failures/load_connected_agents_failure.dart';
 import 'package:fitai/features/onboarding/domain/use_cases/load_connected_agents_use_case.dart';
-import 'package:fitai/core/data/api_endpoints.dart';
 import 'package:fitai/core/dependency_injection/get_it.dart';
 import 'package:fitai/core/navigation/app_navigator.dart';
 import 'package:fitai/core/navigation/app_routes.dart';
@@ -39,6 +38,12 @@ class _Auth extends Fake implements AuthRepository {
 
 class _Navigator extends Fake implements CoachSelectionNavigator, AgentSetupNavigator {
   final actions = <String>[];
+  @override
+  Future<bool> openAssistant(CoachAssistant assistant, String prompt) async {
+    actions.add('open:${assistant.provider}:$prompt');
+    return true;
+  }
+
   @override
   void instructions(CoachAssistant assistant) => actions.add('setup:${assistant.provider}');
   @override
@@ -76,7 +81,7 @@ void main() {
   });
 
   AgentSetupViewModel setup(CoachAssistant assistant) => AgentSetupViewModel(
-    AgentSetupPresentationViewState(assistant, 'https://example.test/mcp'),
+    AgentSetupPresentationViewState(assistant),
     navigator,
     session,
     () {
@@ -124,6 +129,12 @@ void main() {
     final production = (await repo.load()).getSuccess()!;
     expect(production['production-client']!.provider, 'chatgpt');
     expect(production['production-client']!.lastSeenAt, DateTime.utc(2020, 3));
+    for (final provider in ['cursor', 'grok']) {
+      body['agents'] = [
+        {'client_id': 'grok-id', 'provider': provider, 'last_seen_at': '2020-03-01T00:00:00Z'},
+      ];
+      expect((await repo.load()).getSuccess()!['grok-id']!.provider, CoachAssistant.grok.provider);
+    }
     body['agents'] = [];
     expect((await repo.load()).getSuccess(), isEmpty);
     body['agents'] = [
@@ -141,7 +152,6 @@ void main() {
     getIt.pushNewScope();
     addTearDown(getIt.popScope);
     getIt.registerSingleton<AppNavigator>(app);
-    getIt.registerSingleton<ApiEndpoints>(ApiEndpoints.development());
     onboarding.configureDependencies();
     getIt.pushNewScope();
     addTearDown(getIt.popScope);
@@ -153,14 +163,16 @@ void main() {
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
     await tester.pumpAndSettle();
     requests.single.complete(agents('chatgpt'));
-    await tester.tap(find.text('Claude'));
+    await tester.drag(find.byType(ListView), const Offset(0, -200));
     await tester.pumpAndSettle();
-    expect(find.text('ADD WELAIQ TO CLAUDE'), findsOneWidget);
+    await tester.tap(find.text('Grok'));
+    await tester.pumpAndSettle();
+    expect(find.text('ADD WELAIQ TO GROK'), findsOneWidget);
     expect(requests, hasLength(2));
     requests.last.complete(agents());
     await tester.pump();
     final dialog = showDialog<void>(
-      context: tester.element(find.text('OPEN CLAUDE')),
+      context: tester.element(find.text('OPEN GROK')),
       builder: (_) => const AlertDialog(content: Text('cover')),
     );
     await tester.pumpAndSettle();
@@ -171,19 +183,43 @@ void main() {
     await tester.pumpAndSettle();
     expect(requests, hasLength(3));
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-    requests.last.complete(agents('claude'));
+    requests.last.complete(agents('grok'));
     await tester.pump(const Duration(seconds: 10));
-    expect(find.text('ADD WELAIQ TO CLAUDE'), findsOneWidget);
+    expect(find.text('ADD WELAIQ TO GROK'), findsOneWidget);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pump();
     expect(requests, hasLength(4));
     router.pop();
     await tester.pumpAndSettle();
-    requests.last.complete(agents('claude'));
+    requests.last.complete(agents('grok'));
     await tester.pump(const Duration(seconds: 10));
-    expect(find.text('Claude'), findsOneWidget);
+    expect(find.text('Grok'), findsOneWidget);
     expect(requests, hasLength(4));
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Other assistants receive the full setup prompt for sharing', (tester) async {
+    final vm = setup(CoachAssistant.other);
+    await vm.openAssistant();
+    expect(navigator.actions, ['open:other:$agentSetupPrompt']);
+    await vm.close();
+  });
+
+  testWidgets('Grok waits for its own connection before checking programs', (tester) async {
+    final vm = setup(CoachAssistant.grok);
+    await tester.pump();
+    requests.single.complete(agents('other'));
+    await tester.pump();
+    expect(vm.state.status, AgentSetupStatus.waitingForAgent);
+    expect(programRequests, isEmpty);
+    await tester.pump(const Duration(seconds: 15));
+    requests.last.complete(agents('grok'));
+    await tester.pump();
+    expect(vm.state.status, AgentSetupStatus.waitingForProgram);
+    programRequests.single.complete(right(true));
+    await tester.pump();
+    expect(navigator.actions, ['home']);
+    await vm.close();
   });
 
   for (final match in [true, false]) {

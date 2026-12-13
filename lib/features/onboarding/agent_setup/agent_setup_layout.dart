@@ -10,14 +10,14 @@ import 'package:flutter/widget_previews.dart';
 class AgentSetupLayout extends StatelessWidget {
   const AgentSetupLayout({
     super.key,
-    required this.connectionLink,
+    required this.prompt,
     required this.onCopy,
     required this.onOpen,
     required this.onBack,
     required this.assistant,
     required this.status,
   });
-  final String? connectionLink;
+  final String prompt;
   final VoidCallback onCopy, onBack, onOpen;
   final CoachAssistant assistant;
   final AgentSetupStatus status;
@@ -29,21 +29,16 @@ class AgentSetupLayout extends StatelessWidget {
       AgentSetupStatus.waitingForAgent => 'Waiting for $label to connect…',
       AgentSetupStatus.waitingForProgram => 'Waiting for your training program…',
     };
-    final firstInstruction = switch (assistant) {
-      CoachAssistant.chatGpt => 'Settings → Connectors → Add',
-      CoachAssistant.claude => 'Add a custom connector in your settings',
-      CoachAssistant.gemini || CoachAssistant.other => 'Open the MCP connection settings in your client',
-    };
     final steps = [
-      ('Open $label', firstInstruction),
-      ('Paste the link', 'WELAIQ appears in your tools'),
-      ('Say “Build my WELAIQ program”', 'Answer a few questions — about 3 min'),
+      ('Open $label', 'Paste the prompt into a chat and send it.'),
+      ('Connect WELAIQ', 'Follow the instructions and approve access to your WELAIQ account.'),
+      ('Build your program', 'Answer a few questions, then return here to see your plan.'),
     ];
     return CoachStepLayout(
       onBack: onBack,
       step: 'Step 2 of 3 · $label',
       title: 'Add WELAIQ to $label',
-      action: assistant == CoachAssistant.other ? 'Share connection link' : 'Open $label',
+      action: assistant == CoachAssistant.other ? 'Share prompt' : 'Open $label',
       onAction: onOpen,
       content: [
         CoachPanel(
@@ -53,11 +48,11 @@ class AgentSetupLayout extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 12,
               children: [
-                Text('YOUR CONNECTION LINK', style: theme.type.overline.secondary),
-                Text(connectionLink ?? '—', style: theme.type.body.main),
+                Text('YOUR SETUP PROMPT', style: theme.type.overline.secondary),
+                Text(prompt, style: theme.type.body.main),
                 UiKitButton(
-                  label: 'Copy link',
-                  onPressed: connectionLink?.isNotEmpty == true ? onCopy : null,
+                  label: 'Copy prompt',
+                  onPressed: onCopy,
                   variant: UiKitButtonVariant.secondary,
                   blur: false,
                 ),
@@ -129,7 +124,7 @@ Widget _preview(AgentSetupStatus status) => MaterialApp(
   home: AgentSetupLayout(
     assistant: CoachAssistant.chatGpt,
     status: status,
-    connectionLink: 'mcp.welaiq.app/u/mk-7f3a9c',
+    prompt: agentSetupPrompt,
     onCopy: () {},
     onOpen: () {},
     onBack: () {},

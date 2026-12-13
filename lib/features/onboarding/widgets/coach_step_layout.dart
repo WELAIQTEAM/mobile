@@ -47,23 +47,25 @@ class CoachStepLayout extends StatelessWidget {
         padding: const EdgeInsets.only(left: 16, right: 16, top: 8, bottom: 16),
         child: UiKitButton(label: action, onPressed: onAction, variant: actionVariant),
       ),
-      bodyBuilder: (context, insets) => ListView(
-        padding: EdgeInsets.only(
-          top: insets.top,
-          left: insets.left + 16,
-          right: insets.right + 16,
-          bottom: insets.bottom + 16,
-        ),
-        children: [
-          Text(step.toUpperCase(), style: type.overline.accent),
-          const SizedBox(height: 4),
-          Text(title.toUpperCase(), style: type.h1.main),
-          if (description != null) ...[
+      bodyBuilder: (context, insets) => Padding(
+        padding: EdgeInsets.only(top: insets.top),
+        child: ListView(
+          padding: EdgeInsets.only(
+            left: insets.left + 16,
+            right: insets.right + 16,
+            bottom: insets.bottom + 16,
+          ),
+          children: [
+            Text(step.toUpperCase(), style: type.overline.accent),
             const SizedBox(height: 4),
-            Text(description!, style: type.body.secondary),
+            Text(title.toUpperCase(), style: type.h1.main),
+            if (description != null) ...[
+              const SizedBox(height: 4),
+              Text(description!, style: type.body.secondary),
+            ],
+            for (final section in content) ...[const SizedBox(height: 24), section],
           ],
-          for (final section in content) ...[const SizedBox(height: 24), section],
-        ],
+        ),
       ),
     );
   }
