@@ -5,9 +5,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'fixture.dart';
+import 'production_replacement_steps.dart';
+import 'replacement_steps.dart';
 import 'workout_steps.dart';
 
-void runSmoke(Future<void> Function() launch) {
+void runSmoke(Future<void> Function() launch, {WorkoutFixture? fixture}) {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
   testWidgets('Android smoke', (tester) async {
@@ -28,6 +31,12 @@ void runSmoke(Future<void> Function() launch) {
       final steps = switch (input['flow']) {
         'workout_progress' => workout.definitions,
         'save_active' => workout.saveActive,
+        'replacement_production' when fixture == null => ProductionReplacementSteps(workout).definitions,
+        'replacement' || 'replacement_future' when fixture != null => ReplacementSteps(
+          workout,
+          fixture,
+          future: input['flow'] == 'replacement_future',
+        ).definitions,
         _ => throw StateError('Unknown scenario'),
       };
       final scenario = (input['steps'] as List).cast<String>();

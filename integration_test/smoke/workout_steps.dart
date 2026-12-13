@@ -92,6 +92,11 @@ class WorkoutSteps {
   }
 
   Future<void> start() async {
+    await openOverview();
+    await startFromOverview();
+  }
+
+  Future<void> openOverview() async {
     final review = button('REVIEW WORKOUT');
     final available = find.byWidgetPredicate((w) => w is UiKitWorkoutCard && !w.day.startsWith('Done'));
     await until('Workout tab', () => find.byType(HomePage).evaluate().isNotEmpty);
@@ -104,11 +109,13 @@ class WorkoutSteps {
     await Scrollable.ensureVisible(tester.element(card), alignment: .5);
     await tester.pump(const Duration(milliseconds: 350));
     await tap(card);
-    final start = button('Start workout');
-    await until('start enabled', () => start.hitTestable().evaluate().isNotEmpty);
+    await until('start enabled', () => button('Start workout').hitTestable().evaluate().isNotEmpty);
+  }
+
+  Future<void> startFromOverview() async {
     await idle();
     record('starting', null);
-    await tap(start);
+    await tap(button('Start workout'));
     await until('active workout', () => session?.status == 'in_progress');
     id = session!.id;
     record('started', id);

@@ -19,12 +19,11 @@ class _Watch extends Fake implements WatchSync {
   Future<void> startWorkout(Workout workout) async {}
 }
 
-Future<void> startFixture() async {
+Future<void> startFixture(WorkoutFixture fixture) async {
   configureDependencies(
     apiEndpoints: ApiEndpoints.development(),
     sharedPreferences: await SharedPreferences.getInstance(),
   );
-  final fixture = _WorkoutApi();
   await getIt.unregister<DioService>();
   getIt.registerSingleton(
     DioService(
@@ -43,18 +42,24 @@ Future<void> startFixture() async {
   runApp(const FitAiApp());
 }
 
-class _WorkoutApi {
+class WorkoutFixture {
+  final requests = <RequestOptions>[];
+  bool _replaced = false;
   int? start, end;
   Map<String, dynamic>? logged;
   int get now => DateTime.now().millisecondsSinceEpoch;
-  static const exercise = {
-    'id': 'squat',
-    'name': 'Squat',
+  static const exerciseFields = {
     'measurement_type': 'reps_weight',
     'category_id': 1,
     'muscles': [],
   };
+  static const exercise = {...exerciseFields, 'id': 'squat', 'name': 'Squat'};
+  static const thrust = {...exerciseFields, 'id': 'thrust', 'name': 'Hip thrust'};
   static const target = {'set_kind': 'working', 'reps': 8, 'weight_kg': 40};
+  static const replacementSets = [
+    {'set_kind': 'working', 'reps': 12, 'weight_kg': 60},
+    {'set_kind': 'working', 'reps': 10, 'weight_kg': 65},
+  ];
   static const template = {
     'id': 't',
     'program_id': 'p',
@@ -76,15 +81,22 @@ class _WorkoutApi {
     'status': end == null ? 'in_progress' : 'finished',
     'started_at_ms': start,
     'finished_at_ms': end,
-    'exercises': [exercise],
+    'exercises': [_replaced ? thrust : exercise],
     'plan': [
       {
         'id': 'plan',
-        'exercise_id': 'squat',
+        'exercise_id': _replaced ? 'thrust' : 'squat',
         'position': 0,
         'rest_seconds': 90,
         'sets': [
-          for (var i = 0; i < 2; i++) {...target, 'id': 'set$i', 'position': i, 'target_weight_kg': 40},
+          for (final (i, set) in (_replaced ? replacementSets : [target, target]).indexed)
+            {
+              'id': 'set$i',
+              'position': i,
+              'set_kind': set['set_kind'],
+              'reps': set['reps'],
+              'target_weight_kg': set['weight_kg'],
+            },
         ],
       },
     ],
@@ -113,6 +125,7 @@ class _WorkoutApi {
   };
 
   void respond(RequestOptions r, RequestInterceptorHandler handler) {
+    requests.add(r);
     final path = r.path.replaceFirst('/api/v1', '');
     Object data = [];
     var status = 200;
@@ -141,6 +154,20 @@ class _WorkoutApi {
         };
       case ('GET', '/exercises/squat'):
         data = exercise;
+      case ('GET', '/exercises/squat/alternatives'):
+        data = [
+          {...thrust, 'position': 0, 'primary_muscle': 'Glutes'},
+          {...exerciseFields, 'id': 'bridge', 'name': 'Hip bridge', 'position': 1, 'equipment': ''},
+        ];
+      case ('GET', '/exercises/thrust'):
+        data = thrust;
+      case ('POST', '/workouts/replacement-preview'):
+        data = {
+          'template_exercise_id': 'row',
+          'exercise_id': 'thrust',
+          'rest_seconds': 90,
+          'sets': replacementSets,
+        };
       case ('GET', '/muscles'):
         data = [
           {'id': 1, 'name': 'Quads'},
@@ -160,10 +187,10 @@ class _WorkoutApi {
           'total_lifted_chart': [],
           'best_progress': [],
         };
-      case ('GET', '/progress/exercises/squat'):
+      case ('GET', '/progress/exercises/squat') || ('GET', '/progress/exercises/thrust'):
         data = {
-          'exercise_id': 'squat',
-          'name': 'Squat',
+          'exercise_id': path.split('/').last,
+          'name': path.endsWith('/thrust') ? 'Hip thrust' : 'Squat',
           'metric': {'type': 'weight', 'unit': 'kg'},
           'chart': [],
           'workout_count': end == null ? 0 : 1,
@@ -172,6 +199,7 @@ class _WorkoutApi {
         data = {'items': []};
       case ('POST', '/workouts'):
         if (start != null || r.data['template_id'] != 't') throw StateError('Invalid start');
+        _replaced = r.data['replacements']?.single['exercise_id'] == 'thrust';
         start = now;
         status = 201;
         data = session;

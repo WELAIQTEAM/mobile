@@ -28,6 +28,21 @@ class ScenarioTest(unittest.TestCase):
         self.assertEqual(len(steps), 7)
         self.assertTrue(steps[-1].startswith('в Progress'))
 
+    def test_replacement_scopes(self):
+        current = parse((FEATURES / 'replacement.feature').read_text())
+        future = parse((FEATURES / 'replacement_future.feature').read_text())
+        self.assertEqual(len(current), 7)
+        self.assertEqual(current[:4], future[:4])
+        self.assertIn('только для текущей', current[4])
+        self.assertIn('для будущих', future[4])
+        self.assertEqual(current[5:], future[5:])
+
+    def test_production_replacement_checks_both_rows(self):
+        steps = parse((FEATURES / 'replacement_production.feature').read_text())
+        self.assertEqual(len(steps), 6)
+        self.assertIn('до старта шаблон не изменился', steps)
+        self.assertIn('в шаблоне только вторая', steps[-1])
+
     def test_reject_unsupported_structure_before_install(self):
         prefix = 'Функция: A\nСценарий: B\n'
         for body in [

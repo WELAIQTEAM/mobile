@@ -44,7 +44,9 @@ def version(sdk, path, package):
 def execute(serial, flow, steps, production):
     package = PACKAGE if production else PACKAGE + '.visualtest'
     target = 'smoke/production.dart' if production else 'uikit/workout_smoke.dart'
-    subprocess.run(['fvm', 'flutter', 'build', 'apk', '--debug', '--no-pub',
+    profile = flow == 'replacement_production'
+    apk = APK.with_name('app-profile.apk') if profile else APK
+    subprocess.run(['fvm', 'flutter', 'build', 'apk', '--profile' if profile else '--debug', '--no-pub',
                     f'--target=integration_test/{target}',
                     '--dart-define=SHOW_PERFORMANCE_OVERLAY=false'], check=True)
     sdk = build_tools()
@@ -58,7 +60,7 @@ def execute(serial, flow, steps, production):
     (folder / 'run.json').write_text(json.dumps(metadata, ensure_ascii=False, indent=2))
     print(folder, metadata['mode'], package, flush=True)
     original = folder / 'original.apk'
-    code = version(sdk, APK, package)
+    code = version(sdk, apk, package)
     if production:
         paths = output(*shell, 'pm', 'path', package).splitlines()
         if len(paths) != 1 or not paths[0].endswith('/base.apk'):
@@ -66,12 +68,12 @@ def execute(serial, flow, steps, production):
         subprocess.run([*adb, 'pull', paths[0].removeprefix('package:'), original], check=True)
         signer = sdk / 'apksigner'
         expected = signatures(signer, original)
-        if not expected or signatures(signer, APK) != expected:
+        if not expected or signatures(signer, apk) != expected:
             raise SystemExit('Signing certificates differ')
         if version(sdk, original, package) != code:
             raise SystemExit('Different version codes, cannot guarantee restore')
     private = [*shell, 'run-as', package]
-    subprocess.run([*adb, 'install', '-r', APK], check=True)
+    subprocess.run([*adb, 'install', '-r', apk], check=True)
     try:
         request = json.dumps(dict(run=run, flow=flow, steps=steps))
         subprocess.run([*shell, '-T', 'run-as', package, 'tee', 'cache/fitai-smoke.json'],
@@ -114,6 +116,8 @@ if __name__ == '__main__':
                         help='Modify workout history on the signed-in production account')
     args = parser.parse_args()
     scenario = parse((FEATURES / (args.flow + '.feature')).read_text())
-    if not args.write_production and args.flow != 'workout_progress':
-        parser.error('save_active requires --write-production')
+    if args.write_production and args.flow not in ('workout_progress', 'save_active', 'replacement_production'):
+        parser.error('Replacement scenarios require the isolated visualtest package')
+    if not args.write_production and args.flow in ('save_active', 'replacement_production'):
+        parser.error(f'{args.flow} requires --write-production')
     execute(args.serial, args.flow, scenario, args.write_production)
