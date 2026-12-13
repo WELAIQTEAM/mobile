@@ -11,11 +11,12 @@ void main() {
     (m) => m.slug == const String.fromEnvironment('metric', defaultValue: 'sets'),
   );
 
-  if (!const bool.fromEnvironment('visualOnly'))
+  if (!const bool.fromEnvironment('visualOnly')) {
     testWidgets(
       'Profile first layout and warm scrolling',
       (tester) => profileProgressScroll(tester, binding, detailDesignScene(measure)),
     );
+  }
   testWidgets('Capture progress ${measure.slug}', (tester) async {
     await captureDesign(
       tester,

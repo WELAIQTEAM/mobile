@@ -48,6 +48,7 @@ class UiKitOverviewExerciseRow extends StatelessWidget {
     required this.subtitle,
     this.image,
     this.badge,
+    this.onOpen,
     this.onActions,
     this.actionsEnabled = true,
     this.useOverviewTypography = true,
@@ -63,15 +64,35 @@ class UiKitOverviewExerciseRow extends StatelessWidget {
   final bool useOverviewTypography;
   final double startPadding;
   final Widget? leading, trailing;
-  final VoidCallback? onActions;
+  final VoidCallback? onOpen, onActions;
   final bool actionsEnabled;
 
   @override
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
     final badgeLabel = badge;
-    return Padding(
-      padding: EdgeInsets.only(left: startPadding, right: 12, top: 8, bottom: 8),
+    final actions =
+        trailing ??
+        (onActions == null
+            ? null
+            : IconButton(
+                tooltip: 'Exercise actions',
+                onPressed: actionsEnabled ? onActions : null,
+                constraints: const BoxConstraints(minWidth: 40, minHeight: 44),
+                padding: EdgeInsets.zero,
+                alignment: Alignment.centerRight,
+                icon: Assets.uikit.iconExerciseMore.svg(
+                  width: 20,
+                  height: 20,
+                  colorFilter: ColorFilter.mode(
+                    theme.colors.textSecondary,
+                    BlendMode.srcIn,
+                  ),
+                ),
+              ));
+    final open = onOpen;
+    final content = Padding(
+      padding: EdgeInsets.only(left: startPadding, right: open == null ? 12 : 8, top: 8, bottom: 8),
       child: Row(
         children: [
           if (leading != null || badgeLabel != null) ...[
@@ -91,29 +112,20 @@ class UiKitOverviewExerciseRow extends StatelessWidget {
               subtitleStyle: theme.type.caption.secondary,
               subtitleSpacing: 4,
               titleMaxLines: 1,
-              trailing:
-                  trailing ??
-                  (onActions == null
-                      ? null
-                      : IconButton(
-                          tooltip: 'Exercise actions',
-                          onPressed: actionsEnabled ? onActions : null,
-                          constraints: const BoxConstraints(minWidth: 40, minHeight: 44),
-                          padding: EdgeInsets.zero,
-                          alignment: Alignment.centerRight,
-                          icon: Assets.uikit.iconExerciseMore.svg(
-                            width: 20,
-                            height: 20,
-                            colorFilter: ColorFilter.mode(
-                              theme.colors.textSecondary,
-                              BlendMode.srcIn,
-                            ),
-                          ),
-                        )),
+              trailing: open == null ? actions : null,
             ),
           ),
         ],
       ),
+    );
+    if (open == null) return content;
+    return Row(
+      children: [
+        Expanded(
+          child: InkWell(onTap: open, child: content),
+        ),
+        if (actions != null) Padding(padding: const EdgeInsets.only(right: 12), child: actions),
+      ],
     );
   }
 }

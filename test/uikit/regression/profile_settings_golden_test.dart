@@ -10,7 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   DesignGoldenBinding();
-  for (final frame in profileSettingsScenes)
+  for (final frame in profileSettingsScenes) {
     testWidgets('Profile $frame at the design viewport', (tester) async {
       final original = goldenFileComparator;
       goldenFileComparator = DesignGoldenComparator('profile_settings_golden_test.dart');
@@ -42,4 +42,5 @@ void main() {
       final root = find.byKey(const ValueKey('profile'));
       await expectLater(root, matchesGoldenFile('goldens/pages/ProfileSettingsPage/$frame.png'));
     });
+  }
 }

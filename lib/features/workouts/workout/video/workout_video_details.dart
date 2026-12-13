@@ -13,13 +13,13 @@ extension WorkoutVideoDetails on WorkoutViewState {
       if (set == null) return '';
       final input = setInputs[set.id];
       final recalled = recalledMetrics[set.id];
-      if ((recalled?.durationSec ?? set.targetDurationSec) case final seconds?) return '$seconds s';
-      if ((recalled?.distanceM ?? set.targetDistanceM) case final meters?) return '$meters m';
-      final weight = recalled?.weightKg ?? input?.weight ?? set.targetWeightKg?.round();
-      final reps = input?.repetitions ?? set.reps;
-      final kg = weight == null || weight == 0 ? '' : '$weight kg';
-      if (reps == null) return kg;
-      return kg.isEmpty ? '$reps reps' : '$kg × $reps';
+      return videoSetTarget(
+        set,
+        duration: recalled?.durationSec,
+        distance: recalled?.distanceM,
+        weight: recalled?.weightKg ?? input?.weight ?? set.targetWeightKg?.round(),
+        reps: input?.repetitions,
+      );
     }
 
     final chips = <VideoExerciseChip>[];
@@ -32,18 +32,9 @@ extension WorkoutVideoDetails on WorkoutViewState {
         final current = group.start + i == exerciseIndex;
         if (current) currentTarget = value;
         if (number != null) {
-          final badge = '${supersetLetter(number)}${i + 1}';
-          if (current) logLabel = 'LOG $badge';
-          final shortName = switch (item.exercise.name.toLowerCase()) {
-            'romanian deadlift' => 'RDL',
-            'goblet squat' => 'Goblet',
-            _ => item.exercise.name,
-          };
-          chips.add((
-            badge: badge,
-            label: [shortName, if (value.isNotEmpty) value].join(' '),
-            current: current,
-          ));
+          final chip = videoExerciseChip(number, i, item.exercise.name, value, current);
+          if (current) logLabel = 'LOG ${chip.badge}';
+          chips.add(chip);
         }
       }
     }
@@ -54,4 +45,28 @@ extension WorkoutVideoDetails on WorkoutViewState {
       chips: chips,
     );
   }
+}
+
+String videoSetTarget(PlannedSet? set, {num? duration, num? distance, num? weight, int? reps}) {
+  if (set == null) return '';
+  if ((duration ?? set.targetDurationSec) case final seconds?) return '$seconds s';
+  if ((distance ?? set.targetDistanceM) case final meters?) return '$meters m';
+  weight ??= set.targetWeightKg;
+  reps ??= set.reps;
+  final kg = weight == null || weight == 0 ? '' : '$weight kg';
+  if (reps == null) return kg;
+  return kg.isEmpty ? '$reps reps' : '$kg × $reps';
+}
+
+VideoExerciseChip videoExerciseChip(int number, int index, String name, String value, bool current) {
+  final shortName = switch (name.toLowerCase()) {
+    'romanian deadlift' => 'RDL',
+    'goblet squat' => 'Goblet',
+    _ => name,
+  };
+  return (
+    badge: '${supersetLetter(number)}${index + 1}',
+    label: [shortName, if (value.isNotEmpty) value].join(' '),
+    current: current,
+  );
 }

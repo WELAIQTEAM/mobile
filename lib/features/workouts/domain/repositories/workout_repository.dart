@@ -13,6 +13,7 @@ import 'package:fitai/features/workouts/domain/model/failures/get_workout_by_id_
 import 'package:fitai/features/workouts/domain/model/failures/get_workout_completion_preview_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/list_workouts_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/log_workout_set_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/preview_replacement_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/remove_planned_exercise_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/reorder_workout_exercises_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/replace_planned_exercise_failure.dart';
@@ -21,6 +22,7 @@ import 'package:fitai/features/workouts/domain/model/failures/start_workout_fail
 import 'package:fitai/features/workouts/domain/model/failures/update_rest_seconds_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/update_workout_execution_notes_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/update_workout_set_failure.dart';
+import 'package:fitai/features/workouts/domain/model/planned_exercise.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:fitai/features/workouts/domain/model/workout_inputs.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
@@ -58,10 +60,17 @@ abstract class WorkoutRepository {
     int? finishedAtMs,
   });
 
+  Future<Either<PreviewReplacementFailure, PlannedExercise>> previewReplacement({
+    required String templateId,
+    required String rowId,
+    required String exerciseId,
+  });
+
   Future<Either<ReplacePlannedExerciseFailure, Workout>> replacePlannedExercise({
     required String workoutId,
     required String plannedExerciseId,
     required String exerciseId,
+    bool useInFutureWorkouts = false,
   });
 
   Future<Either<AddPlannedExerciseFailure, String>> addPlannedExercise({

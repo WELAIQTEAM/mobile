@@ -35,7 +35,7 @@ class JournalExerciseHistory {
     return _pages.putIfAbsent(key, () async {
       try {
         final response = await _history.list(startedFromMs: 0, startedToMs: key.$2, limit: limit, offset: offset);
-        return response.fold((error) => throw error.displayableError(), (rows) => rows);
+        return response.fold<List<WorkoutHistory>>((error) => throw error.displayableError(), (rows) => rows);
       } catch (_) {
         _pages.remove(key);
         rethrow;

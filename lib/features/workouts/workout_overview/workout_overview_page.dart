@@ -116,17 +116,19 @@ class _WorkoutOverviewPageState extends State<WorkoutOverviewPage>
 
   Widget _exerciseCard(WorkoutExerciseGroup group, bool actionsDisabled) {
     final item = group.exercises.first;
+    void onOpen(WorkoutExercise exercise) => viewModel.openExercise(exercise, group);
     void onActions(WorkoutExercise exercise) => viewModel.showExerciseActions(exercise, supersetNumber: group.number);
     return group.number == null
         ? UiKitExerciseCard(
             key: ValueKey(item.planned.id),
-            row: _exerciseRow(item, onActions: onActions, actionsEnabled: !actionsDisabled),
+            row: _exerciseRow(item, onOpen: onOpen, onActions: onActions, actionsEnabled: !actionsDisabled),
           )
         : _OverviewSuperset(
             key: ValueKey(item.planned.supersetId),
             exercises: group.exercises,
             number: group.number!,
             actionsEnabled: !actionsDisabled,
+            onOpen: onOpen,
             onActions: onActions,
             onSwap: actionsDisabled
                 ? null
@@ -141,6 +143,7 @@ class _OverviewSuperset extends StatelessWidget {
     required this.exercises,
     required this.number,
     this.onSwap,
+    required this.onOpen,
     required this.onActions,
     required this.actionsEnabled,
   });
@@ -148,7 +151,7 @@ class _OverviewSuperset extends StatelessWidget {
   final List<WorkoutExercise> exercises;
   final int number;
   final ValueChanged<int>? onSwap;
-  final ValueChanged<WorkoutExercise> onActions;
+  final ValueChanged<WorkoutExercise> onActions, onOpen;
   final bool actionsEnabled;
 
   @override
@@ -167,6 +170,7 @@ class _OverviewSuperset extends StatelessWidget {
             badge: '${supersetLetter(number)}${index + 1}',
             roundsShown: rounds != null,
             actionsEnabled: actionsEnabled,
+            onOpen: onOpen,
             onActions: onActions,
           ),
       ],
@@ -179,6 +183,7 @@ UiKitOverviewExerciseRow _exerciseRow(
   WorkoutExercise exercise, {
   String? badge,
   bool roundsShown = false,
+  required ValueChanged<WorkoutExercise> onOpen,
   required ValueChanged<WorkoutExercise> onActions,
   required bool actionsEnabled,
 }) => UiKitOverviewExerciseRow(
@@ -187,6 +192,7 @@ UiKitOverviewExerciseRow _exerciseRow(
   image: _exerciseImage(exercise),
   badge: badge,
   actionsEnabled: actionsEnabled,
+  onOpen: actionsEnabled ? () => onOpen(exercise) : null,
   onActions: () => onActions(exercise),
 );
 

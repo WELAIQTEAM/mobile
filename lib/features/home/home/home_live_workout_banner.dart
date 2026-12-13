@@ -135,8 +135,9 @@ class _HomeLiveElapsedState extends State<HomeLiveElapsed> {
 
   void _syncTimer() {
     _timer?.cancel();
-    if (TickerMode.of(context) && widget.start != null)
+    if (TickerMode.valuesOf(context).enabled && widget.start != null) {
       _timer = Timer.periodic(const Duration(seconds: 1), (_) => setState(() {}));
+    }
   }
 
   @override

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:dartz/dartz.dart';
+import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'package:fitai/core/domain/model/api_error.dart';
@@ -56,9 +57,17 @@ class PendingWorkoutStarts implements WorkoutStartQueue {
       if (await file.exists()) {
         final saved = jsonDecode(await file.readAsString()) as Map<String, dynamic>;
         request = WorkoutStartBody.restore(saved['key'] as String, saved['body'] as Map<String, dynamic>);
+        // A changed template scope is a new user intent, never replay it with the old key.
+        if (next != null &&
+            request.templateId == next.templateId &&
+            (!setEquals(request.futureRows, next.futureRows) || !mapEquals(request.replacements, next.replacements))) {
+          request = next;
+        }
       } else {
         if (next == null) return null;
         request = next;
+      }
+      if (identical(request, next)) {
         final temp = File('${file.path}.tmp');
         await temp.writeAsString(
           jsonEncode({'key': request.key, 'body': WorkoutStartBody(request).toJson()}),

@@ -12,9 +12,11 @@ class ReplacePlannedExerciseUseCase {
     required String workoutId,
     required String plannedExerciseId,
     required String exerciseId,
+    bool useInFutureWorkouts = false,
   }) => _repository.replacePlannedExercise(
     workoutId: workoutId,
     plannedExerciseId: plannedExerciseId,
     exerciseId: exerciseId,
+    useInFutureWorkouts: useInFutureWorkouts,
   );
 }

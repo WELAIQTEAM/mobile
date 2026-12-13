@@ -23,6 +23,10 @@ make generate
 for the watch sync bindings. Pigeon is a separate generator and is not invoked
 by `build_runner`.
 
+## Android E2E smoke
+
+[Run a Gherkin scenario on Android](integration_test/smoke/README.md). The default run uses isolated responses. Production writes require an explicit flag.
+
 ## Local UIKit screenshot tests
 
 Add scenarios as each new screen and its components are implemented. Use the

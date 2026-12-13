@@ -26,11 +26,19 @@ class CatalogExerciseAlternative {
     required this.name,
     required this.measurementType,
     required this.position,
+    this.imageUrl,
+    this.primaryMuscle,
+    this.categoryId,
+    this.categoryName,
+    this.equipment,
   });
   final String id;
   final String name;
   final String measurementType;
   final int position;
+  final String? imageUrl, primaryMuscle, categoryName, equipment;
+  final int? categoryId;
+  String get subtitle => [primaryMuscle ?? categoryName, equipment].nonNulls.toSet().join(' · ');
 }
 
 class CatalogCategory {

@@ -158,8 +158,9 @@ class ProfileViewModel extends AppCubit<ProfileViewState> with SubscriptionsMixi
             );
           },
           fail: (failure) {
-            if (_isCurrent(generation) && failure.error.type != ApiErrorType.cancelled)
+            if (_isCurrent(generation) && failure.error.type != ApiErrorType.cancelled) {
               emit(_current.copyWith(hasError: true));
+            }
           },
         );
   }

@@ -78,7 +78,13 @@ class WorkoutJournalPanel extends StatefulWidget {
     required this.headerBuilder,
     required this.onBack,
     required this.content,
+    this.headerContentHeight = 44,
+    this.headerTop = 12,
+    this.dockBlur = 2,
+    this.opaqueHeader = true,
   });
+  final double headerContentHeight, headerTop, dockBlur;
+  final bool opaqueHeader;
   final EdgeInsets insets;
   final Widget dock;
   final JournalBuilder headerBuilder;
@@ -128,6 +134,8 @@ class _WorkoutJournalPanelState extends State<WorkoutJournalPanel> {
             .01,
             .95,
           );
+          // Only the header geometry and opacity change while the sheet moves.
+          late final header = widget.headerBuilder(() => _settle(minSize));
           return WorkoutBackScope(
             onBack: () {
               if (_sheet.isAttached && _sheet.size > minSize) {
@@ -161,9 +169,8 @@ class _WorkoutJournalPanelState extends State<WorkoutJournalPanel> {
                   final t = ((extent - minSize) / (1 - minSize)).clamp(0.0, 1.0);
                   final fade = Curves.easeOut.transform(t);
                   final dockOpacity = (1 - t * 4).clamp(0.0, 1.0);
-                  final openHeight = insets.top + 72;
+                  final openHeight = insets.top + widget.headerTop + widget.headerContentHeight + 16;
                   final headerHeight = lerpDouble(dockHeight, openHeight, t)!;
-                  void close() => _settle(minSize);
                   final radius = 32 * (1 - t);
                   final background = theme.colors.bgMain.withValues(alpha: fade);
                   return BlockSemantics(
@@ -182,7 +189,7 @@ class _WorkoutJournalPanelState extends State<WorkoutJournalPanel> {
                             // Keep the video backdrop outside the fading dock contents and the scroll viewport.
                             if (dockOpacity > 0)
                               UiKitBoundedBlur(
-                                sigma: 2 * dockOpacity,
+                                sigma: widget.dockBlur * dockOpacity,
                                 child: UiKitGradientSurface(
                                   radius: radius,
                                   blur: false,
@@ -213,7 +220,7 @@ class _WorkoutJournalPanelState extends State<WorkoutJournalPanel> {
                                         pinned: true,
                                         delegate: _JournalHeaderDelegate(
                                           headerHeight,
-                                          opaque: t == 1,
+                                          opaque: widget.opaqueHeader && t == 1,
                                           child: Stack(
                                             fit: StackFit.expand,
                                             children: [
@@ -224,11 +231,11 @@ class _WorkoutJournalPanelState extends State<WorkoutJournalPanel> {
                                                     alignment: Alignment.topCenter,
                                                     child: Padding(
                                                       padding: EdgeInsets.only(
-                                                        top: (insets.top + 12) * t,
+                                                        top: (insets.top + widget.headerTop) * t,
                                                         left: 16 + insets.left * t,
                                                         right: 16 + insets.right * t,
                                                       ),
-                                                      child: widget.headerBuilder(close),
+                                                      child: header,
                                                     ),
                                                   ),
                                                 ),

@@ -27,14 +27,16 @@ case "$scenario" in
   new_program) owner=NewProgramPage; defines=() ;;
   home) owner=HomePage; defines=(--dart-define=visualOnly=true) ;;
   reorder|reorder_viewport|drag_inner|split) owner=WorkoutReorderPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
+  replacement) owner=WorkoutReplaceExercisePage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json --dart-define-from-file=test/uikit/scenes/replacement_photos.json) ;;
   overview|exercise_actions) owner=WorkoutOverviewPage; defines=(--dart-define=visualOnly=true --dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
   active_complete|active_leave|active_rest|active_start|active_list|active_scrolled|list_exercise|list_sessions) owner=WorkoutPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
-  note_empty|note_filled|note_saved|workout_video|video_journal|video_journal_scrolled|workout_rest|video_actions|journal_exercise|finish_list|finish_video)
+  technique|note_empty|note_filled|note_saved|workout_video|video_journal|video_journal_scrolled|workout_rest|video_actions|journal_exercise|finish_list|finish_video)
     owner=WorkoutPage
+    if [[ "$scenario" == technique ]]; then owner=ExerciseViewerPage; fi
     fixture_dir=$(mktemp -d)
     trap 'rm -f "$fixture_dir/frame.json"; rmdir "$fixture_dir"' EXIT
     still=workout_video.jpg
-    if [[ "$scenario" == workout_video ]]; then still=workout_video_round.webp; fi
+    if [[ "$scenario" == workout_video || "$scenario" == technique ]]; then still=workout_video_round.webp; fi
     if [[ "$scenario" == workout_rest ]]; then still=workout_video_overview.webp; fi
     python3 -c 'import base64,json,sys; json.dump({"videoFrame":base64.b64encode(open(sys.argv[2],"rb").read()).decode()},open(sys.argv[1],"w"))' "$fixture_dir/frame.json" "test/uikit/scenes/$still"
     defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json --dart-define-from-file="$fixture_dir/frame.json")
@@ -76,12 +78,20 @@ export UIKIT_SCENARIO="$category/$owner/$scenario"
 driver=test_driver/home_device.dart
 if [[ "$owner" == ProfileSettingsPage ]]; then driver=test_driver/profile_settings_device.dart; fi
 fvm flutter drive --profile --no-pub -d "$serial" --target="$target" --driver="$driver" --use-application-binary="$apk"
-if [[ "$scenario" == account_deletion ]]; then
+if [[ "$scenario" == replacement ]]; then
+  for frame in replacement selected search; do
+    python3 tool/compare_home_design.py "$model" --scenario "pages/$owner/$frame"
+  done
+elif [[ "$scenario" == account_deletion ]]; then
   for frame in privacy delete; do
     python3 tool/compare_home_design.py "$model" --scenario "pages/$owner/$frame"
   done
 elif [[ "$scenario" == profile_settings ]]; then
   for frame in edit program reminders membership privacy units agents logout delete; do
+    python3 tool/compare_home_design.py "$model" --scenario "pages/$owner/$frame"
+  done
+elif [[ "$scenario" == technique ]]; then
+  for frame in exercise_viewer technique technique_tips; do
     python3 tool/compare_home_design.py "$model" --scenario "pages/$owner/$frame"
   done
 elif [[ "$scenario" == bar_chart ]]; then

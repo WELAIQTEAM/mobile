@@ -1,3 +1,4 @@
+import 'package:fitai/features/workouts/exercise_viewer/exercise_viewer_initial_params.dart';
 import 'dart:async';
 
 import 'package:fitai/core/presentation/app_cubit.dart';
@@ -27,6 +28,7 @@ import 'package:fitai/features/workouts/presentation/remove_planned_exercise_fai
 import 'package:fitai/features/workouts/presentation/reorder_workout_exercises_failure_displayable_error.dart';
 import 'package:fitai/features/workouts/presentation/start_workout_failure_displayable_error.dart';
 import 'package:fitai/features/workouts/presentation/workout_exercise_actions.dart';
+import 'package:fitai/features/workouts/presentation/workout_exercise_group.dart';
 import 'package:fitai/features/workouts/workout_overview/workout_overview_initial_params.dart';
 import 'package:fitai/features/workouts/workout_overview/workout_overview_navigator.dart';
 import 'package:fitai/features/workouts/workout_overview/workout_overview_presentation_view_state.dart';
@@ -163,15 +165,43 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
     if (updated != null) safeCall(this)?._applyEditedPlan(updated);
   }
 
-  Future<void> showExerciseActions(WorkoutExercise exercise, {int? supersetNumber}) async {
+  Future<void> openExercise(WorkoutExercise exercise, WorkoutExerciseGroup group) {
+    final progress = const ResolveWorkoutProgressUseCase().execute(
+      exercises: [exercise],
+      workout: _current.workout,
+      exerciseIndex: 0,
+      setIndex: 0,
+    );
+    final setIndex =
+        progress.resume?.setIndex ??
+        (progress.execution?.sets.isNotEmpty == true ? exercise.planned.sessionSets.length - 1 : 0);
+    return _exerciseAction(
+      exercise,
+      () => _navigator.openExercise(
+        ExerciseViewerInitialParams(
+          item: exercise,
+          group: group,
+          setIndex: setIndex,
+          allowDelete: _params.templateId == null,
+        ),
+      ),
+    );
+  }
+
+  Future<void> showExerciseActions(WorkoutExercise exercise, {int? supersetNumber}) => _exerciseAction(
+    exercise,
+    () => _navigator.showExerciseActions(
+      exercise,
+      supersetNumber: supersetNumber,
+      allowDelete: _params.templateId == null,
+    ),
+  );
+
+  Future<void> _exerciseAction(WorkoutExercise exercise, Future<WorkoutExerciseAction?> Function() select) async {
     if (_isExerciseActionsOpen || _current.isStarting) return;
     _isExerciseActionsOpen = true;
     try {
-      final action = await _navigator.showExerciseActions(
-        exercise,
-        supersetNumber: supersetNumber,
-        allowDelete: _params.templateId == null,
-      );
+      final action = await select();
       switch (safeCall(action)) {
         case WorkoutExerciseAction.reorder:
           await reorderExercises();
@@ -192,14 +222,24 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
     final workout = _current.workout;
     final item = _current.exercises.where((entry) => entry.planned.id == plannedExerciseId).firstOrNull;
     if (item == null || workout == null) return;
+    final group = groupWorkoutExercises(_current.exercises).firstWhere((group) => group.exercises.contains(item));
+    final number = group.number;
     final updated = await _navigator.replaceExercise(
       WorkoutReplaceExerciseInitialParams(
         workoutId: workout.id,
         exercise: item,
+        groupLabel: number == null
+            ? null
+            : 'Superset $number · ${supersetLetter(number)}${group.exercises.indexOf(item) + 1}',
         template: workout is WorkoutTemplate ? workout : null,
       ),
     );
-    if (updated != null) safeCall(this)?._applyEditedPlan(updated);
+    if (updated == null) return;
+    if (updated is! WorkoutTemplate) {
+      _home?.invalidateTemplates(updated.programId ?? workout.programId);
+      if (updated.status == 'in_progress') _home?.recordActiveWorkout(updated);
+    }
+    safeCall(this)?._applyEditedPlan(updated);
   }
 
   void _applyEditedPlan(Workout workout) {
@@ -345,6 +385,9 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
   }
 
   void _onWorkoutStarted(Workout workout) {
+    if (_current.workout case WorkoutTemplate(:final futureRows) when futureRows.isNotEmpty) {
+      _home?.invalidateTemplates(workout.programId ?? _params.programId);
+    }
     if (workout.status == 'finished') {
       _home?.finished(workout);
     } else {

@@ -8,10 +8,12 @@ class WorkoutStartRequest {
     this.key, {
     required this.templateId,
     Map<String, String> replacements = const {},
+    Iterable<String> futureRows = const [],
     List<String>? exerciseOrder,
     Iterable<String> dissolved = const [],
     Iterable<String> detached = const [],
-  }) : replacements = Map.unmodifiable(replacements),
+  }) : futureRows = Set.unmodifiable(futureRows),
+       replacements = Map.unmodifiable(replacements),
        exerciseOrder = exerciseOrder == null ? null : List.unmodifiable(exerciseOrder),
        dissolved = List.unmodifiable(dissolved),
        detached = List.unmodifiable(detached);
@@ -22,12 +24,14 @@ class WorkoutStartRequest {
       const Uuid().v4(),
       templateId: template.id,
       replacements: template.replacements,
+      futureRows: template.futureRows,
       exerciseOrder: template.exerciseOrder,
       dissolved: groups.dissolved,
       detached: groups.detached,
     );
   }
 
+  final Set<String> futureRows;
   final String key;
   final String templateId;
   final Map<String, String> replacements;

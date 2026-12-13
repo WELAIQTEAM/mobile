@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:fitai/core/presentation/fit_theme.dart';
 import 'package:fitai/features/progress/progress/progress_week.dart';
 import 'package:fitai/features/splash/splash_layout.dart';
+import 'package:flutter/foundation.dart' show debugPrintSynchronously;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -123,10 +124,10 @@ void main() {
       for (final phase in ['first', 'warm']) {
         final values = phase == 'first' ? first : warm;
         for (var i = 0; i < values.length; i += 60) {
-          print('FITAI_FRAMES $name $phase $i ${jsonEncode(values.skip(i).take(60).toList())}');
+          debugPrintSynchronously('FITAI_FRAMES $name $phase $i ${jsonEncode(values.skip(i).take(60).toList())}');
         }
       }
-      print(
+      debugPrintSynchronously(
         'FITAI_CASE $name ${result['openUs']} ${result['action']} ${result['refreshHz']} ${first.length} ${warm.length}',
       );
       await tester.pumpWidget(const SizedBox.shrink());

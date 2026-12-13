@@ -1,3 +1,7 @@
+import 'package:fitai/features/workouts/workout/video/workout_video_controls.dart';
+import 'package:fitai/features/workouts/workout/workout_page.dart';
+import 'package:fitai/features/workouts/presentation/exercise_video_warmup.dart';
+import 'package:fitai/core/dependency_injection/get_it.dart';
 import 'package:fitai/features/workouts/domain/model/failures/finish_workout_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/log_workout_set_failure.dart';
 import 'package:fitai/features/workouts/domain/use_cases/finish_workout_use_case.dart';
@@ -270,7 +274,9 @@ void main() {
       DeleteWorkoutUseCase(setRepository ?? _SetRepository()),
       FinishWorkoutUseCase(setRepository ?? _SetRepository()),
     );
-    addTearDown(vm.close);
+    addTearDown(() async {
+      if (!vm.isClosed) await vm.close();
+    });
     return vm;
   }
 
@@ -457,6 +463,68 @@ void main() {
     await vm.startNextSet();
     expect(vm.state.exerciseIndex, 2);
     expect(vm.state.setNumber, 2);
+  });
+
+  testWidgets('Active video pages exercises only, resets on re-entry and logs the preserved set', (tester) async {
+    tester.view.physicalSize = const Size(420, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final repository = _SetRepository();
+    final vm = resting(0, 1, recordedCounts: [1], resumeFromHome: true, setRepository: repository);
+    getIt.registerFactoryParam<WorkoutViewModel, WorkoutInitialParams, dynamic>((_, _) => vm);
+    getIt.registerSingleton<ExerciseVideoWarmup>(ExerciseVideoWarmup(_Cache()));
+    final models = <String, ExerciseSetsViewModel>{};
+    getIt.registerFactoryParam<ExerciseSetsViewModel, String, WorkoutViewModel>(
+      (id, workout) => models[id] = ExerciseSetsViewModel(
+        ExerciseSetsPresentationViewState.initial(id, workout.state),
+        workout,
+        LogWorkoutSetUseCase(repository),
+        const AddExtraWorkoutSetUseCase(),
+        const ChangeWorkoutSetInputUseCase(),
+      ),
+    );
+    addTearDown(getIt.reset);
+    await tester.pumpWidget(MaterialApp(home: WorkoutPage(initialParams: vm.sessionState.params)));
+    await tester.pumpAndSettle();
+    Future<void> tap(Finder finder) async {
+      await tester.tap(finder.hitTestable());
+      await tester.pumpAndSettle();
+    }
+
+    bool technique() => tester.widget<WorkoutVideoModeSelector>(find.byType(WorkoutVideoModeSelector)).technique;
+    await tap(find.text('Squat'));
+    expect(vm.state.setNumber, 2);
+    models['Squat']!.changeSetInput(const PlannedWorkoutSetInputTarget('Squat', '0-1'), weight: 37, repetitions: 13);
+    await tester.pumpAndSettle();
+    await tap(find.text('Technique'));
+    await tap(find.text('Technique tips'));
+    expect(find.text('Technique tips are unavailable for this exercise.'), findsOneWidget);
+    await tap(find.byTooltip('Collapse to video'));
+    expect(technique(), isTrue);
+    await tester.flingFrom(const Offset(80, 410), const Offset(260, 0), 900);
+    await tester.pumpAndSettle();
+    expect(technique(), isTrue);
+    expect(vm.state.exerciseIndex, 0);
+    await tap(find.byTooltip('Back to exercises'));
+    await tap(find.text('Squat'));
+    expect(technique(), isFalse);
+    expect(find.text('Set 2 · 37 kg × 13'), findsOneWidget);
+    await tester.flingFrom(const Offset(350, 410), const Offset(-290, 0), 900);
+    await tester.pumpAndSettle();
+    expect(vm.state.exerciseIndex, 1);
+    expect(find.text('PRESS'), findsOneWidget);
+    expect(technique(), isFalse);
+    await tap(find.text('Technique'));
+    await tester.flingFrom(const Offset(80, 410), const Offset(290, 0), 900);
+    await tester.pumpAndSettle();
+    expect(vm.state.exerciseIndex, 0);
+    expect(technique(), isFalse);
+    expect(vm.state.setNumber, 2);
+    await tester.tap(find.text('LOG SET'));
+    await tester.pump();
+    expect(repository.recorded, ['0-1']);
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 
   testWidgets('List rest bar extends the countdown and skips to the next round', (tester) async {

@@ -2,7 +2,6 @@ import 'dart:ui' as ui;
 
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 
 class UiKitBlurredSurface extends StatelessWidget {
   const UiKitBlurredSurface({super.key, required this.child, this.blur = true, this.tint, this.boundedBlur = false});

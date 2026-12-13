@@ -57,8 +57,9 @@ class HomeReads {
     if (closed) return left(const CheckActiveProgramFailure.unknown(ApiError(type: ApiErrorType.cancelled)));
     if (list.failure case final error?) return left(CheckActiveProgramFailure.unknown(error.error));
     final data = list.data;
-    if (data == null)
+    if (data == null) {
       return left(const CheckActiveProgramFailure.unknown(ApiError(type: ApiErrorType.invalidResponse)));
+    }
     final activePrograms = data.where((program) => program.status == 'active');
     if (activePrograms.any((program) => program.counts.total > 0 || program.templateIds.isNotEmpty)) return right(true);
 

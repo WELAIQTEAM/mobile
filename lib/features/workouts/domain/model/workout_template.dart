@@ -14,22 +14,42 @@ class WorkoutTemplate extends Workout {
     super.exercises,
     super.scheduledDate,
     this._originalPlan,
+    this.futureRows = const {},
   }) : super(programId: programId, id: templateId, status: 'template');
 
   // Snapshot shared by successive edits in this preview only.
   List<PlannedExercise> get originalPlan => _originalPlan ?? plan;
   final List<PlannedExercise>? _originalPlan;
+  final Set<String> futureRows;
 
   WorkoutTemplate withRows(
     List<String> ids, {
     String? replaceRow,
     Exercise? replacement,
+    PlannedExercise? preview,
+    bool useInFutureWorkouts = false,
     Set<String> detachRows = const {},
   }) {
     final rows = {for (final row in plan) row.id: row};
     final catalog = {for (final exercise in exercises) exercise.id: exercise};
     if (replacement != null) catalog[replacement.id] = replacement;
+    final future = {...futureRows}..retainAll(ids);
+    if (replaceRow != null) {
+      future.remove(replaceRow);
+      final original = originalPlan.firstWhere((row) => row.id == replaceRow);
+      if (replacement?.id == original.exerciseId) {
+        preview = original;
+      } else if (useInFutureWorkouts) {
+        future.add(replaceRow);
+      }
+      if (preview != null) rows[replaceRow] = preview;
+    }
+    final detached = {
+      for (final row in plan)
+        if (row.supersetId == null) row.id,
+    };
     return WorkoutTemplate(
+      futureRows: Set.unmodifiable(future),
       templateId: id,
       programId: programId!,
       title: title,
@@ -41,7 +61,7 @@ class WorkoutTemplate extends Workout {
           rows[rowId]!.forPreview(
             position,
             rowId == replaceRow ? replacement?.id : null,
-            detach: detachRows.contains(rowId),
+            detach: detachRows.contains(rowId) || detached.contains(rowId),
           ),
       ],
     );
@@ -97,6 +117,7 @@ class WorkoutTemplate extends Workout {
     originalPlan: originalPlan,
     exercises: catalog ?? exercises,
     scheduledDate: day,
+    futureRows: futureRows,
   );
 }
 

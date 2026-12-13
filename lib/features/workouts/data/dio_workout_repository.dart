@@ -9,6 +9,7 @@ import 'package:fitai/features/workouts/data/mappers/completion_preview_json_map
 import 'package:fitai/features/workouts/data/mappers/set_execution_request_mapper.dart';
 import 'package:fitai/features/workouts/data/mappers/workout_id_json_mapper.dart';
 import 'package:fitai/features/workouts/data/mappers/workout_json_mapper.dart';
+import 'package:fitai/features/workouts/data/mappers/workout_template_mapper.dart';
 import 'package:fitai/features/workouts/data/models/workout_start_body.dart';
 import 'package:fitai/features/workouts/data/models/workouts_requests.dart';
 import 'package:fitai/features/workouts/domain/model/completion_preview.dart';
@@ -24,6 +25,7 @@ import 'package:fitai/features/workouts/domain/model/failures/get_workout_by_id_
 import 'package:fitai/features/workouts/domain/model/failures/get_workout_completion_preview_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/list_workouts_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/log_workout_set_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/preview_replacement_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/remove_planned_exercise_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/reorder_workout_exercises_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/replace_planned_exercise_failure.dart';
@@ -32,6 +34,7 @@ import 'package:fitai/features/workouts/domain/model/failures/start_workout_fail
 import 'package:fitai/features/workouts/domain/model/failures/update_rest_seconds_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/update_workout_execution_notes_failure.dart';
 import 'package:fitai/features/workouts/domain/model/failures/update_workout_set_failure.dart';
+import 'package:fitai/features/workouts/domain/model/planned_exercise.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:fitai/features/workouts/domain/model/workout_inputs.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
@@ -108,6 +111,7 @@ class DioWorkoutRepository implements WorkoutRepository {
           error,
           id,
         ),
+        (404, 'exercise.not_found') => StartWorkoutFailure.invalidEdits(error),
         (404, 'template.not_found') => StartWorkoutFailure.missingTemplate(error),
         (409, 'program.state.conflict') => StartWorkoutFailure.programState(error),
         (409, 'workout.start.key.conflict') => StartWorkoutFailure.keyConflict(error),
@@ -169,17 +173,53 @@ class DioWorkoutRepository implements WorkoutRepository {
   );
 
   @override
+  Future<Either<PreviewReplacementFailure, PlannedExercise>> previewReplacement({
+    required String templateId,
+    required String rowId,
+    required String exerciseId,
+  }) => _api.post(
+    services: ApiServices.workouts,
+    method: '/replacement-preview',
+    data: PreviewReplacementRequest(templateId, rowId, exerciseId),
+    mappingFunc: (data) {
+      final row = templateExerciseFromJson(data);
+      if (row.id != rowId || row.exerciseId != exerciseId) throw const FormatException('Unexpected replacement row');
+      return row;
+    },
+    errorMappingFunc: (cause) => PreviewReplacementFailure.unknown(mapApiError(cause)),
+    httpErrorMappingFunc: (cause) {
+      final error = mapApiError(cause);
+      return switch ((error.statusCode, error.code)) {
+        (404, 'exercise.not_found') => PreviewReplacementFailure.missingExercise(error),
+        (422, 'workout.start.replacements.invalid') => PreviewReplacementFailure.invalidReplacement(error),
+        (404, 'template.not_found') => PreviewReplacementFailure.missingTemplate(error),
+        (422, 'workout.target.measurement_type') => PreviewReplacementFailure.incompatible(error),
+        _ => PreviewReplacementFailure.unknown(error),
+      };
+    },
+  );
+
+  @override
   Future<Either<ReplacePlannedExerciseFailure, Workout>> replacePlannedExercise({
     required String workoutId,
     required String plannedExerciseId,
     required String exerciseId,
+    bool useInFutureWorkouts = false,
   }) => _api.put(
     services: ApiServices.workouts,
     method: '/${Uri.encodeComponent(workoutId)}/planned-exercises/${Uri.encodeComponent(plannedExerciseId)}',
-    data: ReplacePlannedExerciseRequest(exerciseId),
+    data: ReplacePlannedExerciseRequest(exerciseId, useInFutureWorkouts),
     mappingFunc: WorkoutJsonMapper.map,
     errorMappingFunc: (error) => ReplacePlannedExerciseFailure.unknown(mapApiError(error)),
-    httpErrorMappingFunc: (error) => ReplacePlannedExerciseFailure.unknown(mapApiError(error)),
+    httpErrorMappingFunc: (cause) {
+      final error = mapApiError(cause);
+      return switch ((error.statusCode, error.code)) {
+        (404, 'template.not_found') => ReplacePlannedExerciseFailure.missingTemplate(error),
+        (409, 'workout.planned_exercise.has_sets') => ReplacePlannedExerciseFailure.hasSets(error),
+        (422, 'workout.target.measurement_type') => ReplacePlannedExerciseFailure.incompatible(error),
+        _ => ReplacePlannedExerciseFailure.unknown(error),
+      };
+    },
   );
 
   @override

@@ -9,6 +9,13 @@ import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
+Widget videoHeaderControl(Widget icon, String label, VoidCallback? tap) => SizedBox.square(
+  dimension: 44,
+  child: UiKitGradientSurface(
+    child: IconButton(onPressed: tap, tooltip: label, icon: icon),
+  ),
+);
+
 class WorkoutVideoHeader extends StatelessWidget {
   const WorkoutVideoHeader({
     super.key,
@@ -33,12 +40,6 @@ class WorkoutVideoHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
-    Widget control(Widget icon, String label, VoidCallback? tap) => SizedBox.square(
-      dimension: 44,
-      child: UiKitGradientSurface(
-        child: IconButton(onPressed: tap, tooltip: label, icon: icon),
-      ),
-    );
     return Column(
       children: [
         MediaQuery.removePadding(
@@ -51,7 +52,7 @@ class WorkoutVideoHeader extends StatelessWidget {
             onBack: onBack,
             title: Row(
               children: [
-                control(Assets.uikit.iconActiveBack.svg(width: 20, height: 20), 'Back to exercises', onBack),
+                videoHeaderControl(Assets.uikit.iconActiveBack.svg(width: 20, height: 20), 'Back to exercises', onBack),
                 SizedBox(width: spacing),
                 Expanded(
                   child: FittedBox(
@@ -79,7 +80,7 @@ class WorkoutVideoHeader extends StatelessWidget {
                 onPressed: onFinish,
               ),
               SizedBox(width: spacing),
-              control(
+              videoHeaderControl(
                 Assets.uikit.iconExerciseMore.svg(
                   width: 20,
                   height: 20,
@@ -228,7 +229,12 @@ class WorkoutVideoDock extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(summary, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.type.body.main),
-                Text('Tap to open log', style: theme.type.caption.secondary),
+                Text(
+                  'Tap to open log',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.type.caption.secondary,
+                ),
               ],
             ),
           ),
@@ -266,30 +272,34 @@ class WorkoutVideoModeSelector extends StatelessWidget {
               spacing: 2,
               children: [
                 for (final option in [false, true])
-                  Material(
-                    color: option == technique ? theme.colors.bgControlStrong : theme.transparent,
-                    borderRadius: BorderRadius.circular(100),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: onSelect == null ? null : () => onSelect!(option),
-                      child: Padding(
-                        padding: const EdgeInsets.only(left: 8, right: 12, top: 4, bottom: 4),
-                        child: Row(
-                          spacing: 4,
-                          children: [
-                            Container(
-                              width: 6,
-                              height: 6,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: option ? theme.colors.textError : theme.colors.bgAccent,
+                  Semantics(
+                    selected: option == technique,
+                    button: true,
+                    child: Material(
+                      color: option == technique ? theme.colors.bgControlStrong : theme.transparent,
+                      borderRadius: BorderRadius.circular(100),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: onSelect == null ? null : () => onSelect!(option),
+                        child: Padding(
+                          padding: const EdgeInsets.only(left: 8, right: 12, top: 4, bottom: 4),
+                          child: Row(
+                            spacing: 4,
+                            children: [
+                              Container(
+                                width: 6,
+                                height: 6,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: option ? theme.colors.textError : theme.colors.bgAccent,
+                                ),
                               ),
-                            ),
-                            Text(
-                              option ? 'Technique' : 'Overview',
-                              style: theme.type.caption.main,
-                            ),
-                          ],
+                              Text(
+                                option ? 'Technique' : 'Overview',
+                                style: theme.type.caption.main,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),

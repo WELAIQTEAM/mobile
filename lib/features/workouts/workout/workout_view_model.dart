@@ -338,8 +338,9 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
         .elementAtOrNull(_current.setIndex);
     if (plannedSetId == null ||
         !_current.showsRecordedSet ||
-        (selected?.id != plannedSetId && _current.phase != WorkoutPhase.set))
+        (selected?.id != plannedSetId && _current.phase != WorkoutPhase.set)) {
       return;
+    }
     emit(
       _current.copyWith(
         showsRecordedSet: false,

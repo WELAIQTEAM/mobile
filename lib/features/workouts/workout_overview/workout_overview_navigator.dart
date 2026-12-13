@@ -1,3 +1,4 @@
+import 'package:fitai/features/workouts/exercise_viewer/exercise_viewer_initial_params.dart';
 import 'package:fitai/features/workouts/workout_overview/workout_exercise_picker.dart';
 import 'package:fitai/core/presentation/displayable_error.dart';
 import 'package:fitai/core/navigation/app_navigator.dart';
@@ -17,6 +18,9 @@ class WorkoutOverviewNavigator {
   const WorkoutOverviewNavigator(this._navigator);
 
   final AppNavigator _navigator;
+
+  Future<WorkoutExerciseAction?> openExercise(ExerciseViewerInitialParams params) =>
+      _navigator.push<WorkoutExerciseAction>(ExerciseViewerRoute.path, extra: params);
 
   Future<WorkoutExerciseAction?> showExerciseActions(
     WorkoutExercise exercise, {

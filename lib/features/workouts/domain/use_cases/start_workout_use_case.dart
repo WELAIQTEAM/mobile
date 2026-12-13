@@ -28,8 +28,9 @@ class StartWorkoutUseCase {
   Future<StartResult> _send(WorkoutStartRequest request) async {
     var result = await _workouts.start(request);
     final existing = result.getFailure()?.workoutId;
-    if (existing != null)
+    if (existing != null) {
       result = (await _workouts.getById(existing)).leftMap((failure) => StartWorkoutFailure.unknown(failure.error));
+    }
     final started = result.getSuccess();
     if (started?.status == 'in_progress') unawaited(_watchSync.startWorkout(started!));
     return result;

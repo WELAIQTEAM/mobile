@@ -43,7 +43,7 @@ Future<Widget> journalDetailsScene(Map<String, ImageProvider> photos, String sce
             onLoad: () {},
             onSave: () {},
             onShare: () {},
-            onNote: (_, __) {},
+            onNote: (_, _) {},
             onChange: (set, value) => setState(() => state = state.copyWith(edits: {...state.edits, set.id: value})),
           ),
         ),

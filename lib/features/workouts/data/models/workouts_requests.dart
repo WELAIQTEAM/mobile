@@ -157,9 +157,21 @@ class UpdateRestSecondsRequest implements Jsonable {
 }
 
 class ReplacePlannedExerciseRequest implements Jsonable {
-  const ReplacePlannedExerciseRequest(this.exerciseId);
+  const ReplacePlannedExerciseRequest(this.exerciseId, this.useInFutureWorkouts);
+  final bool useInFutureWorkouts;
   final String exerciseId;
 
   @override
-  Map<String, dynamic> toJson() => {'exercise_id': exerciseId};
+  Map<String, dynamic> toJson() => {'exercise_id': exerciseId, 'use_in_future_workouts': useInFutureWorkouts};
+}
+
+class PreviewReplacementRequest implements Jsonable {
+  const PreviewReplacementRequest(this.templateId, this.rowId, this.exerciseId);
+  final String templateId, rowId, exerciseId;
+  @override
+  Map<String, dynamic> toJson() => {
+    'template_id': templateId,
+    'template_exercise_id': rowId,
+    'exercise_id': exerciseId,
+  };
 }

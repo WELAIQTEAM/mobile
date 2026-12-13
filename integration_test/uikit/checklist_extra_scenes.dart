@@ -51,9 +51,9 @@ Future<Widget> replacementProfileScene(Map<String, ImageProvider> photos) async 
             name: entry.$2.exercise.name,
             measurementType: entry.$2.exercise.measurementType,
             position: entry.$1,
+            imageUrl: entry.$2.exercise.imageUrl,
           ),
     ],
-    details: {for (final item in exercises) item.exercise.id: item.exercise},
   );
   getIt.pushNewScope();
   addTearDown(getIt.popScope);

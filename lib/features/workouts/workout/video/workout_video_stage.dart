@@ -2,7 +2,6 @@ import 'package:fitai/uikit/components/scaffold/ui_kit_bottom_actions.dart';
 import 'dart:ui';
 import 'package:fitai/features/workouts/workout/video/workout_backdrop_snapshot.dart';
 
-import 'package:fitai/uikit/components/blur/ui_kit_gradient_surface.dart';
 import 'package:fitai/features/workouts/workout/video/workout_journal_panel.dart';
 import 'package:fitai/uikit/components/scaffold/ui_kit_scaffold.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
@@ -16,15 +15,15 @@ class WorkoutVideoStage extends StatelessWidget {
     required this.title,
     required this.mode,
     required this.dock,
-    this.overlays = const [],
     this.journalBuilder,
     this.rest,
     this.freezeBackdrop = false,
+    this.preview = false,
+    this.technique = false,
   });
-  final bool freezeBackdrop;
+  final bool freezeBackdrop, preview, technique;
   final Widget? rest;
   final Widget video, header, title, mode, dock;
-  final List<Widget> overlays;
   final Widget Function(EdgeInsets, Widget)? journalBuilder;
   @override
   Widget build(BuildContext context) {
@@ -65,7 +64,6 @@ class WorkoutVideoStage extends StatelessWidget {
                   ),
                 ),
 
-                ...overlays,
                 Positioned(
                   top: insets.top + 12,
                   left: insets.left,
@@ -74,8 +72,9 @@ class WorkoutVideoStage extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       header,
-                      if (rest == null) const SizedBox(height: 16),
-                      if (rest == null) Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: title),
+                      if (rest == null && !technique) SizedBox(height: preview ? 32 : 16),
+                      if (rest == null && !technique)
+                        Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: title),
                     ],
                   ),
                 ),
@@ -93,6 +92,7 @@ class WorkoutVideoStage extends StatelessWidget {
                     right: 0,
                     bottom: 0,
                     child: UiKitBottomActions(
+                      color: preview || technique ? theme.transparent : null,
                       padding: const EdgeInsets.only(
                         left: 16,
                         right: 16,
@@ -103,10 +103,7 @@ class WorkoutVideoStage extends StatelessWidget {
                         children: [
                           mode,
                           const SizedBox(height: 6),
-                          if (journalBuilder == null)
-                            UiKitGradientSurface(blur: false, child: dock)
-                          else
-                            SizedBox(height: WorkoutJournalPanel.dockHeight(context)),
+                          SizedBox(height: WorkoutJournalPanel.dockHeight(context)),
                         ],
                       ),
                     ),

@@ -69,7 +69,7 @@ class CurrentExerciseJournal extends StatelessWidget {
                 children: [
                   Text(
                     [
-                      if (groupLabel != null) groupLabel!,
+                      ?groupLabel,
                       '${groupLabel == null ? 'Set' : 'Round'} ${state.setNumber} of ${state.totalSets}',
                     ].join(' · ').toUpperCase(),
                     style: theme.type.overline.accent,

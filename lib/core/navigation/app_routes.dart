@@ -53,6 +53,11 @@ abstract final class AuthEntryRoute {
   static const name = 'auth-entry';
 }
 
+abstract final class ExerciseViewerRoute {
+  static const path = '/workout/exercise';
+  static const name = 'exercise-viewer';
+}
+
 abstract final class WorkoutOverviewRoute {
   static const path = '/workout';
   static const name = 'workout-overview';

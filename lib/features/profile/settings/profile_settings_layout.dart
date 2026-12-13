@@ -77,7 +77,7 @@ class ProfileSettingsLayout extends StatelessWidget {
                       Text(edit ? 'PROFILE' : (privacy ? 'ACCOUNT' : 'PREFERENCES'), style: t.type.overline.accent)
                     else if (plan != null)
                       Text(
-                        '$weeks WEEKS${frequency > 0 ? ' · ${frequency}× PER WEEK' : ''}',
+                        '$weeks WEEKS${frequency > 0 ? ' · $frequency× PER WEEK' : ''}',
                         style: t.type.overline.accent,
                       ),
                     if (settingsHeader) const SizedBox(height: 6),

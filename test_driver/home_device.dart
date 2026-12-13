@@ -7,7 +7,11 @@ Future<void> main() async {
   final device = Platform.environment['HOME_GOLDEN_DEVICE'] ?? 'android_device';
   final scenario = Platform.environment['UIKIT_SCENARIO'] ?? 'pages/HomePage/home';
   final directory = Directory('build/uikit-goldens/figma/$scenario/android/$device');
-  final multiFrame = scenario == 'pages/WorkoutJournalPage/journal' || scenario == 'components/UiKitBarChart/bar_chart';
+  final multiFrame =
+      scenario == 'pages/WorkoutReplaceExercisePage/replacement' ||
+      scenario == 'pages/ExerciseViewerPage/technique' ||
+      scenario == 'pages/WorkoutJournalPage/journal' ||
+      scenario == 'components/UiKitBarChart/bar_chart';
   final owner = scenario.substring(0, scenario.lastIndexOf('/'));
   await directory.create(recursive: true);
   await integrationDriver(

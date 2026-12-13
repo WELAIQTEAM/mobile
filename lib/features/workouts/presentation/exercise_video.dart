@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:io';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:fitai/gen/assets.gen.dart';
 
 import 'package:fitai/core/dependency_injection/get_it.dart';
 import 'package:fitai/core/utils/logging.dart';
@@ -17,6 +19,8 @@ class ExerciseVideo extends StatefulWidget {
     this.isPlaying = true,
     this.isActive = true,
     this.background = false,
+    this.technique = false,
+    this.imageUrl,
     this.soundEnabled = true,
   });
 
@@ -24,7 +28,8 @@ class ExerciseVideo extends StatefulWidget {
   final bool autoplay;
   final bool isPlaying;
   final bool isActive;
-  final bool background;
+  final bool background, technique;
+  final String? imageUrl;
   final bool soundEnabled;
 
   @override
@@ -200,6 +205,17 @@ class _ExerciseVideoState extends State<ExerciseVideo> {
     final controller = _controller;
     final initialized = controller?.value.isInitialized == true && !_error;
     if (widget.background) {
+      if (widget.technique) return Assets.workout.technique.image(fit: BoxFit.cover);
+      if (widget.videoUrl?.trim().isNotEmpty != true) {
+        final url = widget.imageUrl?.trim() ?? '';
+        final empty = ColoredBox(
+          color: UiKitTheme.of(context).surface,
+          child: Center(child: Text('Video unavailable', style: UiKitTheme.of(context).type.body.secondary)),
+        );
+        return url.isEmpty
+            ? empty
+            : Image(image: CachedNetworkImageProvider(url), fit: BoxFit.cover, errorBuilder: (_, _, _) => empty);
+      }
       if (_loading) return const _VideoLoading();
       if (_error) {
         return ColoredBox(

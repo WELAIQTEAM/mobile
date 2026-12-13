@@ -1,3 +1,7 @@
+import 'package:fitai/features/workouts/exercise_viewer/exercise_viewer_initial_params.dart';
+import 'package:fitai/features/workouts/exercise_viewer/exercise_viewer_navigator.dart';
+import 'package:fitai/features/workouts/exercise_viewer/exercise_viewer_presentation_view_state.dart';
+import 'package:fitai/features/workouts/exercise_viewer/exercise_viewer_view_model.dart';
 import 'package:fitai/core/data/dio_service.dart';
 import 'package:fitai/core/data/api_endpoints.dart';
 import 'package:fitai/features/workouts/data/pending_workout_starts.dart';
@@ -12,6 +16,7 @@ import 'package:fitai/features/workouts/domain/use_cases/add_planned_exercise_us
 import 'package:fitai/features/workouts/workout/exercise_sets/exercise_sets_view_model.dart';
 import 'package:fitai/features/workouts/workout/exercise_sets/exercise_sets_presentation_view_state.dart';
 import 'package:fitai/features/workouts/domain/use_cases/reorder_workout_exercises_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/preview_replacement_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/replace_planned_exercise_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/update_rest_seconds_use_case.dart';
 import 'package:fitai/features/workouts/workout_replace_exercise/workout_replace_exercise_initial_params.dart';
@@ -145,6 +150,7 @@ void configureDependencies({
     () => GetWorkoutCompletionPreviewUseCase(getIt()),
   );
   getIt.registerFactory<ReorderWorkoutExercisesUseCase>(() => ReorderWorkoutExercisesUseCase(getIt()));
+  getIt.registerFactory<PreviewReplacementUseCase>(() => PreviewReplacementUseCase(getIt()));
   getIt.registerFactory<ReplacePlannedExerciseUseCase>(() => ReplacePlannedExerciseUseCase(getIt()));
   getIt.registerFactory<UpdateRestSecondsUseCase>(() => UpdateRestSecondsUseCase(getIt()));
   getIt.registerLazySingleton<WorkoutRepository>(
@@ -168,6 +174,7 @@ void configureDependencies({
   );
   getIt.registerFactory<WorkoutReorderNavigator>(() => WorkoutReorderNavigator(getIt()));
   getIt.registerFactory<WorkoutReplaceExerciseNavigator>(() => WorkoutReplaceExerciseNavigator(getIt()));
+  getIt.registerFactory<ExerciseViewerNavigator>(() => ExerciseViewerNavigator(getIt()));
   getIt.registerFactory<WorkoutOverviewNavigator>(
     () => WorkoutOverviewNavigator(getIt()),
   );
@@ -179,6 +186,9 @@ void configureDependencies({
   );
   getIt.registerFactoryParam<WorkoutReplaceExerciseViewState, WorkoutReplaceExerciseInitialParams, dynamic>(
     (params, _) => WorkoutReplaceExercisePresentationViewState.initial(params),
+  );
+  getIt.registerFactoryParam<ExerciseViewerViewState, ExerciseViewerInitialParams, dynamic>(
+    (params, _) => ExerciseViewerPresentationViewState.initial(params),
   );
   getIt.registerFactoryParam<WorkoutOverviewViewState, WorkoutOverviewInitialParams, dynamic>(
     (params, _) => WorkoutOverviewPresentationViewState.initial(params),
@@ -199,7 +209,11 @@ void configureDependencies({
     (params, _) => WorkoutReorderViewModel(getIt(param1: params), params, getIt(), getIt()),
   );
   getIt.registerFactoryParam<WorkoutReplaceExerciseViewModel, WorkoutReplaceExerciseInitialParams, dynamic>(
-    (params, _) => WorkoutReplaceExerciseViewModel(getIt(param1: params), params, getIt(), getIt(), getIt(), getIt()),
+    (params, _) =>
+        WorkoutReplaceExerciseViewModel(getIt(param1: params), params, getIt(), getIt(), getIt(), getIt(), getIt()),
+  );
+  getIt.registerFactoryParam<ExerciseViewerViewModel, ExerciseViewerInitialParams, dynamic>(
+    (params, _) => ExerciseViewerViewModel(getIt(param1: params), params, getIt()),
   );
   getIt.registerFactoryParam<WorkoutOverviewViewModel, WorkoutOverviewInitialParams, dynamic>(
     (params, _) => WorkoutOverviewViewModel(

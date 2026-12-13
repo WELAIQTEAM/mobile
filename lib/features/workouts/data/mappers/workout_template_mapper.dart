@@ -11,29 +11,33 @@ WorkoutTemplate workoutTemplateFromJson(Object? data) {
     title: requiredString(json, 'title'),
     plan: List.unmodifiable(
       jsonArray(json['exercises']).indexed.map((entry) {
-        final row = jsonObject(entry.$2);
-        return PlannedExercise(
-          id: requiredString(row, 'template_exercise_id'),
-          position: entry.$1,
-          exerciseId: requiredString(row, 'exercise_id'),
-          notes: row['notes'] as String?,
-          restSeconds: row['rest_seconds'] as int? ?? 0,
-          supersetId: row['superset_id'] as String?,
-          sets: List.unmodifiable(
-            jsonArray(row['sets']).indexed.map((item) {
-              final set = jsonObject(item.$2);
-              final reps = set['reps'] as int?;
-              return PlannedSet(
-                id: '',
-                position: item.$1,
-                kind: requiredString(set, 'set_kind'),
-                reps: reps,
-                targetWeightKg: optionalNumber(set, 'weight_kg'),
-                targetDurationSec: set['duration_sec'] as int?,
-                targetDistanceM: optionalNumber(set, 'distance_m'),
-              );
-            }),
-          ),
+        return templateExerciseFromJson(entry.$2, position: entry.$1);
+      }),
+    ),
+  );
+}
+
+PlannedExercise templateExerciseFromJson(Object? data, {int position = 0}) {
+  final row = jsonObject(data);
+  return PlannedExercise(
+    id: requiredString(row, 'template_exercise_id'),
+    position: position,
+    exerciseId: requiredString(row, 'exercise_id'),
+    notes: row['notes'] as String?,
+    restSeconds: row['rest_seconds'] as int? ?? 0,
+    supersetId: row['superset_id'] as String?,
+    sets: List.unmodifiable(
+      jsonArray(row['sets']).indexed.map((item) {
+        final set = jsonObject(item.$2);
+        final reps = set['reps'] as int?;
+        return PlannedSet(
+          id: '',
+          position: item.$1,
+          kind: requiredString(set, 'set_kind'),
+          reps: reps,
+          targetWeightKg: optionalNumber(set, 'weight_kg'),
+          targetDurationSec: set['duration_sec'] as int?,
+          targetDistanceM: optionalNumber(set, 'distance_m'),
         );
       }),
     ),
