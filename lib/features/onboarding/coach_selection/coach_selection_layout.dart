@@ -59,7 +59,7 @@ class CoachSelectionLayout extends StatelessWidget {
                 children: [
                   for (final option in CoachAssistant.values) ...[
                     if (option.index > 0) Divider(height: 1, thickness: 1, color: theme.colors.borderMain),
-                    _AssistantRow(assistant: option, onConnect: () => onConnect(option)),
+                    AssistantRow(assistant: option, onConnect: () => onConnect(option)),
                   ],
                 ],
               ),
@@ -71,9 +71,17 @@ class CoachSelectionLayout extends StatelessWidget {
   }
 }
 
-class _AssistantRow extends StatelessWidget {
-  const _AssistantRow({required this.assistant, required this.onConnect});
+class AssistantRow extends StatelessWidget {
+  const AssistantRow({
+    super.key,
+    this.subtitle,
+    this.connected = false,
+    required this.assistant,
+    required this.onConnect,
+  });
   final CoachAssistant assistant;
+  final Widget? subtitle;
+  final bool connected;
   final VoidCallback onConnect;
 
   @override
@@ -111,11 +119,14 @@ class _AssistantRow extends StatelessWidget {
                 spacing: 2,
                 children: [
                   Text(assistant.label, style: theme.type.body.main),
-                  if (other) Text('Any assistant that supports MCP', style: theme.type.caption.secondary),
+                  if (subtitle != null)
+                    subtitle!
+                  else if (other)
+                    Text('Any assistant that supports MCP', style: theme.type.caption.secondary),
                 ],
               ),
             ),
-            if (other)
+            if (other || connected)
               Assets.uikit.iconWorkoutChevron.svg(
                 width: 20,
                 height: 20,

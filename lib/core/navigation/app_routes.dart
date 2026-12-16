@@ -112,3 +112,18 @@ abstract final class AgentSetupRoute {
   static const path = '/onboarding/agent-setup';
   static const name = 'agent_setup';
 }
+
+abstract final class AiAgentsRoute {
+  static const path = '/ai-agents';
+  static const name = 'aiAgents';
+}
+
+abstract final class AgentProgramsRoute {
+  static const path = '/agent-programs';
+  static const name = 'agentPrograms';
+}
+
+abstract final class AgentProgramRoute {
+  static const path = '/agent-program';
+  static const name = 'agentProgram';
+}

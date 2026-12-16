@@ -138,15 +138,19 @@ class _NavigationIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
-    final tint = ColorFilter.mode(selected ? theme.colors.textAccent : theme.colors.textSecondary, BlendMode.srcIn);
+    final color = switch ((icon, selected)) {
+      (_, true) => theme.colors.textAccent,
+      (UiKitNavigationIcon.aiAgents, false) => theme.colors.textSecondary.withValues(alpha: .9),
+      _ => theme.colors.textSecondary,
+    };
     final asset = switch (icon) {
       UiKitNavigationIcon.workouts => Assets.uikit.navigation.workout,
-      UiKitNavigationIcon.aiAgents => Assets.uikit.navigation.aiAgents,
+      UiKitNavigationIcon.aiAgents => Assets.uikit.navigation.aiAgentsSelected,
       UiKitNavigationIcon.progress => Assets.uikit.navigation.progress,
       UiKitNavigationIcon.profile => Assets.uikit.navigation.profile,
     };
     return asset.svg(
-      colorFilter: tint,
+      colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
       excludeFromSemantics: true,
     );
   }
@@ -168,7 +172,7 @@ Widget _navigationPreview(int selectedIndex) => UiKitPreviewBackground(
     destinations: const [
       UiKitNavigationDestination(label: 'Workout', icon: UiKitNavigationIcon.workouts),
       UiKitNavigationDestination(label: 'Progress', icon: UiKitNavigationIcon.progress),
-      UiKitNavigationDestination(label: 'AI agents', icon: UiKitNavigationIcon.aiAgents, enabled: false),
+      UiKitNavigationDestination(label: 'AI agents', icon: UiKitNavigationIcon.aiAgents),
       UiKitNavigationDestination(label: 'Profile', icon: UiKitNavigationIcon.profile),
     ],
   ),

@@ -137,18 +137,11 @@ class WorkoutCompletionLayout extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              CompletionRing(done: state.done, total: state.total),
-              Padding(
-                padding: const EdgeInsets.only(left: 16, right: 16, top: 8, bottom: 28),
-                child: Column(
-                  spacing: 4,
-                  children: [
-                    if (state.eyebrow.isNotEmpty) Text(state.eyebrow.toUpperCase(), style: type.overline.accent),
-                    Text('WORKOUT COMPLETE', textAlign: TextAlign.center, style: type.h1.main),
-                    if (state.subtitle.isNotEmpty)
-                      Text(state.subtitle, textAlign: TextAlign.center, style: type.bodySmall.secondary),
-                  ],
-                ),
+              CompletionHeader(
+                done: state.done,
+                total: state.total,
+                eyebrow: state.eyebrow,
+                subtitle: state.subtitle,
               ),
               RepaintBoundary(
                 child: Padding(

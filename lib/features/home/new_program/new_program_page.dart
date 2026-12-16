@@ -1,3 +1,4 @@
+import 'package:fitai/features/onboarding/agents/coach_assistant.dart';
 import 'package:fitai/uikit/components/scaffold/ui_kit_bottom_actions.dart';
 import 'package:fitai/core/utils/mvp_extensions.dart';
 import 'package:fitai/gen/assets.gen.dart';
@@ -50,8 +51,10 @@ class NewProgramLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = UiKitTheme.of(context);
     final t = theme.type;
-    const steps = [
-      ('Open ChatGPT', 'WELAIQ is already connected'),
+    final other = state.assistant == CoachAssistant.other;
+    final action = other ? 'Share prompt' : 'Open ${state.assistant.label}';
+    final steps = [
+      (action, 'WELAIQ is already connected'),
       ('Paste the prompt', 'Your coach asks a few questions — about 3 min'),
       ('Your program appears here', 'We’ll send a notification when it’s ready'),
     ];
@@ -72,7 +75,7 @@ class NewProgramLayout extends StatelessWidget {
         ),
       ),
       bottomActions: UiKitBottomActions(
-        child: WorkoutActionButton(label: 'Open ChatGPT', onPressed: onOpen, glowRadius: 14),
+        child: WorkoutActionButton(label: action, onPressed: onOpen, glowRadius: 14),
       ),
       bodyBuilder: (context, insets) => ListView(
         padding: EdgeInsets.only(
@@ -82,12 +85,12 @@ class NewProgramLayout extends StatelessWidget {
           bottom: insets.bottom + 24,
         ),
         children: [
-          Text('NEW PROGRAM · CHATGPT', style: t.overline.accent),
+          Text('NEW PROGRAM · ${state.assistant.label.toUpperCase()}', style: t.overline.accent),
           const SizedBox(height: 4),
           Text('BUILD A NEW PROGRAM', style: t.h1.main),
           const SizedBox(height: 4),
           Text(
-            'Your AI coach builds it in a few minutes. It’ll show up here next to Full body strength.',
+            'Your AI coach builds it in a few minutes. It’ll show up here.',
             style: t.bodySmall.secondary,
           ),
           const SizedBox(height: 24),

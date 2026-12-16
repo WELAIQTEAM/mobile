@@ -56,11 +56,13 @@ Future<void> cacheMuscleSceneImages(String back, String front) async {
   }
 }
 
-Future<Widget> completionScene(String back, String front, String scenario) async {
+Future<Widget> completionScene(String back, String front, String scenario, {bool animate = false}) async {
   await cacheMuscleSceneImages(back, front);
   return Builder(
     builder: (context) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(padding: const EdgeInsets.only(top: 44, bottom: 34)),
+      data: MediaQuery.of(
+        context,
+      ).copyWith(disableAnimations: !animate, padding: const EdgeInsets.only(top: 44, bottom: 34)),
       child: Theme(
         data: fitTheme(),
         child: Navigator(

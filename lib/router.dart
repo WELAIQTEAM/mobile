@@ -1,3 +1,9 @@
+import 'package:fitai/features/ai_agents/ai_agents/ai_agents_initial_params.dart';
+import 'package:fitai/features/ai_agents/ai_agents/ai_agents_page.dart';
+import 'package:fitai/features/ai_agents/agent_programs/agent_programs_initial_params.dart';
+import 'package:fitai/features/ai_agents/agent_programs/agent_programs_page.dart';
+import 'package:fitai/features/ai_agents/agent_program/agent_program_initial_params.dart';
+import 'package:fitai/features/ai_agents/agent_program/agent_program_page.dart';
 import 'package:fitai/features/workouts/exercise_viewer/exercise_viewer_initial_params.dart';
 import 'package:fitai/features/workouts/exercise_viewer/exercise_viewer_page.dart';
 import 'package:fitai/features/journal/all_workouts/all_workouts_initial_params.dart';
@@ -117,6 +123,15 @@ GoRouter createAppRouter() => GoRouter(
         StatefulShellBranch(
           routes: [
             GoRoute(
+              path: AiAgentsRoute.path,
+              name: AiAgentsRoute.name,
+              builder: (_, state) => AiAgentsPage(initialParams: AiAgentsInitialParams.fromRouteExtra(state.extra)),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
               path: ProfileRoute.path,
               name: ProfileRoute.name,
               builder: (context, state) => ProfilePage(
@@ -126,6 +141,16 @@ GoRouter createAppRouter() => GoRouter(
           ],
         ),
       ],
+    ),
+    GoRoute(
+      path: AgentProgramsRoute.path,
+      name: AgentProgramsRoute.name,
+      builder: (_, state) => AgentProgramsPage(initialParams: AgentProgramsInitialParams.fromRouteExtra(state.extra)),
+    ),
+    GoRoute(
+      path: AgentProgramRoute.path,
+      name: AgentProgramRoute.name,
+      builder: (_, state) => AgentProgramPage(initialParams: AgentProgramInitialParams.fromRouteExtra(state.extra)),
     ),
     GoRoute(
       path: NewProgramRoute.path,

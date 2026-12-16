@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 class AgentSetupNavigator extends CoachConnectionNavigator {
   const AgentSetupNavigator(super.app);
+  void connected(CoachAssistant assistant) => app.pop(assistant);
   void openHome() => app.go(HomeRoute.path, extra: const HomeInitialParams());
 
   Future<bool> openAssistant(CoachAssistant assistant, String prompt) async {

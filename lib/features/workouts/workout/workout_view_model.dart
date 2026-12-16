@@ -38,7 +38,6 @@ import 'package:fitai/features/workouts/presentation/remove_planned_exercise_fai
 import 'package:fitai/features/workouts/presentation/skip_workout_exercise_failure_displayable_error.dart';
 import 'package:fitai/features/workouts/presentation/update_rest_seconds_failure_displayable_error.dart';
 import 'package:fitai/features/workouts/presentation/update_workout_execution_notes_failure_displayable_error.dart';
-import 'package:fitai/features/workouts/presentation/workout_exercise_group.dart';
 import 'package:fitai/features/workouts/presentation/workout_prompt_choice.dart';
 import 'package:fitai/features/workouts/rest_duration/rest_duration_initial_params.dart';
 import 'package:fitai/features/workouts/workout/video/journal_exercise_history.dart';
@@ -758,15 +757,11 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     _openExercise(index, resume, preserveRest: resting);
   }
 
-  WorkoutResumeProgress? _resumeExercise(int index, {String? justRecordedSetId}) => _resolveProgressUseCase
-      .execute(
-        exercises: [_current.params.exercises[index]],
-        justRecordedSetId: justRecordedSetId,
-        workout: _current.workout,
-        exerciseIndex: 0,
-        setIndex: 0,
-      )
-      .resume;
+  WorkoutResumeProgress? _resumeExercise(int index) => _resolveProgressUseCase.resumeExercise(
+    exercises: _current.exercises,
+    workout: _current.workout,
+    exerciseIndex: index,
+  );
 
   void _openExercise(int index, WorkoutResumeProgress resume, {bool preserveRest = false}) {
     emit(
@@ -834,54 +829,21 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
     if (remaining == 0) unawaited(startNextSet());
   }
 
-  WorkoutResumeProgress? _remainingSet() {
-    final state = _current;
-    final recordedId = state.showsRecordedSet
-        ? state.exercises.elementAtOrNull(state.exerciseIndex)?.planned.sessionSets.elementAtOrNull(state.setIndex)?.id
-        : null;
-    final group = groupWorkoutExercises(state.exercises)
-        .where(
-          (g) =>
-              g.number != null && state.exerciseIndex >= g.start && state.exerciseIndex < g.start + g.exercises.length,
-        )
-        .firstOrNull;
-    if (recordedId != null && group != null) {
-      WorkoutResumeProgress? earliest;
-      for (var i = group.start; i < group.start + group.exercises.length; i++) {
-        final resume = _resumeExercise(i, justRecordedSetId: recordedId);
-        if (resume != null && (earliest == null || resume.setIndex < earliest.setIndex)) {
-          earliest = WorkoutResumeProgress(
-            exerciseIndex: i,
-            setIndex: resume.setIndex,
-            weightKg: resume.weightKg,
-            repetitions: resume.repetitions,
-          );
-        }
-      }
-      if (earliest != null) return earliest;
-    }
-    for (var offset = 0; offset < state.exercises.length; offset++) {
-      final i = (state.exerciseIndex + offset) % state.exercises.length;
-      final resume = _resumeExercise(i, justRecordedSetId: recordedId);
-      if (resume != null) {
-        return WorkoutResumeProgress(
-          exerciseIndex: i,
-          setIndex: resume.setIndex,
-          weightKg: resume.weightKg,
-          repetitions: resume.repetitions,
-        );
-      }
-    }
-    return null;
-  }
+  WorkoutResumeProgress? _remainingSet(Workout workout) => _resolveProgressUseCase.nextSet(
+    exercises: _current.exercises,
+    workout: workout,
+    exerciseIndex: _current.exerciseIndex,
+    justRecordedSetIndex: _current.showsRecordedSet ? _current.setIndex : null,
+  );
 
   WorkoutRestNext? get restNext => WorkoutRestNext.from(_current, nextAfterRest);
 
   WorkoutResumeProgress? get nextAfterRest {
     final state = _current;
+    final workout = state.workout;
     WorkoutResumeProgress? next;
-    if (state.showsRecordedSet && state.workout != null) {
-      next = _remainingSet();
+    if (state.showsRecordedSet && workout != null) {
+      next = _remainingSet(workout);
     } else if (state.showsRecordedSet && state.isLastSet) {
       next = _resolveNextExerciseUseCase.execute(exercises: state.exercises, currentExerciseIndex: state.exerciseIndex);
     } else {
@@ -921,8 +883,9 @@ class WorkoutViewModel extends AppCubit<WorkoutViewState> {
 
   Future<void> finishExercise({bool preserveRest = true}) async {
     if (_current.isBusy) return;
-    if (_current.workout != null) {
-      final next = _remainingSet();
+    final workout = _current.workout;
+    if (workout != null) {
+      final next = _remainingSet(workout);
       if (next == null) {
         await _onAllSetsLogged();
         return;

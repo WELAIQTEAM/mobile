@@ -156,7 +156,9 @@ class _WorkoutReplaceExerciseLayoutState extends State<WorkoutReplaceExerciseLay
             ),
           ),
         ),
-        bottomActions: keyboard
+        // Toggling bottomActions would remount the focused search field.
+        extendBody: true,
+        bottomNavigationBar: keyboard
             ? null
             : UiKitBottomActions(
                 padding: const EdgeInsets.only(left: 16, right: 16, bottom: 16),

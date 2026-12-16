@@ -109,7 +109,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       final aiTab = find.ancestor(of: find.text('AI agents'), matching: find.byType(InkWell));
-      expect(tester.widget<InkWell>(aiTab).onTap, isNull);
+      expect(tester.widget<InkWell>(aiTab).onTap, isNotNull);
       expect(find.text('Journal'), findsNothing);
       expect(find.text('ALSO AVAILABLE'), findsOneWidget);
       expect(find.text('All workouts'), findsNothing);

@@ -11,6 +11,9 @@ class AgentSetupLayout extends StatelessWidget {
   const AgentSetupLayout({
     super.key,
     required this.prompt,
+    this.copied = false,
+    this.connectOnly = false,
+    this.asking = false,
     required this.onCopy,
     required this.onOpen,
     required this.onBack,
@@ -18,6 +21,7 @@ class AgentSetupLayout extends StatelessWidget {
     required this.status,
   });
   final String prompt;
+  final bool copied, connectOnly, asking;
   final VoidCallback onCopy, onBack, onOpen;
   final CoachAssistant assistant;
   final AgentSetupStatus status;
@@ -31,13 +35,13 @@ class AgentSetupLayout extends StatelessWidget {
     };
     final steps = [
       ('Open $label', 'Paste the prompt into a chat and send it.'),
-      ('Connect WELAIQ', 'Follow the instructions and approve access to your WELAIQ account.'),
-      ('Build your program', 'Answer a few questions, then return here to see your plan.'),
+      if (!asking) ('Connect WELAIQ', 'Follow the instructions and approve access to your WELAIQ account.'),
+      if (!asking && !connectOnly) ('Build your program', 'Answer a few questions, then return here to see your plan.'),
     ];
     return CoachStepLayout(
       onBack: onBack,
-      step: 'Step 2 of 3 · $label',
-      title: 'Add WELAIQ to $label',
+      step: asking || connectOnly ? label : 'Step 2 of 3 · $label',
+      title: asking ? 'Ask for changes' : 'Add WELAIQ to $label',
       action: assistant == CoachAssistant.other ? 'Share prompt' : 'Open $label',
       onAction: onOpen,
       content: [
@@ -48,10 +52,10 @@ class AgentSetupLayout extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 12,
               children: [
-                Text('YOUR SETUP PROMPT', style: theme.type.overline.secondary),
+                Text(asking ? 'YOUR PROMPT' : 'YOUR SETUP PROMPT', style: theme.type.overline.secondary),
                 Text(prompt, style: theme.type.body.main),
                 UiKitButton(
-                  label: 'Copy prompt',
+                  label: copied ? 'Copied' : 'Copy prompt',
                   onPressed: onCopy,
                   variant: UiKitButtonVariant.secondary,
                   blur: false,
@@ -87,28 +91,29 @@ class AgentSetupLayout extends StatelessWidget {
             ],
           ],
         ),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: Container(
-            padding: const EdgeInsets.only(left: 10, right: 12, top: 6, bottom: 6),
-            decoration: BoxDecoration(
-              color: theme.colors.bgControl,
-              border: Border.all(color: theme.colors.borderMain),
-              borderRadius: BorderRadius.circular(100),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 6,
-              children: [
-                Assets.uikit.connectionStatusDot.svg(
-                  excludeFromSemantics: true,
-                  colorFilter: ColorFilter.mode(theme.colors.textSecondary, BlendMode.srcIn),
-                ),
-                Flexible(child: Text(statusLabel.toUpperCase(), style: theme.type.overline.main)),
-              ],
+        if (!asking)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Container(
+              padding: const EdgeInsets.only(left: 10, right: 12, top: 6, bottom: 6),
+              decoration: BoxDecoration(
+                color: theme.colors.bgControl,
+                border: Border.all(color: theme.colors.borderMain),
+                borderRadius: BorderRadius.circular(100),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 6,
+                children: [
+                  Assets.uikit.connectionStatusDot.svg(
+                    excludeFromSemantics: true,
+                    colorFilter: ColorFilter.mode(theme.colors.textSecondary, BlendMode.srcIn),
+                  ),
+                  Flexible(child: Text(statusLabel.toUpperCase(), style: theme.type.overline.main)),
+                ],
+              ),
             ),
           ),
-        ),
       ],
     );
   }

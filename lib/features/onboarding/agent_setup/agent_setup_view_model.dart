@@ -19,12 +19,17 @@ class AgentSetupViewModel extends CoachConnectionViewModel<AgentSetupViewState> 
   ) : super(initialState, session, _navigator);
   final AgentSetupNavigator _navigator;
   final Future<Either<CheckActiveProgramFailure, bool>> Function() _hasActiveProgramWithWorkouts;
-  Timer? _timer;
+  Timer? _timer, _copiedTimer;
+  @override
+  void onClose() {
+    _copiedTimer?.cancel();
+    super.onClose();
+  }
 
   @override
   void visibilityChanged() {
     _timer?.cancel();
-    if (active) unawaited(_check(visibilityGeneration));
+    if (active && !state.asking) unawaited(_check(visibilityGeneration));
   }
 
   Future<void> _check(int generation) async {
@@ -40,6 +45,10 @@ class AgentSetupViewModel extends CoachConnectionViewModel<AgentSetupViewState> 
         }
       }
       if (session.hasProvider(assistant.provider)) {
+        if (state.connectOnly) {
+          finish(() => _navigator.connected(assistant));
+          return;
+        }
         safeEmit((state as AgentSetupPresentationViewState).copyWith(status: AgentSetupStatus.waitingForProgram));
       }
     }
@@ -60,6 +69,13 @@ class AgentSetupViewModel extends CoachConnectionViewModel<AgentSetupViewState> 
     if (!active) return;
     try {
       await Clipboard.setData(ClipboardData(text: state.prompt));
+      if (!active) return;
+      _copiedTimer?.cancel();
+      safeEmit((state as AgentSetupPresentationViewState).copyWith(copied: true));
+      _copiedTimer = Timer(
+        const Duration(seconds: 7),
+        () => safeEmit((state as AgentSetupPresentationViewState).copyWith(copied: false)),
+      );
     } on PlatformException {
       if (active) _navigator.showError('Could not copy the prompt.');
     }

@@ -454,6 +454,31 @@ void main() {
       expect(vm.state.setNumber, nextJ + 1);
     });
   }
+  test('Resume follows plan order after the first set of a superset', () {
+    final vm = resting(2, 0, recordedCounts: [2, 2, 1, 0], resumeFromHome: true);
+    vm.initialize();
+    expect(vm.state.exerciseIndex, 2);
+    expect(vm.state.setNumber, 2);
+  });
+
+  for (final recorded in [0, 1]) {
+    test('Rest continues the current superset round with $recorded sets in the server snapshot', () async {
+      final vm = resting(2, 0, recordedCounts: [2, 2, recorded, 0]);
+      expect(vm.nextAfterRest?.exerciseIndex, 3);
+      expect(vm.nextAfterRest?.setIndex, 0);
+      await vm.startNextSet();
+      expect(vm.state.exerciseIndex, 3);
+      expect(vm.state.setNumber, 1);
+    });
+  }
+
+  test('A completed superset wraps back to earlier unfinished exercises', () async {
+    final vm = resting(3, 1, recordedCounts: [2, 1, 2, 1]);
+    await vm.startNextSet();
+    expect(vm.state.exerciseIndex, 1);
+    expect(vm.state.setNumber, 2);
+  });
+
   test('Rest after the last member previews and opens the first exercise of the next round', () async {
     final vm = resting(3, 0, recordedCounts: [2, 2, 1, 0]);
     expect(vm.restNext?.label, 'Up next · Superset 1 · round 2');

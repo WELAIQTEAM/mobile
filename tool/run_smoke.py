@@ -117,7 +117,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     scenario = parse((FEATURES / (args.flow + '.feature')).read_text())
     if args.write_production and args.flow not in ('workout_progress', 'save_active', 'replacement_production'):
-        parser.error('Replacement scenarios require the isolated visualtest package')
+        parser.error(f'{args.flow} requires the isolated visualtest package')
     if not args.write_production and args.flow in ('save_active', 'replacement_production'):
         parser.error(f'{args.flow} requires --write-production')
     execute(args.serial, args.flow, scenario, args.write_production)

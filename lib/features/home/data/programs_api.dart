@@ -26,13 +26,28 @@ class ProgramsApi implements ProgramRepository {
   final DioService _api;
 
   @override
-  Future<Either<ListProgramsFailure, List<TrainingProgram>>> list({String? status}) => _api.get(
+  Future<Either<ListProgramsFailure, List<TrainingProgram>>> list({String? status}) => _list(status: status);
+  @override
+  Future<Either<ListProgramsFailure, List<TrainingProgram>>> byAuthor(String provider) => _list(provider: provider);
+
+  Future<Either<ListProgramsFailure, List<TrainingProgram>>> _list({String? status, String? provider}) => _api.get(
     services: ApiServices.programs,
     method: '',
-    query: status == null ? null : _Fields({'status': status}),
-    mappingFunc: (value) => List.unmodifiable(jsonArray(value).map(_program)),
+    query: status == null && provider == null ? null : _Fields({'status': ?status, 'created_by': ?provider}),
+    mappingFunc: (value) {
+      final rows = jsonArray(value).map(jsonObject);
+      if (provider == null) return List<TrainingProgram>.unmodifiable(rows.map(_program));
+      // Older servers may ignore the author filter.
+      final programs = rows.where((row) => row['created_by'] == provider).map(_program).toList();
+      return List<TrainingProgram>.unmodifiable([
+        for (final status in ['active', 'draft']) ...programs.where((p) => p.status == status),
+      ]);
+    },
     errorMappingFunc: (error) => ListProgramsFailure.unknown(mapApiError(error)),
-    httpErrorMappingFunc: (error) => ListProgramsFailure.unknown(mapApiError(error)),
+    httpErrorMappingFunc: (response) {
+      final error = mapApiError(response);
+      return error.statusCode == 401 ? ListProgramsFailure.unauthenticated(error) : ListProgramsFailure.unknown(error);
+    },
   );
 
   @override
@@ -41,7 +56,14 @@ class ProgramsApi implements ProgramRepository {
     method: '/${Uri.encodeComponent(id)}',
     mappingFunc: _program,
     errorMappingFunc: (error) => GetProgramFailure.unknown(mapApiError(error)),
-    httpErrorMappingFunc: (error) => GetProgramFailure.unknown(mapApiError(error)),
+    httpErrorMappingFunc: (response) {
+      final error = mapApiError(response);
+      return switch ((error.statusCode, error.code)) {
+        (401, _) => GetProgramFailure.unauthenticated(error),
+        (404, 'program.not_found') => GetProgramFailure.missing(error),
+        _ => GetProgramFailure.unknown(error),
+      };
+    },
   );
 
   @override
@@ -191,6 +213,8 @@ class ProgramsApi implements ProgramRepository {
     );
   }
 
+  static String? _text(Object? value) => value is String && value.trim().isNotEmpty ? value.trim() : null;
+  static DateTime? _date(Object? value) => value is String ? DateTime.tryParse(value)?.toUtc() : null;
   static TrainingProgram _program(Object? value) {
     final json = jsonObject(value);
     final counts = jsonObject(json['counts']);
@@ -198,6 +222,25 @@ class ProgramsApi implements ProgramRepository {
     final start = json['start_date'] as String?;
     return TrainingProgram(
       id: requiredString(json, 'id'),
+      createdBy: _text(json['created_by']),
+      createdAt: _date(json['created_at']),
+      originalPrompt: _text(json['original_prompt']),
+      originalPromptPreview: _text(json['original_prompt_preview']),
+      averagePlannedDurationMinutes: switch (json['average_planned_duration_minutes']) {
+        final int n when n > 0 => n,
+        _ => null,
+      },
+      changes: List.unmodifiable([
+        if (json['changes'] case final List changes)
+          for (final change in changes.whereType<Map>())
+            if (_text(change['prompt']) != null || _text(change['summary']) != null)
+              (
+                createdAt: _date(change['created_at']),
+                provider: _text(change['provider']),
+                prompt: _text(change['prompt']),
+                summary: _text(change['summary']),
+              ),
+      ]),
       title: requiredString(json, 'title'),
       status: requiredString(json, 'status'),
       startDate: start == null ? null : DateTime.parse(start),

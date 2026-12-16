@@ -1,3 +1,4 @@
+import 'package:fitai/features/onboarding/agents/coach_assistant.dart';
 import 'package:fitai/features/home/new_program/new_program_initial_params.dart';
 
 enum TrainingGoal {
@@ -12,22 +13,29 @@ enum TrainingGoal {
 }
 
 abstract interface class NewProgramViewState {
+  CoachAssistant get assistant;
   TrainingGoal get goal;
   String get prompt;
   bool get copied;
 }
 
 class NewProgramPresentationViewState implements NewProgramViewState {
-  const NewProgramPresentationViewState({required this.goal, this.copied = false});
+  const NewProgramPresentationViewState({
+    required this.goal,
+    this.assistant = CoachAssistant.chatGpt,
+    this.copied = false,
+  });
   factory NewProgramPresentationViewState.initial(NewProgramInitialParams params) =>
-      const NewProgramPresentationViewState(goal: TrainingGoal.run);
+      NewProgramPresentationViewState(goal: TrainingGoal.run, assistant: params.assistant);
+  @override
+  final CoachAssistant assistant;
   @override
   final TrainingGoal goal;
   @override
   final bool copied;
   @override
   String get prompt =>
-      'Build me a new WELAIQ program: ${goal.request}, 3× a week. Create workout templates, set the weekly schedule and template order, then activate the program.';
+      '${assistant.label}, use welaiq-mcp to build me a new WELAIQ program: ${goal.request}, 3× a week. Create workout templates, set the weekly schedule and template order, then activate the program.';
   NewProgramPresentationViewState copyWith({TrainingGoal? goal, bool? copied}) =>
-      NewProgramPresentationViewState(goal: goal ?? this.goal, copied: copied ?? this.copied);
+      NewProgramPresentationViewState(assistant: assistant, goal: goal ?? this.goal, copied: copied ?? this.copied);
 }

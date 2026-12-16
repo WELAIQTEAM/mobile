@@ -8,53 +8,164 @@ import 'package:flutter/cupertino.dart' show CupertinoSwitch;
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 
+// Figma 1996:316. Keep all tracks on one clock, in milliseconds.
+class CompletionHeader extends StatefulWidget {
+  const CompletionHeader({
+    super.key,
+    required this.done,
+    required this.total,
+    required this.eyebrow,
+    required this.subtitle,
+  });
+  final int done, total;
+  final String eyebrow, subtitle;
+
+  @override
+  State<CompletionHeader> createState() => _CompletionHeaderState();
+}
+
+class _CompletionHeaderState extends State<CompletionHeader> with SingleTickerProviderStateMixin {
+  late final _clock = AnimationController(vsync: this, duration: const Duration(milliseconds: 4100), upperBound: 4100);
+
+  // Only the glow keeps moving after the count settles.
+  final _introTime = ValueNotifier<double>(0);
+  late final _intro = Animation<double>.fromValueListenable(_introTime);
+
+  @override
+  void initState() {
+    super.initState();
+    _clock.addListener(() => _introTime.value = math.min(_clock.value, 1378.0));
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _clock.value = _clock.upperBound;
+    } else if (!_clock.isAnimating) {
+      _clock.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _clock.dispose();
+    _introTime.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final type = UiKitTheme.of(context).type;
+    Widget line(int start, Widget child) => _reveal(_intro, start, child, distance: 10, travel: 293);
+    return RepaintBoundary(
+      child: Column(
+        children: [
+          CompletionRing(done: widget.done, total: widget.total, clock: _intro, glowClock: _clock),
+          Padding(
+            padding: const EdgeInsets.only(left: 16, right: 16, top: 8, bottom: 28),
+            child: Column(
+              spacing: 4,
+              children: [
+                if (widget.eyebrow.isNotEmpty)
+                  line(780, Text(widget.eyebrow.toUpperCase(), style: type.overline.accent)),
+                line(845, Text('WORKOUT COMPLETE', textAlign: TextAlign.center, style: type.h1.main)),
+                if (widget.subtitle.isNotEmpty)
+                  line(910, Text(widget.subtitle, textAlign: TextAlign.center, style: type.bodySmall.secondary)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+double _phase(double ms, num start, num end, [Curve curve = Curves.easeOut]) =>
+    curve.transform(((ms - start) / (end - start)).clamp(0.0, 1.0));
+
+Widget _reveal(Animation<double> clock, int start, Widget child, {double distance = 6, int travel = 260}) =>
+    AnimatedBuilder(
+      animation: clock,
+      child: child,
+      builder: (_, child) => Opacity(
+        opacity: _phase(clock.value, start, start + 260),
+        child: Transform.translate(
+          offset: Offset(0, distance * (1 - _phase(clock.value, start, start + travel))),
+          child: child,
+        ),
+      ),
+    );
+
+double _countScale(double ms) {
+  double spring(double t) => 1 - math.exp(-7.6657 * t) * (math.cos(6.7605 * t) + 1.1339 * math.sin(6.7605 * t));
+  if (ms < 780) return .8 + .2 * spring(_phase(ms, 390, 780, Curves.linear));
+  if (ms < 1085) return 1 + .06 * _phase(ms, 988, 1085);
+  if (ms < 1378) return 1.06 - .06 * spring(_phase(ms, 1085, 1378, Curves.linear));
+  return 1;
+}
+
+double _glowScale(double ms) {
+  if (ms < 1170) return .7 + .36 * _phase(ms, 195, 1170);
+  if (ms < 1950) return 1.06 - .1 * _phase(ms, 1170, 1950, Curves.easeInOut);
+  if (ms < 2730) return .96 + .1 * _phase(ms, 1950, 2730, Curves.easeInOut);
+  if (ms < 3510) return 1.06 - .1 * _phase(ms, 2730, 3510, Curves.easeInOut);
+  return .96 + .04 * _phase(ms, 3510, 4030, Curves.easeInOut);
+}
+
 class CompletionRing extends StatelessWidget {
-  const CompletionRing({super.key, required this.done, required this.total, this.showLabel = true});
+  const CompletionRing({
+    super.key,
+    required this.done,
+    required this.total,
+    this.showLabel = true,
+    this.glowClock = const AlwaysStoppedAnimation(4100.0),
+    this.clock = const AlwaysStoppedAnimation(4100.0),
+  });
   final int done, total;
   final bool showLabel;
+  final Animation<double> clock, glowClock;
+
   @override
   Widget build(BuildContext context) {
     final type = UiKitTheme.of(context).type;
     return SizedBox(
       height: 280,
       child: Center(
-        child: AspectRatio(
-          aspectRatio: 1,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: showLabel
-                  ? RadialGradient(
-                      radius: .5,
-                      colors: [
-                        WorkoutColors.accent.withValues(alpha: .16),
-                        WorkoutColors.accent.withValues(alpha: .15),
-                        WorkoutColors.accent.withValues(alpha: .09),
-                        WorkoutColors.accent.withValues(alpha: 0),
-                      ],
-                      stops: const [0, .40, .68, 1],
-                    )
-                  : null,
-            ),
-            child: Center(
-              child: SizedBox.square(
-                dimension: 220,
-                child: TweenAnimationBuilder<double>(
-                  tween: Tween(
-                    begin: showLabel && !MediaQuery.disableAnimationsOf(context) ? 0.0 : done.toDouble(),
-                    end: done.toDouble(),
-                  ),
-                  duration: showLabel && !MediaQuery.disableAnimationsOf(context)
-                      ? const Duration(milliseconds: 750)
-                      : Duration.zero,
-                  curve: Curves.easeOutCubic,
-                  builder: (_, progress, label) => CustomPaint(
-                    painter: _RingPainter(
-                      progress,
-                      total,
-                      WorkoutColors.accent,
-                      WorkoutColors.white.withValues(alpha: .12),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            if (showLabel)
+              AnimatedBuilder(
+                animation: glowClock,
+                builder: (_, child) => Opacity(
+                  opacity: _phase(glowClock.value, 195, 1040),
+                  child: Transform.scale(scale: _glowScale(glowClock.value), child: child),
+                ),
+                child: SizedBox.square(
+                  dimension: 280,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: RadialGradient(
+                        colors: [
+                          for (final alpha in [.16, .15, .09, 0.0]) WorkoutColors.accent.withValues(alpha: alpha),
+                        ],
+                        stops: const [0, .40, .68, 1],
+                      ),
                     ),
-                    child: label,
+                  ),
+                ),
+              ),
+            SizedBox.square(
+              dimension: 220,
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  painter: _RingPainter(
+                    done,
+                    total,
+                    WorkoutColors.accent,
+                    WorkoutColors.white.withValues(alpha: .12),
+                    clock,
                   ),
                   child: showLabel
                       ? Center(
@@ -64,17 +175,24 @@ class CompletionRing extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               spacing: 2,
                               children: [
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                                  textBaseline: TextBaseline.alphabetic,
-                                  spacing: 4,
-                                  children: [
-                                    Text('$done', style: WorkoutText.completionCount),
-                                    Text('/$total', style: type.h2.secondary),
-                                  ],
+                                AnimatedBuilder(
+                                  animation: clock,
+                                  builder: (_, child) => Opacity(
+                                    opacity: _phase(clock.value, 390, 650),
+                                    child: Transform.scale(scale: _countScale(clock.value), child: child),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                                    textBaseline: TextBaseline.alphabetic,
+                                    spacing: 4,
+                                    children: [
+                                      Text('$done', style: WorkoutText.completionCount),
+                                      Text('/$total', style: type.h2.secondary),
+                                    ],
+                                  ),
                                 ),
-                                Text('SETS DONE', style: type.overline.secondary),
+                                _reveal(clock, 585, Text('SETS DONE', style: type.overline.secondary)),
                               ],
                             ),
                           ),
@@ -83,7 +201,7 @@ class CompletionRing extends StatelessWidget {
                 ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -91,52 +209,59 @@ class CompletionRing extends StatelessWidget {
 }
 
 class _RingPainter extends CustomPainter {
-  const _RingPainter(this.done, this.total, this.gold, this.track);
-  final double done;
-  final int total;
+  _RingPainter(this.done, this.total, this.gold, this.track, this.clock) : super(repaint: clock);
+  final int done, total;
   final Color gold, track;
+  final Animation<double> clock;
+
   @override
   void paint(Canvas canvas, Size size) {
+    final ms = clock.value;
     final rect = (Offset.zero & size).deflate(6.5);
     final paint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 13;
-    if (total == 0) {
-      canvas.drawOval(rect, paint..color = track);
+    final background = track.withValues(alpha: track.a * _phase(ms, 98, 325));
+    if (total <= 0) {
+      canvas.drawOval(rect, paint..color = background);
       return;
     }
     final step = 2 * math.pi / total;
     final gap = math.min(.07, step * .22);
-    if (done > 0 && done <= total) {
+    final rotation = -40 * math.pi / 180 * (1 - _phase(ms, 130, 1040, const Cubic(.16, 1, .3, 1)));
+    final completed = done.clamp(0, total);
+    // Spread the 15 reference sets over the same window for other counts.
+    double opacityFor(int index) {
+      final start = 293 + (591 * index / math.max(1, completed - 1)).round();
+      return _phase(ms, start, start + 104);
+    }
+
+    double angleFor(int index) => -math.pi / 2 + rotation + index * step + gap / 2;
+    final glow = completed > 0 ? opacityFor(completed - 1) : 0.0;
+    if (glow > 0) {
       canvas.drawArc(
         rect,
-        -math.pi / 2 + (done.ceil() - 1) * step + gap / 2,
-        (step - gap) * (done - done.ceil() + 1),
+        angleFor(completed - 1),
+        step - gap,
         false,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 13
-          ..color = gold.withValues(alpha: .35)
+          ..color = gold.withValues(alpha: .35 * glow)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
       );
     }
     for (var i = 0; i < total; i++) {
-      canvas.drawArc(
-        rect,
-        -math.pi / 2 + i * step + gap / 2,
-        step - gap,
-        false,
-        paint..color = i + 1 <= done ? gold : track,
-      );
-      if (i < done && done < i + 1) {
-        canvas.drawArc(rect, -math.pi / 2 + i * step + gap / 2, (step - gap) * (done - i), false, paint..color = gold);
-      }
+      final angle = angleFor(i);
+      final opacity = i < completed ? opacityFor(i) : 0.0;
+      if (opacity < 1) canvas.drawArc(rect, angle, step - gap, false, paint..color = background);
+      if (opacity > 0) canvas.drawArc(rect, angle, step - gap, false, paint..color = gold.withValues(alpha: opacity));
     }
   }
 
   @override
   bool shouldRepaint(_RingPainter old) =>
-      old.done != done || old.total != total || old.gold != gold || old.track != track;
+      old.done != done || old.total != total || old.gold != gold || old.track != track || old.clock != clock;
 }
 
 class CompletionMetrics extends StatelessWidget {

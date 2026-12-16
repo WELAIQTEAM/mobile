@@ -28,6 +28,14 @@ class ScenarioTest(unittest.TestCase):
         self.assertEqual(len(steps), 7)
         self.assertTrue(steps[-1].startswith('в Progress'))
 
+    def test_agent_scenarios(self):
+        connect = parse((FEATURES / 'ai_agents_connect.feature').read_text())
+        programs = parse((FEATURES / 'ai_agents_programs.feature').read_text())
+        self.assertEqual(len(connect), 6)
+        self.assertIn('Mobility', connect[-1])
+        self.assertEqual(len(programs), 7)
+        self.assertIn('без активации', programs[-2])
+
     def test_replacement_scopes(self):
         current = parse((FEATURES / 'replacement.feature').read_text())
         future = parse((FEATURES / 'replacement_future.feature').read_text())

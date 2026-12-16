@@ -10,22 +10,17 @@ class MainNavigationShell extends StatelessWidget {
   static const destinations = [
     UiKitNavigationDestination(label: 'Workout', icon: UiKitNavigationIcon.workouts),
     UiKitNavigationDestination(label: 'Progress', icon: UiKitNavigationIcon.progress),
-    UiKitNavigationDestination(label: 'AI agents', icon: UiKitNavigationIcon.aiAgents, enabled: false),
+    UiKitNavigationDestination(label: 'AI agents', icon: UiKitNavigationIcon.aiAgents),
     UiKitNavigationDestination(label: 'Profile', icon: UiKitNavigationIcon.profile),
   ];
-
-  static const _branchForTab = <int?>[0, 1, null, 2];
 
   @override
   Widget build(BuildContext context) => Scaffold(
     extendBody: true,
     body: navigationShell,
     bottomNavigationBar: UiKitBottomNavigation(
-      selectedIndex: _branchForTab.indexOf(navigationShell.currentIndex),
-      onSelected: (index) {
-        final branch = _branchForTab[index];
-        if (branch != null) navigationShell.goBranch(branch);
-      },
+      selectedIndex: navigationShell.currentIndex,
+      onSelected: navigationShell.goBranch,
       destinations: destinations,
     ),
   );

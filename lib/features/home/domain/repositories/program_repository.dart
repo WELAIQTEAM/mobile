@@ -16,6 +16,8 @@ import 'package:fitai/features/workouts/domain/model/workout_template.dart';
 abstract interface class ProgramRepository {
   Future<Either<ListProgramsFailure, List<TrainingProgram>>> list({String? status});
 
+  Future<Either<ListProgramsFailure, List<TrainingProgram>>> byAuthor(String provider);
+
   Future<Either<GetProgramFailure, TrainingProgram>> get(String id);
 
   Future<Either<CreateProgramFailure, TrainingProgram>> create({

@@ -7,6 +7,7 @@ import 'package:fitai/core/navigation/app_routes.dart';
 import 'package:fitai/core/watch_sync/watch_sync.dart';
 import 'package:fitai/dependency_injection/app_component.dart';
 import 'package:fitai/features/home/data/home_reads.dart';
+import 'package:fitai/features/onboarding/agents/agent_session.dart';
 import 'package:fitai/features/workouts/data/pending_workout_starts.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:flutter/material.dart';
@@ -35,6 +36,7 @@ Future<void> startFixture(WorkoutFixture fixture) async {
   getIt.registerSingleton<WatchSync>(_Watch());
   getIt<PendingWorkoutStarts>().select('smoke');
   getIt<HomeReadSession>().select('smoke');
+  if (fixture.providers != null) getIt<AgentSession>().select('smoke');
   final home = getIt<HomeReadSession>().reads;
   await home.load(DateTime.now());
   expect(home.active?.data?.templates.length, 1);
@@ -44,6 +46,17 @@ Future<void> startFixture(WorkoutFixture fixture) async {
 
 class WorkoutFixture {
   final requests = <RequestOptions>[];
+  List<String>? providers;
+  static const draft = {
+    'id': 'draft-42',
+    'title': 'Starter',
+    'status': 'draft',
+    'duration_weeks': 4,
+    'created_by': 'chatgpt',
+    'created_at': '2026-10-12T12:00:00Z',
+    'phases': [],
+    'counts': {'total': 0, 'finished': 0},
+  };
   bool _replaced = false;
   int? start, end;
   Map<String, dynamic>? logged;
@@ -130,10 +143,24 @@ class WorkoutFixture {
     Object data = [];
     var status = 200;
     switch ((r.method, path)) {
+      case ('GET', '/me/agents') when providers != null:
+        data = {
+          'agents': [
+            for (final (i, provider) in providers!.indexed)
+              {'client_id': 'client-$i', 'provider': provider, 'last_seen_at': '2026-10-13T12:00:00Z'},
+          ],
+        };
       case ('GET', '/programs'):
+        // Simulate a server that ignores created_by and returns drafts first.
         data = [
+          if (providers != null) ...[
+            {...draft, 'original_prompt_preview': 'Build strength'},
+            {...draft, 'id': 'foreign', 'created_by': 'claude', 'title': 'Foreign'},
+            {...draft, 'id': 'legacy', 'created_by': null, 'title': 'Legacy'},
+          ],
           {
             'id': 'p',
+            if (providers != null) 'created_by': 'chatgpt',
             'title': 'Smoke',
             'status': 'active',
             'start_date': DateTime.now().toUtc().toIso8601String().split('T').first,
@@ -146,6 +173,21 @@ class WorkoutFixture {
             'counts': {'total': 1, 'finished': end == null ? 0 : 1},
           },
         ];
+      case ('GET', '/programs/draft-42') when providers != null:
+        data = {
+          ...draft,
+          'original_prompt': 'Build strength at home',
+          'changes': [
+            {
+              'created_at': '2026-10-13T12:00:00Z',
+              'provider': 'claude',
+              'prompt': 'Use less weight',
+              'summary': 'Reduced load',
+            },
+          ],
+        };
+      case ('GET', '/programs/draft-42/workout-templates') when providers != null:
+        data = {'date': r.queryParameters['date'], 'templates': []};
       case ('GET', '/programs/p/workout-templates'):
         data = {
           'date': r.queryParameters['date'],

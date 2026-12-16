@@ -1,3 +1,4 @@
+import 'package:fitai/features/ai_agents/dependency_injection/feature_component.dart' as agents;
 import 'package:fitai/features/workouts/domain/use_cases/start_workout_use_case.dart';
 import 'package:fitai/features/workouts/data/pending_workout_starts.dart';
 import 'package:fitai/features/onboarding/agents/agent_session.dart';
@@ -116,5 +117,6 @@ void configureDependencies({
   progress.configureDependencies();
   catalog.configureDependencies();
   home.configureDependencies();
+  agents.configureDependencies();
   splash.configureDependencies();
 }

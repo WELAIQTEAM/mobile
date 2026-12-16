@@ -16,6 +16,7 @@ case "$scenario" in
   exercise_progress) owner=ExerciseProgressPage; defines=(--dart-define-from-file=test/uikit/scenes/overview_photos.json) ;;
   account_deletion|profile_settings) owner=ProfileSettingsPage; defines=(--dart-define-from-file=test/uikit/scenes/profile_photo.json) ;;
   splash) owner=SplashPage; defines=() ;;
+  ai_agents) owner=AiAgentsPage; defines=() ;;
   coach_selection) owner=CoachSelectionPage; defines=() ;;
   agent_setup) owner=AgentSetupPage; defines=() ;;
   welcome) owner=FirstOpenPage; defines=() ;;
@@ -76,9 +77,14 @@ model=$(adb -s "$serial" shell getprop ro.product.model | tr -d '\r' | tr ' -' '
 export HOME_GOLDEN_DEVICE="$model"
 export UIKIT_SCENARIO="$category/$owner/$scenario"
 driver=test_driver/home_device.dart
+if [[ "$scenario" == ai_agents ]]; then driver=test_driver/ai_agents_device.dart; fi
 if [[ "$owner" == ProfileSettingsPage ]]; then driver=test_driver/profile_settings_device.dart; fi
 fvm flutter drive --profile --no-pub -d "$serial" --target="$target" --driver="$driver" --use-application-binary="$apk"
-if [[ "$scenario" == replacement ]]; then
+if [[ "$scenario" == ai_agents ]]; then
+  for frame in AiAgentsPage/ai_agents AgentProgramsPage/agent_programs AgentProgramsPage/agent_empty AgentProgramPage/agent_program; do
+    python3 tool/compare_home_design.py "$model" --scenario "pages/$frame"
+  done
+elif [[ "$scenario" == replacement ]]; then
   for frame in replacement selected search; do
     python3 tool/compare_home_design.py "$model" --scenario "pages/$owner/$frame"
   done

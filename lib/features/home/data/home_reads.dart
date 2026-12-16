@@ -115,6 +115,18 @@ class HomeReads {
   DateTime? get selectedDate => _displayDate ?? _day;
   final _previews = <(String?, DateTime), CachedRead<LoadHomeFailure, HomeContent>>{};
 
+  // A newly created program may not be in the cached Workout list yet.
+  Future<void> openProgram(TrainingProgram selected) async {
+    final current = programs;
+    if (closed || current == null) return;
+    final items = current.data ?? const <TrainingProgram>[];
+    if (!items.any((p) => p.id == selected.id)) {
+      programs = _programRead(List.unmodifiable([...items, selected]));
+      current.close();
+    }
+    await selectProgram(selected.id);
+  }
+
   Future<void> selectProgram(String id) {
     _selectedProgramId = id;
     return _loadProgramWorkouts();

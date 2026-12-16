@@ -2,6 +2,8 @@ typedef ProgramSchedule = ({List<int> weekdays, List<String> templateIds});
 typedef ProgramPhase = ({String title, int durationWeeks});
 typedef WorkoutCounts = ({int total, int finished});
 
+typedef ProgramChange = ({DateTime? createdAt, String? provider, String? prompt, String? summary});
+
 class TrainingProgram {
   const TrainingProgram({
     required this.id,
@@ -15,8 +17,18 @@ class TrainingProgram {
     this.templateIds = const [],
     this.currentWeek,
     this.currentPhase,
+    this.createdBy,
+    this.createdAt,
+    this.averagePlannedDurationMinutes,
+    this.originalPrompt,
+    this.originalPromptPreview,
+    this.changes = const [],
   });
 
+  final String? createdBy, originalPrompt, originalPromptPreview;
+  final DateTime? createdAt;
+  final int? averagePlannedDurationMinutes;
+  final List<ProgramChange> changes;
   final String id, title, status;
   final DateTime? startDate;
   final int durationWeeks;

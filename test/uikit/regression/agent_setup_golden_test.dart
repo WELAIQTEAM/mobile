@@ -47,6 +47,11 @@ void main() {
     expect(copied, contains('first training program with workouts'));
     expect(find.text(copied!), findsOneWidget);
 
+    expect(find.text('COPIED'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 6));
+    expect(find.text('COPIED'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('COPY PROMPT'), findsOneWidget);
     tester.view.physicalSize = const Size(320, 568);
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('COPY PROMPT'));
