@@ -1,9 +1,10 @@
-import 'package:fitai/features/workouts/domain/model/workout_set_execution.dart';
 import 'package:dartz/dartz.dart';
 import 'package:fitai/core/utils/either_extensions.dart';
 import 'package:fitai/core/utils/future_result.dart';
 import 'package:fitai/features/workouts/domain/model/failures/log_workout_set_failure.dart';
+import 'package:fitai/features/workouts/domain/model/workout_set_execution.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_input_target.dart';
+import 'package:fitai/features/workouts/domain/use_cases/recall_workout_set_use_case.dart';
 import 'package:fitai/features/workouts/workout/workout_presentation_view_state.dart';
 
 abstract class ExerciseSetsViewState {
@@ -12,6 +13,30 @@ abstract class ExerciseSetsViewState {
   Iterable<WorkoutSetExecution> get postedExtras;
   bool isLogging(WorkoutSetInputTarget target);
   WorkoutSetExecution? postedExecution(String exerciseId, String plannedSetId);
+}
+
+extension ExerciseSetRecall on ExerciseSetsViewState {
+  bool acceptsRecall(WorkoutViewState session, PlannedWorkoutSetInputTarget? target) =>
+      target != null &&
+      !session.isBusy &&
+      session.phase == WorkoutPhase.set &&
+      !session.showsRecordedSet &&
+      !isLogging(target) &&
+      postedExecution(target.exerciseId, target.setId) == null;
+
+  bool get canRecallSet {
+    final row = workout.exercises.elementAtOrNull(exerciseIndex)?.planned;
+    if (row == null) return false;
+    return acceptsRecall(
+      workout,
+      RecallWorkoutSetUseCase.targetFor(
+        workout: workout.workout,
+        exerciseId: row.id,
+        currentExercise: workout.exercises.elementAtOrNull(workout.exerciseIndex)?.planned,
+        currentSetIndex: workout.setNumber - 1,
+      ),
+    );
+  }
 }
 
 class ExerciseSetsPresentationViewState implements ExerciseSetsViewState {

@@ -4,6 +4,10 @@ import 'package:fitai/features/workouts/presentation/workout_api_error_displayab
 
 extension LogWorkoutSetFailureDisplay on LogWorkoutSetFailure {
   DisplayableError displayableError() => switch (type) {
+    LogWorkoutSetFailureType.unavailable => const DisplayableError(message: 'Этот подход уже недоступен для записи.'),
+    LogWorkoutSetFailureType.invalidMeasurements => const DisplayableError(
+      message: 'Не удалось записать подход. Проверьте показатели упражнения.',
+    ),
     LogWorkoutSetFailureType.unknown => workoutApiErrorDisplay(error, 'Не удалось записать подход.'),
   };
 }

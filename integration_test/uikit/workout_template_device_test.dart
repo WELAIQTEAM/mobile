@@ -45,6 +45,7 @@ void main() {
     };
     final alternative = {...exercise, 'id': 'press', 'name': 'Leg press'};
     var previewReads = 0, starts = 0, finished = 0, sourceReads = 0;
+    Object? replacementPreview;
     final calls = <String>[];
     Map<String, dynamic> template({required bool adjusted}) => {
       'id': 't',
@@ -148,6 +149,16 @@ void main() {
                 ];
               case ('GET', '/exercises/press'):
                 data = alternative;
+              case ('POST', '/workouts/replacement-preview'):
+                replacementPreview = r.data;
+                data = {
+                  'template_exercise_id': 'row2',
+                  'exercise_id': 'press',
+                  'rest_seconds': 30,
+                  'sets': [
+                    {'set_kind': 'working', 'reps': 5, 'weight_kg': 20},
+                  ],
+                };
               case ('GET', '/exercises/squat'):
                 data = exercise;
               case ('GET', '/workouts'):
@@ -269,7 +280,10 @@ void main() {
       'Leg press',
       'Squat',
     ]);
-    expect(calls.skip(beforeEdits).every((call) => call.startsWith('GET ')), isTrue);
+    expect(calls.skip(beforeEdits).where((call) => !call.startsWith('GET ')), [
+      'POST /workouts/replacement-preview',
+    ]);
+    expect(replacementPreview, {'template_id': 't', 'template_exercise_id': 'row2', 'exercise_id': 'press'});
     await tester.tap(button);
     await tester.pumpAndSettle();
     expect(starts, 2);

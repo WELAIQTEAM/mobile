@@ -7,7 +7,7 @@ import 'package:fitai/core/data/api_endpoints.dart';
 import 'package:fitai/features/workouts/data/pending_workout_starts.dart';
 import 'package:fitai/features/home/data/home_reads.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
-import 'package:fitai/features/workouts/workout/video/journal_exercise_history.dart';
+import 'package:fitai/features/workouts/domain/use_cases/load_workout_exercise_history_use_case.dart';
 import 'package:fitai/features/workouts/workout_completion/workout_completion_navigator.dart';
 import 'package:fitai/features/workouts/workout_completion/workout_completion_initial_params.dart';
 import 'package:fitai/features/workouts/workout_completion/workout_completion_presentation_view_state.dart';
@@ -15,7 +15,9 @@ import 'package:fitai/features/workouts/workout_completion/workout_completion_vi
 import 'package:fitai/features/workouts/domain/use_cases/add_planned_exercise_use_case.dart';
 import 'package:fitai/features/workouts/workout/exercise_sets/exercise_sets_view_model.dart';
 import 'package:fitai/features/workouts/workout/exercise_sets/exercise_sets_presentation_view_state.dart';
+import 'package:fitai/features/workouts/domain/use_cases/edit_workout_order_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/reorder_workout_exercises_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/swap_superset_exercises_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/preview_replacement_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/replace_planned_exercise_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/update_rest_seconds_use_case.dart';
@@ -29,9 +31,9 @@ import 'package:fitai/features/workouts/workout_reorder/workout_reorder_presenta
 import 'package:fitai/features/workouts/workout_reorder/workout_reorder_view_model.dart';
 import 'package:fitai/features/workouts/domain/use_cases/add_extra_workout_set_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/change_workout_set_input_use_case.dart';
-import 'package:fitai/features/workouts/domain/use_cases/change_workout_set_weight_use_case.dart';
-import 'package:fitai/features/workouts/domain/use_cases/change_workout_set_repetitions_use_case.dart';
-import 'package:fitai/features/workouts/domain/use_cases/resolve_next_workout_exercise_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/load_previous_exercise_note_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/recall_workout_set_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/resolve_workout_transition_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/log_workout_set_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/resolve_workout_progress_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/open_exercise_video_url_use_case.dart';
@@ -41,6 +43,7 @@ import 'package:fitai/features/workouts/domain/use_cases/get_workout_by_id_use_c
 import 'package:fitai/features/workouts/domain/use_cases/update_workout_set_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/delete_workout_set_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/finish_workout_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/prepare_workout_finish_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/delete_workout_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/remove_planned_exercise_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/correct_workout_finish_time_use_case.dart';
@@ -85,14 +88,11 @@ void configureDependencies({
   getIt.registerFactory<AddExtraWorkoutSetUseCase>(AddExtraWorkoutSetUseCase.new);
   getIt.registerFactory<ChangeWorkoutSetInputUseCase>(ChangeWorkoutSetInputUseCase.new);
   getIt.registerFactory<WatchSync>(() => WatchSync(getIt()));
-  getIt.registerFactory<ChangeWorkoutSetWeightUseCase>(
-    ChangeWorkoutSetWeightUseCase.new,
-  );
-  getIt.registerFactory<ChangeWorkoutSetRepetitionsUseCase>(
-    ChangeWorkoutSetRepetitionsUseCase.new,
-  );
-  getIt.registerFactory<ResolveNextWorkoutExerciseUseCase>(
-    ResolveNextWorkoutExerciseUseCase.new,
+  getIt.registerFactory<RecallWorkoutSetUseCase>(RecallWorkoutSetUseCase.new);
+  getIt.registerFactory<LoadWorkoutExerciseHistoryUseCase>(() => LoadWorkoutExerciseHistoryUseCase(getIt(), getIt()));
+  getIt.registerFactory<LoadPreviousExerciseNoteUseCase>(() => LoadPreviousExerciseNoteUseCase(getIt()));
+  getIt.registerFactory<ResolveWorkoutTransitionUseCase>(
+    () => ResolveWorkoutTransitionUseCase(getIt()),
   );
   getIt.registerFactory<LogWorkoutSetUseCase>(
     () => LogWorkoutSetUseCase(getIt()),
@@ -118,6 +118,7 @@ void configureDependencies({
   getIt.registerFactory<DeleteWorkoutSetUseCase>(
     () => DeleteWorkoutSetUseCase(getIt()),
   );
+  getIt.registerFactory<PrepareWorkoutFinishUseCase>(() => PrepareWorkoutFinishUseCase(getIt()));
   getIt.registerFactory<FinishWorkoutUseCase>(
     () => FinishWorkoutUseCase(getIt(), completionObserver?.call()),
   );
@@ -149,7 +150,9 @@ void configureDependencies({
   getIt.registerFactory<GetWorkoutCompletionPreviewUseCase>(
     () => GetWorkoutCompletionPreviewUseCase(getIt()),
   );
+  getIt.registerFactory<EditWorkoutOrderUseCase>(EditWorkoutOrderUseCase.new);
   getIt.registerFactory<ReorderWorkoutExercisesUseCase>(() => ReorderWorkoutExercisesUseCase(getIt()));
+  getIt.registerFactory<SwapSupersetExercisesUseCase>(() => SwapSupersetExercisesUseCase(getIt(), getIt()));
   getIt.registerFactory<PreviewReplacementUseCase>(() => PreviewReplacementUseCase(getIt()));
   getIt.registerFactory<ReplacePlannedExerciseUseCase>(() => ReplacePlannedExerciseUseCase(getIt()));
   getIt.registerFactory<UpdateRestSecondsUseCase>(() => UpdateRestSecondsUseCase(getIt()));
@@ -206,7 +209,7 @@ void configureDependencies({
     (exerciseId, workout) => ExerciseSetsPresentationViewState.initial(exerciseId, workout.state),
   );
   getIt.registerFactoryParam<WorkoutReorderViewModel, WorkoutReorderInitialParams, dynamic>(
-    (params, _) => WorkoutReorderViewModel(getIt(param1: params), params, getIt(), getIt()),
+    (params, _) => WorkoutReorderViewModel(getIt(param1: params), params, getIt(), getIt(), getIt()),
   );
   getIt.registerFactoryParam<WorkoutReplaceExerciseViewModel, WorkoutReplaceExerciseInitialParams, dynamic>(
     (params, _) =>
@@ -238,15 +241,17 @@ void configureDependencies({
       getIt(),
       getIt(),
       getIt(),
+      getIt(),
     ),
   );
   getIt.registerFactoryParam<WorkoutCompletionViewModel, WorkoutCompletionInitialParams, dynamic>(
     (params, _) => WorkoutCompletionViewModel(getIt(param1: params), getIt(), getIt(), getIt(), getIt(), getIt()),
   );
-  getIt.registerFactory<JournalExerciseHistory>(() => JournalExerciseHistory(getIt(), getIt()));
   getIt.registerFactoryParam<WorkoutViewModel, WorkoutInitialParams, dynamic>(
     (params, _) => WorkoutViewModel(
       getIt(param1: params),
+      getIt(),
+      getIt(),
       getIt(),
       getIt(),
       getIt(),

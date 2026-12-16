@@ -12,7 +12,7 @@ import 'package:fitai/features/journal/domain/model/workout_history.dart';
 import 'package:fitai/features/journal/domain/use_cases/load_workout_history_use_case.dart';
 import 'package:fitai/features/journal/list/calendar_month.dart';
 import 'package:fitai/features/journal/presentation/load_workout_history_failure_displayable_error.dart';
-import 'package:fitai/features/progress/data/progress_reads.dart';
+import 'package:fitai/features/progress/domain/model/progress_statistics_data.dart';
 
 class CalendarReads {
   CalendarReads(this._history, this._plans, this._muscles, this._availableSource);

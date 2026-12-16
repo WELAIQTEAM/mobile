@@ -1,3 +1,4 @@
+import 'package:fitai/features/progress/domain/use_cases/calculate_progress_statistics_use_case.dart';
 import 'package:fitai/features/home/domain/model/failures/list_programs_failure.dart';
 import 'package:fitai/features/auth/domain/model/failures/get_profile_identity_failure.dart';
 import 'package:fitai/features/profile/data/profile_units_store.dart';
@@ -109,6 +110,7 @@ void main() {
       auth,
       _History(),
       programs,
+      const CalculateProgressStatisticsUseCase(),
     );
     addTearDown(vm.close);
     await vm.load();
@@ -157,6 +159,7 @@ void main() {
         auth,
         _History(),
         _Programs(),
+        const CalculateProgressStatisticsUseCase(),
       );
       addTearDown(vm.close);
       auth.signOutResult.complete(left(failure));
@@ -198,6 +201,7 @@ void main() {
       ..registerSingleton<AuthRepository>(auth)
       ..registerSingleton<GetProfileUseCase>(_Profile())
       ..registerSingleton<SignOutUseCase>(SignOutUseCase(auth))
+      ..registerSingleton<CalculateProgressStatisticsUseCase>(const CalculateProgressStatisticsUseCase())
       ..registerSingleton<LoadWorkoutHistoryUseCase>(_History());
     profile.configureDependencies();
     router.go(ProfileRoute.path);

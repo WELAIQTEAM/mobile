@@ -41,6 +41,7 @@ import 'package:fitai/features/workouts/domain/use_cases/add_planned_exercise_us
 import 'package:fitai/features/workouts/domain/use_cases/load_workout_overview_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/remove_planned_exercise_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/reorder_workout_exercises_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/swap_superset_exercises_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/start_workout_use_case.dart';
 import 'package:fitai/features/workouts/presentation/exercise_video_warmup.dart';
 import 'package:fitai/features/workouts/workout_overview/workout_overview_initial_params.dart';
@@ -167,7 +168,7 @@ void main() {
       StartWorkoutUseCase(repository, watch, PendingWorkoutStarts('test')),
       watch,
       ExerciseVideoWarmup(_Cache()),
-      ReorderWorkoutExercisesUseCase(repository),
+      SwapSupersetExercisesUseCase(ReorderWorkoutExercisesUseCase(repository), LoadWorkoutOverviewUseCase(repository)),
       RemovePlannedExerciseUseCase(repository),
       GetCatalogExercisesUseCase(_Catalog()),
       AddPlannedExerciseUseCase(repository),
@@ -317,7 +318,7 @@ void main() {
       StartWorkoutUseCase(repository, watch, PendingWorkoutStarts('test')),
       watch,
       ExerciseVideoWarmup(_Cache()),
-      ReorderWorkoutExercisesUseCase(repository),
+      SwapSupersetExercisesUseCase(ReorderWorkoutExercisesUseCase(repository), LoadWorkoutOverviewUseCase(repository)),
       RemovePlannedExerciseUseCase(repository),
       GetCatalogExercisesUseCase(_Catalog()),
       AddPlannedExerciseUseCase(repository),

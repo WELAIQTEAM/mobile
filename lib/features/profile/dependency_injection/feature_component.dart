@@ -42,8 +42,17 @@ void configureDependencies() {
   }
   if (!getIt.isRegistered<ProfileViewModel>()) {
     getIt.registerFactoryParam<ProfileViewModel, ProfileInitialParams, dynamic>(
-      (params, _) =>
-          ProfileViewModel(getIt(param1: params), getIt(), getIt(), getIt(), getIt(), getIt(), getIt(), getIt()),
+      (params, _) => ProfileViewModel(
+        getIt(param1: params),
+        getIt(),
+        getIt(),
+        getIt(),
+        getIt(),
+        getIt(),
+        getIt(),
+        getIt(),
+        getIt(),
+      ),
     );
   }
   if (getIt.isRegistered<ProfileRepository>()) return;

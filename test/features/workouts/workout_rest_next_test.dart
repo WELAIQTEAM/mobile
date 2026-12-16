@@ -9,6 +9,7 @@ import 'package:fitai/features/workouts/domain/model/workout_set_input_target.da
 import 'package:fitai/features/workouts/domain/use_cases/delete_workout_use_case.dart';
 import 'package:fitai/features/workouts/presentation/workout_prompt_choice.dart';
 import 'package:fitai/core/domain/model/api_error.dart';
+import 'package:fitai/core/utils/future_result.dart';
 import 'package:fitai/features/workouts/domain/model/failures/delete_workout_set_failure.dart';
 import 'package:fitai/features/workouts/domain/repositories/workout_repository.dart';
 import 'package:fitai/features/workouts/workout/video/journal_exercise_sheet.dart';
@@ -22,10 +23,15 @@ import 'package:fitai/features/workouts/domain/use_cases/add_extra_workout_set_u
 import 'package:fitai/features/workouts/domain/use_cases/change_workout_set_input_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/log_workout_set_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/delete_workout_set_use_case.dart';
-import 'package:fitai/features/workouts/domain/model/failures/load_workout_overview_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/delete_workout_failure.dart';
+import 'package:fitai/features/workouts/domain/use_cases/prepare_workout_finish_use_case.dart';
 import 'package:fitai/core/presentation/displayable_error.dart';
 import 'package:fitai/features/workouts/workout/list/workout_list_progress.dart';
-import 'package:fitai/features/workouts/workout/video/journal_exercise_history.dart';
+import 'package:fitai/features/workouts/domain/model/failures/load_workout_exercise_history_failure.dart';
+import 'package:fitai/features/workouts/domain/model/workout_exercise_history.dart';
+import 'package:fitai/features/workouts/domain/use_cases/load_workout_exercise_history_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/load_previous_exercise_note_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/recall_workout_set_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/skip_workout_exercise_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/update_workout_execution_notes_use_case.dart';
 import 'package:fitai/features/workouts/workout/video/workout_settings_sheet.dart';
@@ -48,7 +54,7 @@ import 'package:fitai/features/workouts/workout/workout_view_model.dart';
 import 'package:fitai/features/workouts/workout/workout_initial_params.dart';
 import 'package:fitai/features/workouts/workout/workout_presentation_view_state.dart';
 import 'package:fitai/features/workouts/domain/use_cases/resolve_workout_progress_use_case.dart';
-import 'package:fitai/features/workouts/domain/use_cases/resolve_next_workout_exercise_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/resolve_workout_transition_use_case.dart';
 import 'package:fitai/features/workouts/domain/model/exercise.dart';
 import 'package:fitai/features/workouts/domain/model/planned_exercise.dart';
 import 'package:fitai/features/workouts/domain/model/planned_set.dart';
@@ -68,12 +74,15 @@ class _Navigator extends Fake implements WorkoutNavigator {
   final errors = <DisplayableError>[];
   @override
   void showError(DisplayableError error) => errors.add(error);
-  bool confirm = true;
+  WorkoutPromptChoice finishChoice = WorkoutPromptChoice.confirm;
+  bool homeOpened = false;
+  @override
+  void openHome() => homeOpened = true;
   int? unloggedSets;
   @override
   Future<WorkoutPromptChoice?> confirmFinish(int unloggedSets) async {
     this.unloggedSets = unloggedSets;
-    return confirm ? WorkoutPromptChoice.confirm : WorkoutPromptChoice.cancel;
+    return finishChoice;
   }
 
   @override
@@ -103,6 +112,13 @@ class _LeaveNavigator extends _Navigator {
 }
 
 class _HistoryMenuNavigator extends _Navigator {
+  final openedNotes = <String>[];
+  @override
+  Future<String?> editExerciseNote(String initial, WorkoutExercise item, String? label) async {
+    openedNotes.add(initial);
+    return null;
+  }
+
   JournalHistory? initial;
   Future<JournalHistory>? pending;
 
@@ -140,27 +156,6 @@ class _SettingsNavigator extends _Navigator {
     restParams = params;
     return null;
   }
-}
-
-class _Get extends Fake implements GetWorkoutByIdUseCase {
-  _Get(this.workout, this.sets);
-  final _SetRepository? sets;
-  final Workout workout;
-  @override
-  Future<Either<GetWorkoutByIdFailure, Workout>> execute(String id) async => right(
-    (sets?.deleted ?? const <String>[]).fold<Workout>(
-      sets?.committed ?? workout,
-      (state, id) => state.withoutSetExecution(id),
-    ),
-  );
-}
-
-class _Overview extends Fake implements LoadWorkoutOverviewUseCase {
-  _Overview(this.exercises);
-  final List<WorkoutExercise> exercises;
-  @override
-  Either<LoadWorkoutOverviewFailure, WorkoutOverviewContent> contentFor(Workout workout) =>
-      right(WorkoutOverviewContent(workout: workout, exercises: exercises));
 }
 
 class _Remove extends Fake implements RemovePlannedExerciseUseCase {}
@@ -209,40 +204,43 @@ void main() {
         Exercise(id: name, name: name, measurementType: 'reps', categoryId: 0, muscles: []),
       ),
   ];
+  Workout snapshot(int i, int j, {List<int>? recordedCounts}) => Workout(
+    templateId: 't',
+    id: 'test',
+    title: 'Test',
+    status: 'in_progress',
+    plan: [for (final e in exercises) e.planned],
+    exercises: [for (final e in exercises) e.exercise],
+    executions: [
+      for (var e = 0; e <= i; e++)
+        WorkoutExerciseExecution(
+          id: '$e',
+          plannedExerciseId: exercises[e].planned.id,
+          actualExerciseId: exercises[e].planned.exerciseId,
+          outcome: 'performed',
+          sets: [
+            for (var s = 0; s < (recordedCounts?[e] ?? (e < i ? 2 : j)); s++)
+              WorkoutSetExecution(
+                id: 'log-$e-$s',
+                plannedSetId: '$e-$s',
+                kind: 'working',
+                outcome: WorkoutSetOutcome.performed,
+              ),
+          ],
+        ),
+    ],
+  );
+
   WorkoutViewModel resting(
     int i,
     int j, {
     _Navigator? navigator,
-    JournalExerciseHistory? history,
+    LoadWorkoutExerciseHistoryUseCase? history,
     List<int>? recordedCounts,
     bool resumeFromHome = false,
     _SetRepository? setRepository,
   }) {
-    final workout = Workout(
-      templateId: 't',
-      id: 'test',
-      title: 'Test',
-      status: 'in_progress',
-      plan: [for (final e in exercises) e.planned],
-      executions: [
-        for (var e = 0; e <= i; e++)
-          WorkoutExerciseExecution(
-            id: '$e',
-            plannedExerciseId: exercises[e].planned.id,
-            actualExerciseId: exercises[e].planned.exerciseId,
-            outcome: 'performed',
-            sets: [
-              for (var s = 0; s < (recordedCounts?[e] ?? (e < i ? 2 : j)); s++)
-                WorkoutSetExecution(
-                  id: 'log-$e-$s',
-                  plannedSetId: '$e-$s',
-                  kind: 'working',
-                  outcome: WorkoutSetOutcome.performed,
-                ),
-            ],
-          ),
-      ],
-    );
+    final workout = snapshot(i, j, recordedCounts: recordedCounts);
     final state =
         WorkoutPresentationViewState.initial(
           WorkoutInitialParams(exercises: exercises, workoutId: workout.id),
@@ -255,24 +253,28 @@ void main() {
           restDuration: 60,
           showsRecordedSet: history == null,
         );
+    final repository = setRepository ?? _SetRepository();
+    repository.snapshot = workout;
     final vm = WorkoutViewModel(
       resumeFromHome ? WorkoutPresentationViewState.initial(WorkoutInitialParams.fromWorkout(workout)) : state,
       navigator ?? _Navigator(),
-      _Get(workout, setRepository),
+      GetWorkoutByIdUseCase(repository),
       const ResolveWorkoutProgressUseCase(),
-      const ResolveNextWorkoutExerciseUseCase(),
+      const ResolveWorkoutTransitionUseCase(ResolveWorkoutProgressUseCase()),
       _Cache(),
-      _Overview(exercises),
+      LoadWorkoutOverviewUseCase(repository),
       _Remove(),
       _Update(),
       _Catalog(),
       _Add(),
-      history ?? _FakeJournalExerciseHistory(),
+      history ?? _FakeLoadWorkoutExerciseHistoryUseCase(),
+      LoadPreviousExerciseNoteUseCase(repository),
       _FakeSkipWorkoutExerciseUseCase(),
       _FakeUpdateWorkoutExecutionNotesUseCase(),
-      DeleteWorkoutSetUseCase(setRepository ?? _SetRepository()),
-      DeleteWorkoutUseCase(setRepository ?? _SetRepository()),
-      FinishWorkoutUseCase(setRepository ?? _SetRepository()),
+      DeleteWorkoutSetUseCase(repository),
+      DeleteWorkoutUseCase(repository),
+      const PrepareWorkoutFinishUseCase(ResolveWorkoutProgressUseCase()),
+      FinishWorkoutUseCase(repository, repository.notifications.add),
     );
     addTearDown(() async {
       if (!vm.isClosed) await vm.close();
@@ -289,6 +291,7 @@ void main() {
       LogWorkoutSetUseCase(repository),
       const AddExtraWorkoutSetUseCase(),
       const ChangeWorkoutSetInputUseCase(),
+      const RecallWorkoutSetUseCase(),
     )..initialize();
     addTearDown(sets.close);
     const plannedId = '0-0';
@@ -335,7 +338,7 @@ void main() {
     final vm = resting(1, 1, resumeFromHome: true);
     vm.initialize();
     expect(vm.state.workout?.id, 'test');
-    expect(vm.state.exercises, exercises);
+    expect(vm.state.exercises.map((e) => e.planned), exercises.map((e) => e.planned));
     expect(vm.state.exerciseIndex, 1);
     expect(vm.state.setNumber, 2);
     expect(vm.state.isBusy, isFalse);
@@ -343,7 +346,7 @@ void main() {
 
   test('Resume preloads every exercise, list opens from cache, video menu omits history', () async {
     final nav = _HistoryMenuNavigator();
-    final history = _FakeJournalExerciseHistory();
+    final history = _FakeLoadWorkoutExerciseHistoryUseCase();
     final vm = resting(0, 0, navigator: nav, history: history, resumeFromHome: true);
     vm.initialize();
     await Future<void>.delayed(Duration.zero);
@@ -361,7 +364,7 @@ void main() {
   });
   test('List retries a failed preload once and reuses the result on reopening', () async {
     final id = exercises.first.exercise.id;
-    final history = _FakeJournalExerciseHistory()..failOnceFor = id;
+    final history = _FakeLoadWorkoutExerciseHistoryUseCase()..failOnceFor = id;
     final nav = _HistoryMenuNavigator();
     final vm = resting(0, 0, navigator: nav, history: history);
     vm.initialize();
@@ -377,7 +380,7 @@ void main() {
   });
 
   test('History preloads once per exercise and recall changes only the current draft', () async {
-    final history = _FakeJournalExerciseHistory();
+    final history = _FakeLoadWorkoutExerciseHistoryUseCase();
     final vm = resting(0, 0, history: history);
     vm.initialize();
     expect(history.requests, exercises.map((e) => e.exercise.id));
@@ -390,19 +393,186 @@ void main() {
       _Log(),
       const AddExtraWorkoutSetUseCase(),
       const ChangeWorkoutSetInputUseCase(),
+      const RecallWorkoutSetUseCase(),
     );
     sets.initialize();
     addTearDown(sets.close);
     final executions = vm.state.workout!.executions;
     final current = vm.state.exercises[vm.state.exerciseIndex].planned.sessionSets[vm.state.setNumber - 1].id;
+    expect(sets.state.canRecallSet, isTrue);
     sets.recallSet(
       const WorkoutHistorySet(id: 'past', outcome: WorkoutSetOutcome.performed, weightKg: 62.5, repetitions: 8),
     );
-    expect(vm.state.recalledMetrics[current]?.weightKg, 62.5);
-    expect(vm.state.setInputs[current]?.repetitions, 8);
-    expect(vm.state.recalledMetrics.keys, [current]);
+    expect(vm.state.drafts.planned[current]?.weightKg, 62.5);
+    expect(vm.state.drafts.planned[current]?.repetitions, 8);
+    expect(vm.state.recallVersions.keys, [current]);
+    sets.changeSetInput(PlannedWorkoutSetInputTarget(id, current), repetitions: 7);
+    sets.recallSet(const WorkoutHistorySet(id: 'skip', outcome: WorkoutSetOutcome.skipped));
+    final draft = vm.state.drafts.planned[current]!;
+    expect((draft.weightKg, draft.repetitions), (62.5, 7));
+    expect(vm.state.recallVersions[current], 1);
     expect(vm.state.workout!.executions, same(executions));
     expect(history.requests.length, exercises.length);
+  });
+
+  test('Recall copies time and fractional distance only to an available planned set', () {
+    const source = WorkoutHistorySet(
+      id: 'past',
+      outcome: WorkoutSetOutcome.performed,
+      durationSec: 83,
+      distanceM: 400.5,
+    );
+    final workout = snapshot(0, 1);
+    final row = workout.plan.first;
+    const useCase = RecallWorkoutSetUseCase();
+    final recall = useCase.execute(
+      workout: workout,
+      exerciseId: row.id,
+      currentExercise: row,
+      currentSetIndex: 1,
+      source: source,
+    )!;
+    expect(recall.target.setId, '0-1');
+    expect((recall.draft.durationSec, recall.draft.distanceM), (83, 400.5));
+    for (final (id, index) in [(row.id, 0), (row.id, 2), ('Press', 1)]) {
+      expect(
+        useCase.execute(workout: workout, exerciseId: id, currentExercise: row, currentSetIndex: index, source: source),
+        isNull,
+      );
+    }
+  });
+
+  test('Recall is blocked during rest, a pending write and a successful POST before refresh', () async {
+    final vm = resting(0, 0, history: _FakeLoadWorkoutExerciseHistoryUseCase());
+    const target = PlannedWorkoutSetInputTarget('Squat', '0-0');
+    const source = WorkoutHistorySet(id: 'past', outcome: WorkoutSetOutcome.performed, repetitions: 12);
+    void recall(FutureResult<Either<LogWorkoutSetFailure, WorkoutSetExecution>> status) {
+      final sets = ExerciseSetsViewModel(
+        ExerciseSetsPresentationViewState(
+          workout: vm.state,
+          exerciseId: target.exerciseId,
+          logResults: {target.statusKey: status},
+        ),
+        vm,
+        _Log(),
+        const AddExtraWorkoutSetUseCase(),
+        const ChangeWorkoutSetInputUseCase(),
+        const RecallWorkoutSetUseCase(),
+      );
+      addTearDown(sets.close);
+      expect(sets.state.canRecallSet, isFalse);
+      sets.recallSet(source);
+      expect(vm.state.recallVersions, isEmpty);
+    }
+
+    recall(const FutureResult.empty());
+    vm.initialize();
+    await Future<void>.delayed(Duration.zero);
+    expect(vm.state.phase, WorkoutPhase.set);
+    expect(vm.state.showsRecordedSet, isFalse);
+    recall(const FutureResult.pending());
+    recall(
+      FutureResult.success(
+        right(
+          const WorkoutSetExecution(
+            id: 'posted',
+            plannedSetId: '0-0',
+            kind: 'working',
+            outcome: WorkoutSetOutcome.performed,
+          ),
+        ),
+      ),
+    );
+  });
+
+  test('An explicitly cleared note suppresses both planned and previous notes', () {
+    final item = WorkoutExercise(
+      const PlannedExercise(id: 'row', exerciseId: 'Squat', position: 0, sets: [], notes: 'Plan'),
+      exercises.first.exercise,
+    );
+    expect(item.noteIn(null).text, 'Plan');
+    const workout = Workout(
+      templateId: 't',
+      id: 'w',
+      title: 'Test',
+      status: 'in_progress',
+      plan: [],
+      executions: [
+        WorkoutExerciseExecution(
+          id: 'done',
+          plannedExerciseId: 'row',
+          actualExerciseId: 'Squat',
+          outcome: 'performed',
+          sets: [],
+          notes: '',
+        ),
+        WorkoutExerciseExecution(
+          id: 'other',
+          plannedExerciseId: 'row',
+          actualExerciseId: 'Squat',
+          outcome: 'performed',
+          sets: [],
+          notes: 'Other execution',
+        ),
+      ],
+    );
+    expect(item.noteIn(workout), (executionId: 'done', text: ''));
+  });
+
+  test('Note uses the most recent session and matches the actual exercise after replacement', () async {
+    final nav = _HistoryMenuNavigator();
+    final history = _FakeLoadWorkoutExerciseHistoryUseCase()
+      ..sessions = [
+        ExerciseSession('recent', DateTime(2026, 12, 1), 'Recent', const []),
+        ExerciseSession('older', DateTime(2026, 11, 1), 'Older', const []),
+      ];
+    final repository = _SetRepository();
+    final vm = resting(0, 1, history: history, navigator: nav, setRepository: repository);
+    repository.snapshot = const Workout(
+      id: 'recent',
+      title: 'Recent',
+      templateId: 't',
+      status: 'finished',
+      plan: [],
+      executions: [
+        WorkoutExerciseExecution(
+          id: 'a',
+          plannedExerciseId: 'Squat',
+          actualExerciseId: 'Press',
+          outcome: 'performed',
+          sets: [],
+          notes: 'Other',
+        ),
+        WorkoutExerciseExecution(
+          id: 'b',
+          plannedExerciseId: 'Other',
+          actualExerciseId: 'Squat',
+          outcome: 'performed',
+          sets: [],
+          notes: 'Keep heels down',
+        ),
+      ],
+    );
+    await vm.editJournalExerciseNote(0, null);
+    expect(nav.openedNotes, ['Keep heels down']);
+    expect(repository.readIds, ['recent']);
+    repository.failRead = true;
+    await vm.editJournalExerciseNote(0, null);
+    expect(nav.openedNotes, hasLength(1));
+    expect(nav.errors, hasLength(1));
+  });
+
+  test('Missing optional history still allows composing a note without a detail request', () async {
+    final nav = _HistoryMenuNavigator();
+    final repository = _SetRepository();
+    final history = _FakeLoadWorkoutExerciseHistoryUseCase()..failOnceFor = 'Squat';
+    final vm = resting(0, 1, history: history, navigator: nav, setRepository: repository);
+    await vm.editJournalExerciseNote(0, null);
+    await vm.editJournalExerciseNote(0, null);
+    expect(nav.openedNotes, ['', '']);
+    expect(nav.errors, isEmpty);
+    expect(repository.reads, 0);
+    expect(history.requests, ['Squat', 'Squat']);
   });
 
   test('Skipping an exercise marks each unlogged set as skipped', () {
@@ -426,6 +596,16 @@ void main() {
       WorkoutInitialParams(exercises: exercises, workoutId: workout.id),
     ).copyWith(workout: workout);
     expect(state.listSetOutcomes, {'0-0': WorkoutSetOutcome.skipped, '0-1': WorkoutSetOutcome.skipped});
+    expect(
+      const RecallWorkoutSetUseCase().execute(
+        workout: workout,
+        exerciseId: workout.plan.first.id,
+        currentExercise: workout.plan.first,
+        currentSetIndex: 0,
+        source: const WorkoutHistorySet(id: 'past', outcome: WorkoutSetOutcome.performed, repetitions: 8),
+      ),
+      isNull,
+    );
   });
 
   test('Video settings remember sound and open rest for the selected exercise', () async {
@@ -507,6 +687,7 @@ void main() {
         LogWorkoutSetUseCase(repository),
         const AddExtraWorkoutSetUseCase(),
         const ChangeWorkoutSetInputUseCase(),
+        const RecallWorkoutSetUseCase(),
       ),
     );
     addTearDown(getIt.reset);
@@ -562,6 +743,7 @@ void main() {
           _Log(),
           const AddExtraWorkoutSetUseCase(),
           const ChangeWorkoutSetInputUseCase(),
+          const RecallWorkoutSetUseCase(),
         ),
     };
     for (final model in models.values) {
@@ -617,20 +799,105 @@ void main() {
     'Manual Finish waits for pending writes, finishes the session before opening results',
     () async {
       final nav = _Navigator();
-      final vm = resting(0, 0, navigator: nav);
+      final repository = _SetRepository();
+      final vm = resting(0, 0, navigator: nav, setRepository: repository);
       final write = Completer<void>();
       final tracked = vm.trackSetWrite(write.future);
       final end = vm.finishFromMenu();
       await Future<void>.delayed(Duration.zero);
       expect(nav.opened.isCompleted, isFalse);
+      expect(repository.reads, 0);
+      await vm.finishFromMenu();
       write.complete();
       await tracked;
-      expect((await nav.opened.future).workout?.status, 'finished');
       await end;
+      expect(repository.reads, 1);
+      expect(repository.finishRequests, 1);
+      expect(nav.opened.isCompleted, isTrue);
+      expect((await nav.opened.future).workout?.status, 'finished');
       expect(vm.state.isBusy, isFalse);
       expect(nav.historical, isNull);
     },
   );
+  test('Finish uses the refreshed plan to resume a newly discovered exercise', () async {
+    final nav = _Navigator();
+    final repository = _SetRepository();
+    final vm = resting(3, 1, recordedCounts: [2, 2, 2, 2], setRepository: repository, navigator: nav);
+    final old = repository.snapshot;
+    repository.snapshot = Workout(
+      templateId: old.templateId,
+      id: old.id,
+      title: old.title,
+      status: old.status,
+      exercises: old.exercises,
+      executions: old.executions,
+      plan: [
+        ...old.plan,
+        const PlannedExercise(
+          id: 'new-row',
+          exerciseId: 'Press',
+          position: 4,
+          sets: [PlannedSet(id: 'new-set', position: 0, kind: 'working', reps: 12)],
+        ),
+      ],
+    );
+    await vm.finishLoggedWorkout();
+    expect(vm.state.exercises[vm.state.exerciseIndex].planned.id, 'new-row');
+    expect(vm.state.drafts.planned['new-set']?.repetitions, 12);
+    expect(vm.state.showsRecordedSet, isFalse);
+    expect(vm.state.isBusy, isFalse);
+    expect(nav.unloggedSets, isNull);
+    expect(repository.finishRequests, 0);
+  });
+
+  test('Retry after a failed read reloads the plan and confirms only the remaining skips', () async {
+    final nav = _Navigator();
+    final repository = _SetRepository()..failRead = true;
+    final vm = resting(1, 1, setRepository: repository, navigator: nav);
+    await vm.finishFromMenu();
+    expect(nav.errors, hasLength(1));
+    expect(vm.state.canRetryFinish, isTrue);
+    expect(repository.finishRequests, 0);
+    repository.failRead = false;
+    await vm.retryFinish();
+    expect(repository.reads, 2);
+    expect(nav.unloggedSets, 5);
+    expect(repository.skippedExercises, ['Cable kickback', 'Abductor']);
+    expect(repository.skippedSets, ['1-1']);
+    expect(repository.finishRequests, 1);
+    expect(repository.notifications, [repository.committed]);
+    expect(vm.state.canRetryFinish, isFalse);
+  });
+
+  test('Retry recalculates the confirmation when the server rejects outdated skips', () async {
+    final nav = _Navigator();
+    final repository = _SetRepository()..rejectSkips = true;
+    final vm = resting(1, 1, setRepository: repository, navigator: nav);
+    await vm.finishFromMenu();
+    expect(nav.unloggedSets, 5);
+    expect(nav.errors, hasLength(1));
+    expect(repository.notifications, isEmpty);
+    repository.rejectSkips = false;
+    repository.deleted.add('log-1-0');
+    await vm.retryFinish();
+    expect(nav.unloggedSets, 6);
+    expect(repository.skippedExercises, ['Press', 'Cable kickback', 'Abductor']);
+    expect(repository.skippedSets, isEmpty);
+    expect(repository.notifications, [repository.committed]);
+    expect(repository.finishRequests, 2);
+  });
+
+  test('Discard from Finish deletes without submitting skips or opening results', () async {
+    final nav = _Navigator()..finishChoice = WorkoutPromptChoice.discard;
+    final repository = _SetRepository();
+    final vm = resting(0, 0, setRepository: repository, navigator: nav);
+    await vm.finishFromMenu();
+    expect(repository.deletedWorkouts, ['test']);
+    expect(repository.finishRequests, 0);
+    expect(nav.homeOpened, isTrue);
+    expect(nav.opened.isCompleted, isFalse);
+  });
+
   test('After a lost Finish response a retry opens the committed result without another POST', () async {
     final nav = _Navigator();
     final repository = _SetRepository()..loseFinishResponse = true;
@@ -641,10 +908,12 @@ void main() {
     expect(nav.errors, hasLength(1));
     await vm.retryFinish();
     expect((await nav.opened.future).workout, same(repository.committed));
+    expect(repository.notifications, [repository.committed]);
+    expect(repository.reads, 2);
     expect(repository.finishRequests, 1);
   });
   test('Keep training keeps the session open with its unlogged sets', () async {
-    final nav = _Navigator()..confirm = false;
+    final nav = _Navigator()..finishChoice = WorkoutPromptChoice.cancel;
     final vm = resting(0, 1, navigator: nav);
     await vm.finishFromMenu();
     expect(nav.unloggedSets, 7);
@@ -666,6 +935,143 @@ void main() {
     await finish;
   });
 
+  testWidgets('The timer opens the previewed set after the configured rest', (tester) async {
+    final repo = _SetRepository();
+    final vm = resting(0, 0, setRepository: repo);
+    final first = exercises.first.planned;
+    repo.snapshot = Workout(
+      templateId: 't',
+      id: 'test',
+      title: 'Test',
+      status: 'in_progress',
+      exercises: [exercises.first.exercise],
+      plan: [
+        PlannedExercise(
+          id: first.id,
+          exerciseId: first.exerciseId,
+          position: 0,
+          sets: first.sets,
+          restSeconds: 2,
+        ),
+      ],
+    );
+    vm.initialize();
+    await tester.pump();
+    vm.onSetRecorded(const PlannedWorkoutSetInputTarget('Squat', '0-0'), null);
+    await tester.pump();
+    expect(vm.state.restDuration, 2);
+    final next = vm.nextAfterRest!;
+    expect(next.setIndex, 1);
+    await tester.pump(const Duration(seconds: 1));
+    expect(vm.state.phase, WorkoutPhase.rest);
+    expect(vm.state.seconds, 1);
+    await tester.pump(const Duration(seconds: 1));
+    expect(vm.state.phase, WorkoutPhase.set);
+    expect(vm.state.exerciseIndex, next.exerciseIndex);
+    expect(vm.state.setNumber, next.setIndex + 1);
+    await vm.close();
+  });
+
+  test('Manual selection during rest keeps the selected set and its draft when the timer ends', () async {
+    final vm = resting(0, 0);
+    await vm.selectExercise(1);
+    expect(vm.state.phase, WorkoutPhase.rest);
+    expect(vm.state.seconds, 20);
+    final drafts = vm.state.drafts;
+    expect(vm.nextAfterRest?.exerciseIndex, 1);
+    expect(vm.nextAfterRest?.setIndex, 0);
+    await vm.startNextSet();
+    expect(vm.state.phase, WorkoutPhase.set);
+    expect(vm.state.exerciseIndex, 1);
+    expect(vm.state.setNumber, 1);
+    expect(vm.state.drafts, same(drafts));
+  });
+
+  test('Undoing a different row does not interrupt the current rest', () async {
+    final vm = resting(1, 0, recordedCounts: [2, 1]);
+    expect(await vm.removeSetExecution('log-0-0', plannedSetId: '0-0'), isTrue);
+    expect(vm.state.phase, WorkoutPhase.rest);
+    expect(vm.state.seconds, 20);
+    expect(vm.state.showsRecordedSet, isTrue);
+    expect(vm.state.exerciseIndex, 1);
+    expect(vm.state.listSetOutcomes.containsKey('0-0'), isFalse);
+  });
+
+  test('Undo after reaching the end of the list reopens the unmarked row', () async {
+    final vm = resting(3, 1, recordedCounts: [2, 2, 2, 2]);
+    await vm.startNextSet();
+    expect(vm.state.showsRecordedSet, isTrue);
+    await vm.removeSetExecution('log-1-1', plannedSetId: '1-1');
+    expect(vm.state.phase, WorkoutPhase.set);
+    expect(vm.state.showsRecordedSet, isFalse);
+    expect(vm.state.exerciseIndex, 1);
+    expect(vm.state.setNumber, 2);
+    expect(vm.state.restDuration, 0);
+  });
+
+  for (final video in [false, true]) {
+    test('Last plan refresh in ${video ? "video" : "list"} uses the current completion mode', () async {
+      final nav = _Navigator();
+      final repo = _SetRepository();
+      final vm = resting(3, 1, recordedCounts: [2, 2, 2, 1], navigator: nav, setRepository: repo, resumeFromHome: true);
+      vm.initialize();
+      if (video) await vm.openExerciseVideo(3);
+      repo.snapshot = snapshot(3, 1, recordedCounts: [2, 2, 2, 2]);
+      vm.onSetRecorded(const PlannedWorkoutSetInputTarget('Abductor', '3-1'), null);
+      await Future<void>.delayed(Duration.zero);
+      expect(repo.finishRequests, video ? 1 : 0);
+      expect(nav.opened.isCompleted, video);
+      expect(nav.errors, isEmpty);
+      if (!video) {
+        expect(vm.state.phase, WorkoutPhase.set);
+        expect(vm.state.showsRecordedSet, isTrue);
+        await vm.finishLoggedWorkout();
+        expect(repo.finishRequests, 1);
+      }
+    });
+  }
+
+  test('An extra set alone does not trigger automatic completion in video', () async {
+    final repo = _SetRepository();
+    final vm = resting(3, 1, recordedCounts: [2, 2, 2, 2], setRepository: repo, resumeFromHome: true);
+    vm.initialize();
+    await vm.openExerciseVideo(3);
+    vm.onSetRecorded(const ExtraWorkoutSetInputTarget('Abductor', 0), null);
+    await Future<void>.delayed(Duration.zero);
+    expect(repo.finishRequests, 0);
+    expect(vm.state.phase, WorkoutPhase.set);
+  });
+
+  for (final staleFirst in [true, false]) {
+    test('Zero rest advances once from the latest concurrent refresh, staleFirst=$staleFirst', () async {
+      final repo = _DelayedSetRepository();
+      final vm = resting(0, 0, setRepository: repo, resumeFromHome: true);
+      vm.initialize();
+      vm.onSetRecorded(const PlannedWorkoutSetInputTarget('Squat', '0-0'), null);
+      vm.onSetRecorded(const PlannedWorkoutSetInputTarget('Squat', '0-1'), null);
+      expect(repo.requests, hasLength(2));
+      await vm.startNextSet();
+      expect(vm.state.phase, WorkoutPhase.rest);
+      if (staleFirst) {
+        repo.requests.first.complete(snapshot(0, 0, recordedCounts: [1]));
+        await Future<void>.delayed(Duration.zero);
+        expect(vm.state.phase, WorkoutPhase.rest);
+        expect(vm.state.setNumber, 1);
+      }
+      repo.requests.last.complete(snapshot(0, 0, recordedCounts: [2]));
+      await Future<void>.delayed(Duration.zero);
+      expect(vm.state.phase, WorkoutPhase.set);
+      expect(vm.state.exerciseIndex, 1);
+      expect(vm.state.setNumber, 1);
+      if (!staleFirst) {
+        repo.requests.first.complete(snapshot(0, 0, recordedCounts: [1]));
+        await Future<void>.delayed(Duration.zero);
+      }
+      expect(vm.state.exerciseIndex, 1);
+      expect(vm.state.listSetOutcomes.keys, containsAll(['0-0', '0-1']));
+    });
+  }
+
   test('No upcoming exercise remains after the final set', () {
     expect(resting(3, 1).restNext, isNull);
   });
@@ -675,8 +1081,31 @@ class _SetRepository extends Fake implements WorkoutRepository {
   final deleted = <String>[];
   final recorded = <String?>[];
   bool loseFinishResponse = false;
+  bool rejectSkips = false;
   int finishRequests = 0;
   Workout? committed;
+  late Workout snapshot;
+  bool failRead = false;
+  final readIds = <String>[];
+  int get reads => readIds.length;
+  final notifications = <Workout>[];
+  final deletedWorkouts = <String>[];
+  List<String>? skippedExercises;
+  List<String>? skippedSets;
+
+  @override
+  Future<Either<GetWorkoutByIdFailure, Workout>> getById(String id) async {
+    readIds.add(id);
+    if (failRead) return left(const GetWorkoutByIdFailure.unknown(ApiError(type: ApiErrorType.timeout)));
+    return right(deleted.fold<Workout>(committed ?? snapshot, (w, setId) => w.withoutSetExecution(setId)));
+  }
+
+  @override
+  Future<Either<DeleteWorkoutFailure, Unit>> delete({required String workoutId}) async {
+    deletedWorkouts.add(workoutId);
+    return right(unit);
+  }
+
   @override
   Future<Either<FinishWorkoutFailure, Workout>> finish({
     required String workoutId,
@@ -684,6 +1113,9 @@ class _SetRepository extends Fake implements WorkoutRepository {
     required List<String> skippedPlannedSetIds,
   }) async {
     finishRequests++;
+    skippedExercises = skippedPlannedExerciseIds;
+    skippedSets = skippedPlannedSetIds;
+    if (rejectSkips) return left(const FinishWorkoutFailure.unknown(ApiError(type: ApiErrorType.unknown)));
     committed = Workout(templateId: 't', id: workoutId, title: 'Saved', status: 'finished', plan: const []);
     return loseFinishResponse
         ? left(const FinishWorkoutFailure.unknown(ApiError(type: ApiErrorType.timeout)))
@@ -717,24 +1149,35 @@ class _SetRepository extends Fake implements WorkoutRepository {
   }
 }
 
+class _DelayedSetRepository extends _SetRepository {
+  final requests = <Completer<Workout>>[];
+
+  @override
+  Future<Either<GetWorkoutByIdFailure, Workout>> getById(String id) async {
+    final request = Completer<Workout>();
+    requests.add(request);
+    return right(await request.future);
+  }
+}
+
 class _Log extends Fake implements LogWorkoutSetUseCase {}
 
-class _FakeJournalExerciseHistory extends Fake implements JournalExerciseHistory {
+class _FakeLoadWorkoutExerciseHistoryUseCase extends Fake implements LoadWorkoutExerciseHistoryUseCase {
   final requests = <String>[];
   String? failOnceFor;
+  List<ExerciseSession> sessions = const [];
   @override
-  Future<JournalHistory> load(
+  Future<Either<LoadWorkoutExerciseHistoryFailure, JournalHistory>> execute(
     String id,
     String currentId,
-    DateTime before, {
-    void Function(DisplayableError)? onBestError,
-  }) async {
+    DateTime before,
+  ) async {
     requests.add(id);
     if (id == failOnceFor) {
       failOnceFor = null;
-      throw StateError('Failed to preload history');
+      return left(const LoadWorkoutExerciseHistoryFailure.unknown(ApiError(type: ApiErrorType.network)));
     }
-    return (sessions: <ExerciseSession>[], bestWorkoutId: null);
+    return right((sessions: sessions, bestWorkoutId: null));
   }
 }
 

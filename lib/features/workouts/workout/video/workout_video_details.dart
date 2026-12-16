@@ -1,5 +1,6 @@
 import 'package:fitai/features/workouts/domain/model/planned_set.dart';
 import 'package:fitai/features/workouts/presentation/workout_exercise_group.dart';
+import 'package:fitai/features/workouts/workout/video/journal_exercise_history.dart';
 import 'package:fitai/features/workouts/workout/video/workout_video_controls.dart';
 import 'package:fitai/features/workouts/workout/workout_presentation_view_state.dart';
 
@@ -11,14 +12,13 @@ extension WorkoutVideoDetails on WorkoutViewState {
     final unit = number == null ? 'Set' : 'Round';
     String target(PlannedSet? set) {
       if (set == null) return '';
-      final input = setInputs[set.id];
-      final recalled = recalledMetrics[set.id];
+      final input = drafts.forSet(set);
       return videoSetTarget(
         set,
-        duration: recalled?.durationSec,
-        distance: recalled?.distanceM,
-        weight: recalled?.weightKg ?? input?.weight ?? set.targetWeightKg?.round(),
-        reps: input?.repetitions,
+        duration: input.durationSec,
+        distance: input.distanceM,
+        weight: input.weightKg,
+        reps: input.repetitions,
       );
     }
 
@@ -50,10 +50,10 @@ extension WorkoutVideoDetails on WorkoutViewState {
 String videoSetTarget(PlannedSet? set, {num? duration, num? distance, num? weight, int? reps}) {
   if (set == null) return '';
   if ((duration ?? set.targetDurationSec) case final seconds?) return '$seconds s';
-  if ((distance ?? set.targetDistanceM) case final meters?) return '$meters m';
+  if ((distance ?? set.targetDistanceM) case final meters?) return '${historyNumber(meters)} m';
   weight ??= set.targetWeightKg;
   reps ??= set.reps;
-  final kg = weight == null || weight == 0 ? '' : '$weight kg';
+  final kg = weight == null || weight == 0 ? '' : '${historyNumber(weight)} kg';
   if (reps == null) return kg;
   return kg.isEmpty ? '$reps reps' : '$kg × $reps';
 }

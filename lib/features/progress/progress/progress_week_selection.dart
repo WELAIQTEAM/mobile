@@ -1,13 +1,15 @@
 import 'package:fitai/core/presentation/app_cubit.dart';
 import 'package:fitai/core/presentation/displayable_error.dart';
-import 'package:fitai/features/progress/data/progress_reads.dart';
+import 'package:fitai/core/utils/either_extensions.dart';
+import 'package:fitai/features/progress/domain/repositories/progress_read_store.dart';
+import 'package:fitai/features/progress/domain/use_cases/load_progress_week_use_case.dart';
+import 'package:fitai/features/progress/presentation/progress_failure_displayable_error.dart';
 import 'package:fitai/features/progress/progress/progress_week.dart';
-import 'package:fitai/features/workouts/domain/model/workout.dart';
-import 'package:fitai/features/home/data/home_reads.dart';
 
 mixin ProgressWeekSelection<S> on AppCubit<S> {
-  ProgressReads get reads;
-  HomeReads? get home;
+  LoadProgressWeekUseCase get loadWeekUseCase;
+  ProgressReadStore get reads;
+  ProgressWeek? get visibleWeek;
   void displayWeek(ProgressWeek week);
   void showWeekError(DisplayableError error);
   DateTime selectedWeek = progressMonday(DateTime.now());
@@ -20,39 +22,18 @@ mixin ProgressWeekSelection<S> on AppCubit<S> {
     selectedWeek = start;
     final request = ++_weekRequest;
     bool current() => safeCall(_weekRequest) == request && !reads.closed;
-    void fail(Object error) {
-      if (!current()) return;
-      selectedWeek = visibleWeek?.start ?? previous;
-      showWeekError(DisplayableError.fromCause(cause: error, message: 'Не удалось загрузить прогресс за неделю.'));
-    }
-
-    final source = reads.source;
-    if (force || source.data == null || source.failure != null) await source.read(force: force);
-    if (!current()) return;
-    if (source.failure case final failure?) {
-      fail(failure.error);
-      return;
-    }
-    final data = source.data;
-    if (data == null) return;
-    final workouts = <Workout>[];
-    final homeReads = home;
-    if (homeReads != null) {
-      final end = progressDay(start, 6);
-      final months = {DateTime(start.year, start.month), DateTime(end.year, end.month)};
-      for (final month in months) {
-        final result = await homeReads.loadMonth(month);
-        if (!current()) return;
-        final rows = result.fold<List<Workout>?>((failure) {
-          fail(failure.error);
-          return null;
-        }, (data) => data.workouts);
-        if (rows == null) return;
-        workouts.addAll(rows.where((w) => !w.scheduledDate!.isBefore(start) && !w.scheduledDate!.isAfter(end)));
-      }
-    }
-    displayWeek(ProgressWeek.fromSource(start, data, workouts));
+    await loadWeekUseCase
+        .execute(start, force: force, isCurrent: current)
+        .doOn(
+          success: (data) {
+            if (current()) displayWeek(ProgressWeek.fromData(data));
+          },
+          fail: (failure) {
+            if (!current()) return;
+            selectedWeek = visibleWeek?.start ?? previous;
+            final error = failure.displayableError();
+            if (!error.cancelled) showWeekError(error);
+          },
+        );
   }
-
-  ProgressWeek? get visibleWeek;
 }

@@ -17,7 +17,7 @@ import 'package:fitai/features/profile/presentation/profile_failure_displayable_
 import 'package:fitai/features/profile/profile/profile_navigator.dart';
 import 'package:fitai/features/profile/profile/profile_presentation_view_state.dart';
 import 'package:fitai/features/profile/settings/profile_settings_initial_params.dart';
-import 'package:fitai/features/progress/progress/progress_statistics.dart';
+import 'package:fitai/features/progress/domain/use_cases/calculate_progress_statistics_use_case.dart';
 
 class ProfileViewModel extends AppCubit<ProfileViewState> with SubscriptionsMixin<ProfileViewState> {
   ProfileViewModel(
@@ -27,7 +27,8 @@ class ProfileViewModel extends AppCubit<ProfileViewState> with SubscriptionsMixi
     this._signOutUseCase,
     this._authRepository,
     this._loadWorkoutHistoryUseCase,
-    this._programRepository, [
+    this._programRepository,
+    this._calculateStatisticsUseCase, [
     this._unitsStore,
   ]);
   final ProfileNavigator _navigator;
@@ -36,6 +37,7 @@ class ProfileViewModel extends AppCubit<ProfileViewState> with SubscriptionsMixi
   final AuthRepository _authRepository;
   final LoadWorkoutHistoryUseCase _loadWorkoutHistoryUseCase;
   final ProgramRepository _programRepository;
+  final CalculateProgressStatisticsUseCase _calculateStatisticsUseCase;
   final ProfileUnitsStore? _unitsStore;
   int _generation = 0;
 
@@ -144,7 +146,7 @@ class ProfileViewModel extends AppCubit<ProfileViewState> with SubscriptionsMixi
         .doOn(
           success: (history) {
             if (!_isCurrent(generation)) return;
-            final stats = ProgressStatistics.allTime(history, end);
+            final stats = _calculateStatisticsUseCase.allTime(history, end);
             final duration = history.fold(Duration.zero, (sum, workout) => sum + workout.duration);
             emit(
               _current.copyWith(

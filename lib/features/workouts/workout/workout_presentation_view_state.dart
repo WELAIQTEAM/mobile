@@ -1,17 +1,16 @@
-import 'package:fitai/features/workouts/workout/video/journal_exercise_history.dart';
 import 'package:fitai/core/utils/future_result.dart';
-import 'package:fitai/features/workouts/domain/model/planned_set.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:fitai/features/workouts/domain/model/workout_overview_content.dart';
+import 'package:fitai/features/workouts/domain/model/workout_set_draft.dart';
+import 'package:fitai/features/workouts/domain/model/workout_set_input_target.dart';
+import 'package:fitai/features/workouts/workout/video/journal_exercise_history.dart';
 import 'package:fitai/features/workouts/workout/workout_initial_params.dart';
-
-typedef RecalledSetMetrics = ({num? weightKg, int? durationSec, num? distanceM, int revision});
 
 enum WorkoutPhase { set, rest }
 
 abstract class WorkoutViewState {
   Map<String, JournalHistory> get exerciseHistory;
-  Map<String, RecalledSetMetrics> get recalledMetrics;
+  Map<String, int> get recallVersions;
   String get workoutTitle;
   String get exerciseName;
   int get setNumber;
@@ -19,11 +18,8 @@ abstract class WorkoutViewState {
   int get seconds;
   String elapsedLabel({bool padMinutes = false});
   int get restDuration;
-  int get weightKg;
-  int get repetitions;
   WorkoutPhase get phase;
   bool get isCollapsed;
-  bool get isLastSet;
   Workout? get workout;
   List<WorkoutExercise> get exercises;
   int get exerciseIndex;
@@ -33,17 +29,14 @@ abstract class WorkoutViewState {
   bool get canRetryFinish;
   bool get showsList;
   bool get soundEnabled;
-  Map<String, ({int? weight, int? repetitions})> get setInputs;
-  Map<String, List<({int id, int weight, int repetitions})>> get extraSetInputs;
+  WorkoutSetDrafts get drafts;
 }
 
 // Clock values are observed at the timer widgets. Collections are replaced on edit.
 bool workoutContentChanged(WorkoutViewState previous, WorkoutViewState next) =>
     !identical(previous.workout, next.workout) ||
     !identical(previous.exercises, next.exercises) ||
-    !identical(previous.setInputs, next.setInputs) ||
-    !identical(previous.extraSetInputs, next.extraSetInputs) ||
-    !identical(previous.recalledMetrics, next.recalledMetrics) ||
+    !identical(previous.drafts, next.drafts) ||
     previous.exerciseIndex != next.exerciseIndex ||
     previous.setNumber != next.setNumber ||
     previous.phase != next.phase ||
@@ -60,7 +53,7 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     required this.setIndex,
     required this.seconds,
     this.now = DateTime.now,
-    this.restDuration = 72,
+    this.restDuration = 0,
     required this.phase,
     required this.isCollapsed,
     this.workout,
@@ -71,9 +64,8 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     this.soundEnabled = true,
     this.operationResult = const FutureResult<void>.empty(),
     this.exerciseHistory = const {},
-    this.recalledMetrics = const {},
-    this.setInputs = const {},
-    this.extraSetInputs = const {},
+    this.recallVersions = const {},
+    this.drafts = const WorkoutSetDrafts(),
   });
 
   factory WorkoutPresentationViewState.initial(WorkoutInitialParams params, {DateTime Function() now = DateTime.now}) {
@@ -92,11 +84,9 @@ class WorkoutPresentationViewState implements WorkoutViewState {
   @override
   final Map<String, JournalHistory> exerciseHistory;
   @override
-  final Map<String, RecalledSetMetrics> recalledMetrics;
+  final Map<String, int> recallVersions;
   @override
-  final Map<String, ({int? weight, int? repetitions})> setInputs;
-  @override
-  final Map<String, List<({int id, int weight, int repetitions})>> extraSetInputs;
+  final WorkoutSetDrafts drafts;
   final FutureResult<void> operationResult;
   @override
   bool get isBusy => operationResult.isPending;
@@ -134,18 +124,6 @@ class WorkoutPresentationViewState implements WorkoutViewState {
   final int seconds;
   @override
   final int restDuration;
-  PlannedSet? get _activeSet {
-    if (exerciseIndex < 0 || exerciseIndex >= exercises.length) return null;
-    final sets = exercises[exerciseIndex].planned.sessionSets;
-    if (setIndex < 0 || setIndex >= sets.length) return null;
-    return sets[setIndex];
-  }
-
-  @override
-  int get weightKg =>
-      setInputs[_activeSet?.id]?.weight ?? _activeSet?.targetWeightKg?.round() ?? (exercises.isEmpty ? 80 : 0);
-  @override
-  int get repetitions => setInputs[_activeSet?.id]?.repetitions ?? _activeSet?.reps ?? (exercises.isEmpty ? 7 : 0);
   @override
   final WorkoutPhase phase;
   @override
@@ -161,8 +139,13 @@ class WorkoutPresentationViewState implements WorkoutViewState {
   int get setNumber => setIndex + 1;
   @override
   int get totalSets => _setCount == 0 ? 1 : _setCount;
-  @override
-  bool get isLastSet => setNumber >= totalSets;
+
+  bool isRunning(WorkoutSetInputTarget target) {
+    if (phase != WorkoutPhase.set || target is! PlannedWorkoutSetInputTarget) return false;
+    final row = exercises.elementAtOrNull(exerciseIndex)?.planned;
+    return row?.id == target.exerciseId && row?.sessionSets.elementAtOrNull(setIndex)?.id == target.setId;
+  }
+
   WorkoutPresentationViewState copyWith({
     WorkoutInitialParams? params,
     int? exerciseIndex,
@@ -171,7 +154,7 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     int? restDuration,
     WorkoutPhase? phase,
     Map<String, JournalHistory>? exerciseHistory,
-    Map<String, RecalledSetMetrics>? recalledMetrics,
+    Map<String, int>? recallVersions,
     bool? isCollapsed,
     Workout? workout,
     bool? isExerciseListOpen,
@@ -180,8 +163,7 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     bool? showsList,
     bool? soundEnabled,
     FutureResult<void>? operationResult,
-    Map<String, ({int? weight, int? repetitions})>? setInputs,
-    Map<String, List<({int id, int weight, int repetitions})>>? extraSetInputs,
+    WorkoutSetDrafts? drafts,
   }) => WorkoutPresentationViewState(
     params: params ?? this.params,
     now: now,
@@ -191,7 +173,7 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     restDuration: restDuration ?? this.restDuration,
     phase: phase ?? this.phase,
     exerciseHistory: exerciseHistory ?? this.exerciseHistory,
-    recalledMetrics: recalledMetrics ?? this.recalledMetrics,
+    recallVersions: recallVersions ?? this.recallVersions,
     isCollapsed: isCollapsed ?? this.isCollapsed,
     workout: workout ?? this.workout,
     isExerciseListOpen: isExerciseListOpen ?? this.isExerciseListOpen,
@@ -200,7 +182,6 @@ class WorkoutPresentationViewState implements WorkoutViewState {
     showsList: showsList ?? this.showsList,
     soundEnabled: soundEnabled ?? this.soundEnabled,
     operationResult: operationResult ?? this.operationResult,
-    setInputs: setInputs ?? this.setInputs,
-    extraSetInputs: extraSetInputs ?? this.extraSetInputs,
+    drafts: drafts ?? this.drafts,
   );
 }

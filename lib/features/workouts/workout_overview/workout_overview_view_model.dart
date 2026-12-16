@@ -1,8 +1,6 @@
-import 'package:fitai/features/workouts/exercise_viewer/exercise_viewer_initial_params.dart';
 import 'dart:async';
 
 import 'package:fitai/core/presentation/app_cubit.dart';
-import 'package:fitai/core/presentation/displayable_error.dart';
 import 'package:fitai/core/utils/bloc_extensions.dart';
 import 'package:fitai/core/utils/either_extensions.dart';
 import 'package:fitai/core/utils/future_result.dart';
@@ -12,21 +10,23 @@ import 'package:fitai/features/catalog/domain/use_cases/get_catalog_exercises_us
 import 'package:fitai/features/catalog/presentation/catalog_failure_displayable_error.dart';
 import 'package:fitai/features/home/data/home_reads.dart';
 import 'package:fitai/features/workouts/domain/model/failures/start_workout_failure.dart';
+import 'package:fitai/features/workouts/domain/model/failures/swap_superset_exercises_failure.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:fitai/features/workouts/domain/model/workout_overview_content.dart';
 import 'package:fitai/features/workouts/domain/model/workout_template.dart';
 import 'package:fitai/features/workouts/domain/use_cases/add_planned_exercise_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/load_workout_overview_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/remove_planned_exercise_use_case.dart';
-import 'package:fitai/features/workouts/domain/use_cases/reorder_workout_exercises_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/resolve_workout_progress_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/start_workout_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/swap_superset_exercises_use_case.dart';
+import 'package:fitai/features/workouts/exercise_viewer/exercise_viewer_initial_params.dart';
 import 'package:fitai/features/workouts/presentation/add_planned_exercise_failure_displayable_error.dart';
 import 'package:fitai/features/workouts/presentation/exercise_video_warmup.dart';
 import 'package:fitai/features/workouts/presentation/load_workout_overview_failure_displayable_error.dart';
 import 'package:fitai/features/workouts/presentation/remove_planned_exercise_failure_displayable_error.dart';
-import 'package:fitai/features/workouts/presentation/reorder_workout_exercises_failure_displayable_error.dart';
 import 'package:fitai/features/workouts/presentation/start_workout_failure_displayable_error.dart';
+import 'package:fitai/features/workouts/presentation/swap_superset_exercises_failure_displayable_error.dart';
 import 'package:fitai/features/workouts/presentation/workout_exercise_actions.dart';
 import 'package:fitai/features/workouts/presentation/workout_exercise_group.dart';
 import 'package:fitai/features/workouts/workout_overview/workout_overview_initial_params.dart';
@@ -43,7 +43,7 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
     this._startWorkoutUseCase,
     this._watchSync,
     this._videoWarmup,
-    this._reorderExercisesUseCase,
+    this._swapSupersetExercisesUseCase,
     this._removePlannedExerciseUseCase,
     this._getCatalogExercisesUseCase,
     this._addPlannedExerciseUseCase, [
@@ -57,7 +57,7 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
   final StartWorkoutUseCase _startWorkoutUseCase;
   final WatchSync _watchSync;
   final ExerciseVideoWarmup _videoWarmup;
-  final ReorderWorkoutExercisesUseCase _reorderExercisesUseCase;
+  final SwapSupersetExercisesUseCase _swapSupersetExercisesUseCase;
   final RemovePlannedExerciseUseCase _removePlannedExerciseUseCase;
   final GetCatalogExercisesUseCase _getCatalogExercisesUseCase;
   final AddPlannedExerciseUseCase _addPlannedExerciseUseCase;
@@ -65,8 +65,8 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
   bool _pickerOpen = false;
   Timer? _orderDebounce;
   Future<bool>? _orderRequest;
-  WorkoutOverviewContent? _confirmedOrder;
-  ({String workoutId, List<String> exerciseIds})? _pendingOrder;
+  bool _closing = false;
+  bool _leaving = false;
   bool _handingOffVideos = false;
   bool _isExerciseActionsOpen = false;
 
@@ -98,7 +98,6 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
     if (workout.status != 'finished') return false;
     _openingCompleted = true;
     _orderDebounce?.cancel();
-    _pendingOrder = null;
     _navigator.openCompletedWorkout(workout);
     return true;
   }
@@ -270,101 +269,66 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
   }
 
   void swapSupersetExercises(String supersetId, int index) {
-    final workout = _current.workout;
     final content = _current.loadResult.result?.getSuccess();
-    if (workout == null || content == null || workout.status == 'finished' || _current.isStarting) return;
-    final first = _current.exercises.indexWhere((item) => item.planned.supersetId == supersetId);
-    final position = first + index;
-    if (first < 0 ||
-        index < 0 ||
-        position + 1 >= _current.exercises.length ||
-        _current.exercises[position].planned.supersetId != supersetId ||
-        _current.exercises[position + 1].planned.supersetId != supersetId) {
-      return;
-    }
-    final exercises = [..._current.exercises];
-    final item = exercises[position];
-    exercises[position] = exercises[position + 1];
-    exercises[position + 1] = item;
-    final exerciseIds = exercises.map((item) => item.planned.id).toList(growable: false);
-    if (workout is WorkoutTemplate) {
-      final updated = workout.withRows(exerciseIds);
-      emit(_current.copyWith(loadResult: FutureResult.success(_loadOverviewUseCase.contentFor(updated))));
-      return;
-    }
-    _confirmedOrder ??= content;
-    _pendingOrder = (workoutId: workout.id, exerciseIds: exerciseIds);
-    emit(
-      _current.copyWith(
-        loadResult: FutureResult.success(
-          success(WorkoutOverviewContent(workout: workout, exercises: List.unmodifiable(exercises))),
-        ),
-        isSavingOrder: true,
-      ),
-    );
-    _orderDebounce?.cancel();
-    _orderDebounce = Timer(const Duration(milliseconds: 300), () => unawaited(_saveOrder()));
-  }
-
-  Future<bool> _saveOrder() {
-    final inFlight = _orderRequest;
-    if (inFlight != null) return inFlight;
-    final order = _pendingOrder;
-    if (order == null) return Future.value(true);
-
-    _pendingOrder = null;
-    return _orderRequest = _writeOrder(order.workoutId, order.exerciseIds).whenComplete(() {
-      _orderRequest = null;
-      if (_pendingOrder != null && _orderDebounce?.isActive != true) unawaited(safeCall(this)?._saveOrder());
-    });
-  }
-
-  Future<bool> _writeOrder(String workoutId, List<String> exerciseIds) async {
-    final result = await _reorderExercisesUseCase
-        .execute(workoutId: workoutId, plannedExerciseIds: exerciseIds)
-        .doOn(fail: (failure) => safeCall(this)?._restoreConfirmedOrder(failure.displayableError()));
-    final workout = safeCall(result)?.getSuccess();
-    if (workout == null) return false;
-    if (_openIfCompleted(workout)) return true;
-    return _loadOverviewUseCase
-        .contentFor(workout)
+    if (content == null || _current.isStarting || _openingCompleted || _closing) return;
+    _swapSupersetExercisesUseCase
+        .swap(content, supersetId: supersetId, index: index)
         .doOn(
-          fail: (failure) => _restoreConfirmedOrder(failure.displayableError()),
-          success: _applySavedOrder,
-        )
-        .isSuccess;
+          fail: _orderFailed,
+          success: (preview) {
+            if (preview == null) return;
+            final pending = _swapSupersetExercisesUseCase.hasPending;
+            _showOrder(preview, saving: pending);
+            if (!pending) return;
+            _orderDebounce?.cancel();
+            _orderDebounce = Timer(const Duration(milliseconds: 300), () => unawaited(_flushOrder(immediate: false)));
+          },
+        );
   }
 
-  void _restoreConfirmedOrder(DisplayableError error) {
-    _orderDebounce?.cancel();
-    _pendingOrder = null;
-    final confirmed = _confirmedOrder;
-    _confirmedOrder = null;
-    emit(
+  void _showOrder(WorkoutOverviewContent content, {required bool saving}) {
+    safeEmit(
       _current.copyWith(
-        loadResult: confirmed == null ? null : FutureResult.success(success(confirmed)),
-        isSavingOrder: false,
+        loadResult: FutureResult.success(success(content)),
+        isSavingOrder: saving,
       ),
     );
-    _navigator.showError(error);
   }
 
-  void _applySavedOrder(WorkoutOverviewContent content) {
-    final hasPending = _pendingOrder != null;
-    _confirmedOrder = hasPending ? content : null;
-    final displayed = hasPending
-        ? WorkoutOverviewContent(workout: content.workout, exercises: _current.exercises)
-        : content;
-    emit(_current.copyWith(loadResult: FutureResult.success(success(displayed)), isSavingOrder: hasPending));
-    if (!hasPending) _warmVideos(content.workout, content.exercises);
-  }
-
-  Future<bool> _flushOrder() async {
+  void _orderFailed(SwapSupersetExercisesFailure failure) {
     _orderDebounce?.cancel();
-    while (_pendingOrder != null || _orderRequest != null) {
-      if (!await _saveOrder()) return false;
+    if (_closing || _openingCompleted) return;
+    _showOrder(failure.confirmed, saving: false);
+    final error = failure.displayableError();
+    if (!error.cancelled) safeCall(_navigator)?.showError(error);
+  }
+
+  Future<bool> _saveOrder() async {
+    final result = await _swapSupersetExercisesUseCase.save().doOn(
+      fail: _orderFailed,
+      success: (saved) {
+        if (saved == null || _closing || _openIfCompleted(saved.workout)) return;
+        final pending = _swapSupersetExercisesUseCase.hasPending;
+        _showOrder(saved, saving: pending);
+        if (!pending) _warmVideos(saved.workout, saved.exercises);
+      },
+    );
+    return result.isSuccess;
+  }
+
+  Future<bool> _flushOrder({bool immediate = true}) async {
+    if (immediate) _orderDebounce?.cancel();
+    while (_orderRequest != null || _swapSupersetExercisesUseCase.hasPending) {
+      final write = _orderRequest ??= _saveOrder().whenComplete(() {
+        _orderRequest = null;
+      });
+      if (!await write || _openingCompleted) return false;
+      if (_orderDebounce?.isActive == true) {
+        if (!immediate) break;
+        _orderDebounce?.cancel();
+      }
     }
-    return true;
+    return !_openingCompleted && !_closing;
   }
 
   Future<void> start() async {
@@ -461,13 +425,20 @@ class WorkoutOverviewViewModel extends AppCubit<WorkoutOverviewViewState> {
   }
 
   Future<void> navigateBack() async {
-    if (safeCall(await _flushOrder()) != true) return;
-    _videoWarmup.clear();
-    _navigator.close();
+    if (_leaving || _closing || _openingCompleted) return;
+    _leaving = true;
+    try {
+      if (safeCall(await _flushOrder()) != true) return;
+      _videoWarmup.clear();
+      _navigator.close();
+    } finally {
+      _leaving = false;
+    }
   }
 
   @override
   FutureOr<void> onClose() async {
+    _closing = true;
     await _flushOrder();
     if (!_handingOffVideos) _videoWarmup.clear();
     await super.onClose();

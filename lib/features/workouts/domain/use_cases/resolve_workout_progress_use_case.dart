@@ -15,12 +15,6 @@ class ResolveWorkoutProgressUseCase {
     required int exerciseIndex,
     required int setIndex,
   }) {
-    // Resume follows plan order even when the first unfinished row belongs to a superset.
-    WorkoutResumeProgress? resume;
-    for (var i = 0; i < exercises.length && resume == null; i++) {
-      resume = resumeExercise(exercises: exercises, workout: workout, exerciseIndex: i);
-    }
-
     final exercise = exercises.elementAtOrNull(exerciseIndex)?.planned;
     final sets = exercise?.sessionSets ?? <PlannedSet>[];
     final set = sets.isEmpty ? null : sets[setIndex.clamp(0, sets.length - 1)];
@@ -30,8 +24,17 @@ class ResolveWorkoutProgressUseCase {
       set: set,
       execution: execution,
       recordedSet: set == null ? null : _recordedSet(execution, set.id),
-      resume: resume,
+      resume: resume(exercises: exercises, workout: workout),
     );
+  }
+
+  /// Resume follows plan order even when the first unfinished row belongs to a superset.
+  WorkoutResumeProgress? resume({required List<WorkoutExercise> exercises, required Workout? workout}) {
+    for (var i = 0; i < exercises.length; i++) {
+      final next = resumeExercise(exercises: exercises, workout: workout, exerciseIndex: i);
+      if (next != null) return next;
+    }
+    return null;
   }
 
   WorkoutResumeProgress? resumeExercise({
@@ -53,9 +56,40 @@ class ResolveWorkoutProgressUseCase {
       return WorkoutResumeProgress(
         exerciseIndex: exerciseIndex,
         setIndex: index,
-        weightKg: previous?.weightKg?.round() ?? set.targetWeightKg?.round() ?? 0,
+        weightKg: previous?.weightKg ?? set.targetWeightKg,
         repetitions: previous?.repetitions ?? set.reps ?? 0,
       );
+    }
+    return null;
+  }
+
+  /// An explicitly selected exercise stays accessible even if all its sets are logged.
+  WorkoutResumeProgress selectExercise({
+    required List<WorkoutExercise> exercises,
+    required Workout? workout,
+    required int exerciseIndex,
+  }) {
+    final resume = resumeExercise(exercises: exercises, workout: workout, exerciseIndex: exerciseIndex);
+    if (resume != null) return resume;
+    final first = exercises[exerciseIndex].planned.sessionSets.firstOrNull;
+    return WorkoutResumeProgress(
+      exerciseIndex: exerciseIndex,
+      setIndex: 0,
+      weightKg: first?.targetWeightKg,
+      repetitions: first?.reps ?? 0,
+    );
+  }
+
+  /// Preload a different exercise, skipping completed rows in an active session.
+  int? nextExerciseIndex({
+    required List<WorkoutExercise> exercises,
+    required Workout? workout,
+    required int exerciseIndex,
+  }) {
+    if (workout == null) return exerciseIndex + 1 < exercises.length ? exerciseIndex + 1 : null;
+    for (var offset = 1; offset < exercises.length; offset++) {
+      final index = (exerciseIndex + offset) % exercises.length;
+      if (resumeExercise(exercises: exercises, workout: workout, exerciseIndex: index) != null) return index;
     }
     return null;
   }
@@ -65,7 +99,7 @@ class ResolveWorkoutProgressUseCase {
     required List<WorkoutExercise> exercises,
     required Workout workout,
     required int exerciseIndex,
-    required int? justRecordedSetIndex,
+    required int justRecordedSetIndex,
   }) {
     final current = exercises.elementAtOrNull(exerciseIndex)?.planned;
     if (current == null) return null;
@@ -79,8 +113,7 @@ class ResolveWorkoutProgressUseCase {
     );
 
     final group = current.supersetId;
-    final recorded = justRecordedSetIndex != null && current.sessionSets.elementAtOrNull(justRecordedSetIndex) != null;
-    if (recorded && group != null && group.isNotEmpty) {
+    if (group != null && group.isNotEmpty) {
       var start = exerciseIndex;
       while (start > 0 && exercises[start - 1].planned.supersetId == group) {
         start--;

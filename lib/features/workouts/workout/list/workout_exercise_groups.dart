@@ -92,9 +92,6 @@ class WorkoutExerciseGroups extends StatelessWidget {
     final seconds = item.planned.restSeconds;
     final imageUrl = item.exercise.imageUrl;
 
-    final note =
-        state.workout?.executions.where((e) => e.plannedExerciseId == item.planned.id).firstOrNull?.notes ??
-        item.planned.notes;
     return UiKitActiveExerciseCard(
       title: item.exercise.name,
       image: imageUrl == null || imageUrl.isEmpty ? null : CachedNetworkImageProvider(imageUrl),
@@ -103,7 +100,7 @@ class WorkoutExerciseGroups extends StatelessWidget {
       current:
           nextSetIndex != null ||
           index == state.exerciseIndex && state.phase == WorkoutPhase.set && !state.showsRecordedSet,
-      note: note,
+      note: item.noteIn(state.workout).text,
       onNote: state.isBusy
           ? null
           : () =>

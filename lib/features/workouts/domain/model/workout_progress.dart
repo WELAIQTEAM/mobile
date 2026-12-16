@@ -29,6 +29,6 @@ class WorkoutResumeProgress {
 
   final int exerciseIndex;
   final int setIndex;
-  final int weightKg;
+  final num? weightKg;
   final int repetitions;
 }

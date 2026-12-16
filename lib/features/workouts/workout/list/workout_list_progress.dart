@@ -28,7 +28,7 @@ extension WorkoutListProgress on WorkoutViewState {
         for (final set in execution.sets)
           if (set.plannedSetId == null) set.id: set.outcome,
     };
-    final drafts = extraSetInputs.values.fold<int>(0, (sum, sets) => sum + sets.length);
+    final draftCount = drafts.extras.values.fold<int>(0, (sum, sets) => sum + sets.length);
     WorkoutSegmentState segment(int index) {
       final sets = exercises[index].planned.sessionSets;
       if ((sets.isNotEmpty && sets.every((set) => outcomes[set.id] == WorkoutSetOutcome.performed)) ||
@@ -52,7 +52,7 @@ extension WorkoutListProgress on WorkoutViewState {
       skipped:
           planned.where((set) => outcomes[set.id] == WorkoutSetOutcome.skipped).length +
           extra.values.where((o) => o == WorkoutSetOutcome.skipped).length,
-      total: planned.length + extra.length + drafts,
+      total: planned.length + extra.length + draftCount,
       segments: [for (var i = 0; i < exercises.length; i++) segment(i)],
     );
   }

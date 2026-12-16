@@ -1,14 +1,13 @@
 import 'package:fitai/core/core.dart';
 import 'package:fitai/features/journal/domain/model/workout_history_set.dart';
-import 'package:fitai/features/workouts/domain/model/change_workout_set_input_result.dart';
 import 'package:fitai/features/workouts/domain/model/workout_exercise_execution.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_input_target.dart';
 import 'package:fitai/features/workouts/domain/use_cases/add_extra_workout_set_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/change_workout_set_input_use_case.dart';
 import 'package:fitai/features/workouts/domain/use_cases/log_workout_set_use_case.dart';
+import 'package:fitai/features/workouts/domain/use_cases/recall_workout_set_use_case.dart';
 import 'package:fitai/features/workouts/presentation/log_workout_set_failure_displayable_error.dart';
 import 'package:fitai/features/workouts/workout/exercise_sets/exercise_sets_presentation_view_state.dart';
-import 'package:fitai/features/workouts/workout/list/workout_list_progress.dart';
 import 'package:fitai/features/workouts/workout/workout_presentation_view_state.dart';
 import 'package:fitai/features/workouts/workout/workout_view_model.dart';
 
@@ -19,12 +18,14 @@ class ExerciseSetsViewModel extends AppCubit<ExerciseSetsViewState> with Subscri
     this._logSetUseCase,
     this._addExtraSetUseCase,
     this._changeSetInputUseCase,
+    this._recallSetUseCase,
   );
 
   final WorkoutViewModel _workout;
   final LogWorkoutSetUseCase _logSetUseCase;
   final AddExtraWorkoutSetUseCase _addExtraSetUseCase;
   final ChangeWorkoutSetInputUseCase _changeSetInputUseCase;
+  final RecallWorkoutSetUseCase _recallSetUseCase;
 
   ExerciseSetsPresentationViewState get _presentation => state as ExerciseSetsPresentationViewState;
   String get exerciseId => _presentation.exerciseId;
@@ -43,9 +44,7 @@ class ExerciseSetsViewModel extends AppCubit<ExerciseSetsViewState> with Subscri
     final previous = state.workout;
     if (identical(previous.workout, next.workout) &&
         identical(previous.exercises, next.exercises) &&
-        identical(previous.extraSetInputs, next.extraSetInputs) &&
-        identical(previous.recalledMetrics, next.recalledMetrics) &&
-        identical(previous.setInputs, next.setInputs) &&
+        identical(previous.drafts, next.drafts) &&
         previous.exerciseIndex == next.exerciseIndex &&
         previous.setNumber == next.setNumber &&
         previous.phase == next.phase &&
@@ -97,84 +96,55 @@ class ExerciseSetsViewModel extends AppCubit<ExerciseSetsViewState> with Subscri
 
   void addSet() {
     if (_current.isBusy) return;
-    final existingInputs = _current.extraSetInputs;
     final inputs = _addExtraSetUseCase.execute(
       workout: _current.workout,
       exercises: _current.exercises,
       exerciseIndex: exerciseIndex,
       currentExerciseIndex: _current.exerciseIndex,
-      currentWeightKg: _current.weightKg,
-      currentRepetitions: _current.repetitions,
-      extraSetInputs: existingInputs,
+      currentSetIndex: _current.setIndex,
+      drafts: _current.drafts,
     );
-    if (!identical(inputs, existingInputs)) _workout.updateExtraSetInputs(inputs);
+    _workout.updateDrafts(inputs);
   }
 
   void recallSet(WorkoutHistorySet value) {
     final workout = _current;
-    if (exerciseIndex < 0 ||
-        exerciseIndex != workout.exerciseIndex ||
-        workout.isBusy ||
-        workout.phase != WorkoutPhase.set ||
-        workout.showsRecordedSet) {
-      return;
-    }
-    final set = workout.exercises[exerciseIndex].planned.sessionSets.elementAtOrNull(workout.setIndex);
-    if (set == null ||
-        workout.listSetOutcomes.containsKey(set.id) ||
-        state.isLogging(PlannedWorkoutSetInputTarget(exerciseId, set.id))) {
-      return;
-    }
-    _workout.applyHistorySet(set.id, value);
+    final recall = _recallSetUseCase.execute(
+      workout: workout.workout,
+      exerciseId: exerciseId,
+      currentExercise: workout.exercises.elementAtOrNull(workout.exerciseIndex)?.planned,
+      currentSetIndex: workout.setIndex,
+      source: value,
+    );
+    if (recall == null || !state.acceptsRecall(workout, recall.target)) return;
+    _workout.applyHistorySet(recall.target.setId, recall.draft);
   }
 
-  void changeSetInput(WorkoutSetInputTarget target, {int? weight, int? repetitions}) {
+  void changeSetInput(WorkoutSetInputTarget target, {num? weight, int? repetitions}) {
     if (_current.isBusy || state.isLogging(target)) return;
     final result = _changeSetInputUseCase.execute(
       target: target,
       exercises: _current.exercises,
-      plannedInputs: _current.setInputs,
-      extraInputs: _current.extraSetInputs,
+      drafts: _current.drafts,
       weight: weight,
       repetitions: repetitions,
     );
-    if (result is ChangedPlannedWorkoutSetInput) {
-      _workout.updateSetInputs(
-        result.inputs,
-        editedWeightId: weight != null && target is PlannedWorkoutSetInputTarget ? target.setId : null,
-      );
-    } else if (result is ChangedExtraWorkoutSetInput) {
-      _workout.updateExtraSetInputs(result.inputs);
-    }
+    _workout.updateDrafts(result);
   }
 
   Future<void> _log(WorkoutSetInputTarget target) async {
     final workout = _current;
-    final plannedInputs = workout.setInputs;
-    final extraInputs = workout.extraSetInputs;
-
     if (workout.isBusy || state.isLogging(target)) return;
-    final recalled = target is PlannedWorkoutSetInputTarget ? workout.recalledMetrics[target.setId] : null;
+    final draft = workout.drafts[target];
     final write = _logSetUseCase
         .execute(
           workout: workout.workout,
-          exercises: workout.exercises,
           target: target,
-          plannedInputs: plannedInputs,
-          extraInputs: extraInputs,
-          currentExerciseIndex: workout.exerciseIndex,
-          currentSetIndex: workout.setIndex,
-          currentWeightKg: workout.weightKg,
-          currentRepetitions: workout.repetitions,
-          recalledWeight: recalled?.weightKg,
-          recalledDuration: recalled?.durationSec,
-          recalledDistance: recalled?.distanceM,
-          elapsedSeconds: workout.seconds,
-          isCurrentSetRunning: workout.phase == WorkoutPhase.set,
+          draft: draft,
+          elapsedSeconds: workout.isRunning(target) ? workout.seconds : null,
         )
         .doOn(
-          success: (_) =>
-              safeCall(_workout)?.onSetRecorded(target, plannedInputs: plannedInputs, extraInputs: extraInputs),
+          success: (_) => safeCall(_workout)?.onSetRecorded(target, draft),
           fail: (failure) => safeCall(_workout)?.showSetFailure(failure.displayableError()),
         )
         .observeStatusChanges((status) {

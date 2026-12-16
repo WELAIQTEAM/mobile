@@ -124,3 +124,18 @@ class ExerciseProgressDetails {
   final int workoutCount;
   final ProgressBest? personalBest;
 }
+
+/// Tracks only successful requests. Retrying a failed page uses the same cursor.
+class ProgressCursor {
+  const ProgressCursor._(this.value, this._visited);
+  final String value;
+  final Set<String> _visited;
+
+  static ProgressCursor? next(ProgressCursor? requested, String? value) {
+    if (value == null || value.isEmpty || value == requested?.value || requested?._visited.contains(value) == true) {
+      return null;
+    }
+    final visited = requested == null ? const <String>{} : {...requested._visited, requested.value};
+    return ProgressCursor._(value, visited);
+  }
+}

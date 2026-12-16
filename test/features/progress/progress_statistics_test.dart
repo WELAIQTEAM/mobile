@@ -1,15 +1,18 @@
-import 'package:fitai/features/journal/all_workouts/all_workouts_presentation_view_state.dart';
-import 'package:fitai/features/workouts/domain/model/workout.dart';
-import 'package:fitai/features/workouts/domain/model/planned_exercise.dart';
-import 'package:fitai/features/workouts/domain/model/planned_set.dart';
-import 'package:fitai/features/progress/progress/progress_week.dart';
 import 'package:fitai/features/catalog/domain/model/catalog.dart';
+import 'package:fitai/features/journal/all_workouts/all_workouts_presentation_view_state.dart';
 import 'package:fitai/features/journal/domain/model/workout_history.dart';
 import 'package:fitai/features/journal/domain/model/workout_history_exercise.dart';
 import 'package:fitai/features/journal/domain/model/workout_history_set.dart';
 import 'package:fitai/features/progress/domain/model/progress_data.dart';
+import 'package:fitai/features/progress/domain/model/progress_statistics_data.dart';
+import 'package:fitai/features/progress/domain/use_cases/calculate_progress_statistics_use_case.dart';
+import 'package:fitai/features/progress/domain/use_cases/calculate_progress_week_use_case.dart';
 import 'package:fitai/features/progress/progress/progress_statistics.dart';
+import 'package:fitai/features/progress/progress/progress_week.dart';
 import 'package:fitai/features/workouts/domain/model/exercise.dart';
+import 'package:fitai/features/workouts/domain/model/planned_exercise.dart';
+import 'package:fitai/features/workouts/domain/model/planned_set.dart';
+import 'package:fitai/features/workouts/domain/model/workout.dart';
 import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -38,6 +41,10 @@ void main() {
     ],
   );
   final start = DateTime(2026, 11, 16), middle = DateTime(2026, 11, 18), end = DateTime(2026, 11, 20);
+  const calculateStatistics = CalculateProgressStatisticsUseCase();
+  const calculateWeek = CalculateProgressWeekUseCase();
+  ProgressWeek weekFor(DateTime monday, StatisticsSource source, List<Workout> plans) =>
+      ProgressWeek.fromData(calculateWeek.execute(monday, source, plans, now: start));
   final summary = ProgressSummary(
     range: ProgressRange(fromMs: start.millisecondsSinceEpoch, toMs: end.millisecondsSinceEpoch),
     totalLiftedKg: 2200,
@@ -76,17 +83,20 @@ void main() {
     expect(month.completed.last.workout.summary, isNot(contains('personal best')));
   });
   test('Periods use historical records, performed sets and per-workout averages', () {
-    final stats = ProgressStatistics.fromHistory(
-      [
+    final data = calculateStatistics.execute((
+      history: [
         workout(end, 80),
         workout(start, 70),
         workout(DateTime(2026, 11, 9), 75),
         workout(DateTime(2026, 11, 17), 70),
         workout(DateTime(2026, 11, 21), 100),
       ],
-      const [CatalogMuscle(id: 1, name: 'Glutes'), CatalogMuscle(id: 2, name: 'Quads')],
-      summary,
-    );
+      muscles: const [
+        CatalogMuscle(id: 1, name: 'Glutes'),
+        CatalogMuscle(id: 2, name: 'Quads'),
+      ],
+    ), summary);
+    final stats = ProgressStatistics.fromData(data);
     expect(stats.workouts, 3);
     expect(stats.sets, 3);
     expect(stats.records, 1);
@@ -96,7 +106,7 @@ void main() {
     expect(stats.muscles.map((m) => m.fraction), [.75, .25]);
   });
   test('Week totals use calendar boundaries, performed sets and proportional muscle volume', () {
-    final week = ProgressWeek.fromSource(start, (
+    final week = weekFor(start, (
       history: [workout(start, 70), workout(DateTime(2026, 11, 15), 50), workout(DateTime(2026, 11, 23), 90)],
       muscles: const [
         CatalogMuscle(id: 1, name: 'Glutes'),
@@ -144,7 +154,7 @@ void main() {
         ),
       ],
     );
-    final week = ProgressWeek.fromSource(
+    final week = weekFor(
       start,
       (
         history: [],
@@ -161,7 +171,7 @@ void main() {
   });
   test('Two workouts on one day retain chronological contributions to volume and sets', () {
     final later = start.add(const Duration(hours: 8));
-    final week = ProgressWeek.fromSource(start, (history: [workout(later, 40), workout(start, 60)], muscles: []), []);
+    final week = weekFor(start, (history: [workout(later, 40), workout(start, 60)], muscles: []), []);
     final segments = week.workoutsByDay[0]!;
     expect(segments.map((w) => w.start), [start, later]);
     expect(segments.map((w) => w.volume), [600, 400]);
@@ -169,8 +179,81 @@ void main() {
     expect(week.dailyVolume.first, 1000);
     expect(week.dailySets.first, 2);
   });
+  test('A week crossing two months includes Sunday evening and ignores undated and next-week plans', () {
+    final monday = DateTime(2026, 11, 30);
+    Workout plan(String id, DateTime? day) => Workout(
+      templateId: 't',
+      id: id,
+      title: id,
+      status: 'template',
+      scheduledDate: day,
+      plan: const [],
+    );
+    final data = calculateWeek.execute(
+      monday,
+      (history: [], muscles: []),
+      [plan('undated', null), plan('Sunday', DateTime(2026, 12, 6, 20)), plan('next', DateTime(2026, 12, 7))],
+      now: monday,
+    );
+    expect(data.scheduledDays, {DateTime(2026, 12, 6)});
+    expect(data.upcoming?.title, 'Sunday');
+    expect(ProgressWeek.fromData(data).nextWorkout, 'Sun · Sunday');
+  });
+
+  test('Weekly working sets and period totals share volume and ignore skipped sets', () {
+    final row = WorkoutHistory(
+      templateId: 't',
+      id: 'w',
+      title: 'Legs',
+      startedAt: start,
+      finishedAt: end,
+      exercises: [
+        for (final (index, kg) in [22.5, 37.5].indexed)
+          WorkoutHistoryExercise(
+            id: 'execution-$index',
+            exerciseId: 'squat',
+            name: 'Squat',
+            outcome: WorkoutHistoryExerciseOutcome.performed,
+            muscles: const [
+              ExerciseMuscle(muscleId: 1, profileKind: 'primary', displayPercentage: 60),
+              ExerciseMuscle(muscleId: 2, profileKind: 'secondary', displayPercentage: 20),
+              ExerciseMuscle(muscleId: 3, profileKind: 'other', displayPercentage: -1),
+            ],
+            sets: [
+              WorkoutHistorySet(
+                id: 'set-$index',
+                outcome: WorkoutSetOutcome.performed,
+                kind: index == 0 ? WorkoutHistorySetKind.warmup : WorkoutHistorySetKind.working,
+                weightKg: kg,
+                repetitions: 2,
+              ),
+              const WorkoutHistorySet(id: 'skipped', outcome: WorkoutSetOutcome.skipped, weightKg: 99, repetitions: 1),
+            ],
+          ),
+      ],
+    );
+    final source = (
+      history: [row],
+      muscles: const [
+        CatalogMuscle(id: 1, name: 'A'),
+        CatalogMuscle(id: 2, name: 'B'),
+      ],
+    );
+    final week = weekFor(start, source, []);
+    final totals = calculateStatistics.execute(source, summary);
+    expect((week.sets, totals.sets), (1, 2));
+    expect(week.volume, 120);
+    expect(week.byVolume.map((m) => m.volume), [90, 30]);
+    expect(totals.muscles.map((m) => m.fraction), [.75, .25]);
+    expect(totals.records, 1);
+    expect(totals.latest?.value, 37.5);
+    expect(totals.latest?.previous, isNull);
+    expect(ProgressStatistics.fromData(totals).latest?.title, 'Squat · 37.5 kg × 2');
+    expect(calculateStatistics.allTime([row], end).records, totals.records);
+  });
+
   test('Empty history has no record, streak, or muscle shares', () {
-    final s = ProgressStatistics.fromHistory([], [], summary);
+    final s = calculateStatistics.execute((history: [], muscles: []), summary);
     expect(s.streak, 0);
     expect(s.latest, isNull);
     expect(s.muscles, isEmpty);

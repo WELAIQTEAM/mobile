@@ -5,17 +5,14 @@ import 'package:fitai/core/presentation/app_cubit.dart';
 import 'package:fitai/core/utils/bloc_extensions.dart';
 import 'package:fitai/core/utils/either_extensions.dart';
 import 'package:fitai/core/utils/future_result.dart';
-import 'package:fitai/features/catalog/domain/use_cases/get_catalog_muscles_use_case.dart';
-import 'package:fitai/features/journal/domain/model/workout_history.dart';
-import 'package:fitai/features/journal/domain/use_cases/load_workout_history_use_case.dart';
 import 'package:fitai/features/progress/domain/model/progress_data.dart';
 import 'package:fitai/features/progress/domain/model/progress_period.dart';
 import 'package:fitai/features/progress/domain/use_cases/list_exercise_progress_sets_use_case.dart';
+import 'package:fitai/features/progress/domain/use_cases/load_exercise_history_context_use_case.dart';
 import 'package:fitai/features/progress/domain/use_cases/load_exercise_progress_use_case.dart';
 import 'package:fitai/features/progress/exercise_progress/exercise_progress_initial_params.dart';
 import 'package:fitai/features/progress/exercise_progress/exercise_progress_navigator.dart';
 import 'package:fitai/features/progress/exercise_progress/exercise_progress_presentation_view_state.dart';
-import 'package:fitai/features/workouts/domain/model/workout_set_outcome.dart';
 
 class ExerciseProgressViewModel extends AppCubit<ExerciseProgressViewState> {
   ExerciseProgressViewModel(
@@ -24,20 +21,17 @@ class ExerciseProgressViewModel extends AppCubit<ExerciseProgressViewState> {
     this._navigator,
     this._loadExerciseProgressUseCase,
     this._listExerciseProgressSetsUseCase,
-    this._historyUseCase,
-    this._musclesUseCase,
+    this._loadHistoryContextUseCase,
   ) : _exerciseId = params.exerciseId;
-  final LoadWorkoutHistoryUseCase _historyUseCase;
-  final GetCatalogMusclesUseCase _musclesUseCase;
+  final LoadExerciseHistoryContextUseCase _loadHistoryContextUseCase;
   final String _exerciseId;
   final ExerciseProgressNavigator _navigator;
   final LoadExerciseProgressUseCase _loadExerciseProgressUseCase;
   final ListExerciseProgressSetsUseCase _listExerciseProgressSetsUseCase;
   int _generation = 0;
   int _detailsVersion = 0;
-  String? _cursor;
+  ProgressCursor? _cursor;
   bool _retryFirstPage = true;
-  Future<Map<int, String>>? _muscleNames;
   ExerciseProgressPresentationViewState get _current => state as ExerciseProgressPresentationViewState;
 
   @override
@@ -76,44 +70,25 @@ class ExerciseProgressViewModel extends AppCubit<ExerciseProgressViewState> {
     }
   }
 
-  Future<Map<int, String>> _names() async {
-    final result = await _musclesUseCase.execute();
-    return result.fold((_) => {}, (muscles) => {for (final muscle in muscles) muscle.id: muscle.name});
-  }
-
-  Future<void> _loadHistoryContext(List<ProgressSet> page, int generation) async {
-    if (page.isEmpty) return;
-    final dates = page.map((s) => s.workoutStartedAtMs).toList()..sort();
+  Future<void> _loadHistoryContext(List<ProgressSet> added, int generation) async {
+    if (added.isEmpty) return;
     try {
-      final (history, names) = await (
-        _historyUseCase.execute(
-          fromDate: DateTime.fromMillisecondsSinceEpoch(dates.first),
-          toDate: DateTime.fromMillisecondsSinceEpoch(dates.last),
-        ),
-        _muscleNames ??= _names(),
-      ).wait;
-      if (safeCall(_generation) != generation) return;
-      final ids = page.map((s) => s.workoutId).toSet();
-      final skipped = {...state.skippedByWorkout};
-      final muscleIds = <int>{};
-      for (final w in history.getSuccess() ?? const <WorkoutHistory>[]) {
-        if (!ids.contains(w.id)) continue;
-        var count = 0;
-        for (final e in w.exercises.where((e) => e.exerciseId == _exerciseId)) {
-          muscleIds.addAll(e.muscles.map((m) => m.muscleId));
-          count += e.sets.where((s) => s.outcome == WorkoutSetOutcome.skipped).length;
-        }
-        skipped[w.id] = count;
-      }
-      final label = muscleIds.map((id) => names[id]).whereType<String>().take(2).join(' · ');
-      emit(
-        _current.copyWith(
-          skippedByWorkout: Map.unmodifiable(skipped),
-          muscleLabel: state.muscleLabel.isEmpty ? label : state.muscleLabel,
-        ),
-      );
+      await _loadHistoryContextUseCase
+          .execute(_exerciseId, added)
+          .doOn(
+            success: (context) {
+              if (safeCall(_generation) != generation) return;
+              safeEmit(
+                _current.copyWith(
+                  skippedByWorkout: Map.unmodifiable({...state.skippedByWorkout, ...context.skippedByWorkout}),
+                  muscleLabel: state.muscleLabel.isEmpty ? context.muscles.take(2).join(' · ') : null,
+                ),
+              );
+            },
+            fail: (_) {}, // Optional metadata must not hide a successful page.
+          );
     } catch (_) {
-      // Skipped counts and muscle names are optional metadata.
+      // The set list remains usable without the history.
     }
   }
 
@@ -134,10 +109,10 @@ class ExerciseProgressViewModel extends AppCubit<ExerciseProgressViewState> {
     emit(_current.copyWith(setsError: false));
     try {
       await _listExerciseProgressSetsUseCase
-          .execute(_exerciseId, ProgressPeriod.allTime, cursor: cursor)
+          .execute(_exerciseId, ProgressPeriod.allTime, cursor: cursor, previous: state.sets)
           .doOn(
             success: (page) {
-              if (valid()) _applySetPage(page, cursor);
+              if (valid()) _applySetPage(page, replace: replace);
             },
             fail: (failure) {
               if (valid() && failure.error.type != ApiErrorType.cancelled) emit(_current.copyWith(setsError: true));
@@ -151,22 +126,17 @@ class ExerciseProgressViewModel extends AppCubit<ExerciseProgressViewState> {
     }
   }
 
-  void _applySetPage(ProgressPageData<ProgressSet> page, String? requestedCursor) {
-    final generation = _generation;
-    final firstPage = requestedCursor == null;
-    final previous = firstPage ? const <ProgressSet>[] : state.sets;
-    final ids = previous.map((s) => s.id).toSet();
-    final items = [...previous, ...page.items.where((s) => ids.add(s.id))];
-    _cursor = page.nextCursor == requestedCursor ? null : page.nextCursor;
+  void _applySetPage(ExerciseProgressSetsPage page, {required bool replace}) {
+    _cursor = page.next;
     _retryFirstPage = false;
     emit(
       _current.copyWith(
-        sets: List.unmodifiable(items),
+        sets: page.sets,
         hasMore: _cursor != null,
-        skippedByWorkout: firstPage ? const {} : state.skippedByWorkout,
+        skippedByWorkout: replace ? const {} : null,
       ),
     );
-    unawaited(_loadHistoryContext(page.items, generation));
+    unawaited(_loadHistoryContext(page.added, _generation));
   }
 
   Future<void> loadMore() async {

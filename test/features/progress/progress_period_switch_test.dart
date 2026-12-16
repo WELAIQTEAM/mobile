@@ -1,31 +1,38 @@
-import 'package:fitai/features/progress/all_exercises/all_exercises_navigator.dart';
-import 'package:fitai/features/progress/all_exercises/all_exercises_view_model.dart';
-import 'package:fitai/features/progress/all_exercises/all_exercises_initial_params.dart';
-import 'package:fitai/features/progress/all_exercises/all_exercises_presentation_view_state.dart';
-import 'package:fitai/core/presentation/displayable_error.dart';
 import 'dart:async';
 
-import 'package:flutter/material.dart';
-import 'package:fitai/features/progress/progress/progress_volume_card.dart';
-import 'package:fitai/features/progress/data/progress_reads.dart';
-
 import 'package:dartz/dartz.dart';
+import 'package:fitai/core/domain/model/api_error.dart';
+import 'package:fitai/core/presentation/displayable_error.dart';
+import 'package:fitai/core/utils/either_extensions.dart';
 import 'package:fitai/features/catalog/domain/model/catalog.dart';
 import 'package:fitai/features/catalog/domain/model/failures/get_catalog_muscles_failure.dart';
 import 'package:fitai/features/catalog/domain/use_cases/get_catalog_muscles_use_case.dart';
-import 'package:fitai/features/journal/domain/model/workout_history.dart';
+import 'package:fitai/features/home/domain/model/home_content.dart';
 import 'package:fitai/features/journal/domain/model/failures/load_workout_history_failure.dart';
+import 'package:fitai/features/journal/domain/model/workout_history.dart';
 import 'package:fitai/features/journal/domain/use_cases/load_workout_history_use_case.dart';
-import 'package:fitai/features/progress/domain/model/progress_data.dart';
-import 'package:fitai/features/progress/domain/model/progress_period.dart';
+import 'package:fitai/features/progress/all_exercises/all_exercises_initial_params.dart';
+import 'package:fitai/features/progress/all_exercises/all_exercises_navigator.dart';
+import 'package:fitai/features/progress/all_exercises/all_exercises_presentation_view_state.dart';
+import 'package:fitai/features/progress/all_exercises/all_exercises_view_model.dart';
+import 'package:fitai/features/progress/data/progress_reads.dart';
 import 'package:fitai/features/progress/domain/model/failures/list_progress_exercises_failure.dart';
 import 'package:fitai/features/progress/domain/model/failures/load_progress_summary_failure.dart';
+import 'package:fitai/features/progress/domain/model/progress_data.dart';
+import 'package:fitai/features/progress/domain/model/progress_period.dart';
+import 'package:fitai/features/progress/domain/repositories/progress_read_store.dart';
 import 'package:fitai/features/progress/domain/repositories/progress_repository.dart';
+import 'package:fitai/features/progress/domain/use_cases/calculate_progress_statistics_use_case.dart';
+import 'package:fitai/features/progress/domain/use_cases/calculate_progress_week_use_case.dart';
 import 'package:fitai/features/progress/domain/use_cases/list_progress_exercises_use_case.dart';
 import 'package:fitai/features/progress/domain/use_cases/load_progress_summary_use_case.dart';
-import 'package:fitai/features/progress/progress/progress_view_model.dart';
+import 'package:fitai/features/progress/domain/use_cases/load_progress_week_use_case.dart';
+import 'package:fitai/features/progress/domain/use_cases/load_statistics_use_case.dart';
 import 'package:fitai/features/progress/progress/progress_navigator.dart';
 import 'package:fitai/features/progress/progress/progress_presentation_view_state.dart';
+import 'package:fitai/features/progress/progress/progress_view_model.dart';
+import 'package:fitai/features/progress/progress/progress_volume_card.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Repo extends Fake implements ProgressRepository {
@@ -85,6 +92,26 @@ class _PagedRepo extends _Repo {
   }
 }
 
+class _DelayedRetryRepo extends _Repo {
+  final retry = Completer<Either<ListProgressExercisesFailure, ProgressPageData<ExerciseProgress>>>();
+  var failWeek = true;
+
+  @override
+  Future<Either<ListProgressExercisesFailure, ProgressPageData<ExerciseProgress>>> exercises(
+    ProgressPeriod period, {
+    String? cursor,
+  }) async {
+    if (period == ProgressPeriod.week) {
+      if (failWeek) {
+        failWeek = false;
+        throw StateError('offline');
+      }
+      return retry.future;
+    }
+    return right(const ProgressPageData(items: [], nextCursor: 'more'));
+  }
+}
+
 class _History extends Fake implements LoadWorkoutHistoryUseCase {
   @override
   Future<Either<LoadWorkoutHistoryFailure, List<WorkoutHistory>>> loadRange(int start, int end) async => right([]);
@@ -108,18 +135,55 @@ class _DetailNavigator extends Fake implements AllExercisesNavigator {
   void showError(DisplayableError error) {}
 }
 
+ProgressReads _reads(ProgressRepository repo) => ProgressReads(
+  repo,
+  LoadStatisticsUseCase(_History(), _Muscles()),
+);
+
+ProgressViewModel _model(ProgressPeriod period, ProgressNavigator navigator, ProgressReads reads) => ProgressViewModel(
+  ProgressPresentationViewState(period: period),
+  navigator,
+  reads,
+  LoadProgressSummaryUseCase(reads, const CalculateProgressStatisticsUseCase()),
+  LoadProgressWeekUseCase(
+    reads,
+    (_) async => right(const HomeContent(workouts: [])),
+    const CalculateProgressWeekUseCase(),
+  ),
+);
+
 void main() {
+  test('Invalidation cancels an outstanding cursor even if the repository returns success', () async {
+    final repo = _DelayedRetryRepo()..failWeek = false;
+    final reads = _reads(repo);
+    addTearDown(reads.close);
+    final pending = reads.readExercises(ProgressPeriod.week, cursor: 'old');
+    reads.invalidate();
+    repo.retry.complete(right(const ProgressPageData(items: [])));
+    expect((await pending).getFailure()?.error.type, ApiErrorType.cancelled);
+  });
+
+  test('Drill-down retries a failed refresh instead of following a stale cursor', () async {
+    final repo = _PagedRepo();
+    final reads = _reads(repo);
+    addTearDown(reads.close);
+    const period = ProgressPeriod.week;
+    await reads.readExercises(period);
+    repo.failFirstPage = true;
+    final failed = await reads.readExercises(period, policy: ProgressReadPolicy.refresh);
+    expect(failed.isFailure, isTrue);
+    repo.failFirstPage = false;
+    final retry = await reads.readExercises(period, policy: ProgressReadPolicy.preferCache);
+    expect(retry.getSuccess()?.nextCursor, 'middle');
+    expect(repo.requests, [null, null, null]);
+  });
+
   test('All exercises drains pages once and retries from the failed cursor', () async {
     final repo = _PagedRepo();
-    final reads = ProgressReads(
-      LoadProgressSummaryUseCase(repo),
-      ListProgressExercisesUseCase(repo),
-      _History(),
-      _Muscles(),
-    );
+    final reads = _reads(repo);
     addTearDown(reads.close);
     final navigator = _Navigator();
-    final vm = ProgressViewModel(const ProgressPresentationViewState(period: ProgressPeriod.week), navigator, reads);
+    final vm = _model(ProgressPeriod.week, navigator, reads);
     addTearDown(vm.close);
     await vm.refresh();
     vm.showAllExercises();
@@ -130,6 +194,7 @@ void main() {
       params,
       _DetailNavigator(),
       reads,
+      ListProgressExercisesUseCase(reads),
     );
     addTearDown(detail.close);
     await detail.load();
@@ -159,14 +224,9 @@ void main() {
 
   test('Retry after a failed refresh reloads the first page even when a cached cursor exists', () async {
     final repo = _PagedRepo();
-    final reads = ProgressReads(
-      LoadProgressSummaryUseCase(repo),
-      ListProgressExercisesUseCase(repo),
-      _History(),
-      _Muscles(),
-    );
+    final reads = _reads(repo);
     addTearDown(reads.close);
-    final vm = ProgressViewModel(const ProgressPresentationViewState(period: ProgressPeriod.week), _Navigator(), reads);
+    final vm = _model(ProgressPeriod.week, _Navigator(), reads);
     addTearDown(vm.close);
     await vm.refresh();
     repo.failFirstPage = true;
@@ -211,15 +271,10 @@ void main() {
 
   test('Home prefetch is shared and the visible week stays on screen until the month arrives', () async {
     final repo = _Repo();
-    final reads = ProgressReads(
-      LoadProgressSummaryUseCase(repo),
-      ListProgressExercisesUseCase(repo),
-      _History(),
-      _Muscles(),
-    );
+    final reads = _reads(repo);
     addTearDown(reads.close);
     reads.prefetch();
-    final vm = ProgressViewModel(const ProgressPresentationViewState(period: ProgressPeriod.week), _Navigator(), reads);
+    final vm = _model(ProgressPeriod.week, _Navigator(), reads);
     addTearDown(vm.close);
     await vm.refresh();
     final week = vm.state.summary;
@@ -237,13 +292,30 @@ void main() {
     expect(repo.summaryRequests.where((p) => p == ProgressPeriod.week), hasLength(1));
   });
 
+  test('A retry for the visible week cannot overwrite a month that arrives while retrying', () async {
+    final repo = _DelayedRetryRepo();
+    final reads = _reads(repo);
+    addTearDown(reads.close);
+    final vm = _model(ProgressPeriod.week, _Navigator(), reads);
+    addTearDown(vm.close);
+    await vm.refresh();
+    expect(vm.state.listError, isTrue);
+    vm.selectPeriod(ProgressPeriod.month);
+    final retry = vm.retryExercises();
+    final month = vm.stream.firstWhere((s) => s.period == ProgressPeriod.month && s.listStatus.isFulfilled);
+    repo.month.complete(right(repo.snapshot(30)));
+    await month.timeout(const Duration(seconds: 3));
+    repo.retry.complete(right(const ProgressPageData(items: [])));
+    await retry;
+    expect(vm.state.period, ProgressPeriod.month);
+    expect(vm.state.hasMore, isTrue);
+  });
+
   test('Late monthly summary cannot replace the selected weekly summary', () async {
     final repo = _Repo();
-    final vm = ProgressViewModel(
-      const ProgressPresentationViewState(period: ProgressPeriod.month),
-      _Navigator(),
-      ProgressReads(LoadProgressSummaryUseCase(repo), ListProgressExercisesUseCase(repo), _History(), _Muscles()),
-    );
+    final reads = _reads(repo);
+    addTearDown(reads.close);
+    final vm = _model(ProgressPeriod.month, _Navigator(), reads);
     addTearDown(vm.close);
     final original = vm.refresh();
     final loaded = vm.stream.firstWhere((s) => s.period == ProgressPeriod.week && s.statistics != null);

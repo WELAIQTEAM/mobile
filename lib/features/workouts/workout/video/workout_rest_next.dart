@@ -1,5 +1,6 @@
 import 'package:fitai/features/workouts/domain/model/workout_progress.dart';
 import 'package:fitai/features/workouts/presentation/workout_exercise_group.dart';
+import 'package:fitai/features/workouts/workout/video/journal_exercise_history.dart';
 import 'package:fitai/features/workouts/workout/workout_presentation_view_state.dart';
 
 class WorkoutRestNext {
@@ -22,13 +23,13 @@ class WorkoutRestNext {
     String target(int i, int setIndex) {
       final set = state.exercises[i].planned.sessionSets.elementAtOrNull(setIndex);
       if (set == null) return '';
-      final input = state.setInputs[set.id];
-      final weight = input?.weight ?? (i == index ? next.weightKg : set.targetWeightKg);
+      final input = state.drafts.planned[set.id];
+      final weight = input?.weightKg ?? (i == index ? next.weightKg : set.targetWeightKg);
       final reps = input?.repetitions ?? (i == index ? next.repetitions : set.reps);
-      if (set.targetDurationSec case final sec?) return '$sec s';
-      if (set.targetDistanceM case final metres?) return '$metres m';
+      if ((input?.durationSec ?? set.targetDurationSec) case final sec?) return '$sec s';
+      if ((input?.distanceM ?? set.targetDistanceM) case final metres?) return '${historyNumber(metres)} m';
       if (reps == null || reps == 0) return '';
-      return weight == null || weight == 0 ? '$reps reps' : '$weight kg × $reps';
+      return weight == null || weight == 0 ? '$reps reps' : '${historyNumber(weight)} kg × $reps';
     }
 
     final nextRound = group.number != null && !enteringGroup && index == group.start && next.setIndex > 0;

@@ -4,7 +4,7 @@ import 'package:fitai/features/journal/list/workout_journal_presentation_view_st
 import 'package:fitai/features/journal/domain/model/workout_history.dart';
 import 'package:fitai/features/journal/details/journal_summary_format.dart';
 import 'package:fitai/features/workouts/domain/model/workout.dart';
-import 'package:fitai/features/progress/progress/progress_statistics.dart';
+import 'package:fitai/features/progress/domain/model/workout_records.dart';
 
 typedef HistoryRow = ({DateTime date, CalendarWorkout workout, WorkoutHistory history});
 
@@ -19,13 +19,13 @@ class HistoryMonth {
         if (w.status == 'finished') w.id: w,
     };
     final end = DateTime(month.year, month.month + 1);
-    final bestValues = <({String id, String unit}), num>{};
+    final records = WorkoutRecords();
     final days = <int, List<CalendarWorkout>>{}, completed = <HistoryRow>[];
     final ids = <String>{};
     final sorted = history.where((w) => w.startedAt.isBefore(end)).toList()
       ..sort((a, b) => a.startedAt.compareTo(b.startedAt));
     for (final w in sorted) {
-      final best = recordsForWorkout(w, bestValues).length;
+      final best = records.add(w).length;
       final date = w.startedAt.toLocal();
       if (!DateUtils.isSameMonth(date, month) || !ids.add(w.id)) continue;
       final summary = [

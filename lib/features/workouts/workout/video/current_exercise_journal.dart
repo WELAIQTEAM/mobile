@@ -1,14 +1,15 @@
-import 'package:fitai/features/workouts/workout/video/exercise_history_session_row.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:fitai/features/workouts/domain/model/workout_overview_content.dart';
+import 'package:fitai/features/workouts/workout/exercise_sets/exercise_sets_presentation_view_state.dart';
 import 'package:fitai/features/workouts/workout/exercise_sets/exercise_sets_view.dart';
 import 'package:fitai/features/workouts/workout/exercise_sets/exercise_sets_view_model.dart';
+import 'package:fitai/features/workouts/workout/video/exercise_history_session_row.dart';
 import 'package:fitai/features/workouts/workout/workout_presentation_view_state.dart';
-import 'package:fitai/features/workouts/workout/list/workout_list_progress.dart';
-import 'package:fitai/uikit/components/statistics/ui_kit_panel.dart';
 import 'package:fitai/gen/assets.gen.dart';
+import 'package:fitai/uikit/components/statistics/ui_kit_panel.dart';
 import 'package:fitai/uikit/theme/ui_kit_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class CurrentExerciseJournal extends StatelessWidget {
   const CurrentExerciseJournal({
@@ -33,16 +34,9 @@ class CurrentExerciseJournal extends StatelessWidget {
     final theme = UiKitTheme.of(context);
     final item = exercise.planned;
     final photo = exercise.exercise.imageUrl;
-    final note = state.workout?.executions.where((e) => e.plannedExerciseId == item.id).lastOrNull?.notes ?? item.notes;
+    final note = exercise.noteIn(state.workout).text;
     final history = state.exerciseHistory[exercise.exercise.id];
     final seconds = item.restSeconds;
-    final active = item.sessionSets.elementAtOrNull(state.setNumber - 1);
-    final editable =
-        !state.isBusy &&
-        state.phase == WorkoutPhase.set &&
-        !state.showsRecordedSet &&
-        active != null &&
-        !state.listSetOutcomes.containsKey(active.id);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -137,17 +131,21 @@ class CurrentExerciseJournal extends StatelessWidget {
           UiKitPanel(
             child: Padding(
               padding: const EdgeInsets.all(1),
-              child: Column(
-                children: [
-                  for (final session in history.sessions) ...[
-                    if (session != history.sessions.first) Divider(height: 1, color: theme.colors.borderMain),
-                    ExerciseHistorySessionRow(
-                      session: session,
-                      best: history.bestWorkoutId == session.id,
-                      onSelect: editable ? model.recallSet : null,
-                    ),
+              child: BlocSelector<ExerciseSetsViewModel, ExerciseSetsViewState, bool>(
+                bloc: model,
+                selector: (sets) => sets.canRecallSet,
+                builder: (context, editable) => Column(
+                  children: [
+                    for (final session in history.sessions) ...[
+                      if (session != history.sessions.first) Divider(height: 1, color: theme.colors.borderMain),
+                      ExerciseHistorySessionRow(
+                        session: session,
+                        best: history.bestWorkoutId == session.id,
+                        onSelect: editable ? model.recallSet : null,
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),

@@ -7,12 +7,10 @@ List<WorkoutExerciseGroup> groupWorkoutExercises(List<WorkoutExercise> exercises
   var next = 0;
   var number = 0;
   while (next < exercises.length) {
-    final start = next++;
+    final start = next;
+    next = workoutGroupEnd(exercises, start);
     final id = exercises[start].planned.supersetId;
     final inSuperset = id != null && id.isNotEmpty;
-    while (inSuperset && next < exercises.length && exercises[next].planned.supersetId == id) {
-      next++;
-    }
     final items = exercises.sublist(start, next);
     final sets = items.expand((item) => item.planned.sets);
     final section = sets.isNotEmpty && sets.every((set) => set.kind == 'warmup')
